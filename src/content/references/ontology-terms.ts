@@ -37,3 +37,6 @@ export const goNuclearPore = olsTerm("go", "GO", GENE_ONTOLOGY, "0005643", "nucl
 export const goNucleolus = olsTerm("go", "GO", GENE_ONTOLOGY, "0005730", "nucleolus");
 export const goChromatin = olsTerm("go", "GO", GENE_ONTOLOGY, "0000785", "chromatin");
 export const goChromosome = olsTerm("go", "GO", GENE_ONTOLOGY, "0005694", "chromosome");
+
+// Bloco 06B: conferido na API do OLS4 (termo não obsoleto).
+export const goNucleosome = olsTerm("go", "GO", GENE_ONTOLOGY, "0000786", "nucleosome");

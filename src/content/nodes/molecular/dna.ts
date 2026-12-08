@@ -1,6 +1,8 @@
 import type { BiologicalNode } from "@/biology/graph/biological-node";
+import { drewBDnaDodecamer1981, shuiBDnaDodecamer1998 } from "@/content/references/literature";
 import { medlinePlusDna } from "@/content/references/medlineplus";
 import { openStaxBiologyDnaStructure } from "@/content/references/openstax";
+import { pdbEntry355d } from "@/content/references/protein-data-bank";
 
 export const dna: BiologicalNode = {
   id: "dna",
@@ -15,9 +17,18 @@ export const dna: BiologicalNode = {
     characteristics: [
       "A maior parte do DNA está no núcleo (DNA nuclear); uma pequena quantidade está nas mitocôndrias (DNA mitocondrial).",
       "A dupla hélice tem diâmetro uniforme de 2 nm.",
+      "As duas fitas se enrolam uma na outra numa hélice que gira para a direita (dextrógira) e são antiparalelas: a extremidade 3′ de uma fica voltada para a extremidade 5′ da outra.",
+      "O açúcar e o fosfato dos nucleotídeos formam o esqueleto, do lado de fora; as bases pareadas ficam empilhadas do lado de dentro.",
+      "Cada par de bases fica a 0,34 nm do seguinte, e cada volta da hélice mede 3,4 nm: cerca de 10 pares de bases por volta.",
+      "O enrolamento das fitas forma dois sulcos regularmente espaçados ao longo da hélice: o sulco maior e o sulco menor.",
+      "No núcleo, o DNA se enrola em octâmeros de histonas, formando nucleossomos.",
+      "Na estrutura cristalográfica 355D, um fragmento sintético de 12 pares de bases (o dodecâmero de Dickerson–Drew) forma pouco mais de uma volta de hélice B dextrógira; o contato com moléculas vizinhas no cristal curva levemente o eixo da hélice.",
     ],
-    sources: [medlinePlusDna, openStaxBiologyDnaStructure],
+    sources: [medlinePlusDna, openStaxBiologyDnaStructure, drewBDnaDodecamer1981, shuiBDnaDodecamer1998, pdbEntry355d],
     reviewStatus: "pending_review",
   },
-  relations: [],
+  relations: [
+    { source: "dna", target: "sugar-phosphate-backbone", type: "has_part" },
+    { source: "dna", target: "nucleobase", type: "has_part" },
+  ],
 };

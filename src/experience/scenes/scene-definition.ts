@@ -82,6 +82,9 @@ export interface SceneAsset extends AssetReference {
  *
  * - `reference-model`: modelo anatômico de referência em escala (ex.: HRA);
  * - `reconstruction`: reconstrução de dados experimentais, em escala;
+ * - `molecular-structure`: estrutura molecular experimental (ex.: uma entrada
+ *   do Protein Data Bank), com posições atômicas em escala e uma geometria
+ *   desenhada derivada delas (tubos, bastões, placas);
  * - `schematic`: representação educacional fora de escala, sem medidas.
  */
 export type SceneRepresentation =
@@ -91,6 +94,18 @@ export type SceneRepresentation =
       readonly sceneUnit: { readonly value: number; readonly unit: ScaleUnit };
       /** De onde vêm os dados medidos (ex.: espécie e fonte), para exibição. */
       readonly origin: string;
+    }
+  | {
+      readonly kind: "molecular-structure";
+      /** 1 SU nesta cena corresponde a `value` `unit` (as coordenadas atômicas). */
+      readonly sceneUnit: { readonly value: number; readonly unit: ScaleUnit };
+      /** Qual estrutura, de que organismo ou sequência, método e identificador. */
+      readonly origin: string;
+      /**
+       * O que a estrutura é e não é (ex.: um fragmento, sem a histona de ligação)
+       * e como foi desenhada. Opcional; quando presente, não pode ser vazio.
+       */
+      readonly note?: string;
     }
   | {
       readonly kind: "schematic";
@@ -103,7 +118,7 @@ export type SceneRepresentation =
       readonly note?: string;
     };
 
-export const SCENE_REPRESENTATION_KINDS = ["reference-model", "reconstruction", "schematic"] as const;
+export const SCENE_REPRESENTATION_KINDS = ["reference-model", "reconstruction", "molecular-structure", "schematic"] as const;
 
 export interface SceneDefinition {
   /** BiologicalNode representado; no máximo uma cena por nó. */

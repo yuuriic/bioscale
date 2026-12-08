@@ -156,8 +156,11 @@ describe("ExplorationInterface flows", () => {
       runtime.selection.select(nodeId);
       expect(propsFor(experience).structure, nodeId).toMatchObject({ nodeId, exploration: "represented" });
     }
-    runtime.selection.select("dna");
+    // Sem cena própria e sem desenho na cena do núcleo (Bloco 06B: o DNA ganhou cena).
+    runtime.selection.select("nucleobase");
     expect(propsFor(experience).structure).toMatchObject({ exploration: "unavailable" });
+    runtime.selection.select("dna");
+    expect(propsFor(experience).structure).toMatchObject({ exploration: "available" });
     runtime.selection.select("chromosome");
     expect(propsFor(experience).structure).toMatchObject({ exploration: "available" });
     // Desde o Bloco 06A a cromatina tem cena própria: desenhada no núcleo, mas explorável.

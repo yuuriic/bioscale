@@ -963,7 +963,7 @@ Cada estrutura fica espacialmente separada e selecionável.
 
 O contrato `SceneTransition` declara `from`, `to` e `focus` por par de cenas. O ponto está no referencial da cena `from`: orienta a aproximação na descida e o afastamento no retorno. A composição valida cenas e pares. Pares sem declaração específica usam apenas a cobertura na troca. A animação ilustra mudanças de escala entre representações independentes.
 
-Pares declarados: corpo → medula e medula → tecido (ponto sobre a medula), tecido → neurônio (soma do neurônio em destaque no esquema), neurônio → corpo celular (centroide dos vértices do soma da reconstrução NMO_32021), corpo celular → núcleo (centro do núcleo do esquema) e núcleo → cromatina (vértice de uma fibra da cena do núcleo, Bloco 06A). Cromatina ↔ cromossomo condensado não tem transição declarada: condensação é mudança de estado, não aproximação; a troca passa pelas relações do grafo (`chromosome composed_of chromatin`) com a cobertura padrão, reversível. A passagem da reconstrução ao esquema intracelular não afirma continuidade geométrica nem localiza um núcleo no espécime ([ADR 0007](./adr/0007-representacao-intracelular-esquematica.md)). As transições também dizem ao painel do Explore qual descida oferecer diretamente (§17.8).
+Pares declarados: corpo → medula e medula → tecido (ponto sobre a medula), tecido → neurônio (soma do neurônio em destaque no esquema), neurônio → corpo celular (centroide dos vértices do soma da reconstrução NMO_32021), corpo celular → núcleo (centro do núcleo do esquema), núcleo → cromatina (vértice de uma fibra da cena do núcleo, Bloco 06A) e cromatina → nucleossomo (vértice da fibra no centro da vista da cromatina, Bloco 06B; muda escala e natureza do modelo, e a estrutura 1KX5 não foi extraída do esquema). Nucleossomo → DNA e cromossomo → DNA não têm transição declarada: o dodecâmero da cena do DNA é um fragmento independente, não uma parte aproximada; a troca passa pelas relações do grafo (`nucleosome composed_of dna`, `chromosome composed_of dna`) com a cobertura padrão ([ADR 0008](./adr/0008-estruturas-moleculares-experimentais.md)). Cromatina ↔ cromossomo condensado não tem transição declarada: condensação é mudança de estado, não aproximação; a troca passa pelas relações do grafo (`chromosome composed_of chromatin`) com a cobertura padrão, reversível. A passagem da reconstrução ao esquema intracelular não afirma continuidade geométrica nem localiza um núcleo no espécime ([ADR 0007](./adr/0007-representacao-intracelular-esquematica.md)). As transições também dizem ao painel do Explore qual descida oferecer diretamente (§17.8).
 
 Uma das características principais do BioScale será a transição entre ordens de grandeza.
 
@@ -1047,6 +1047,8 @@ Isso ajudará o usuário a compreender a magnitude da mudança observada.
 `convertLength` converte valores entre m, cm, mm, µm e nm com fatores de potência de dez. `scaleInterval` normaliza um valor ou intervalo para limites na unidade de destino. As entradas são positivas e finitas. Um intervalo tem `min < max`. Dimensões diferentes permanecem distintas.
 
 Toda cena declara sua `SceneRepresentation`. Modelos de referência e reconstruções experimentais informam o comprimento físico de 1 SU e a origem. Superfície humana e medula do HRA usam 1 SU = 1 m no referencial compartilhado. O motoneurônio usa 1 SU = 1 mm, após converter o SWC de µm para mm. O tecido nervoso é esquemático e não declara unidade física. Quando as fontes não sustentam uma medida geral do nó, a dimensão científica permanece ausente. O preset enquadra a representação no seu próprio espaço de coordenadas, com magnitudes adequadas aos planos da câmera perspectiva.
+
+Estruturas moleculares experimentais (Bloco 06B) têm natureza própria, `kind: "molecular-structure"`: `sceneUnit` (1 SU = 1 nm; as coordenadas do PDB, em ångströms, são divididas por 10 no pipeline, sem unidade Å em `ScaleUnit`), `origin` e `note?` opcional e não vazio. O painel as apresenta como "Estrutura molecular experimental, com as posições dos átomos em escala real", diz que tubos, bastões e placas são formas desenhadas a partir dessas posições e acrescenta a nota (o que a estrutura é e não é). O nó `nucleosome` declara 11 nm de diâmetro, com a medida de 10,3 a 11,3 nm do disco de DNA na estrutura 1KX5 como característica textual com fonte ([ADR 0008](./adr/0008-estruturas-moleculares-experimentais.md)).
 
 Uma representação esquemática pode declarar `note` (Bloco 05), exibido logo após "fora de escala". As cenas do corpo celular e do núcleo o usam para dizer que seguem a literatura, que não são o interior do motoneurônio reconstruído e que a abertura é um corte ilustrativo. Nenhuma dimensão física foi atribuída a núcleo, corpo celular ou organelas: o núcleo tem tamanhos muito diferentes entre células, e o intervalo de 3 a 18 µm descrito para neurônios aparece como característica textual com contexto e fonte, nunca como `scale` do nó nem derivado do esquema.
 
@@ -1526,8 +1528,9 @@ interface SceneDefinition {
 
   layers: { id: string; label: string }[]
 
-  // SceneRepresentation: medida ({ kind, sceneUnit, origin }) ou
-  // esquemática ({ kind: "schematic", note? }), §16
+  // SceneRepresentation: medida ({ kind, sceneUnit, origin }), estrutura
+  // molecular experimental ({ kind: "molecular-structure", sceneUnit,
+  // origin, note? }) ou esquemática ({ kind: "schematic", note? }), §16
 
   capabilities: (
     | "rotate"
@@ -1678,8 +1681,12 @@ A superfície e a medula do Human Reference Atlas (HuBMAP), CC BY 4.0, compartil
 | `nucleus-envelope`, `nucleus-chromatin`, `nucleus-nucleolus` | três GLBs `nucleus-*.schematic.v1.glb` | esquema original do núcleo em intérfase com corte frontal: membranas nucleares, 115 poros, cromatina descondensada e nucléolo; 111.308 triângulos, 6 draw calls | 2,77 MB no conjunto | `nucleus` (layers `envelope`, `chromatin`, `nucleolus`) |
 | `interphase-chromatin` | `interphase-chromatin.schematic.v1.glb` | recorte ilustrativo do nucleoplasma com cinco territórios, cada um uma fibra contínua de cromatina descondensada; 33.660 triângulos, 5 draw calls | 0,81 MB | `chromatin` |
 | `condensed-chromosome` | `condensed-chromosome.schematic.v1.glb` | cromossomo replicado e condensado: duas cromátides-irmãs de fibra enrolada, constrição no centrômero; 25.032 triângulos, 2 draw calls | 0,61 MB | `chromosome` |
+| `nucleosome-1kx5-dna`, `nucleosome-1kx5-histones` | `nucleosome-1kx5-dna.v1.glb`, `nucleosome-1kx5-histones.v1.glb` | partícula central do nucleossomo, PDB 1KX5 (CC0 1.0): DNA de 147 pb (tubos pelos C4′, bases) e octâmero de histonas (tubos pelos Cα, duas cadeias por histona); 111.492 triângulos, 11 draw calls | 3,11 MB no conjunto | `nucleosome` (layers `dna`, `histones`) |
+| `dna-355d-strand-a`, `dna-355d-strand-b` | `dna-355d-strand-a.v1.glb`, `dna-355d-strand-b.v1.glb` | dodecâmero de DNA B, PDB 355D (CC0 1.0), uma fita por arquivo: ligações covalentes do esqueleto, fósforos, anéis do açúcar e das bases; 19.496 triângulos, 12 draw calls | 0,57 MB no conjunto | `dna` (layers `strand-a`, `strand-b`) |
 
 Os esquemas intracelulares (Bloco 05) são gerados por `scripts/assets/generate-subcellular-schematic.mjs`, reproduzíveis byte a byte, e validados pelo Khronos glTF-Validator sem erros, avisos, infos ou hints. As câmeras foram calibradas pelas caixas reais: corpo celular (membrana, núcleo e organelas; os prolongamentos truncados podem sair do quadro) a 7,6 SU e núcleo a 6,8 SU, com ocupação vertical limitada pela largura de um celular em retrato (`anatomical-scenes.test.ts`).
+
+As estruturas moleculares (Bloco 06B) são geradas por `scripts/assets/prepare-molecular-structure.mjs` a partir dos arquivos versionados do wwPDB, conferidos por SHA-256, com hashes de saída no manifesto `scripts/assets/molecular-assets.mjs`; Khronos sem erros, avisos, infos ou hints. Câmeras: nucleossomo quase de frente para a superhélice a 37 SU (as caudas das histonas alargam a caixa; em retrato, a largura limita a altura ocupada) e DNA com a hélice vertical a 8 SU ([ADR 0008](./adr/0008-estruturas-moleculares-experimentais.md)).
 
 O encéfalo do HRA não foi integrado: licenciamento incerto (`docs/ASSETS.md`, "Encéfalo"). Por isso não há cenas `central-nervous-system` nem `brain`; os nós existem no grafo e aparecem na interface só como informação.
 
@@ -2121,6 +2128,19 @@ modelo anatômico humano de referência (HRA), tecido nervoso esquemático,
 reconstrução experimental de motoneurônio de rato e esquemas intracelulares
 fundamentados na literatura. Cromossomos e DNA continuam sem cena.
 
+**Cromatina e cromossomo (Bloco 06A).** Cenas esquemáticas `chromatin`
+(territórios em intérfase) e `chromosome` (cromossomo condensado), ligadas
+pelas relações do grafo.
+
+**Nucleossomo e DNA (Bloco 06B).** Duas cenas de estruturas moleculares
+experimentais do arquivo PDB: `nucleosome` (1KX5) e `dna` (dodecâmero 355D).
+O grafo ganhou o nucleossomo (GO:0000786), as histonas H2A, H2B, H3 e H4, o
+esqueleto açúcar-fosfato e as bases nitrogenadas (29 nós). Uma nova
+natureza de representação, "estrutura molecular experimental", distingue
+posições medidas de formas desenhadas. A jornada guiada termina no núcleo; as
+cenas moleculares são alcançadas pelo Explore (cromatina → nucleossomo por
+transição declarada; nucleossomo → DNA e cromossomo → DNA pelo grafo).
+
 ---
 
 # 30. Interações do MVP
@@ -2181,7 +2201,7 @@ rotate
 unfold
 ```
 
-Implementado no Bloco 06A: cenas `chromatin` (cromatina em intérfase organizada em territórios) e `chromosome` (cromossomo condensado com duas cromátides-irmãs), com `rotate`, `zoom` e `select`. A cena do núcleo desce à cromatina; cromatina e cromossomo ligam-se pelas relações do grafo, sem sugerir que o cromossomo condensado esteja presente no núcleo em intérfase. `unfold` e as escalas de nucleossomo e DNA continuam fora.
+Implementado no Bloco 06A: cenas `chromatin` (cromatina em intérfase organizada em territórios) e `chromosome` (cromossomo condensado com duas cromátides-irmãs), com `rotate`, `zoom` e `select`. A cena do núcleo desce à cromatina; cromatina e cromossomo ligam-se pelas relações do grafo, sem sugerir que o cromossomo condensado esteja presente no núcleo em intérfase. `unfold` continua fora; nucleossomo e DNA ganharam cenas no Bloco 06B.
 
 ## DNA
 
@@ -2190,6 +2210,8 @@ rotate
 zoom
 identify base pairs
 ```
+
+Implementado no Bloco 06B: cena `nucleosome` (estrutura 1KX5) com `rotate`, `zoom`, `select` (DNA e cada histona central), `isolate` e `transparent` (layers DNA e octâmero), alcançada da cromatina por transição declarada; cena `dna` (dodecâmero 355D) com as mesmas capacidades, layers por fita (orientação 5′/3′ no rótulo) e seleção do esqueleto açúcar-fosfato e das bases. Os pares de bases são identificados pela posição (mesma altura, fitas opostas), pela forma das bases e pela nota da cena; não são objetos selecionáveis, porque cada par reúne bases de duas fitas, em assets diferentes. As ligações de hidrogênio não são desenhadas.
 
 ---
 

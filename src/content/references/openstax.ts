@@ -52,7 +52,8 @@ export const openStaxBiologyDnaStructure: ScientificReference = {
   id: "openstax-biology-2e-14-2",
   citation: `${BIOLOGY_2E} Section 14.2, DNA Structure and Sequencing.`,
   url: "https://openstax.org/books/biology-2e/pages/14-2-dna-structure-and-sequencing",
-  accessedOn: "2026-09-28",
+  // Reconsultada no Bloco 06B para a dupla hélice e o nucleossomo.
+  accessedOn: "2026-12-08",
 };
 
 export const openStaxBiologyCellDivision: ScientificReference = {

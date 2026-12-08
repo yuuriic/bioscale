@@ -20,6 +20,8 @@ fora do texto da licença) e **questão em aberto**.
 | `neuronal-soma-*` (6) | seis GLBs `neuronal-soma-*.schematic.v1.glb` | gerador original BioScale | obra original; licença ainda não definida pelo proprietário | esquema intracelular fora de escala, em uso |
 | `nucleus-*` (3) | três GLBs `nucleus-*.schematic.v1.glb` | gerador original BioScale | obra original; licença ainda não definida pelo proprietário | esquema do núcleo em intérfase, fora de escala, em uso |
 | `interphase-chromatin`, `condensed-chromosome` | `interphase-chromatin.schematic.v1.glb`, `condensed-chromosome.schematic.v1.glb` | gerador original BioScale | obra original; licença ainda não definida pelo proprietário | esquemas da cromatina em intérfase e do cromossomo condensado, fora de escala, em uso |
+| `nucleosome-1kx5-dna`, `nucleosome-1kx5-histones` | `nucleosome-1kx5-dna.v1.glb`, `nucleosome-1kx5-histones.v1.glb` | wwPDB, entrada 1KX5 (revisão 1.3) | dados CC0 1.0; atribuição aos autores do depósito | estrutura experimental do nucleossomo, geometria derivada, em uso |
+| `dna-355d-strand-a`, `dna-355d-strand-b` | `dna-355d-strand-a.v1.glb`, `dna-355d-strand-b.v1.glb` | wwPDB, entrada 355D (revisão 1.3) | dados CC0 1.0; atribuição aos autores do depósito | estrutura experimental de DNA B, geometria derivada, em uso |
 | (bloqueado) encéfalo | — | HRA, Brain, Male v1.4 (dados do Allen Institute) | CC BY 4.0 declarada, com base não documentada | **não baixado para o repositório**, fora do catálogo; decisão do proprietário |
 | (histórico) | `human-body-surface.v1.glb` | Z-Anatomy | CC BY-SA 4.0, com pendências | somente local: ignorado pelo Git, fora do catálogo |
 
@@ -716,6 +718,168 @@ Harb Perspect Biol*. 2010;2:a003889,
 
 **Licença:** obra original do projeto; licença das obras do BioScale ainda não
 definida pelo proprietário. Revisão científica especializada **pendente**.
+
+---
+
+## Estruturas moleculares experimentais (arquivo PDB)
+
+Bloco 06B, 2026-12-08. As cenas `nucleosome` e `dna` usam coordenadas
+atômicas experimentais do arquivo do Protein Data Bank (wwPDB). As posições
+dos átomos são as depositadas, convertidas de ângstrons para nanômetros
+(÷ 10, exato; 1 SU = 1 nm) e movidas por uma transformação rígida. Tubos,
+bastões, placas e esferas são **geometria derivada** dessas posições: não
+são átomos, ligações nem superfícies medidos. Nenhum átomo, ligação ou
+resíduo foi inventado.
+
+| Crédito | Caminho | Bytes | SHA-256 | Vértices | Triângulos | Malhas |
+| --- | --- | ---: | --- | ---: | ---: | ---: |
+| X-Ray Structure of the Nucleosome Core Particle, NCP147, at 1.9 A Resolution (PDB 1KX5, revisão 1.3): DNA | `public/assets/models/molecular/nucleosome/nucleosome-1kx5-dna.v1.glb` | 1.593.928 | `9156a2fd7f6721042be8ada2a047fd20a887fd0535989ba20dfd0f1a519a9525` | 41.820 | 48.900 | 3 |
+| X-Ray Structure of the Nucleosome Core Particle, NCP147, at 1.9 A Resolution (PDB 1KX5, revisão 1.3): histonas | `public/assets/models/molecular/nucleosome/nucleosome-1kx5-histones.v1.glb` | 1.511.708 | `88145f28e16bf2e5dcaca369e938ebda4ae1cae91d31ed82791d86d41cedfad1` | 31.392 | 62.592 | 8 |
+| The B-DNA dodecamer at high resolution (PDB 355D, revisão 1.3): fita A | `public/assets/models/molecular/dna/dna-355d-strand-a.v1.glb` | 284.812 | `d5e64e1050b4622f3eda6501c54088644c3a3d87df017877d8c38ff425574ee4` | 6.744 | 9.748 | 6 |
+| The B-DNA dodecamer at high resolution (PDB 355D, revisão 1.3): fita B | `public/assets/models/molecular/dna/dna-355d-strand-b.v1.glb` | 284.820 | `e4159cdc5ec9af697589728916f12532b24ee09198c01bfd69998e2e0de717b0` | 6.744 | 9.748 | 6 |
+
+Khronos glTF-Validator 2.0.0-dev.3.10: 0 erros, 0 avisos, 0 infos e 0 hints
+nos quatro arquivos. Uma malha por material (um draw call por malha), sem
+texturas, UVs, animações nem extensões; atributos `POSITION` e `NORMAL`.
+
+### Seleção das estruturas (fatos documentados em 2026-12-08)
+
+Metadados lidos na RCSB Data API e análise própria do `atom_site` de cada
+candidata. Detalhes e evidências ficam nos registros operacionais do bloco.
+
+| Entrada | Método e resolução | Conteúdo | Completude | Decisão |
+| --- | --- | --- | --- | --- |
+| 1AOI (Luger et al. 1997) | raios X, 2,8 Å | partícula central com 146 pb, histonas de *Xenopus laevis* | 31 resíduos não modelados | superada por 1KX5 (mesmo laboratório) |
+| **1KX5** (Davey et al. 2002) | raios X, 1,94 Å; Rwork 0,208, Rfree 0,275 | H3, H4, H2A, H2B ×2 (*Xenopus laevis*) + 147 pb derivados de α-satélite humano | 1268 de 1274 resíduos; ausentes só H2B 123–125 (cadeias D e H) e o fosfato 5′ terminal de cada fita; sem posições alternativas | **nucleossomo** |
+| 3AFA (Tachiwana et al. 2010) | raios X, 2,5 Å | histonas humanas (H3.1) + 146 pb | 256 resíduos não modelados (caudas) | alternativa humana documentada; caudas ausentes |
+| 3LZ0, 5AV8 | 2,5 Å; 2,2 Å | DNA 601; H4 tetra-acetilada | 211 e 242 não modelados | não usadas (DNA artificial; modificação) |
+| 1BNA (Drew et al. 1981) | raios X, 1,9 Å; R 0,178, sem Rfree nem fatores de estrutura | d(CGCGAATTCGCG)₂ | 24 de 24 nucleotídeos | determinação original, documentada |
+| **355D** (Shui et al. 1998) | raios X, 1,4 Å, 136 K; Rwork 0,197, Rfree 0,216 | a mesma molécula sintética (dodecâmero de Dickerson–Drew) | 24 de 24 nucleotídeos; sem ocupação parcial | **DNA** |
+
+Validação wwPDB de 1KX5: clashscore 18,79; *outliers* de Ramachandran
+7,62%; rotâmeros 4,09%. Montagem biológica de ambas = unidade assimétrica
+(operação identidade). Não há representação procedural no lugar das
+estruturas experimentais.
+
+### Licença e proveniência (fatos documentados)
+
+- **Dados do arquivo PDB: CC0 1.0** (domínio público), segundo a política de
+  uso do wwPDB, que incentiva a atribuição aos autores do depósito e não dá
+  garantias. [Política do wwPDB](https://www.wwpdb.org/about/usage-policies)
+  · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+- **Artigos**: direitos das editoras. Só fatos dos resumos são usados, sem
+  cópia de texto ou figuras.
+- **Imagens e textos da RCSB** (por exemplo, *Molecule of the Month*): não
+  usados.
+- **Modelos derivados** (os GLBs): gerados pelo BioScale com código próprio a
+  partir dos dados CC0; a atribuição aos autores do depósito e ao artigo é
+  exibida nos créditos e gravada no `asset.copyright` de cada GLB.
+- **Software de conversão**: só o código do repositório
+  (`scripts/assets/mmcif.mjs`, `scripts/assets/prepare-molecular-structure.mjs`,
+  `scripts/assets/glb-writer.mjs`). Nenhuma ferramenta de terceiros entra no
+  pipeline.
+- **Arquivos de origem não versionados** (como o SWC do neurônio): o pipeline
+  recebe o caminho local e confere o SHA-256.
+
+| Campo | 1KX5 | 355D |
+| --- | --- | --- |
+| Fonte (arquivo versionado do wwPDB, revisão 1.3) | <https://files-versioned.wwpdb.org/pdb_versioned/data/entries/kx/pdb_00001kx5/pdb_00001kx5_xyz_v1-3.cif.gz> | <https://files-versioned.wwpdb.org/pdb_versioned/data/entries/55/pdb_0000355d/pdb_0000355d_xyz_v1-3.cif.gz> |
+| SHA-256 do `.cif.gz` | `a8fa3d8942f94ec03b11b089d0a3e55d8cf02dbf1134b6773444ac86f1c306f8` | `d192ed716e8d29fcc382e4d4d9a6586a7137840ff10df0de33c891aff344aa8c` |
+| SHA-256 do mmCIF | `a55dc600553caf7b7b14f217768fed1566c5101ab0543dc86895224238b284a0` | `3ece94f6336cca257dad896539980b1582425dc0f8d05c65fef7c678fe12696d` |
+| DOI dos dados | [doi:10.2210/pdb1kx5/pdb](https://doi.org/10.2210/pdb1kx5/pdb) | [doi:10.2210/pdb355d/pdb](https://doi.org/10.2210/pdb355d/pdb) |
+| Autores do depósito | Davey CA, Sargent DF, Luger K, Maeder AW, Richmond TJ | Hu LD, Shui X, McFail-Isom L, Williams GG (como constam na entrada) |
+| Artigo | Davey CA et al. *J Mol Biol*. 2002;319:1097–1113. [doi:10.1016/S0022-2836(02)00386-8](https://doi.org/10.1016/S0022-2836(02)00386-8) | Shui X, McFail-Isom L, Hu GG, Williams LD. *Biochemistry*. 1998;37:8341–8355. [doi:10.1021/bi973073c](https://doi.org/10.1021/bi973073c) |
+
+O mmCIF descomprimido de cada arquivo versionado é idêntico, byte a byte, ao
+servido por `files.rcsb.org` na data da consulta.
+
+### Pipeline reprodutível
+
+```sh
+node scripts/assets/prepare-molecular-structure.mjs 1kx5 <pdb_00001kx5_xyz_v1-3.cif.gz | .cif> [--check]
+node scripts/assets/prepare-molecular-structure.mjs 355d <pdb_0000355d_xyz_v1-3.cif.gz | .cif> [--check]
+```
+
+O manifesto `scripts/assets/molecular-assets.mjs` registra a URL e o SHA-256
+da fonte, a revisão, as contagens esperadas de cadeias, resíduos e átomos,
+as cadeias de cada histona, as fitas e os pares de DNA, e o SHA-256 de cada
+saída. O script:
+
+1. confere o SHA-256 da fonte (descomprime o `.gz` quando é o arquivo
+   registrado) e o identificador da entrada;
+2. lê o `atom_site` do modelo 1, exige ausência de posições alternativas e
+   as contagens do manifesto; água, íons e ligantes (`HETATM`: 3.148 em 1KX5,
+   174 em 355D) são omitidos;
+3. converte Å → nm e aplica a transformação rígida registrada no relatório
+   (origem, linhas da matriz de rotação);
+4. confere toda ligação desenhada (1,2–1,9 Å; 3.381 ligações em 1KX5,
+   1,300–1,497 Å; 556 em 355D, 1,216–1,617 Å), a ligação fosfodiéster O3′–P
+   entre nucleotídeos vizinhos e a complementaridade dos pares (N1 da purina
+   – N3 da pirimidina ≤ 3,5 Å);
+5. gera a geometria, arredonda posições a 1e-5 nm e normais a 1e-6, escreve o
+   GLB determinístico e compara o SHA-256 com o manifesto (`--check` compara
+   também com o arquivo versionado).
+
+**Referenciais.** 1KX5: origem no centroide dos carbonos alfa das histonas;
++Z no eixo da superhélice de DNA (eixo de menor variância dos átomos C4′,
+orientado para a extremidade 5′ da fita I); +Y para o par da díade I:0–J:0.
+355D: origem no centro dos pontos médios C1′–C1′ dos 12 pares; +Y no eixo da
+hélice (eixo principal desses pontos), para a extremidade 5′ da fita A; +X
+para o fósforo de A7.
+
+### Representação
+
+- **Histonas (1KX5)**: um tubo por cadeia (A–H), Catmull-Rom pelos carbonos
+  alfa (o tubo passa pelos átomos), raio 0,17 nm nas hélices α anotadas no
+  depósito (`struct_conf`, classe 1; 535 de 974 resíduos) e 0,075 nm no
+  restante; sem setas de folha β. Objetos `histone_h3|h4|h2a|h2b`, cada um com
+  as duas cadeias da histona (`histone_h3_chain_A` e `_E`; H4: B e F; H2A: C e
+  G; H2B: D e H), sob `histone_octamer`. Cores: H3 azul, H4 verde, H2A
+  amarelo, H2B vermelho.
+- **DNA do nucleossomo (1KX5)**: um tubo por fita (I e J) pelos átomos C4′,
+  raio 0,16 nm, e, na malha `dna_bases`, bastões das ligações C4′–O4′,
+  O4′–C1′ e C1′–N9/N1 e placas dos anéis das bases. Objeto `nucleosomal_dna`.
+- **Dodecâmero (355D)**: por fita, bastões das ligações do esqueleto (P–OP1,
+  P–OP2, P–O5′, O5′–C5′, C5′–C4′, C3′–O3′, O3′–P seguinte), placa do anel da
+  desoxirribose e esferas nos fósforos (`strand_x_backbone`); bases como
+  placas dos anéis (purinas 6 + 5, pirimidinas 6) com bastões glicosídicos e
+  exocíclicos, uma malha por tipo de base (`strand_x_bases`). Cores: adenina
+  vermelha, timina amarela, guanina verde, citosina roxa; o número de anéis e
+  os grupos exocíclicos distinguem as bases sem depender da cor.
+- **Ligações de hidrogênio não são desenhadas**: o espaço entre as bases
+  pareadas é o real. Nenhuma ligação entre as fitas é desenhada como
+  covalente.
+
+### Limitações declaradas
+
+- 1KX5 é uma **partícula central purificada e cristalizada**, com histonas de
+  rã e uma sequência de DNA específica: não tem DNA de ligação nem histona
+  H1, e **não foi extraída** do esquema da cromatina.
+- O par I:53–J:−53 (T–A) de 1KX5 está fora da geometria de Watson–Crick
+  (N1–N3 de 4,20 Å; N6–O4 de 4,85 Å); os outros 146 pares têm N1–N3 de 2,49 a
+  3,39 Å. A exceção é declarada no manifesto e exigida pelo pipeline.
+- 802 átomos de polímero de 1KX5 têm ocupação menor que 1 (cadeias laterais e
+  caudas), mantidos como depositados; as caudas modeladas estendem-se além do
+  disco (até y = 9,17 nm) por contatos com partículas vizinhas no cristal.
+- 355D é um **fragmento sintético de 12 pb**, pouco mais de uma volta de
+  hélice B: não é o DNA do nucleossomo nem vale como conformação universal.
+  A curvatura de cerca de 19° do eixo vem do empacotamento cristalino (Drew
+  et al. 1981); um íon Mg²⁺ desloca parcialmente citosinas da pilha (Shui
+  et al. 1998).
+- Faltam os fosfatos 5′ terminais (não depositados) e, em 1KX5, os resíduos
+  123–125 de H2B.
+
+Fatos de apoio, sem cópia de texto ou figuras: Clark MA, Douglas M, Choi J.
+*Biology 2e*. OpenStax; 2018. Seção
+[14.2](https://openstax.org/books/biology-2e/pages/14-2-dna-structure-and-sequencing)
+(CC BY-NC-SA 4.0); resumos de Luger et al. 1997
+([doi:10.1038/38444](https://doi.org/10.1038/38444)), Davey et al. 2002,
+Drew et al. 1981 ([doi:10.1073/pnas.78.4.2179](https://doi.org/10.1073/pnas.78.4.2179)),
+Shui et al. 1998, Fyodorov et al. 2018
+([doi:10.1038/nrm.2017.94](https://doi.org/10.1038/nrm.2017.94)) e o título
+de Simpson 1978 ([doi:10.1021/bi00618a030](https://doi.org/10.1021/bi00618a030)).
+
+Revisão científica especializada **pendente**.
 
 ---
 

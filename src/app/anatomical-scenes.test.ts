@@ -70,6 +70,9 @@ const OBJECT_TERMS: Readonly<Record<string, string>> = {
   // Bloco 06A.
   chromatin_territories: "GO:0000785",
   condensed_chromosome: "GO:0005694",
+  // Bloco 06B: o nucleossomo da estrutura 1KX5 (GO:0000786) não é declarado
+  // como objeto: suas partes são (DNA e histonas, sem termo de ontologia no
+  // grafo; ver "molecular structures (Block 06B)").
 };
 
 const loaded = new Map<string, GLTF>();
@@ -176,6 +179,15 @@ describe("selectable objects declared by the scenes", () => {
       ["nucleus", "nucleolus", "nucleolus"],
       ["chromatin", "chromatin_territories", "chromatin"],
       ["chromosome", "condensed_chromosome", "chromosome"],
+      ["nucleosome", "nucleosomal_dna", "dna"],
+      ["nucleosome", "histone_h3", "histone-h3"],
+      ["nucleosome", "histone_h4", "histone-h4"],
+      ["nucleosome", "histone_h2a", "histone-h2a"],
+      ["nucleosome", "histone_h2b", "histone-h2b"],
+      ["dna", "strand_a_backbone", "sugar-phosphate-backbone"],
+      ["dna", "strand_a_bases", "nucleobase"],
+      ["dna", "strand_b_backbone", "sugar-phosphate-backbone"],
+      ["dna", "strand_b_bases", "nucleobase"],
     ]);
   });
 
@@ -192,7 +204,9 @@ describe("selectable objects declared by the scenes", () => {
   });
 
   it("maps each object to the node whose ontology term the object's source gives it", () => {
-    for (const { name, nodeId } of declared) {
+    // Objetos moleculares: a correspondência vem das cadeias do depósito PDB
+    // (testada em "molecular structures (Block 06B)"), não de uma ontologia.
+    for (const { name, nodeId } of declared.filter(({ sceneId }) => sceneId !== "nucleosome" && sceneId !== "dna")) {
       const terms = graph.getNode(nodeId)?.externalIds?.map((x) => x.id) ?? [];
       expect(terms, `${name} → ${nodeId}`).toContain(OBJECT_TERMS[name]);
     }
@@ -222,6 +236,8 @@ describe("scene camera calibration", () => {
     nucleus: ["nucleus-envelope", "nucleus-chromatin", "nucleus-nucleolus"],
     chromatin: ["interphase-chromatin"],
     chromosome: ["condensed-chromosome"],
+    nucleosome: ["nucleosome-1kx5-dna", "nucleosome-1kx5-histones"],
+    dna: ["dna-355d-strand-a", "dna-355d-strand-b"],
   };
   /**
    * Ocupação vertical mínima. O esquema do tecido é largo demais para ocupar
@@ -229,7 +245,15 @@ describe("scene camera calibration", () => {
    * com o mesmo enquadramento. Corpo celular e núcleo são quase tão largos
    * quanto altos: a largura de um celular em retrato limita a altura ocupada.
    */
-  const minimumHeight: Readonly<Record<string, number>> = { "nervous-tissue": 0.5, "neuronal-cell-body": 0.45, nucleus: 0.35, chromatin: 0.5 };
+  const minimumHeight: Readonly<Record<string, number>> = {
+    "nervous-tissue": 0.5,
+    "neuronal-cell-body": 0.45,
+    nucleus: 0.35,
+    chromatin: 0.5,
+    // As caudas das histonas alargam a caixa do nucleossomo: em retrato, a
+    // largura limita a altura ocupada.
+    nucleosome: 0.45,
+  };
 
   for (const [sceneId, assetIds] of Object.entries(framedAssets)) {
     describe(sceneId, () => {
@@ -555,7 +579,8 @@ describe("chromatin and chromosome schematics (Block 06A)", () => {
   it("declares no scale transition between chromatin and the condensed chromosome", () => {
     const { transitions } = createApplicationExperience();
     expect(transitions.filter(({ from, to }) => [from, to].includes("chromosome"))).toEqual([]);
-    expect(transitions.filter(({ from }) => from === "chromatin")).toEqual([]);
+    // Da cromatina, só a descida ao nucleossomo (Bloco 06B).
+    expect(transitions.filter(({ from }) => from === "chromatin").map(({ to }) => to)).toEqual(["nucleosome"]);
   });
 
   it("draws each interphase territory as one continuous fibre, inside the illustrative portion of nucleoplasm", () => {
@@ -620,6 +645,265 @@ describe("chromatin and chromosome schematics (Block 06A)", () => {
       const raycaster = new Raycaster(camera, target.clone().sub(camera).normalize());
       const hits = raycaster.intersectObject(instance.root, true);
       expect(resolvePick(hits, (distance) => isOccludedOnRay(raycaster.ray, scene, distance)), sceneId).toBe(expected);
+    }
+  });
+});
+
+describe("molecular structures (Block 06B)", () => {
+  const objectPoints = (assetId: string, name?: string) => {
+    const root = loaded.get(assetId)!.scene;
+    const object = name === undefined ? root : root.getObjectByName(name)!;
+    object.updateWorldMatrix(true, true);
+    const points: Vector3[] = [];
+    object.traverse((child) => {
+      if (child instanceof Mesh) {
+        const position = child.geometry.getAttribute("position");
+        for (let i = 0; i < position.count; i += 1) {
+          points.push(new Vector3().fromBufferAttribute(position, i).applyMatrix4(child.matrixWorld));
+        }
+      }
+    });
+    expect(points.length, `${assetId}/${name ?? ""}`).toBeGreaterThan(0);
+    return points;
+  };
+  const centroid = (points: readonly Vector3[]) => points.reduce((sum, p) => sum.add(p), new Vector3()).divideScalar(points.length);
+  /** Componentes conectados pelos índices (union-find), com o centroide de cada um. */
+  const componentCentroids = (assetId: string, name: string) => {
+    const mesh = loaded.get(assetId)!.scene.getObjectByName(name) as Mesh;
+    mesh.updateWorldMatrix(true, false);
+    const position = mesh.geometry.getAttribute("position");
+    const index = mesh.geometry.getIndex()!;
+    const parent = Array.from({ length: position.count }, (_, i) => i);
+    const find = (i: number): number => (parent[i] === i ? i : (parent[i] = find(parent[i]!)));
+    for (let t = 0; t < index.count; t += 3) {
+      const a = find(index.getX(t));
+      parent[find(index.getX(t + 1))] = a;
+      parent[find(index.getX(t + 2))] = a;
+    }
+    const groups = new Map<number, Vector3[]>();
+    for (let i = 0; i < position.count; i += 1) {
+      const root = find(i);
+      groups.set(root, [...(groups.get(root) ?? []), new Vector3().fromBufferAttribute(position, i).applyMatrix4(mesh.matrixWorld)]);
+    }
+    return [...groups.values()].map(centroid);
+  };
+  const radial = (p: Vector3) => Math.hypot(p.x, p.y);
+  const median = (values: readonly number[]) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)]!;
+
+  it("descends from the chromatin scheme into a point on its fibres, at the center of the chromatin view", () => {
+    const transition = createApplicationExperience().transitions.find(({ to }) => to === "nucleosome")!;
+    expect(transition.from).toBe("chromatin");
+    const focus = new Vector3(...transition.focus);
+    const nearest = Math.min(...objectPoints("interphase-chromatin").map((p) => p.distanceTo(focus)));
+    expect(nearest).toBeLessThan(1e-3);
+    const { position, target } = scenes.getScene("chromatin")!.camera;
+    const ray = new Raycaster(new Vector3(...position), new Vector3(...target).sub(new Vector3(...position)).normalize());
+    expect(ray.ray.distanceToPoint(focus)).toBeLessThan(0.01);
+  });
+
+  it("declares no scale transition into the DNA scene: the dodecamer is not a part of the nucleosome or the chromosome", () => {
+    const { transitions } = createApplicationExperience();
+    expect(transitions.filter(({ from, to }) => to === "dna" || from === "dna" || from === "nucleosome")).toEqual([]);
+  });
+
+  it("draws the eight histone chains of the octamer, two of each core histone, and no linker histone", () => {
+    const octamer = loaded.get("nucleosome-1kx5-histones")!.scene.getObjectByName("histone_octamer")!;
+    expect(octamer.children.map((group) => [group.name, group.children.map((chain) => chain.name)])).toEqual([
+      ["histone_h3", ["histone_h3_chain_A", "histone_h3_chain_E"]],
+      ["histone_h4", ["histone_h4_chain_B", "histone_h4_chain_F"]],
+      ["histone_h2a", ["histone_h2a_chain_C", "histone_h2a_chain_G"]],
+      ["histone_h2b", ["histone_h2b_chain_D", "histone_h2b_chain_H"]],
+    ]);
+    for (const assetId of ["nucleosome-1kx5-histones", "nucleosome-1kx5-dna"]) {
+      loaded.get(assetId)!.scene.traverse((object) => {
+        expect(object.name, assetId).not.toMatch(/h1|linker/i);
+      });
+    }
+  });
+
+  it("wraps the DNA around the histone core, as a disc about 11 nm wide and 5 nm high in nanometres", () => {
+    const dna = objectPoints("nucleosome-1kx5-dna", "nucleosomal_dna");
+    const strands = [...objectPoints("nucleosome-1kx5-dna", "dna_strand_I"), ...objectPoints("nucleosome-1kx5-dna", "dna_strand_J")];
+    const helices = objectPoints("nucleosome-1kx5-histones");
+    const box = new Box3().setFromPoints(dna);
+    const size = box.getSize(new Vector3());
+    expect(size.x).toBeGreaterThan(9.5);
+    expect(size.x).toBeLessThan(11.5);
+    expect(size.y).toBeGreaterThan(9.5);
+    expect(size.y).toBeLessThan(11.5);
+    expect(size.z).toBeGreaterThan(4.5);
+    expect(size.z).toBeLessThan(6);
+    // Superhélice ao redor do eixo Z: a fita fica a ~4,2 nm do eixo; o núcleo de histonas, por dentro.
+    const strandRadius = median(strands.map(radial));
+    expect(strandRadius).toBeGreaterThan(3.8);
+    expect(strandRadius).toBeLessThan(4.8);
+    expect(median(helices.map(radial))).toBeLessThan(strandRadius - 1);
+  });
+
+  it("turns the nucleosomal DNA almost twice around the superhelix axis", () => {
+    const strand = objectPoints("nucleosome-1kx5-dna", "dna_strand_I");
+    // Ângulo desenrolado ao longo dos vértices do tubo (ordem de geração: de uma ponta à outra).
+    let total = 0;
+    let previous = Math.atan2(strand[0]!.y, strand[0]!.x);
+    for (const p of strand.filter((_, i) => i % 40 === 0)) {
+      const angle = Math.atan2(p.y, p.x);
+      let delta = angle - previous;
+      if (delta > Math.PI) delta -= 2 * Math.PI;
+      if (delta < -Math.PI) delta += 2 * Math.PI;
+      total += delta;
+      previous = angle;
+    }
+    const turns = Math.abs(total) / (2 * Math.PI);
+    expect(turns).toBeGreaterThan(1.5);
+    expect(turns).toBeLessThan(1.9);
+  });
+
+  it("orients the dodecamer helix along Y, with the 5′ end of strand A at the top and strand B antiparallel", () => {
+    const extremes = (assetId: string, name: string) => {
+      const ys = objectPoints(assetId, name).map((p) => p.y);
+      return { top: Math.max(...ys), bottom: Math.min(...ys) };
+    };
+    // d(CGCGAATTCGCG): fita A, 5′-C1 no alto e G12 embaixo; fita B (C13…G24), 5′-C13 embaixo.
+    const a = { c: extremes("dna-355d-strand-a", "strand_a_cytosine"), g: extremes("dna-355d-strand-a", "strand_a_guanine") };
+    const b = { c: extremes("dna-355d-strand-b", "strand_b_cytosine"), g: extremes("dna-355d-strand-b", "strand_b_guanine") };
+    expect(a.c.top).toBeGreaterThan(a.g.top);
+    expect(a.g.bottom).toBeLessThan(a.c.bottom);
+    expect(b.c.bottom).toBeLessThan(b.g.bottom);
+    expect(b.g.top).toBeGreaterThan(b.c.top);
+    // A5 A6 acima de T7 T8 na fita A; na fita B, A17 A18 abaixo de T19 T20.
+    const y = (assetId: string, name: string) => centroid(objectPoints(assetId, name)).y;
+    expect(y("dna-355d-strand-a", "strand_a_adenine")).toBeGreaterThan(y("dna-355d-strand-a", "strand_a_thymine"));
+    expect(y("dna-355d-strand-b", "strand_b_adenine")).toBeLessThan(y("dna-355d-strand-b", "strand_b_thymine"));
+    const size = new Box3().setFromPoints([...objectPoints("dna-355d-strand-a"), ...objectPoints("dna-355d-strand-b")]).getSize(new Vector3());
+    expect(size.y).toBeGreaterThan(3.8); // 12 pares × 0,34 nm, mais as pontas
+    expect(size.y).toBeLessThan(4.6);
+  });
+
+  it("pairs each base with its complement on the other strand at the same height, leaving the hydrogen bonds undrawn", () => {
+    const y = (assetId: string, name: string) => centroid(objectPoints(assetId, name)).y;
+    // A5 A6 (fita A) pareiam com T20 T19 (fita B); T7 T8 com A18 A17.
+    expect(Math.abs(y("dna-355d-strand-a", "strand_a_adenine") - y("dna-355d-strand-b", "strand_b_thymine"))).toBeLessThan(0.1);
+    expect(Math.abs(y("dna-355d-strand-a", "strand_a_thymine") - y("dna-355d-strand-b", "strand_b_adenine"))).toBeLessThan(0.1);
+    expect(Math.abs(y("dna-355d-strand-a", "strand_a_adenine") - y("dna-355d-strand-b", "strand_b_adenine"))).toBeGreaterThan(0.4);
+    // Nenhuma geometria liga as duas fitas: as malhas das bases pareadas não se tocam.
+    const baseNames = (strand: "a" | "b") => ["adenine", "thymine", "guanine", "cytosine"].map((base) => `strand_${strand}_${base}`);
+    const pointsA = baseNames("a").flatMap((name) => objectPoints("dna-355d-strand-a", name));
+    const pointsB = baseNames("b").flatMap((name) => objectPoints("dna-355d-strand-b", name));
+    let closest = Infinity;
+    for (const p of pointsA.filter((_, i) => i % 3 === 0)) {
+      for (const q of pointsB.filter((_, i) => i % 3 === 0)) {
+        closest = Math.min(closest, p.distanceToSquared(q));
+      }
+    }
+    expect(Math.sqrt(closest)).toBeGreaterThan(0.1);
+  });
+
+  it("winds both strands as a right-handed helix of about one turn, with eleven phosphorus atoms each", () => {
+    for (const [assetId, name] of [
+      ["dna-355d-strand-a", "strand_a_phosphorus"],
+      ["dna-355d-strand-b", "strand_b_phosphorus"],
+    ] as const) {
+      // Fósforos 2–12 de cada fita (o fosfato 5′ terminal não existe no depósito).
+      const phosphorus = componentCentroids(assetId, name).sort((p, q) => p.y - q.y);
+      expect(phosphorus, assetId).toHaveLength(11);
+      // Hélice direita ao longo de +Y: o ângulo atan2(x, z) cresce com y.
+      let total = 0;
+      for (let i = 1; i < phosphorus.length; i += 1) {
+        let delta = Math.atan2(phosphorus[i]!.x, phosphorus[i]!.z) - Math.atan2(phosphorus[i - 1]!.x, phosphorus[i - 1]!.z);
+        if (delta > Math.PI) delta -= 2 * Math.PI;
+        if (delta < -Math.PI) delta += 2 * Math.PI;
+        expect(delta, `${assetId} step ${i}`).toBeGreaterThan(0);
+        total += delta;
+      }
+      expect(total / (2 * Math.PI), assetId).toBeGreaterThan(0.8);
+      expect(total / (2 * Math.PI), assetId).toBeLessThan(1.2);
+      // O esqueleto fica por fora: fósforos a 0,65–1,07 nm do eixo Y (a curvatura
+      // do dodecâmero aproxima os das pontas); as bases, por dentro.
+      for (const p of phosphorus) {
+        expect(Math.hypot(p.x, p.z), assetId).toBeGreaterThan(0.6);
+      }
+    }
+    const bases = ["adenine", "thymine", "guanine", "cytosine"].flatMap((base) => objectPoints("dna-355d-strand-a", `strand_a_${base}`));
+    expect(median(bases.map((p) => Math.hypot(p.x, p.z)))).toBeLessThan(0.5);
+  });
+
+  /** Cena montada como no rendering: cada asset numa layer, interativo quando declara objetos. */
+  function mountMolecular(sceneId: string) {
+    const definition = scenes.getScene(sceneId)!;
+    const scene = new Scene();
+    const layers = new Map<string, Group>();
+    const roots: Object3D[] = [];
+    for (const { assetId, layerId, objects } of definition.assets) {
+      const instance = createAssetInstance(loaded.get(assetId)!.scene, objects);
+      setAssetInteractive(instance, (objects ?? []).length > 0);
+      const layer = layers.get(layerId ?? "") ?? new Group();
+      layers.set(layerId ?? "", layer);
+      layer.add(instance.root);
+      scene.add(layer);
+      roots.push(instance.root);
+    }
+    scene.updateMatrixWorld(true);
+    return { scene, layers, roots, camera: new Vector3(...definition.camera.position) };
+  }
+  function pickToward(mounted: ReturnType<typeof mountMolecular>, target: Vector3) {
+    const raycaster = new Raycaster(mounted.camera, target.clone().sub(mounted.camera).normalize());
+    const hits = raycaster.intersectObjects(mounted.roots, true);
+    return resolvePick(hits, (distance) => isOccludedOnRay(raycaster.ray, mounted.scene, distance));
+  }
+  /** Primeiro ponto do objeto visível da câmera da cena (raio que acerta o próprio objeto primeiro). */
+  function visiblePoint(mounted: ReturnType<typeof mountMolecular>, points: readonly Vector3[]) {
+    for (const point of points.filter((_, i) => i % 97 === 0)) {
+      const raycaster = new Raycaster(mounted.camera, point.clone().sub(mounted.camera).normalize());
+      const [first] = raycaster.intersectObjects(mounted.roots, true);
+      if (first !== undefined && first.point.distanceTo(point) < 0.05) {
+        return point;
+      }
+    }
+    return undefined;
+  }
+
+  it("selects the DNA and each core histone in the nucleosome scene", () => {
+    const mounted = mountMolecular("nucleosome");
+    for (const [assetId, name, expected] of [
+      ["nucleosome-1kx5-dna", "dna_strand_I", "dna"],
+      ["nucleosome-1kx5-histones", "histone_h3", "histone-h3"],
+      ["nucleosome-1kx5-histones", "histone_h4", "histone-h4"],
+      ["nucleosome-1kx5-histones", "histone_h2a", "histone-h2a"],
+      ["nucleosome-1kx5-histones", "histone_h2b", "histone-h2b"],
+    ] as const) {
+      const point = visiblePoint(mounted, objectPoints(assetId, name));
+      expect(point, name).toBeDefined();
+      expect(pickToward(mounted, point!), name).toBe(expected);
+    }
+  });
+
+  it("covers the histone core with the DNA gyres seen edge-on, and selects a histone once the DNA layer is hidden", () => {
+    const mounted = mountMolecular("nucleosome");
+    // Raios horizontais vindos de +X, paralelos ao plano do disco, em alturas ao longo do eixo da superhélice.
+    const rays = Array.from({ length: 41 }, (_, i) => -2 + i * 0.1).map((z) => ({
+      ...mounted,
+      camera: new Vector3(30, 0, z),
+      target: new Vector3(0, 0, z),
+    }));
+    const blocked = rays.filter((ray) => pickToward(ray, ray.target) === "dna");
+    expect(blocked.length).toBeGreaterThan(5);
+    mounted.layers.get("dna")!.visible = false;
+    const revealed = blocked.map((ray) => pickToward(ray, ray.target));
+    expect(revealed.filter((id) => /^histone-h(2a|2b|3|4)$/.test(id ?? "")).length).toBeGreaterThan(blocked.length / 2);
+    expect(revealed).not.toContain("dna");
+  });
+
+  it("selects the sugar-phosphate backbone and the bases of both strands in the DNA scene", () => {
+    const mounted = mountMolecular("dna");
+    for (const [assetId, name, expected] of [
+      ["dna-355d-strand-a", "strand_a_backbone", "sugar-phosphate-backbone"],
+      ["dna-355d-strand-a", "strand_a_bases", "nucleobase"],
+      ["dna-355d-strand-b", "strand_b_backbone", "sugar-phosphate-backbone"],
+      ["dna-355d-strand-b", "strand_b_bases", "nucleobase"],
+    ] as const) {
+      const point = visiblePoint(mounted, objectPoints(assetId, name));
+      expect(point, name).toBeDefined();
+      expect(pickToward(mounted, point!), name).toBe(expected);
     }
   });
 });

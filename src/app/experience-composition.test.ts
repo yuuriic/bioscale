@@ -137,7 +137,7 @@ describe("createApplicationExperience", () => {
 describe("application asset catalog", () => {
   const PUBLIC = fileURLToPath(new URL("../../public", import.meta.url));
 
-  it("describes the anatomical, histological and cellular assets, with versioned sources", () => {
+  it("describes the anatomical, histological, cellular and molecular assets, with versioned sources", () => {
     const { assets } = createApplicationExperience();
 
     expect(assets.assets.map((asset) => asset.assetId)).toEqual([
@@ -158,7 +158,15 @@ describe("application asset catalog", () => {
       "nucleus-nucleolus",
       "interphase-chromatin",
       "condensed-chromosome",
+      "nucleosome-1kx5-dna",
+      "nucleosome-1kx5-histones",
+      "dna-355d-strand-a",
+      "dna-355d-strand-b",
     ]);
+    expect(assets.getAsset("nucleosome-1kx5-histones")?.source).toBe(
+      "/assets/models/molecular/nucleosome/nucleosome-1kx5-histones.v1.glb",
+    );
+    expect(assets.getAsset("dna-355d-strand-b")?.source).toBe("/assets/models/molecular/dna/dna-355d-strand-b.v1.glb");
     expect(assets.getAsset("nucleus-chromatin")?.source).toBe(
       "/assets/models/cellular/nucleus/nucleus-chromatin.schematic.v1.glb",
     );
@@ -258,6 +266,51 @@ describe("application asset catalog", () => {
     expect(assets.getAsset("condensed-chromosome")?.credit.notices[0]).toMatch(/ausente nesta forma do núcleo em intérfase/);
   });
 
+  it("credits the PDB structures to their depositors, under CC0 1.0, with the article and the derivation (Block 06B)", () => {
+    const { assets } = createApplicationExperience();
+    const entries = [
+      ["nucleosome-1kx5-dna", "1kx5", ["Davey CA", "Sargent DF", "Luger K", "Maeder AW", "Richmond TJ"], "doi:10.1016/S0022-2836(02)00386-8"],
+      ["nucleosome-1kx5-histones", "1kx5", ["Davey CA", "Sargent DF", "Luger K", "Maeder AW", "Richmond TJ"], "doi:10.1016/S0022-2836(02)00386-8"],
+      ["dna-355d-strand-a", "355d", ["Hu LD", "Shui X", "McFail-Isom L", "Williams GG"], "doi:10.1021/bi973073c"],
+      ["dna-355d-strand-b", "355d", ["Hu LD", "Shui X", "McFail-Isom L", "Williams GG"], "doi:10.1021/bi973073c"],
+    ] as const;
+    for (const [assetId, pdb, creators, article] of entries) {
+      const credit = assets.getAsset(assetId)?.credit;
+      expect(credit, assetId).toMatchObject({
+        origin: "third-party",
+        creators,
+        publisher: "Worldwide Protein Data Bank (wwPDB), arquivo PDB",
+        source: { label: `doi:10.2210/pdb${pdb}/pdb`, url: `https://doi.org/10.2210/pdb${pdb}/pdb` },
+        license: { label: "CC0 1.0", url: "https://creativecommons.org/publicdomain/zero/1.0/" },
+      });
+      expect(credit?.title, assetId).toContain(`(PDB ${pdb.toUpperCase()}, revisão 1.3)`);
+      const notices = credit?.notices.join(" ") ?? "";
+      expect(notices, assetId).toContain(article);
+      expect(notices, assetId).toMatch(/CC0 1\.0 \(domínio público\)/);
+      expect(notices, assetId).toMatch(/prepare-molecular-structure\.mjs.*SHA-256/);
+      const modifications = credit?.modifications.join(" ") ?? "";
+      expect(modifications, assetId).toMatch(/ângstrons para nanômetros e movidas por uma transformação rígida/);
+      expect(modifications, assetId).toMatch(/Água.*íons.*omitidos/);
+    }
+    expect(assets.getAsset("dna-355d-strand-a")?.credit.modifications.join(" ")).toMatch(/Ligações de hidrogênio entre bases pareadas não desenhadas/);
+    expect(assets.getAsset("nucleosome-1kx5-dna")?.credit.notices.join(" ")).toMatch(/sem DNA de ligação nem histona H1/);
+  });
+
+  it("pins every molecular asset to its versioned wwPDB source and output SHA-256 in the pipeline manifest", () => {
+    const manifest = readFileSync(fileURLToPath(new URL("../../scripts/assets/molecular-assets.mjs", import.meta.url)), "utf8");
+    for (const pdb of ["1kx5", "355d"]) {
+      expect(manifest).toContain(`/pdb_0000${pdb}/pdb_0000${pdb}_xyz_v1-3.cif.gz`);
+      expect(manifest).toContain(`"https://files-versioned.wwpdb.org/pdb_versioned/data/entries/${pdb.slice(1, 3)}/pdb_0000${pdb}/`);
+    }
+    const molecular = createApplicationExperience().assets.assets.filter(({ source }) => source.startsWith("/assets/models/molecular/") && !source.includes("chromosome"));
+    expect(molecular).toHaveLength(4);
+    for (const { source } of molecular) {
+      const hash = createHash("sha256").update(readFileSync(`${PUBLIC}${source}`)).digest("hex");
+      expect(manifest, source).toContain(`file: "public${source}",
+        sha256: "${hash}",`);
+    }
+  });
+
   it("documents each credit in docs/ASSETS.md with the same title and DOI", () => {
     const docs = readFileSync(fileURLToPath(new URL("../../docs/ASSETS.md", import.meta.url)), "utf8");
     for (const { credit } of createApplicationExperience().assets.assets) {
@@ -344,8 +397,11 @@ describe("application guided experiences", () => {
     // A nova jornada começa na mesma cena em que a anterior termina.
     expect(second.steps[0]?.sceneNodeId).toBe(first.steps.at(-1)?.sceneNodeId);
     expect(second.continuation).toBeUndefined();
-    // Etapas intactas; só o encerramento acompanha as cenas de cromatina e cromossomo (Bloco 06A).
-    expect(second.closing).toBe("A cromatina e o cromossomo condensado já podem ser explorados a partir da cena do núcleo. O DNA ainda não tem cena própria.");
+    // Etapas intactas; só o encerramento acompanha as cenas de cromatina e
+    // cromossomo (Bloco 06A) e as estruturas moleculares (Bloco 06B).
+    expect(second.closing).toBe(
+      "A partir da cena do núcleo, continue explorando: a cromatina, o cromossomo condensado e, em escala molecular, estruturas experimentais do nucleossomo e do DNA.",
+    );
   });
 
   it("descends neuron → cell body → nucleus, covering organization, cell body, interior and nucleus", () => {

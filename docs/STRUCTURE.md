@@ -28,7 +28,7 @@ as seções 5, 34 e 35.
 | `src/rendering/selection` | Picking anatômico (marcas nas montagens, política de seleção, oclusão) e política visual do destaque. |
 | `src/rendering/assets` | Carregamento, instância própria, transparência, destaque, falha e descarte de um `AssetDescriptor` (`AssetModel`, GLB). |
 | `public/assets/models` | Arquivos de modelo servidos pela aplicação, com nome versionado e cache HTTP imutável; proveniência em `docs/ASSETS.md`. Cópias locais sem autorização de distribuição ficam no `.gitignore`. |
-| `scripts/assets` | Preparação dos assets HRA, simplificação versionada da pele, geração dos esquemas do tecido e intracelulares (corpo celular, núcleo, cromatina e cromossomo) e conversão SWC. |
+| `scripts/assets` | Preparação dos assets HRA, simplificação versionada da pele, geração dos esquemas do tecido e intracelulares (corpo celular, núcleo, cromatina e cromossomo), conversão SWC e preparação das estruturas moleculares do PDB (mmCIF). |
 | `src/content/nodes` | Instâncias de `BiologicalNode` (dataset), organizadas por domínio, e a composição do MVP. |
 | `src/content/references` | Instâncias de `ScientificReference` usadas pelo dataset, inclusive os termos UBERON (`uberon.ts`), CL e GO (`ontology-terms.ts`) o Neuroscience Online (`neuroscience-online.ts`) e literatura revisada com DOI (`literature.ts`). |
 | `src/store` | Estado da aplicação, separado do conhecimento científico. |
@@ -54,35 +54,39 @@ Os controladores implementados são o `NavigationController`
 (`src/experience/engine`).
 As cenas concretas, declaradas em `src/app/experience-config.ts`, são
 `human`, `spinal-cord`, `nervous-tissue`, `neuron`, `neuronal-cell-body`,
-`nucleus`, `chromatin` e `chromosome`. A composição declara também os pares de transição e as duas
+`nucleus`, `chromatin`, `chromosome`, `nucleosome` e `dna`. A composição declara também os pares de transição e as duas
 jornadas guiadas, ligadas por `continuation`. O progresso visual
 fica no rendering, e rolagem e URLs entram na experiência pela camada `app`.
 As fixtures de `biology/graph` são estruturais.
 
 ## Dataset científico inicial
 
-`src/content/nodes` contém 22 nós (ARCHITECTURE.md §29):
+`src/content/nodes` contém 29 nós (ARCHITECTURE.md §29):
 `human`, `nervous-system`, `central-nervous-system`, `brain`, `spinal-cord`,
 `nervous-tissue`, `neuron`, `neuroglia`, `neuronal-cell-body`, `dendrite`,
 `axon`, `plasma-membrane`, `mitochondrion`, `rough-endoplasmic-reticulum`,
 `golgi-apparatus`, `nucleus`, `nuclear-envelope`, `nuclear-pore-complex`,
-`nucleolus`, `chromatin`, `chromosome` e `dna`, em
-subdiretórios por domínio. `mvp-nodes.ts` os compõe explicitamente em
+`nucleolus`, `chromatin`, `chromosome`, `dna`, `nucleosome`, `histone-h2a`,
+`histone-h2b`, `histone-h3`, `histone-h4`, `sugar-phosphate-backbone` e
+`nucleobase`, em subdiretórios por domínio. `mvp-nodes.ts` os compõe explicitamente em
 `mvpBiologicalNodes`, pronto para `createBiologicalGraph`. A ordem da jornada
 pertence à experiência, não ao dataset.
 
 - Os identificadores externos UBERON, Cell Ontology e Gene Ontology foram
   conferidos no OLS4 do EMBL-EBI. Cada termo aponta para a respectiva fonte.
+  As histonas e as partes do DNA não têm termo externo: os esquemas aceitos
+  são só UBERON, CL e GO.
 
 - `brain` é o encéfalo inteiro, não o cerebrum ("cérebro").
 - Todo texto científico está em `educationalContent`, com referências verificadas
   e `accessedOn` para fontes web; o nó não possui texto científico próprio.
 - Todo o conteúdo está em `pending_review`: fundamentado em fontes, ainda sem
   revisão por especialista (ARCHITECTURE.md §23).
-- Apenas `dna` possui `scale` (diâmetro de 2 nm); os demais não têm valor
-  sustentado por fonte verificada. O intervalo de 3 a 18 µm do núcleo de
+- Apenas `dna` (diâmetro de 2 nm) e `nucleosome` (diâmetro de 11 nm, medido
+  na estrutura 1KX5 e explicado no conteúdo) possuem `scale`; os demais não
+  têm valor sustentado por fonte verificada. O intervalo de 3 a 18 µm do núcleo de
   neurônios é texto com contexto no conteúdo de `nucleus`, não `scale`.
-- O grafo é parcial por decisão: subtipos gliais, histonas, regiões do encéfalo e outras
+- O grafo é parcial por decisão: subtipos gliais, histona H1, octâmero como nó, regiões do encéfalo e outras
   estruturas não estão modeladas. Ausência de relação não significa ausência na
   biologia. Não há cardinalidade nem i18n (ARCHITECTURE.md §7–8).
 
@@ -249,6 +253,9 @@ scripts/assets/prepare-hra-asset.mjs GLB oficial do HRA → arquivo servido, com
 scripts/assets/prepare-human-surface-variant.mjs superfície v2 → v3, simplificação sem quantização
 scripts/assets/generate-nervous-tissue-schematic.mjs → três GLBs ilustrativos de tecido
 scripts/assets/prepare-neuromorpho-neuron.mjs SWC de NMO_32021 → GLB com soma, dendritos e axônio
+scripts/assets/mmcif.mjs             leitor mínimo de mmCIF (loops, pares, aspas, campos ;)
+scripts/assets/molecular-assets.mjs  manifesto: arquivos versionados do wwPDB, hashes, cadeias, pares, saídas
+scripts/assets/prepare-molecular-structure.mjs mmCIF de 1KX5/355D → GLBs do nucleossomo e do DNA
 public/assets/models/anatomy/human/
 ├── human-body-surface.v2.glb        CC BY 4.0; preservado como entrada da simplificação
 ├── human-body-surface.v3.glb        CC BY 4.0; malha simplificada em uso

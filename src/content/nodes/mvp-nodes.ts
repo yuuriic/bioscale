@@ -20,7 +20,11 @@ import { plasmaMembrane } from "./cellular/plasma-membrane";
 import { roughEndoplasmicReticulum } from "./cellular/rough-endoplasmic-reticulum";
 import { nervousTissue } from "./histology/nervous-tissue";
 import { chromosome } from "./molecular/chromosome";
+import { histoneH2a, histoneH2b, histoneH3, histoneH4 } from "./molecular/core-histones";
 import { dna } from "./molecular/dna";
+import { nucleobase } from "./molecular/nucleobase";
+import { nucleosome } from "./molecular/nucleosome";
+import { sugarPhosphateBackbone } from "./molecular/sugar-phosphate-backbone";
 
 /**
  * Nós biológicos do MVP (ARCHITECTURE.md §29), prontos para
@@ -28,9 +32,10 @@ import { dna } from "./molecular/dna";
  * nervoso central exploradas ao longo dela (a medula espinal), além das
  * células e partes de células representadas nas cenas de tecido nervoso e
  * de neurônio (glia, corpo celular, dendrito e axônio) e das estruturas
- * subcelulares das cenas do corpo celular e do núcleo (Bloco 05). A ordem da
- * jornada pertence à experiência; aqui há apenas o conjunto de nós e suas
- * relações declaradas.
+ * subcelulares das cenas do corpo celular e do núcleo (Bloco 05) e das
+ * estruturas moleculares das cenas do nucleossomo e do DNA (Bloco 06B). A
+ * ordem da jornada pertence à experiência; aqui há apenas o conjunto de nós e
+ * suas relações declaradas.
  */
 export const mvpBiologicalNodes: readonly BiologicalNode[] = [
   human,
@@ -55,4 +60,11 @@ export const mvpBiologicalNodes: readonly BiologicalNode[] = [
   chromatin,
   chromosome,
   dna,
+  nucleosome,
+  histoneH2a,
+  histoneH2b,
+  histoneH3,
+  histoneH4,
+  sugarPhosphateBackbone,
+  nucleobase,
 ];

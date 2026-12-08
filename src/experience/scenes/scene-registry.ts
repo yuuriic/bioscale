@@ -157,14 +157,19 @@ export function createSceneRegistry(
   });
 }
 
-/** Tipo conhecido; cenas em escala exigem 1 SU positivo, finito e em unidade conhecida. */
+/**
+ * Tipo conhecido; cenas em escala exigem 1 SU positivo, finito e em unidade
+ * conhecida, com origem; a nota opcional (esquemas e estruturas moleculares)
+ * não pode ser vazia.
+ */
 function isValidRepresentation(representation: SceneRepresentation | undefined): boolean {
   if (representation === undefined || !(SCENE_REPRESENTATION_KINDS as readonly string[]).includes(representation.kind)) {
     return false;
   }
+  const { note } = representation as { note?: unknown };
+  const validNote = note === undefined || (typeof note === "string" && note.trim() !== "");
   if (representation.kind === "schematic") {
-    const { note } = representation as { note?: unknown };
-    return note === undefined || (typeof note === "string" && note.trim() !== "");
+    return validNote;
   }
   const { value, unit } = representation.sceneUnit ?? {};
   const origin = (representation as { origin?: unknown }).origin;
@@ -175,7 +180,9 @@ function isValidRepresentation(representation: SceneRepresentation | undefined):
     typeof unit === "string" &&
     isScaleUnit(unit) &&
     typeof origin === "string" &&
-    origin.trim() !== ""
+    origin.trim() !== "" &&
+    // Só estruturas moleculares têm nota; nos outros tipos medidos ela é descartada.
+    (representation.kind !== "molecular-structure" || validNote)
   );
 }
 
@@ -186,7 +193,15 @@ function freezeRepresentation(representation: SceneRepresentation): SceneReprese
     );
   }
   const { value, unit } = representation.sceneUnit;
-  return Object.freeze({ kind: representation.kind, sceneUnit: Object.freeze({ value, unit }), origin: representation.origin });
+  const measured = { sceneUnit: Object.freeze({ value, unit }), origin: representation.origin };
+  if (representation.kind === "molecular-structure") {
+    return Object.freeze({
+      kind: representation.kind,
+      ...measured,
+      ...(representation.note === undefined ? {} : { note: representation.note }),
+    });
+  }
+  return Object.freeze({ kind: representation.kind, ...measured });
 }
 
 function duplicates<T>(values: readonly T[]): T[] {

@@ -293,6 +293,24 @@ describe("SceneDefinition representation (scale convention)", () => {
     expect(Object.isFrozen(stored)).toBe(true);
   });
 
+  it("accepts experimental molecular structures in nanometres, with an optional non-blank note, kept frozen (Block 06B)", () => {
+    const molecular = (extra: object) =>
+      scene({
+        nodeId: "a",
+        representation: { kind: "molecular-structure", sceneUnit: { value: 1, unit: "nm" }, origin: "fixture PDB entry", ...extra } as SceneDefinition["representation"],
+      });
+    expect(issuesOf([molecular({})])).toEqual([]);
+    const note = "Fixture: a crystallized particle, without linker DNA.";
+    const stored = createSceneRegistry([molecular({ note })], graph).getScene("a")!.representation;
+    expect(stored).toEqual({ kind: "molecular-structure", sceneUnit: { value: 1, unit: "nm" }, origin: "fixture PDB entry", note });
+    expect(Object.isFrozen(stored)).toBe(true);
+    expect(stored.kind === "molecular-structure" && Object.isFrozen(stored.sceneUnit)).toBe(true);
+    expect(createSceneRegistry([molecular({})], graph).getScene("a")!.representation).not.toHaveProperty("note");
+    for (const invalid of [{ note: " " }, { note: 7 }, { origin: "" }, { sceneUnit: { value: 1, unit: "Å" } }]) {
+      expect(issuesOf([molecular(invalid)]), JSON.stringify(invalid)).toEqual([{ code: "invalid_representation", nodeId: "a" }]);
+    }
+  });
+
   it("rejects a blank or non-text note on a schematic scene", () => {
     for (const note of ["", "   ", 42]) {
       const invalid = scene({ nodeId: "a", representation: { kind: "schematic", note } as never });

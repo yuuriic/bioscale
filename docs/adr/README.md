@@ -13,3 +13,4 @@ registra o contexto, a decisão e as alternativas de uma escolha específica.
 | [0005](./0005-rotas-e-percurso.md) | Rotas estáticas e percurso de sessão no Experience Engine | aceita |
 | [0006](./0006-controle-guided-explore.md) | Controle da experiência guiada, da exploração e das transições | aceita |
 | [0007](./0007-representacao-intracelular-esquematica.md) | Representação intracelular esquemática e passagem da reconstrução ao esquema | aceita |
+| [0008](./0008-estruturas-moleculares-experimentais.md) | Estruturas moleculares experimentais (PDB) para o nucleossomo e o DNA | aceita |

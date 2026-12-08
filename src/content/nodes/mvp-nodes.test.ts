@@ -43,6 +43,19 @@ const SUBCELLULAR = [
   "chromatin",
 ] as const;
 
+// Estruturas moleculares das cenas do nucleossomo e do DNA (Bloco 06B): o
+// nucleossomo, as quatro histonas centrais do octâmero e as partes
+// estruturais do DNA. Sem nó de octâmero nem de histona H1.
+const MOLECULAR = [
+  "nucleosome",
+  "histone-h2a",
+  "histone-h2b",
+  "histone-h3",
+  "histone-h4",
+  "sugar-phosphate-backbone",
+  "nucleobase",
+] as const;
+
 // Relações que descem um nível de organização biológica.
 const STRUCTURAL_RELATIONS: readonly BiologicalRelationType[] = [
   "contains",
@@ -54,8 +67,8 @@ const ids = mvpBiologicalNodes.map((node) => node.id);
 const graph = createBiologicalGraph(mvpBiologicalNodes);
 
 describe("MVP biological dataset", () => {
-  it("contains exactly the structures of the MVP journey, its branches and the subcellular structures", () => {
-    expect([...ids].sort()).toEqual([...MVP_JOURNEY, ...BRANCHES, ...SUBCELLULAR].sort());
+  it("contains exactly the structures of the MVP journey, its branches, the subcellular and the molecular structures", () => {
+    expect([...ids].sort()).toEqual([...MVP_JOURNEY, ...BRANCHES, ...SUBCELLULAR, ...MOLECULAR].sort());
   });
 
   it("has unique ids", () => {
@@ -64,7 +77,7 @@ describe("MVP biological dataset", () => {
 
   it("is accepted by the BiologicalGraph without validation issues", () => {
     expect(validateBiologicalNodes(mvpBiologicalNodes)).toEqual([]);
-    expect(graph.nodes).toHaveLength(MVP_JOURNEY.length + BRANCHES.length + SUBCELLULAR.length);
+    expect(graph.nodes).toHaveLength(MVP_JOURNEY.length + BRANCHES.length + SUBCELLULAR.length + MOLECULAR.length);
   });
 
   it("only declares relations to nodes that exist in the graph", () => {
@@ -180,8 +193,9 @@ describe("shared structures", () => {
 
 describe("node ids", () => {
   it("are URL-safe, readable slugs", () => {
+    // Dígitos só depois de uma letra, como em nomes científicos (histone-h3).
     for (const id of ids) {
-      expect(id).toMatch(/^[a-z]+(?:-[a-z]+)*$/);
+      expect(id).toMatch(/^[a-z][a-z0-9]*(?:-[a-z][a-z0-9]*)*$/);
     }
   });
 
@@ -317,6 +331,8 @@ describe("external identifiers", () => {
     nucleolus: "GO:0005730",
     chromatin: "GO:0000785",
     chromosome: "GO:0005694",
+    // Bloco 06B: consultado pela API do OLS4 em 2026-12-08.
+    nucleosome: "GO:0000786",
   };
 
   it("maps exactly the verified structures to their ontology terms", () => {
@@ -516,6 +532,127 @@ describe("chromatin and chromosome content (Block 06A)", () => {
       ["composed_of", "dna"],
       ["composed_of", "chromatin"],
     ]);
-    expect(graph.getOutgoingRelations("chromatin").map((r) => [r.type, r.target])).toEqual([["composed_of", "dna"]]);
+    // Desde o Bloco 06B a cromatina também é composta por nucleossomos.
+    expect(graph.getOutgoingRelations("chromatin").map((r) => [r.type, r.target])).toEqual([
+      ["composed_of", "dna"],
+      ["composed_of", "nucleosome"],
+    ]);
+  });
+});
+
+describe("nucleosome and DNA structure (Block 06B)", () => {
+  const nucleosome = graph.getNode("nucleosome");
+  const textOf = (id: string) => graph.getNode(id)?.educationalContent?.characteristics?.join(" ") ?? "";
+  const sourcesOf = (id: string) => graph.getNode(id)?.educationalContent?.sources.map((s) => s.id) ?? [];
+  const CORE_HISTONES = ["histone-h2a", "histone-h2b", "histone-h3", "histone-h4"] as const;
+
+  it("is a molecular complex of DNA and the four core histones, with the Gene Ontology term", () => {
+    expect(nucleosome?.domain).toBe("molecular");
+    expect(nucleosome?.type).toBe("molecular_complex");
+    expect(nucleosome?.externalIds?.map((x) => x.id)).toEqual(["GO:0000786"]);
+    expect(graph.getOutgoingRelations("nucleosome").map((r) => [r.type, r.target])).toEqual([
+      ["composed_of", "dna"],
+      ...CORE_HISTONES.map((id) => ["has_part", id]),
+    ]);
+  });
+
+  it("represents the octamer through its four histones and has no linker histone H1 node", () => {
+    for (const id of CORE_HISTONES) {
+      const histone = graph.getNode(id);
+      expect(histone?.type, id).toBe("protein");
+      expect(histone?.name, id).toBe(`Histona ${id.slice("histone-".length).toUpperCase()}`);
+      expect(histone?.educationalContent?.summary, id).toMatch(/duas moléculas de .* integram o octâmero/);
+      expect(sourcesOf(id), id).toEqual(expect.arrayContaining(["luger-1997-nucleosome-core-particle", "pdb-1kx5"]));
+      expect(graph.getOutgoingRelations(id), id).toEqual([]);
+    }
+    expect(ids.filter((id) => /octamer|h1$|linker/.test(id))).toEqual([]);
+  });
+
+  it("states the chain lengths of the deposited 1KX5 histones, qualified by the structure", () => {
+    const lengths = { "histone-h2a": 128, "histone-h2b": 125, "histone-h3": 135, "histone-h4": 102 } as const;
+    for (const [id, residues] of Object.entries(lengths)) {
+      expect(textOf(id), id).toContain(`Na estrutura 1KX5, de histonas da rã Xenopus laevis, cada cadeia de`);
+      expect(textOf(id), id).toContain(`tem ${residues} aminoácidos.`);
+    }
+  });
+
+  it("distinguishes the core particle, the linker DNA and the chromatosome with H1, with their sources", () => {
+    const text = textOf("nucleosome");
+    expect(text).toMatch(/octâmero de histonas: duas moléculas de cada uma de quatro histonas, H2A, H2B, H3 e H4/);
+    expect(text).toMatch(/partícula central do nucleossomo, 146 a 147 pares de bases/);
+    expect(text).toMatch(/DNA de ligação/);
+    expect(text).toMatch(/histona H1, chamada histona de ligação, não faz parte do octâmero.*cromatossomo/);
+    expect(sourcesOf("nucleosome")).toEqual(
+      expect.arrayContaining([
+        "go-0000786",
+        "openstax-biology-2e-14-2",
+        "luger-1997-nucleosome-core-particle",
+        "davey-2002-nucleosome-core-particle",
+        "fyodorov-2018-linker-histones",
+        "simpson-1978-chromatosome",
+        "pdb-1kx5",
+      ]),
+    );
+  });
+
+  it("gives the nucleosome the size measured in the 1KX5 coordinates, stated with its context", () => {
+    expect(nucleosome?.scale).toEqual({ dimension: "diameter", value: 11, unit: "nm" });
+    expect(textOf("nucleosome")).toMatch(/Na estrutura cristalográfica 1KX5, o DNA enrolado forma um disco de 10,3 a 11,3 nm de largura e cerca de 5,5 nm de altura/);
+  });
+
+  it("describes the DNA double helix: antiparallel strands, right-handed, backbone outside, bases inside, grooves", () => {
+    const text = textOf("dna");
+    expect(text).toMatch(/dextrógira/);
+    expect(text).toMatch(/antiparalelas: a extremidade 3′ de uma fica voltada para a extremidade 5′ da outra/);
+    expect(text).toMatch(/esqueleto, do lado de fora; as bases pareadas ficam empilhadas do lado de dentro/);
+    expect(text).toMatch(/0,34 nm.*3,4 nm.*cerca de 10 pares de bases por volta/);
+    expect(text).toMatch(/sulco maior e o sulco menor/);
+    // A estrutura da cena é um caso particular, citado como tal.
+    expect(text).toMatch(/Na estrutura cristalográfica 355D, um fragmento sintético de 12 pares de bases/);
+    expect(sourcesOf("dna")).toEqual(
+      expect.arrayContaining(["drew-1981-b-dna-dodecamer", "shui-1998-b-dna-dodecamer", "pdb-355d"]),
+    );
+  });
+
+  it("makes the backbone and the bases structural parts of DNA, not independent molecules", () => {
+    expect(graph.getOutgoingRelations("dna").map((r) => [r.type, r.target])).toEqual([
+      ["has_part", "sugar-phosphate-backbone"],
+      ["has_part", "nucleobase"],
+    ]);
+    for (const id of ["sugar-phosphate-backbone", "nucleobase"]) {
+      expect(graph.getNode(id)?.type, id).toBe("molecular_structure");
+      expect(sourcesOf(id), id).toContain("openstax-biology-2e-14-2");
+    }
+    expect(textOf("sugar-phosphate-backbone")).toMatch(/ligação fosfodiéster 5′–3′/);
+    expect(textOf("sugar-phosphate-backbone")).toMatch(/extremidade 5′.*extremidade 3′/);
+  });
+
+  it("states complementary pairing held by hydrogen bonds, two for A–T and three for G–C", () => {
+    const text = textOf("nucleobase");
+    expect(text).toMatch(/adenina com timina e guanina com citosina, sempre uma purina com uma pirimidina/);
+    expect(text).toMatch(/duas entre adenina e timina e três entre guanina e citosina/);
+    expect(text).toMatch(/purinas, com dois anéis.*pirimidinas, menores, com um único anel/);
+  });
+
+  it("reaches DNA from chromatin, chromosome and nucleosome without forming a tree", () => {
+    expect(graph.getIncomingRelations("dna").map((r) => r.source).sort()).toEqual(
+      ["chromatin", "chromosome", "mitochondrion", "nucleosome"].sort(),
+    );
+    expect(graph.getIncomingRelations("nucleosome").map((r) => [r.source, r.type])).toEqual([["chromatin", "composed_of"]]);
+  });
+
+  it("cites the structure papers and the PDB entries with their DOIs", () => {
+    const references = new Map(
+      mvpBiologicalNodes.flatMap((node) => node.educationalContent?.sources ?? []).map((r) => [r.id, r]),
+    );
+    expect(references.get("luger-1997-nucleosome-core-particle")?.doi).toBe("10.1038/38444");
+    expect(references.get("davey-2002-nucleosome-core-particle")?.doi).toBe("10.1016/S0022-2836(02)00386-8");
+    expect(references.get("fyodorov-2018-linker-histones")?.doi).toBe("10.1038/nrm.2017.94");
+    expect(references.get("simpson-1978-chromatosome")?.doi).toBe("10.1021/bi00618a030");
+    expect(references.get("pdb-1kx5")?.doi).toBe("10.2210/pdb1kx5/pdb");
+    expect(references.get("pdb-1kx5")?.url).toBe("https://www.rcsb.org/structure/1KX5");
+    expect(references.get("drew-1981-b-dna-dodecamer")?.doi).toBe("10.1073/pnas.78.4.2179");
+    expect(references.get("shui-1998-b-dna-dodecamer")?.doi).toBe("10.1021/bi973073c");
+    expect(references.get("pdb-355d")?.doi).toBe("10.2210/pdb355d/pdb");
   });
 });

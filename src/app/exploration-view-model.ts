@@ -37,6 +37,8 @@ const TYPE_LABELS: Readonly<Record<BiologicalNodeType, string>> = {
   dna: "DNA",
   protein: "Proteína",
   molecule: "Molécula",
+  molecular_complex: "Complexo molecular",
+  molecular_structure: "Estrutura molecular",
 };
 
 const DOMAIN_LABELS: Readonly<Record<BiologicalDomain, string>> = {
@@ -212,6 +214,11 @@ export function describeRepresentation(scene: SceneDefinition | undefined): stri
       return `Modelo anatômico de referência, em escala real: ${representation.origin}.`;
     case "reconstruction":
       return `Reconstrução de dados experimentais, em escala real: ${representation.origin}.`;
+    case "molecular-structure": {
+      // Posições atômicas medidas; as formas desenhadas derivam delas.
+      const text = `Estrutura molecular experimental, com as posições dos átomos em escala real: ${representation.origin}. Tubos, bastões e placas são formas desenhadas a partir dessas posições.`;
+      return representation.note === undefined ? text : `${text} ${representation.note}`;
+    }
     case "schematic":
       return representation.note === undefined
         ? "Representação esquemática do BioScale, fora de escala."

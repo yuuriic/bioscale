@@ -33,9 +33,9 @@ describe("describeStructure", () => {
   });
 
   it("offers no visual exploration for structures without a scene, but keeps their information", () => {
-    // O núcleo ganhou cena no Bloco 05; cromossomo e DNA continuam sem cena.
-    // Núcleo (Bloco 05), cromatina e cromossomo (Bloco 06A) têm cena; o DNA ainda não.
-    for (const nodeId of ["central-nervous-system", "brain", "dna"]) {
+    // Núcleo (Bloco 05), cromatina e cromossomo (Bloco 06A), nucleossomo e DNA
+    // (Bloco 06B) têm cena; as histonas e as partes do DNA não têm cena própria.
+    for (const nodeId of ["central-nervous-system", "brain", "histone-h3", "nucleobase"]) {
       const view = describeStructure(graph, scenes, nodeId, "human", true);
       expect(view?.exploration, nodeId).toBe("unavailable");
       expect(view?.summary, nodeId).toBeTruthy();
@@ -47,6 +47,11 @@ describe("describeStructure", () => {
     expect(describeStructure(graph, scenes, "golgi-apparatus", "neuronal-cell-body", true)?.exploration).toBe("represented");
     expect(describeStructure(graph, scenes, "golgi-apparatus", "nucleus", true)?.exploration).toBe("unavailable");
     expect(describeStructure(graph, scenes, "nucleus", "neuronal-cell-body", true)?.exploration).toBe("available");
+    // Bloco 06B: histonas e partes do DNA são desenhadas nas cenas moleculares; o DNA também tem cena própria.
+    expect(describeStructure(graph, scenes, "histone-h2b", "nucleosome", true)?.exploration).toBe("represented");
+    expect(describeStructure(graph, scenes, "sugar-phosphate-backbone", "dna", true)?.exploration).toBe("represented");
+    expect(describeStructure(graph, scenes, "dna", "nucleosome", true)?.exploration).toBe("available");
+    expect(describeStructure(graph, scenes, "dna", "chromosome", true)?.exploration).toBe("available");
   });
 
   it("marks the structure of the current scene as current, not explorable again", () => {
@@ -75,6 +80,21 @@ describe("describeRepresentation", () => {
     // O esquema do tecido continua sem nota, como antes.
     expect(describeRepresentation(scenes.getScene("nervous-tissue"))).toBe("Representação esquemática do BioScale, fora de escala.");
   });
+
+  it("tells experimental molecular structures apart from schematics, saying what is measured and what is drawn (Block 06B)", () => {
+    const nucleosome = describeRepresentation(scenes.getScene("nucleosome"));
+    expect(nucleosome).toMatch(/^Estrutura molecular experimental, com as posições dos átomos em escala real: partícula central do nucleossomo, PDB 1KX5 \(difração de raios X, 1,9 Å\)/);
+    expect(nucleosome).toContain("Tubos, bastões e placas são formas desenhadas a partir dessas posições.");
+    expect(nucleosome).toContain("sem DNA de ligação nem histona H1; não foi extraída do esquema da cromatina");
+    const dna = describeRepresentation(scenes.getScene("dna"));
+    expect(dna).toContain("PDB 355D");
+    expect(dna).toContain("não é o DNA do nucleossomo, e esta conformação não vale para todo DNA");
+    expect(dna).toContain("As ligações de hidrogênio entre bases pareadas não são desenhadas");
+    // A cor não é o único meio: as purinas têm dois anéis, as pirimidinas um.
+    expect(dna).toMatch(/purinas \(adenina em vermelho, guanina em verde\) têm dois anéis, e as pirimidinas \(timina em amarelo, citosina em roxo\), um/);
+    // A cromatina esquemática continua dizendo que não mostra nucleossomos nem DNA.
+    expect(describeRepresentation(scenes.getScene("chromatin"))).toContain("Nucleossomos e DNA não são representados.");
+  });
 });
 
 describe("describeDirectDestination", () => {
@@ -83,9 +103,12 @@ describe("describeDirectDestination", () => {
     expect(describeDirectDestination(graph, transitions, "neuron")).toEqual({ nodeId: "neuronal-cell-body", name: "Corpo celular do neurônio" });
     expect(describeDirectDestination(graph, transitions, "neuronal-cell-body")).toEqual({ nodeId: "nucleus", name: "Núcleo" });
     expect(describeDirectDestination(graph, transitions, "nucleus")).toEqual({ nodeId: "chromatin", name: "Cromatina" });
-    // Condensação não é aproximação: nenhuma descida declarada parte da cromatina ou do cromossomo.
-    expect(describeDirectDestination(graph, transitions, "chromatin")).toBeUndefined();
+    // Condensação não é aproximação: nenhuma descida declarada parte do cromossomo.
     expect(describeDirectDestination(graph, transitions, "chromosome")).toBeUndefined();
+    // Bloco 06B: da cromatina ao nucleossomo; o fragmento de DNA não é uma aproximação do nucleossomo.
+    expect(describeDirectDestination(graph, transitions, "chromatin")).toEqual({ nodeId: "nucleosome", name: "Nucleossomo" });
+    expect(describeDirectDestination(graph, transitions, "nucleosome")).toBeUndefined();
+    expect(describeDirectDestination(graph, transitions, "dna")).toBeUndefined();
   });
 });
 
@@ -169,10 +192,15 @@ describe("describeCredits", () => {
       "Núcleo em intérfase, esquema do BioScale: nucléolo",
       "Cromatina em intérfase, esquema do BioScale: territórios cromossômicos",
       "Cromossomo condensado, esquema do BioScale: cromátides-irmãs",
+      "X-Ray Structure of the Nucleosome Core Particle, NCP147, at 1.9 A Resolution (PDB 1KX5, revisão 1.3): DNA",
+      "X-Ray Structure of the Nucleosome Core Particle, NCP147, at 1.9 A Resolution (PDB 1KX5, revisão 1.3): histonas",
+      "The B-DNA dodecamer at high resolution (PDB 355D, revisão 1.3): fita A",
+      "The B-DNA dodecamer at high resolution (PDB 355D, revisão 1.3): fita B",
     ]);
     const thirdParty = credits.filter((credit) => credit.origin === "third-party");
     expect(thirdParty.slice(0, 2).every((credit) => credit.creators === "Kristen Browne, Heidi Schlehlein")).toBe(true);
-    expect(thirdParty.every((credit) => credit.license?.label === "CC BY 4.0")).toBe(true);
+    // Modelos do HRA e reconstrução: CC BY 4.0; estruturas do arquivo PDB (Bloco 06B): CC0 1.0.
+    expect(thirdParty.map((credit) => credit.license?.label)).toEqual([...Array(3).fill("CC BY 4.0"), ...Array(4).fill("CC0 1.0")]);
     expect(credits.filter((credit) => credit.origin === "bioscale").every((credit) => credit.license === undefined)).toBe(true);
   });
 });
