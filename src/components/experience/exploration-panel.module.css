@@ -1,0 +1,171 @@
+/* Interface mínima de exploração: painel lateral no desktop, folha inferior
+   rolável no celular. Não é o design visual definitivo. */
+.panel {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  bottom: 16px;
+  width: 360px;
+  max-width: calc(100vw - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+  padding: 4px 16px 16px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.95);
+  color: #1f2933;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18);
+  font: 14px/1.45 system-ui, sans-serif;
+}
+
+@media (max-width: 640px) {
+  .panel {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    max-width: none;
+    max-height: 42vh;
+    border-radius: 12px 12px 0 0;
+  }
+}
+
+.section {
+  padding: 12px 0;
+  border-bottom: 1px solid #e3e8ee;
+}
+
+.section:last-child {
+  border-bottom: none;
+}
+
+.heading {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: default;
+}
+
+summary.heading {
+  cursor: pointer;
+}
+
+.subheading {
+  margin: 12px 0 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #52606d;
+}
+
+.meta,
+.note {
+  margin: 4px 0;
+  color: #52606d;
+}
+
+.list {
+  margin: 4px 0;
+  padding-left: 18px;
+}
+
+.list li + li {
+  margin-top: 4px;
+}
+
+.breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.breadcrumbs li + li::before {
+  content: "›";
+  margin-right: 4px;
+  color: #7b8794;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.button,
+.primary {
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 1px solid #1f2933;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #1f2933;
+  font: inherit;
+  cursor: pointer;
+}
+
+.primary {
+  background: #1f4fd8;
+  border-color: #1f4fd8;
+  color: #ffffff;
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.button:focus-visible,
+.primary:focus-visible,
+.link:focus-visible {
+  outline: 2px solid #1f4fd8;
+  outline-offset: 2px;
+}
+
+.link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: #1f4fd8;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.layers {
+  margin: 4px 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.layers li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 6px 0;
+}
+
+.layerName {
+  flex-basis: 100%;
+  font-weight: 600;
+}
+
+.details summary {
+  cursor: pointer;
+}
+
+.credit {
+  overflow-wrap: anywhere;
+}

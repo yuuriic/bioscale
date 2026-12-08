@@ -1,0 +1,165 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { createElement } from "react";
+import { renderToString } from "react-dom/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { ExplorationPanelProps } from "@/components/experience/exploration-panel";
+import type { ApplicationExperience } from "./experience-config";
+import { ExperienceRuntimeProvider } from "./experience-runtime-provider";
+import { ExplorationInterface } from "./exploration-interface";
+
+// Fluxos da interface com a composição real. O painel é substituído por um
+// componente que registra as props, para invocar os comandos e verificar o
+// estado do runtime (sem DOM).
+const received = vi.hoisted(() => [] as ExplorationPanelProps[]);
+vi.mock("@/components/experience/exploration-panel", () => ({
+  ExplorationPanel: (props: ExplorationPanelProps) => {
+    received.push(props);
+    return null;
+  },
+}));
+
+const composition = vi.hoisted(() => ({
+  last: undefined as ApplicationExperience | undefined,
+  /** Quando definida, a próxima montagem do Provider reutiliza esta composição. */
+  reuse: undefined as ApplicationExperience | undefined,
+}));
+vi.mock("./experience-config", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./experience-config")>();
+  return {
+    ...actual,
+    createApplicationExperience: () => {
+      composition.last = composition.reuse ?? actual.createApplicationExperience();
+      return composition.last;
+    },
+  };
+});
+
+/** Renderiza a interface e devolve as props do painel e o runtime. */
+function render() {
+  received.length = 0;
+  renderToString(createElement(ExperienceRuntimeProvider, null, createElement(ExplorationInterface)));
+  return { props: received.at(-1)!, runtime: composition.last!.runtime, experience: composition.last! };
+}
+
+/** Lê as props atuais do painel para a mesma composição (novo render, mesmo estado). */
+function propsFor(experience: ApplicationExperience): ExplorationPanelProps {
+  composition.reuse = experience;
+  try {
+    received.length = 0;
+    renderToString(createElement(ExperienceRuntimeProvider, null, createElement(ExplorationInterface)));
+    return received.at(-1)!;
+  } finally {
+    composition.reuse = undefined;
+  }
+}
+
+beforeEach(() => {
+  received.length = 0;
+  composition.reuse = undefined;
+});
+
+describe("ExplorationInterface flows", () => {
+  it("consults a structure without navigating, then explores it through the ExperienceController", () => {
+    const { props, runtime } = render();
+    const navigation = runtime.navigation.getState();
+
+    props.actions.onConsult("spinal-cord");
+    expect(runtime.selection.getState()).toEqual({ selectedNodeId: "spinal-cord" });
+    expect(runtime.navigation.getState()).toBe(navigation);
+
+    props.actions.onExplore("spinal-cord");
+    expect(runtime.navigation.getState()).toMatchObject({ currentNode: "spinal-cord", history: ["human"] });
+    expect(runtime.selection.getState()).toEqual({});
+    expect(runtime.layers.getState()).toEqual({ layers: [] });
+    expect(runtime.camera.getState()).toMatchObject({ position: [0.527, 0.517, 0.488], target: [-0.003, 0.517, -0.042] });
+  });
+
+  it("does not navigate to a structure without a scene, and does not throw", () => {
+    const { props, runtime } = render();
+    for (const nodeId of ["central-nervous-system", "brain", "missing"]) {
+      expect(() => props.actions.onExplore(nodeId), nodeId).not.toThrow();
+    }
+    expect(runtime.navigation.getState().currentNode).toBe("human");
+  });
+
+  it("goes back and returns to breadcrumbs, keeping navigation, camera and layers coherent", () => {
+    const { props, runtime, experience } = render();
+    props.actions.onExplore("spinal-cord");
+    props.actions.onBack();
+    expect(runtime.navigation.getState()).toMatchObject({ currentNode: "human", history: [] });
+    expect(runtime.layers.getState().layers.map((layer) => layer.layerId)).toEqual([
+      "surface",
+      "central-nervous-system",
+    ]);
+    expect(runtime.camera.getState()).toMatchObject({ position: [0, 0, 3], target: [0, 0, 0] });
+
+    props.actions.onExplore("spinal-cord");
+    const crumbs = propsFor(experience).navigation.breadcrumbs;
+    expect(crumbs.map((crumb) => crumb.nodeId)).toEqual(["human", "spinal-cord"]);
+    props.actions.onReturnTo(0);
+    expect(runtime.navigation.getState()).toMatchObject({ currentNode: "human", history: [] });
+  });
+
+  it("shows the selected structure, or the current one, with the right exploration state", () => {
+    const { runtime, experience, props } = render();
+    expect(props.structure).toMatchObject({ nodeId: "human", selected: false, exploration: "current" });
+
+    runtime.selection.select("spinal-cord");
+    expect(propsFor(experience).structure).toMatchObject({ nodeId: "spinal-cord", selected: true, exploration: "available" });
+
+    runtime.selection.select("central-nervous-system");
+    expect(propsFor(experience).structure).toMatchObject({ exploration: "unavailable" });
+
+    propsFor(experience).actions.onClearSelection();
+    expect(runtime.selection.getState()).toEqual({});
+  });
+
+  it("drives layers and the camera only through the permitted operations", () => {
+    const { props, runtime } = render();
+    props.actions.onSetTransparent("surface", true);
+    props.actions.onSetVisibility("central-nervous-system", false);
+    props.actions.onIsolate("surface");
+    expect(runtime.layers.getState()).toEqual({
+      layers: [
+        { layerId: "surface", visible: true, transparent: true },
+        { layerId: "central-nervous-system", visible: false, transparent: false },
+      ],
+      isolatedLayerId: "surface",
+    });
+    props.actions.onIsolate(undefined);
+    expect(runtime.layers.getState().isolatedLayerId).toBeUndefined();
+    props.actions.onResetLayers();
+    expect(runtime.layers.getState().layers.every((layer) => layer.visible && !layer.transparent)).toBe(true);
+
+    runtime.camera.setPositionAndTarget([1, 1, 1], [0, 0.5, 0]);
+    props.actions.onResetCamera();
+    expect(runtime.camera.getState()).toMatchObject({ position: [0, 0, 3], target: [0, 0, 0] });
+  });
+
+  it("derives the interaction hints from the scene capabilities", () => {
+    const { props, runtime, experience } = render();
+    expect(props.hints).toEqual({ select: true, rotate: true, zoom: true });
+    expect(props.layers).toMatchObject({ canIsolate: true, canMakeTransparent: true });
+    runtime.experience.enter("spinal-cord");
+    expect(propsFor(experience).layers).toMatchObject({ layers: [], canIsolate: false });
+  });
+});
+
+describe("exploration interface structure", () => {
+  const source = readFileSync(fileURLToPath(new URL("./exploration-interface.tsx", import.meta.url)), "utf8");
+  const code = source.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
+
+  it("navigates only through the ExperienceController and keeps no state of its own", () => {
+    expect(code).toMatch(/runtime\.experience\.enter\(nodeId\)/);
+    expect(code).toMatch(/runtime\.experience\.back\(\)/);
+    expect(code).toMatch(/runtime\.experience\.returnToBreadcrumb\(index\)/);
+    expect(code).not.toMatch(/\b(useState|useReducer|useEffect|applyLayers|applyPreset|navigation\.navigate)\b/);
+  });
+
+  it("is mounted once, in the root layout, next to the rendering bridge", () => {
+    const layout = readFileSync(fileURLToPath(new URL("./layout.tsx", import.meta.url)), "utf8");
+    expect(layout.match(/<ExplorationInterface \/>/g)).toHaveLength(1);
+    expect(layout).toMatch(/<ExperienceRenderingBridge \/>[\s\S]*<ExplorationInterface \/>[\s\S]*<\/ExperienceRuntimeProvider>/);
+  });
+});

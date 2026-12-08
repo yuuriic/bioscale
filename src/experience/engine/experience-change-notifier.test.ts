@@ -468,6 +468,7 @@ describe("change notifier boundaries", () => {
       "reset",
       "setFieldOfView",
       "setPosition",
+      "setPositionAndTarget",
       "setTarget",
     ]);
     expect(Object.keys(runtime.layers).sort()).toEqual([

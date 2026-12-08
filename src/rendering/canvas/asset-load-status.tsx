@@ -39,11 +39,12 @@ export function AssetLoadStatus({ state, onRetry }: AssetLoadStatusProps) {
   );
 }
 
+// No topo, abaixo do título: no celular, o painel de exploração ocupa a base.
 const overlay: CSSProperties = {
   position: "absolute",
   left: 16,
   right: 16,
-  bottom: 24,
+  top: 112,
   display: "flex",
   flexDirection: "column",
   alignItems: "center",

@@ -1,0 +1,86 @@
+import { createElement } from "react";
+import { renderToString } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { ExplorationPanel } from "@/components/experience/exploration-panel";
+import { ExperienceRuntimeProvider } from "./experience-runtime-provider";
+import { ExplorationInterface } from "./exploration-interface";
+
+// Marcação da interface de exploração renderizada no servidor, com a
+// composição real: semântica, conteúdo e créditos (ARCHITECTURE.md §28).
+const markup = renderToString(
+  createElement(ExperienceRuntimeProvider, null, createElement(ExplorationInterface)),
+);
+const text = markup.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/\s+/g, " ");
+
+describe("ExplorationInterface markup", () => {
+  it("is a labelled complementary region with headed sections", () => {
+    expect(markup).toMatch(/^<aside[^>]*aria-label="Exploração"/);
+    expect(markup).toMatch(/<h2[^>]*>Cena atual: <!-- -->Corpo humano<\/h2>/);
+    expect(markup).toMatch(/<nav aria-label="Percurso">/);
+    expect(markup).toMatch(/<span aria-current="page">Corpo humano<\/span>/);
+    expect(markup).toMatch(/<button type="button"[^>]*disabled=""[^>]*>Voltar<\/button>/);
+  });
+
+  it("shows the current structure with its scientific content, without offering to explore it again", () => {
+    expect(text).toContain("Você está explorando");
+    expect(text).toContain("Corpo · Anatomia");
+    expect(text).toContain("O corpo humano se organiza em níveis estruturais");
+    expect(text).not.toMatch(/Explorar Corpo humano/);
+    expect(markup).toMatch(/aria-live="polite"/);
+  });
+
+  it("offers labelled controls for every layer of the scene", () => {
+    for (const label of ["Superfície", "Sistema nervoso central (medula espinal)"]) {
+      expect(text).toContain(label);
+    }
+    expect(markup.match(/<input type="checkbox"/g)).toHaveLength(4);
+    expect(markup.match(/aria-pressed="false"[^>]*>Isolar</g)).toHaveLength(2);
+    expect(text).toContain("Restaurar camadas");
+  });
+
+  it("explains the camera interaction and offers to restore the view", () => {
+    expect(text).toContain("Arraste para girar");
+    expect(text).toContain("clique ou toque numa estrutura para selecioná-la");
+    expect(text).toContain("Torne a superfície transparente para selecionar estruturas internas");
+    expect(text).toContain("Restaurar visualização");
+  });
+
+  it("credits both 3D models with authors, source DOI, license, modifications and the NLM notice", () => {
+    expect(text).toContain("Créditos dos modelos 3D");
+    expect(text).toContain("3D Reference Organ for Skin, Male v1.4");
+    expect(text).toContain("3D Reference Organ for Spinal Cord, Male v1.1");
+    expect(markup).toContain('href="https://doi.org/10.48539/HBM953.DCMN.563"');
+    expect(markup).toContain('href="https://doi.org/10.48539/HBM575.VDJW.494"');
+    expect(markup.match(/href="https:\/\/creativecommons\.org\/licenses\/by\/4\.0\/"/g)).toHaveLength(2);
+    expect(text).toContain("Kristen Browne, Heidi Schlehlein");
+    expect(text).toContain("Modificações do BioScale: Material de visualização substituído");
+    expect(text).toContain("Arquivo original, sem modificações do BioScale.");
+    expect(text.match(/Courtesy of the U\.S\. National Library of Medicine/g)).toHaveLength(2);
+  });
+
+  it("suggests the transparent surface only in scenes that can make a layer transparent", () => {
+    const noop = () => undefined;
+    const spinalCordScene = renderToString(
+      createElement(ExplorationPanel, {
+        navigation: { locationName: "Medula espinal", breadcrumbs: [], canGoBack: true },
+        structure: undefined,
+        layers: { layers: [], canIsolate: false, canMakeTransparent: false, isolatedLayerId: undefined },
+        hints: { select: true, rotate: true, zoom: true },
+        credits: [],
+        actions: {
+          onBack: noop, onReturnTo: noop, onExplore: noop, onConsult: noop, onClearSelection: noop,
+          onSetVisibility: noop, onSetTransparent: noop, onIsolate: noop, onResetLayers: noop, onResetCamera: noop,
+        },
+      }),
+    );
+    expect(spinalCordScene).toContain("clique ou toque numa estrutura para selecioná-la");
+    expect(spinalCordScene).not.toContain("Torne a superfície transparente");
+  });
+
+  it("opens external links safely", () => {
+    for (const anchor of markup.match(/<a [^>]+>/g) ?? []) {
+      expect(anchor).toMatch(/target="_blank"/);
+      expect(anchor).toMatch(/rel="noreferrer( license)?"/);
+    }
+  });
+});

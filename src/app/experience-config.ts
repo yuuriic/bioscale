@@ -1,5 +1,10 @@
-import { createAssetCatalog, type AssetCatalog, type AssetDescriptor } from "@/assets/registry/asset-catalog";
-import { createBiologicalGraph } from "@/biology/graph/biological-graph";
+import {
+  createAssetCatalog,
+  type AssetCatalog,
+  type AssetCredit,
+  type AssetDescriptor,
+} from "@/assets/registry/asset-catalog";
+import { createBiologicalGraph, type BiologicalGraph } from "@/biology/graph/biological-graph";
 import { mvpBiologicalNodes } from "@/content/nodes/mvp-nodes";
 import { createExperience, type ExperienceRuntime } from "@/experience/engine/create-experience";
 import type { SceneDefinition } from "@/experience/scenes/scene-definition";
@@ -8,48 +13,113 @@ import { createSceneRegistry, type SceneRegistry } from "@/experience/scenes/sce
 /** Nó inicial da experiência atual; ainda não derivado da URL. */
 export const INITIAL_NODE_ID = "human";
 
+const CC_BY_4 = { label: "CC BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/" } as const;
+const HRA_PUBLISHER = "Human Reference Atlas (HuBMAP), 3D Reference Object Library";
+const HRA_CREATORS = ["Kristen Browne", "Heidi Schlehlein"] as const;
+const NLM_NOTICE =
+  "Dados do Visible Human Project: Courtesy of the U.S. National Library of Medicine.";
+
+/** Créditos verificados nas fontes oficiais (docs/ASSETS.md). */
+const HUMAN_BODY_SURFACE_CREDIT: AssetCredit = {
+  title: "3D Reference Organ for Skin, Male v1.4",
+  creators: HRA_CREATORS,
+  publisher: HRA_PUBLISHER,
+  source: { label: "doi:10.48539/HBM953.DCMN.563", url: "https://doi.org/10.48539/HBM953.DCMN.563" },
+  license: CC_BY_4,
+  modifications: [
+    "Material de visualização substituído por um material neutro e opaco; geometria inalterada.",
+  ],
+  notices: [NLM_NOTICE],
+};
+
+const HUMAN_SPINAL_CORD_CREDIT: AssetCredit = {
+  title: "3D Reference Organ for Spinal Cord, Male v1.1",
+  creators: HRA_CREATORS,
+  publisher: HRA_PUBLISHER,
+  source: { label: "doi:10.48539/HBM575.VDJW.494", url: "https://doi.org/10.48539/HBM575.VDJW.494" },
+  license: CC_BY_4,
+  modifications: [],
+  notices: [NLM_NOTICE],
+};
+
 /**
  * Recursos visuais servidos pela aplicação (ARCHITECTURE.md §21). O `source`
- * é a URL pública do arquivo em `public/`; proveniência e licença de cada
- * recurso estão em docs/ASSETS.md.
+ * é a URL pública do arquivo em `public/`, versionada e imutável;
+ * proveniência, preparação e licença de cada recurso estão em
+ * docs/ASSETS.md. Todos estão no mesmo referencial nativo do HRA.
  */
 const APPLICATION_ASSETS: readonly AssetDescriptor[] = [
   {
     assetId: "human-body-surface",
     source: "/assets/models/anatomy/human/human-body-surface.v2.glb",
     format: "glb",
+    credit: HUMAN_BODY_SURFACE_CREDIT,
+  },
+  {
+    assetId: "human-spinal-cord",
+    source: "/assets/models/anatomy/human/human-spinal-cord.v1.glb",
+    format: "glb",
+    credit: HUMAN_SPINAL_CORD_CREDIT,
   },
 ];
 
+/** Objeto do arquivo da medula espinal que a representa por inteiro (crosswalk oficial do HRA). */
+const SPINAL_CORD_OBJECT = { name: "VH_M_spinal_cord", nodeId: "spinal-cord" } as const;
+
 /**
- * Cenas da aplicação. `human` é a primeira cena com conteúdo visual real: a
- * superfície externa do corpo na layer `surface`.
+ * Cenas da aplicação. Os assets compartilham o referencial nativo do HRA, sem
+ * transformações: a superfície e a medula coexistem nas posições anatômicas
+ * publicadas.
  *
- * A câmera é o alvo lógico do Engine, aplicado ao Canvas pelo Camera Adapter.
- * Calibração da cena `human` (sem ajuste automático): o asset tem 1,824 SU de
- * altura e 1,043 SU de largura, centrado na origem, com a frente voltada para
- * +Z (docs/ASSETS.md). A câmera olha para o centro, de frente e na
- * horizontal, a 3 SU: com o campo de visão padrão (50°), o corpo ocupa cerca
- * de 69% da altura do viewport, e a largura cabe com margem em telas estreitas
- * (390 × 844). `human-scene-camera.test.ts` verifica esse enquadramento.
+ * Câmeras calibradas pelos limites medidos dos assets, sem ajuste automático
+ * (`anatomical-scenes.test.ts` verifica os enquadramentos):
+ * - `human`: corpo com 1,824 SU de altura e 1,043 SU de largura, centrado na
+ *   origem e voltado para +Z. Visto de frente, na horizontal, a 3 SU, com fov
+ *   50°, ocupa ~69% da altura do viewport e cabe com margem em 390 × 844.
+ * - `spinal-cord`: medula com 0,465 SU de altura, centrada em
+ *   (−0,003; 0,517; −0,042). Vista anterolateral esquerda (45°), na
+ *   horizontal, a 0,75 SU do centro.
+ *
+ * Não há cenas para o sistema nervoso central nem para o encéfalo: o modelo
+ * de encéfalo disponível no HRA está bloqueado por licenciamento
+ * (docs/ASSETS.md), e uma cena do SNC sem o encéfalo o representaria mal.
  */
 const APPLICATION_SCENES: readonly SceneDefinition[] = [
   {
     nodeId: INITIAL_NODE_ID,
-    assets: [{ assetId: "human-body-surface", layerId: "surface" }],
+    assets: [
+      { assetId: "human-body-surface", layerId: "surface" },
+      {
+        assetId: "human-spinal-cord",
+        layerId: "central-nervous-system",
+        objects: [SPINAL_CORD_OBJECT],
+      },
+    ],
     camera: { position: [0, 0, 3], target: [0, 0, 0] },
-    layers: [{ id: "surface", label: "Superfície" }],
-    capabilities: [],
+    layers: [
+      { id: "surface", label: "Superfície" },
+      { id: "central-nervous-system", label: "Sistema nervoso central (medula espinal)" },
+    ],
+    capabilities: ["rotate", "zoom", "select", "isolate", "transparent"],
+  },
+  {
+    nodeId: "spinal-cord",
+    assets: [{ assetId: "human-spinal-cord", objects: [SPINAL_CORD_OBJECT] }],
+    camera: { position: [0.527, 0.517, 0.488], target: [-0.003, 0.517, -0.042] },
+    layers: [],
+    capabilities: ["rotate", "zoom", "select"],
   },
 ];
 
 /**
  * Composição da experiência na aplicação (ARCHITECTURE.md §17.2): o runtime, o
- * SceneRegistry com que ele foi criado e o catálogo de assets usado pelo
- * rendering. Apenas referências; não é store e não contém snapshot.
+ * grafo e o SceneRegistry com que ele foi criado e o catálogo de assets usado
+ * pelo rendering. Apenas referências; não é store e não contém snapshot.
  */
 export interface ApplicationExperience {
   readonly runtime: ExperienceRuntime;
+  /** O conhecimento científico consultado pela interface; somente leitura. */
+  readonly graph: BiologicalGraph;
   /** A mesma instância entregue ao Engine; somente leitura. */
   readonly scenes: SceneRegistry;
   /** Catálogo que resolve os assets das cenas; somente leitura. */
@@ -101,5 +171,5 @@ export function createApplicationExperience(): ApplicationExperience {
   const assets = createAssetCatalog(APPLICATION_ASSETS);
   assertSceneAssetsInCatalog(scenes, assets);
   const runtime = createExperience({ graph, scenes, initialNodeId: INITIAL_NODE_ID });
-  return Object.freeze({ runtime, scenes, assets });
+  return Object.freeze({ runtime, graph, scenes, assets });
 }

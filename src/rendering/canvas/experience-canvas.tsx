@@ -5,7 +5,7 @@ import { useMemo, useReducer, useState } from "react";
 import type { AssetCatalog } from "@/assets/registry/asset-catalog";
 import type { CameraState } from "@/experience/camera/camera-state";
 import type { LayerControllerState } from "@/experience/layers/layer-state";
-import type { SceneDefinition } from "@/experience/scenes/scene-definition";
+import type { SceneDefinition, Vec3 } from "@/experience/scenes/scene-definition";
 import {
   INITIAL_ASSET_LOAD_STATE,
   reduceAssetLoadState,
@@ -13,8 +13,25 @@ import {
 } from "@/rendering/assets/asset-load-state";
 import { clearLoadedAsset } from "@/rendering/assets/asset-model";
 import { CameraAdapter } from "@/rendering/camera/camera-adapter";
+import { ExplorationControls } from "@/rendering/camera/exploration-controls";
 import { SceneManager } from "@/rendering/scenes/scene-manager";
+import type { AssetSelection } from "@/rendering/selection/selection-highlight";
 import { AssetLoadStatus } from "./asset-load-status";
+
+/**
+ * Interações que a cena atual permite, decididas pela aplicação a partir das
+ * capabilities da cena, e os comandos que o rendering devolve a ela. O
+ * rendering não escreve no Experience Engine.
+ */
+export interface CanvasInteraction {
+  readonly select: boolean;
+  readonly rotate: boolean;
+  readonly zoom: boolean;
+  /** Clique numa estrutura selecionável, ou em nada selecionável (`undefined`). */
+  readonly onSelect: (nodeId: string | undefined) => void;
+  /** Pose da câmera ao fim de um gesto de exploração. */
+  readonly onCameraChange: (position: Vec3, target: Vec3) => void;
+}
 
 export interface ExperienceCanvasProps {
   /** Cena ativa derivada pela aplicação; `undefined` quando não há cena registrada. */
@@ -25,6 +42,9 @@ export interface ExperienceCanvasProps {
   readonly layers: LayerControllerState;
   /** Catálogo que resolve os assets da cena, injetado pela aplicação. */
   readonly assets: AssetCatalog;
+  /** Seleção lógica (SelectionController), destacada na cena. */
+  readonly selectedNodeId: string | undefined;
+  readonly interaction: CanvasInteraction;
 }
 
 /**
@@ -33,18 +53,36 @@ export interface ExperienceCanvasProps {
  * pelo SceneManager, sem recriar o contexto WebGL.
  *
  * Recebe apenas o que interpreta (§17.4): a cena ativa, a câmera lógica, as
- * layers e o catálogo de assets. Não conhece o runtime, o registry nem o
- * snapshot completo. A câmera do Canvas não tem valores próprios: o
- * CameraAdapter aplica a câmera lógica. As luzes são técnicas.
+ * layers, o catálogo de assets, a seleção e as interações permitidas. Não
+ * conhece o runtime, o registry nem o snapshot completo. A câmera do Canvas
+ * não tem valores próprios: o CameraAdapter aplica a câmera lógica, e os
+ * controles de exploração devolvem a pose ao fim de cada gesto.
+ *
+ * Renderiza sob demanda (`frameloop="demand"`): um frame é desenhado quando o
+ * R3F reconcilia mudanças ou quando câmera, controles, transparência e
+ * destaque pedem `invalidate`. Nada é desenhado continuamente com a cena
+ * parada.
  *
  * O estado de carregamento dos assets é estado transitório do rendering,
  * mantido aqui e apresentado no DOM sobre o Canvas; uma nova tentativa limpa
  * do cache os recursos que falharam e remonta os assets.
  */
-export function ExperienceCanvas({ scene, camera, layers, assets }: ExperienceCanvasProps) {
+export function ExperienceCanvas({
+  scene,
+  camera,
+  layers,
+  assets,
+  selectedNodeId,
+  interaction,
+}: ExperienceCanvasProps) {
   const [loadState, report] = useReducer(reduceAssetLoadState, INITIAL_ASSET_LOAD_STATE);
   const [attempt, setAttempt] = useState(0);
   const loading = useMemo<AssetLoading>(() => ({ attempt, report }), [attempt, report]);
+  const { select, rotate, zoom, onSelect, onCameraChange } = interaction;
+  const selection = useMemo<AssetSelection>(
+    () => ({ selectedNodeId, onPick: select ? onSelect : undefined }),
+    [selectedNodeId, select, onSelect],
+  );
 
   const retry = () => {
     for (const descriptor of loadState.failed.values()) {
@@ -55,11 +93,32 @@ export function ExperienceCanvas({ scene, camera, layers, assets }: ExperienceCa
 
   return (
     <div style={{ position: "fixed", inset: 0 }}>
-      <Canvas>
+      <Canvas
+        frameloop="demand"
+        onPointerMissed={() => {
+          // Clique sem estrutura interativa sob o ponteiro: nada selecionável.
+          if (select) {
+            onSelect(undefined);
+          }
+        }}
+      >
         <CameraAdapter camera={camera} />
+        <ExplorationControls
+          camera={camera}
+          preset={scene?.camera}
+          rotate={rotate}
+          zoom={zoom}
+          onChange={onCameraChange}
+        />
         <ambientLight intensity={0.4} />
         <directionalLight position={[3, 5, 4]} intensity={1.2} />
-        <SceneManager scene={scene} layers={layers} assets={assets} loading={loading} />
+        <SceneManager
+          scene={scene}
+          layers={layers}
+          assets={assets}
+          loading={loading}
+          selection={selection}
+        />
       </Canvas>
       <AssetLoadStatus state={loadState} onRetry={retry} />
     </div>

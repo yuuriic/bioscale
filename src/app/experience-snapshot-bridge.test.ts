@@ -170,7 +170,12 @@ describe("useExperienceSnapshot", () => {
       navigation: { currentNode: "human", history: [], mode: "guided" },
       selection: {},
       camera: { position: [0, 0, 3], target: [0, 0, 0], fieldOfView: DEFAULT_FIELD_OF_VIEW },
-      layers: { layers: [{ layerId: "surface", visible: true, transparent: false }] },
+      layers: {
+        layers: [
+          { layerId: "surface", visible: true, transparent: false },
+          { layerId: "central-nervous-system", visible: true, transparent: false },
+        ],
+      },
     });
   });
 

@@ -1,0 +1,302 @@
+import type {
+  CreditView,
+  LayersView,
+  NavigationView,
+  StructureView,
+} from "./exploration-views";
+import styles from "./exploration-panel.module.css";
+
+/** Comandos da interface; a aplicação os liga ao ExperienceRuntime. */
+export interface ExplorationActions {
+  readonly onBack: () => void;
+  readonly onReturnTo: (index: number) => void;
+  readonly onExplore: (nodeId: string) => void;
+  readonly onConsult: (nodeId: string) => void;
+  readonly onClearSelection: () => void;
+  readonly onSetVisibility: (layerId: string, visible: boolean) => void;
+  readonly onSetTransparent: (layerId: string, transparent: boolean) => void;
+  readonly onIsolate: (layerId: string | undefined) => void;
+  readonly onResetLayers: () => void;
+  readonly onResetCamera: () => void;
+}
+
+export interface InteractionHints {
+  readonly select: boolean;
+  readonly rotate: boolean;
+  readonly zoom: boolean;
+}
+
+export interface ExplorationPanelProps {
+  readonly navigation: NavigationView;
+  readonly structure: StructureView | undefined;
+  readonly layers: LayersView;
+  readonly hints: InteractionHints;
+  readonly credits: readonly CreditView[];
+  readonly actions: ExplorationActions;
+}
+
+/**
+ * Interface mínima de exploração (não é o design definitivo): navegação,
+ * estrutura exibida, layers, câmera e créditos. Componente de apresentação:
+ * recebe modelos prontos e comandos; não conhece runtime, grafo nem rendering.
+ */
+export function ExplorationPanel({
+  navigation,
+  structure,
+  layers,
+  hints,
+  credits,
+  actions,
+}: ExplorationPanelProps) {
+  return (
+    <aside className={styles.panel} aria-label="Exploração">
+      <NavigationSection navigation={navigation} actions={actions} />
+      {structure ? <StructureSection structure={structure} actions={actions} /> : null}
+      {layers.layers.length > 0 ? <LayersSection layers={layers} actions={actions} /> : null}
+      <CameraSection hints={hints} canMakeTransparent={layers.canMakeTransparent} actions={actions} />
+      <CreditsSection credits={credits} />
+    </aside>
+  );
+}
+
+function NavigationSection({
+  navigation,
+  actions,
+}: {
+  readonly navigation: NavigationView;
+  readonly actions: ExplorationActions;
+}) {
+  return (
+    <section className={styles.section} aria-labelledby="exploration-location">
+      <h2 id="exploration-location" className={styles.heading}>
+        Cena atual: {navigation.locationName}
+      </h2>
+      <nav aria-label="Percurso">
+        <ol className={styles.breadcrumbs}>
+          {navigation.breadcrumbs.map((crumb) => (
+            <li key={crumb.index}>
+              {crumb.current ? (
+                <span aria-current="page">{crumb.name}</span>
+              ) : (
+                <button type="button" className={styles.link} onClick={() => actions.onReturnTo(crumb.index)}>
+                  {crumb.name}
+                </button>
+              )}
+            </li>
+          ))}
+        </ol>
+      </nav>
+      <button type="button" className={styles.button} disabled={!navigation.canGoBack} onClick={actions.onBack}>
+        Voltar
+      </button>
+    </section>
+  );
+}
+
+function StructureSection({
+  structure,
+  actions,
+}: {
+  readonly structure: StructureView;
+  readonly actions: ExplorationActions;
+}) {
+  return (
+    <section className={styles.section} aria-labelledby="exploration-structure" aria-live="polite">
+      <p className={styles.eyebrow}>{structure.selected ? "Estrutura selecionada" : "Você está explorando"}</p>
+      <h2 id="exploration-structure" className={styles.heading}>
+        {structure.name}
+      </h2>
+      <p className={styles.meta}>{structure.level}</p>
+      {structure.summary ? <p>{structure.summary}</p> : null}
+      {structure.characteristics.length > 0 ? (
+        <ul className={styles.list}>
+          {structure.characteristics.map((characteristic) => (
+            <li key={characteristic}>{characteristic}</li>
+          ))}
+        </ul>
+      ) : null}
+      {structure.scale ? <p className={styles.meta}>{structure.scale}</p> : null}
+
+      <div className={styles.actions}>
+        {structure.exploration === "available" ? (
+          <button type="button" className={styles.primary} onClick={() => actions.onExplore(structure.nodeId)}>
+            Explorar {structure.name}
+          </button>
+        ) : null}
+        {structure.exploration === "unavailable" ? (
+          <p className={styles.note}>Representação visual ainda não disponível para esta estrutura.</p>
+        ) : null}
+        {structure.selected ? (
+          <button type="button" className={styles.button} onClick={actions.onClearSelection}>
+            Limpar seleção
+          </button>
+        ) : null}
+      </div>
+
+      {structure.relations.length > 0 ? (
+        <>
+          <h3 className={styles.subheading}>Relações declaradas</h3>
+          <ul className={styles.list}>
+            {structure.relations.map((relation) => {
+              const other = (
+                <button type="button" className={styles.link} onClick={() => actions.onConsult(relation.nodeId)}>
+                  {relation.name}
+                </button>
+              );
+              return (
+                <li key={`${relation.direction}:${relation.phrase}:${relation.nodeId}`}>
+                  {relation.direction === "outgoing" ? (
+                    <>
+                      Esta estrutura {relation.phrase} {other}
+                    </>
+                  ) : (
+                    <>
+                      {other} {relation.phrase} esta estrutura
+                    </>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      ) : null}
+
+      {structure.sources.length > 0 ? (
+        <details className={styles.details}>
+          <summary>Fontes</summary>
+          <ul className={styles.list}>
+            {structure.sources.map((source) => (
+              <li key={source.citation}>
+                {source.url ? (
+                  <a href={source.url} target="_blank" rel="noreferrer">
+                    {source.citation}
+                  </a>
+                ) : (
+                  source.citation
+                )}
+              </li>
+            ))}
+          </ul>
+          {structure.reviewStatus ? <p className={styles.meta}>Revisão científica: {structure.reviewStatus}.</p> : null}
+        </details>
+      ) : null}
+    </section>
+  );
+}
+
+function LayersSection({ layers, actions }: { readonly layers: LayersView; readonly actions: ExplorationActions }) {
+  return (
+    <details className={styles.section} open>
+      <summary className={styles.heading}>Camadas</summary>
+      <ul className={styles.layers}>
+        {layers.layers.map((layer) => (
+          <li key={layer.id}>
+            <span className={styles.layerName}>{layer.label}</span>
+            <label>
+              <input
+                type="checkbox"
+                checked={layer.visible}
+                onChange={(event) => actions.onSetVisibility(layer.id, event.target.checked)}
+              />{" "}
+              Visível
+            </label>
+            {layers.canMakeTransparent ? (
+              <label>
+                <input
+                  type="checkbox"
+                  checked={layer.transparent}
+                  onChange={(event) => actions.onSetTransparent(layer.id, event.target.checked)}
+                />{" "}
+                Transparente
+              </label>
+            ) : null}
+            {layers.canIsolate ? (
+              <button
+                type="button"
+                className={styles.button}
+                aria-pressed={layer.isolated}
+                onClick={() => actions.onIsolate(layer.isolated ? undefined : layer.id)}
+              >
+                {layer.isolated ? "Mostrar todas" : "Isolar"}
+              </button>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+      <button type="button" className={styles.button} onClick={actions.onResetLayers}>
+        Restaurar camadas
+      </button>
+    </details>
+  );
+}
+
+function CameraSection({
+  hints,
+  canMakeTransparent,
+  actions,
+}: {
+  readonly hints: InteractionHints;
+  /** Só cenas com layers que podem ficar transparentes têm estruturas internas a revelar. */
+  readonly canMakeTransparent: boolean;
+  readonly actions: ExplorationActions;
+}) {
+  const instructions = [
+    hints.rotate ? "arraste para girar" : undefined,
+    hints.zoom ? "role ou pince para aproximar" : undefined,
+    hints.rotate ? "arraste com o botão direito ou com dois dedos para reposicionar" : undefined,
+    hints.select ? "clique ou toque numa estrutura para selecioná-la" : undefined,
+  ].filter((text): text is string => text !== undefined);
+  return (
+    <section className={styles.section} aria-labelledby="exploration-camera">
+      <h2 id="exploration-camera" className={styles.heading}>
+        Visualização
+      </h2>
+      {instructions.length > 0 ? <p className={styles.meta}>{capitalize(instructions.join("; "))}.</p> : null}
+      {hints.select && canMakeTransparent ? (
+        <p className={styles.meta}>Torne a superfície transparente para selecionar estruturas internas.</p>
+      ) : null}
+      <button type="button" className={styles.button} onClick={actions.onResetCamera}>
+        Restaurar visualização
+      </button>
+    </section>
+  );
+}
+
+function CreditsSection({ credits }: { readonly credits: readonly CreditView[] }) {
+  return (
+    <details className={styles.section}>
+      <summary className={styles.heading}>Créditos dos modelos 3D</summary>
+      <ul className={styles.list}>
+        {credits.map((credit) => (
+          <li key={credit.title} className={styles.credit}>
+            <strong>{credit.title}</strong>
+            <br />
+            {credit.creators}. {credit.publisher}.{" "}
+            <a href={credit.source.url} target="_blank" rel="noreferrer">
+              {credit.source.label}
+            </a>
+            . Licença:{" "}
+            <a href={credit.license.url} target="_blank" rel="noreferrer license">
+              {credit.license.label}
+            </a>
+            .
+            <br />
+            {credit.modifications.length > 0
+              ? `Modificações do BioScale: ${credit.modifications.join(" ")}`
+              : "Arquivo original, sem modificações do BioScale."}
+            {credit.notices.map((notice) => (
+              <span key={notice}>
+                <br />
+                {notice}
+              </span>
+            ))}
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
+function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}

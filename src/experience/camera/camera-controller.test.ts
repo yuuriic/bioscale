@@ -400,3 +400,42 @@ describe("camera module boundaries", () => {
     }
   });
 });
+
+describe("CameraController.setPositionAndTarget", () => {
+  it("changes position and target in a single new state, keeping the field of view", () => {
+    const camera = new CameraController(FULL);
+    const before = camera.getState();
+
+    camera.setPositionAndTarget([1, 2, 3], [0, 1, 0]);
+
+    expect(camera.getState()).not.toBe(before);
+    expect(camera.getState()).toEqual({ position: [1, 2, 3], target: [0, 1, 0], fieldOfView: 40 });
+    expect(Object.isFrozen(camera.getState().position)).toBe(true);
+  });
+
+  it("keeps the reset base: reset returns to the preset after a manual pose", () => {
+    const camera = new CameraController(FULL);
+    camera.setPositionAndTarget([4, 4, 4], [1, 1, 1]);
+    camera.reset();
+    expect(camera.getState()).toEqual(FULL);
+  });
+
+  it("preserves the state reference when the pose does not change", () => {
+    const camera = new CameraController(FULL);
+    const before = camera.getState();
+    camera.setPositionAndTarget([0, 0, 10], [0, 0, 0]);
+    expect(camera.getState()).toBe(before);
+  });
+
+  it("rejects an invalid pose atomically, without a partial change", () => {
+    const camera = new CameraController(FULL);
+    expectRejectedWithoutChange(camera, () => camera.setPositionAndTarget([2, 2, 2], [2, 2, 2]), [
+      "position_equals_target",
+    ]);
+    expectRejectedWithoutChange(
+      camera,
+      () => camera.setPositionAndTarget([1, 1, 1], [0, Number.NaN, 0]),
+      ["non_finite_target"],
+    );
+  });
+});

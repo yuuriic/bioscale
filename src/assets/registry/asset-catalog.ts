@@ -8,21 +8,48 @@ export const ASSET_FORMATS = ["glb"] as const;
 
 export type AssetFormat = (typeof ASSET_FORMATS)[number];
 
+/** Link verificável: DOI ou URL de uma fonte ou licença. */
+export interface CreditLink {
+  readonly label: string;
+  readonly url: string;
+}
+
 /**
- * Descrição estática de um recurso visual: sua identidade lógica, onde está
- * e como interpretá-lo. Não é o recurso carregado nem contém detalhes de
- * Three.js/R3F. O `assetId` é uma identidade visual lógica, independente de
- * BiologicalNode, de layers e do nome do arquivo.
+ * Atribuição exigida pela licença do recurso, com dados verificados na fonte
+ * (docs/ASSETS.md). É metadado de licenciamento, não conteúdo científico, e
+ * não depende dos metadados internos do arquivo.
+ */
+export interface AssetCredit {
+  /** Título do recurso na fonte, com a versão. */
+  readonly title: string;
+  readonly creators: readonly string[];
+  /** Projeto ou organização que publica o recurso. */
+  readonly publisher: string;
+  readonly source: CreditLink;
+  readonly license: CreditLink;
+  /** Modificações feitas pelo BioScale; vazio quando o arquivo é o original. */
+  readonly modifications: readonly string[];
+  /** Créditos adicionais exigidos pela fonte ou por terceiros. */
+  readonly notices: readonly string[];
+}
+
+/**
+ * Descrição estática de um recurso visual: sua identidade lógica, onde está,
+ * como interpretá-lo e a quem creditá-lo. Não é o recurso carregado nem
+ * contém detalhes de Three.js/R3F. O `assetId` é uma identidade visual
+ * lógica, independente de BiologicalNode, de layers e do nome do arquivo.
  */
 export interface AssetDescriptor extends AssetReference {
   /** Localização do recurso, como a aplicação o servirá. */
   readonly source: string;
   readonly format: AssetFormat;
+  readonly credit: AssetCredit;
 }
 
 export type AssetCatalogIssue =
   | { readonly code: "duplicate_asset_id"; readonly assetId: string }
-  | { readonly code: "unknown_asset_format"; readonly assetId: string; readonly format: string };
+  | { readonly code: "unknown_asset_format"; readonly assetId: string; readonly format: string }
+  | { readonly code: "invalid_credit"; readonly assetId: string; readonly field: string };
 
 export class AssetCatalogValidationError extends Error {
   readonly issues: readonly AssetCatalogIssue[];
@@ -49,18 +76,20 @@ const KNOWN_FORMATS: ReadonlySet<string> = new Set(ASSET_FORMATS);
 /**
  * Compõe o catálogo a partir de descrições explícitas. As descrições são
  * copiadas e congeladas: mudanças posteriores nos objetos do chamador não
- * alcançam o catálogo. IDs repetidos ou formatos desconhecidos lançam
- * `AssetCatalogValidationError`.
+ * alcançam o catálogo. IDs repetidos, formatos desconhecidos ou créditos
+ * incompletos lançam `AssetCatalogValidationError`.
  */
 export function createAssetCatalog(input: readonly AssetDescriptor[]): AssetCatalog {
   const assets = Object.freeze(
-    input.map(({ assetId, source, format }) => Object.freeze({ assetId, source, format })),
+    input.map(({ assetId, source, format, credit }) =>
+      Object.freeze({ assetId, source, format, credit: freezeCredit(credit) }),
+    ),
   );
 
   const issues: AssetCatalogIssue[] = [];
   const seen = new Set<string>();
   const reported = new Set<string>();
-  for (const { assetId, format } of assets) {
+  for (const { assetId, format, credit } of assets) {
     if (seen.has(assetId) && !reported.has(assetId)) {
       issues.push({ code: "duplicate_asset_id", assetId });
       reported.add(assetId);
@@ -68,6 +97,9 @@ export function createAssetCatalog(input: readonly AssetDescriptor[]): AssetCata
     seen.add(assetId);
     if (!KNOWN_FORMATS.has(format)) {
       issues.push({ code: "unknown_asset_format", assetId, format });
+    }
+    for (const field of creditIssues(credit)) {
+      issues.push({ code: "invalid_credit", assetId, field });
     }
   }
   if (issues.length > 0) {
@@ -79,5 +111,36 @@ export function createAssetCatalog(input: readonly AssetDescriptor[]): AssetCata
   return Object.freeze({
     assets,
     getAsset: (assetId: string) => assetsById.get(assetId),
+  });
+}
+
+const isBlank = (value: string) => value.trim() === "";
+
+/** Campos do crédito ausentes ou sem link https verificável. */
+function creditIssues(credit: AssetCredit): string[] {
+  const issues: string[] = [];
+  if (isBlank(credit.title)) issues.push("title");
+  if (credit.creators.length === 0 || credit.creators.some(isBlank)) issues.push("creators");
+  if (isBlank(credit.publisher)) issues.push("publisher");
+  for (const [field, link] of [
+    ["source", credit.source],
+    ["license", credit.license],
+  ] as const) {
+    if (isBlank(link.label) || !link.url.startsWith("https://")) issues.push(field);
+  }
+  if (credit.modifications.some(isBlank)) issues.push("modifications");
+  if (credit.notices.some(isBlank)) issues.push("notices");
+  return issues;
+}
+
+function freezeCredit(credit: AssetCredit): AssetCredit {
+  return Object.freeze({
+    title: credit.title,
+    creators: Object.freeze([...credit.creators]),
+    publisher: credit.publisher,
+    source: Object.freeze({ label: credit.source.label, url: credit.source.url }),
+    license: Object.freeze({ label: credit.license.label, url: credit.license.url }),
+    modifications: Object.freeze([...credit.modifications]),
+    notices: Object.freeze([...credit.notices]),
   });
 }

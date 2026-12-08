@@ -1,0 +1,21 @@
+import type { ScientificReference } from "@/biology/graph/scientific-reference";
+
+/**
+ * Termos da UBERON (Uberon multi-species anatomy ontology) consultados no
+ * Ontology Lookup Service do EMBL-EBI. Cada referência registra o termo
+ * verificado: identificador, rótulo oficial e data de acesso.
+ */
+function uberonTerm(number: string, label: string): ScientificReference {
+  const iri = `http%253A%252F%252Fpurl.obolibrary.org%252Fobo%252FUBERON_${number}`;
+  return {
+    id: `uberon-${number}`,
+    citation: `Uberon multi-species anatomy ontology. ${label} (UBERON:${number}). EMBL-EBI Ontology Lookup Service (OLS4).`,
+    url: `https://www.ebi.ac.uk/ols4/ontologies/uberon/classes/${iri}`,
+    accessedOn: "2026-12-07",
+  };
+}
+
+export const uberonNervousSystem = uberonTerm("0001016", "nervous system");
+export const uberonCentralNervousSystem = uberonTerm("0001017", "central nervous system");
+export const uberonBrain = uberonTerm("0000955", "brain");
+export const uberonSpinalCord = uberonTerm("0002240", "spinal cord");

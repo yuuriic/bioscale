@@ -3,6 +3,7 @@ import {
   openStaxAnatomyCentralNervousSystem,
   openStaxAnatomyNervousSystem,
 } from "@/content/references/openstax";
+import { uberonBrain } from "@/content/references/uberon";
 
 // Identidade: o encéfalo inteiro (cérebro, diencéfalo, tronco encefálico e
 // cerebelo). Em inglês científico, "brain" designa exatamente essa estrutura;
@@ -13,6 +14,7 @@ export const brain: BiologicalNode = {
   name: "Encéfalo",
   domain: "anatomy",
   type: "organ",
+  externalIds: [{ scheme: "UBERON", id: "UBERON:0000955", source: uberonBrain }],
   educationalContent: {
     summary:
       "O encéfalo e a medula espinal formam o sistema nervoso central. No adulto, o encéfalo é descrito em quatro grandes regiões: cérebro, diencéfalo, tronco encefálico e cerebelo.",

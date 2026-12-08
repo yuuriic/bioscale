@@ -82,6 +82,15 @@ export class CameraController {
     this.#commit(resolveState({ ...this.#state, fieldOfView }));
   }
 
+  /**
+   * Muda posição e alvo numa única operação, sem estado intermediário (ex.: a
+   * pose ao fim de um gesto de órbita). Mantém o campo de visão e a base de
+   * `reset`.
+   */
+  setPositionAndTarget(position: Vec3, target: Vec3): void {
+    this.#commit(resolveState({ ...this.#state, position, target }));
+  }
+
   reset(): void {
     this.#commit(this.#base);
   }

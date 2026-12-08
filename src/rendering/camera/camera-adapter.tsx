@@ -10,16 +10,18 @@ import { applyCameraState } from "./apply-camera-state";
  *
  * Reage à identidade do `CameraState`, que é semântica: o efeito roda na
  * montagem e a cada mudança de valor, nunca por frame, e não escreve nada de
- * volta no Experience Engine. O efeito de layout aplica a pose antes do
- * próximo frame, então o primeiro frame já usa o estado inicial.
+ * volta no Experience Engine. O efeito de layout aplica a pose e pede um
+ * frame (o Canvas renderiza sob demanda) antes da próxima pintura.
  */
 export function CameraAdapter({ camera }: { readonly camera: CameraState }) {
   const threeCamera = useThree((state) => state.camera);
+  const invalidate = useThree((state) => state.invalidate);
   useLayoutEffect(() => {
     if (!(threeCamera instanceof PerspectiveCamera)) {
       throw new Error("The experience camera adapter requires a perspective camera.");
     }
     applyCameraState(threeCamera, camera);
-  }, [threeCamera, camera]);
+    invalidate();
+  }, [threeCamera, camera, invalidate]);
   return null;
 }

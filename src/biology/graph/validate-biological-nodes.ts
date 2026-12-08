@@ -1,5 +1,6 @@
 import { isNodeTypeOfDomain, type BiologicalNode } from "./biological-node";
 import type { BiologicalRelation } from "./biological-relation";
+import { isValidExternalIdentifier } from "./external-identifier";
 import { isValidScale } from "./scale";
 import { isIsoCalendarDate } from "./scientific-reference";
 
@@ -12,6 +13,14 @@ export type BiologicalGraphIssue =
       readonly code: "invalid_reference_access_date";
       readonly nodeId: string;
       readonly referenceId: string;
+    }
+  | { readonly code: "invalid_external_identifier"; readonly nodeId: string; readonly id: string }
+  | { readonly code: "duplicate_external_identifier"; readonly nodeId: string; readonly id: string }
+  | {
+      readonly code: "shared_external_identifier";
+      readonly nodeId: string;
+      readonly id: string;
+      readonly otherNodeId: string;
     }
   | {
       readonly code: "relation_source_mismatch";
@@ -50,7 +59,37 @@ export function validateBiologicalNodes(
     ids.add(node.id);
   }
 
+  // Um termo externo identifica uma única estrutura do grafo.
+  const externalOwners = new Map<string, string>();
+
   for (const node of nodes) {
+    const declaredExternal = new Set<string>();
+    for (const identifier of node.externalIds ?? []) {
+      const { id } = identifier;
+      if (!isValidExternalIdentifier(identifier)) {
+        issues.push({ code: "invalid_external_identifier", nodeId: node.id, id });
+      }
+      if (declaredExternal.has(id)) {
+        issues.push({ code: "duplicate_external_identifier", nodeId: node.id, id });
+        continue;
+      }
+      declaredExternal.add(id);
+      const owner = externalOwners.get(id);
+      if (owner !== undefined && owner !== node.id) {
+        issues.push({ code: "shared_external_identifier", nodeId: node.id, id, otherNodeId: owner });
+      } else {
+        externalOwners.set(id, node.id);
+      }
+      const { accessedOn } = identifier.source;
+      if (accessedOn !== undefined && !isIsoCalendarDate(accessedOn)) {
+        issues.push({
+          code: "invalid_reference_access_date",
+          nodeId: node.id,
+          referenceId: identifier.source.id,
+        });
+      }
+    }
+
     if (!isNodeTypeOfDomain(node.type, node.domain)) {
       issues.push({ code: "domain_type_mismatch", nodeId: node.id });
     }

@@ -13,11 +13,20 @@ fora do texto da licença) e **questão em aberto**.
 | Asset | Arquivo | Fonte | Licença | Situação |
 | --- | --- | --- | --- | --- |
 | `human-body-surface` | `human-body-surface.v2.glb` | HRA, Skin, Male v1.4 | CC BY 4.0 | versionado e servido pela aplicação |
+| `human-spinal-cord` | `human-spinal-cord.v1.glb` | HRA, Spinal Cord, Male v1.1 | CC BY 4.0 | versionado e servido pela aplicação (arquivo oficial, sem modificação) |
+| (bloqueado) encéfalo | — | HRA, Brain, Male v1.4 (dados do Allen Institute) | CC BY 4.0 declarada, com base não documentada | **não baixado para o repositório**, fora do catálogo; decisão do proprietário |
 | (histórico) | `human-body-surface.v1.glb` | Z-Anatomy | CC BY-SA 4.0, com pendências | somente local: ignorado pelo Git, fora do catálogo |
 
 `src/app/experience-composition.test.ts` verifica que todo arquivo do
-catálogo aparece aqui com o SHA-256 atual e que nenhum arquivo ignorado pelo
-Git é servido.
+catálogo aparece aqui com o SHA-256 atual, título e DOI iguais aos créditos
+exibidos na interface, nome versionado com cache HTTP imutável, e que nenhum
+arquivo ignorado pelo Git é servido.
+
+**Nomes imutáveis.** O conteúdo de um arquivo servido nunca muda sob o mesmo
+nome: `/assets/models/**` é servido com
+`Cache-Control: public, max-age=31536000, immutable` (`next.config.ts`).
+Qualquer alteração de bytes exige um novo nome (`.v2`, `.v3`…) e uma nova
+entrada neste documento.
 
 ---
 
@@ -50,7 +59,91 @@ Por que o HRA:
 - **Sexo do modelo:** foi escolhida a pele masculina (v1.4), do mesmo doador
   que deu origem ao BodyParts3D e ao primeiro asset. É uma escolha de
   continuidade, não científica; a pele feminina (v1.5) tem a mesma licença.
+  A medula espinal segue a mesma escolha (masculina), pois os órgãos de
+  referência de um sexo compartilham o referencial daquele corpo.
   **Decisão aberta** para o proprietário (Open Decisions).
+
+---
+
+## Referencial espacial compartilhado (HRA)
+
+Verificado em 2026-12-07. Todos os assets do HRA usados pela aplicação são
+servidos no **referencial nativo da pele masculina v1.4**, sem transformação
+em runtime. Isso foi demonstrado, não presumido.
+
+### Convenção oficial (fato documentado)
+
+O `hra-api` oficial (`hubmapconsortium/hra-api`,
+`src/library/shared/spatial/spatial-graph.js`, commit `e51be9d`, 2024-10-11)
+compõe um `SpatialPlacement` como `translate(T) · rotateXYZ(R) · scale(S)`,
+com translações em milímetros convertidas para metros, e encadeia o caminho
+objeto 3D → entidade espacial → corpo de referência como `global · local`.
+
+### Cálculo (inferência técnica, verificada pelo script)
+
+Para cada objeto digital, `scripts/assets/prepare-hra-asset.mjs` aplica essa
+convenção aos posicionamentos publicados no `graph.json` oficial e exige que a
+transformação objeto → `hra-ccf-body#VHMale` seja a de referência (tolerância
+1e-9). Para os objetos usados, o resultado é o mesmo:
+
+| Objeto | Local (objeto → entidade) | Global (entidade → corpo) | Objeto → corpo |
+| --- | --- | --- | --- |
+| Skin, Male v1.4 | R = (−90°, 0, 0); T = (524,4569; 913,102269; 167,86468) mm | T = (−524,4569; −913,102269; −167,86468) mm | Rx(−90°), sem translação |
+| Spinal Cord, Male v1.1 | R = (−90°, 0, 0); T = (13,5615151; −284,494936; 81,5236047) mm | T = (−13,5615151; 284,494936; −81,5236047) mm | Rx(−90°), sem translação |
+| Brain, Male v1.4 (não usado) | mesma composição | — | Rx(−90°), sem translação |
+
+Como objeto → corpo é a mesma matriz para todos, a transformação entre os
+referenciais nativos dos arquivos é a **identidade**: os GLBs se alinham como
+publicados. A rotação Rx(−90°), comum a todos, relaciona o referencial dos
+arquivos ao do corpo de referência do HRA; o BioScale permanece no referencial
+dos arquivos (+Y para cima) e não a aplica. Os posicionamentos datam de
+2024-06-15 (medula) e 2025-06-15 (pele).
+
+### Confirmação independente (fato documentado)
+
+O conjunto `ref-organ/united-male` v1.10 do HRA (todos os órgãos montados num
+único GLB) contém `VH_M_spinal_cord` e `Allen_brain` sem transformação de nó,
+com limites iguais aos dos arquivos isolados. A pele (`VH_M_skin`), porém,
+tem ali a translação (0,00357532129; 0; 0,000653232564) m — 3,6 mm em X e
+0,7 mm em Z — que não aparece nos posicionamentos publicados da pele v1.4.
+**Questão em aberto:** a origem dessa diferença não está documentada. O
+BioScale segue os posicionamentos publicados (o arquivo isolado e seu
+`graph.json`); a diferença é menor que a espessura da pele e não altera a
+composição visível.
+
+### Não inventar posicionamentos
+
+Nenhum offset, escala ou rotação é ajustado à mão. Um asset do HRA cuja
+transformação objeto → corpo diferir da de referência faz o script falhar; a
+integração exigiria então registrar a transformação neste documento e
+aplicá-la de forma explícita.
+
+---
+
+## Preparação reprodutível dos assets do HRA
+
+```text
+node scripts/assets/prepare-hra-asset.mjs <assetId> <source.glb> <graph.json> <crosswalk.csv>
+```
+
+`scripts/assets/hra-assets.mjs` é o manifesto: objeto digital, título, DOI,
+URL e SHA-256 da fonte, objeto principal, termo UBERON, política de material e
+SHA-256 esperado da saída. Os três arquivos de entrada vêm do objeto digital
+oficial (`https://cdn.humanatlas.io/digital-objects/<objeto>/`: o GLB e o
+`crosswalk.csv` em `assets/`, e o `graph.json`). O script, sem dependências:
+
+1. confere o SHA-256 da fonte;
+2. valida a estrutura GLB 2.0 e a ausência de transformações de nó;
+3. confere no crosswalk oficial o termo UBERON do objeto principal;
+4. calcula a transformação objeto → corpo (seção anterior) e exige a de referência;
+5. confere as dimensões declaradas no `graph.json` com os limites do arquivo (1e-6 m);
+6. aplica a política de material: `original` copia o arquivo sem mudar um
+   byte; `neutral-opaque` troca só o material, no chunk JSON;
+7. grava a saída e confere o SHA-256 esperado.
+
+Substitui `prepare-human-body-surface.mjs` (removido), cujo resultado
+reproduz byte a byte. Executado de novo em 2026-12-08 para os dois assets, com
+as saídas idênticas às versionadas. Os arquivos-fonte não são versionados.
 
 ---
 
@@ -132,10 +225,14 @@ public/assets/models/anatomy/human/human-body-surface.v2.glb
 
 O arquivo-fonte não é versionado. Para reproduzir:
 
-1. Baixar o GLB da URL acima.
-2. `node scripts/assets/prepare-human-body-surface.mjs <3d-vh-m-skin.glb> public/assets/models/anatomy/human/human-body-surface.v2.glb`
-   O script recusa uma fonte com SHA-256 diferente.
-3. Conferir o SHA-256 da saída com o da tabela de identificação.
+1. Baixar do objeto digital o GLB, `graph.json` e `assets/crosswalk.csv`.
+2. `node scripts/assets/prepare-hra-asset.mjs human-body-surface <3d-vh-m-skin.glb> <graph.json> <crosswalk.csv>`
+   (seção "Preparação reprodutível"). O script recusa uma fonte com SHA-256
+   diferente e confere o da saída.
+
+A primeira preparação (2026-12-07) usou `prepare-human-body-surface.mjs`, já
+removido; o script atual mantém a mesma string `asset.generator` para que os
+bytes publicados não mudem.
 
 ### Transformação realizada
 
@@ -160,7 +257,7 @@ O arquivo-fonte não é versionado. Para reproduzir:
 | Dimensões | 1,0432 × 1,8243 × 0,3256 SU (largura com os braços abduzidos) |
 | Centro dos limites | (−0,003; −0,001; −0,005): origem no centro do corpo |
 | Validação Khronos | glTF-Validator 2.0.0-dev.3.10: 0 erros, 0 avisos, 2 *hints* `BUFFER_VIEW_TARGET_MISSING` (já presentes na fonte) |
-| Three.js | carrega pelo `GLTFLoader` (verificado em teste, `src/app/human-scene-camera.test.ts`) |
+| Three.js | carrega pelo `GLTFLoader` (verificado em teste, `src/app/anatomical-scenes.test.ts`) |
 
 Inferências técnicas, verificadas nos arquivos:
 
@@ -184,9 +281,9 @@ publica:
 - posicionamento global em `hra-ccf-body#VHMale`: translação
   (−524,4569; −913,102269; −167,86468) mm, sem rotação nem escala.
 
-Esses dados estão registrados para alinhar sistemas futuros do HRA. Como
-compor esses posicionamentos com o referencial nativo do GLB usado aqui é
-**questão em aberto**, a verificar ao adicionar o segundo sistema.
+A composição desses posicionamentos foi resolvida ao adicionar o segundo
+sistema: ver "Referencial espacial compartilhado". O referencial nativo deste
+arquivo é o referencial comum dos assets do HRA na aplicação.
 
 ### Atribuição
 
@@ -201,8 +298,9 @@ modificações. Texto adotado para o asset:
 > Project: Courtesy of the U.S. National Library of Medicine. Modificações:
 > material substituído por material neutro opaco; geometria inalterada.
 
-O mesmo conteúdo está em `asset.copyright` do GLB. O BioScale não sugere
-endosso do HuBMAP, do NIH nem da NLM.
+O mesmo conteúdo está em `asset.copyright` do GLB e, desde o Bloco 02, na
+interface ("Créditos dos modelos 3D", a partir do `AssetDescriptor.credit` do
+catálogo). O BioScale não sugere endosso do HuBMAP, do NIH nem da NLM.
 
 ### Revisões
 
@@ -210,8 +308,9 @@ endosso do HuBMAP, do NIH nem da NLM.
 - Revisão de licença: licença do objeto, proveniência e termos dos dados de
   origem verificados em fontes oficiais; cadeia de arquivos verificada por
   hash. Pontos em aberto, nenhum impeditivo da distribuição:
-  1. exibir a atribuição na interface antes de uma publicação pública da
-     aplicação (o repositório já a distribui neste documento e no GLB);
+  1. ~~exibir a atribuição na interface~~ — **resolvido no Bloco 02**: a
+     interface exibe título, autoras, publicador, links da fonte (DOI) e da
+     licença, modificações e o aviso da NLM;
   2. a citação publicada traz apenas Kristen Browne, enquanto os metadados
      listam também Heidi Schlehlein; o texto adotado credita as duas;
   3. a regra da NLM sobre versão mais recente foi aplicada de forma
@@ -219,6 +318,151 @@ endosso do HuBMAP, do NIH nem da NLM.
      posteriores do HRA podem existir.
 
 **LICENSE REVIEW: CONFIRMED** (CC BY 4.0; pendências acima são de apresentação)
+
+---
+
+## `human-spinal-cord` (v1, em uso)
+
+### Identificação
+
+| Campo | Valor |
+| --- | --- |
+| assetId | `human-spinal-cord` |
+| Arquivo | `public/assets/models/anatomy/human/human-spinal-cord.v1.glb` |
+| URL pública | `/assets/models/anatomy/human/human-spinal-cord.v1.glb` |
+| BiologicalNode | `spinal-cord` (objeto selecionável `VH_M_spinal_cord`); aparece também na cena `human` |
+| VisualLayer | `central-nervous-system` na cena `human`; conteúdo base na cena `spinal-cord` |
+| SHA-256 do GLB | `b8a2c2a288a8f7af84d5b93900b3c506a7996aa28518e9fb8a3ab9b6db6e6827` (490.652 bytes) |
+
+### Fonte (fato documentado)
+
+Metadados oficiais do objeto digital, lidos em 2026-12-07 em
+<https://cdn.humanatlas.io/digital-objects/ref-organ/spinal-cord-male/v1.1/>
+(registro em <https://lod.humanatlas.io/ref-organ/spinal-cord-male/v1.1>):
+
+| Campo | Valor |
+| --- | --- |
+| Nome | 3D Reference Organ for Spinal Cord, Male |
+| Versão | v1.1 (a mais recente do catálogo `ref-organ/spinal-cord-male` na data) |
+| Título nos créditos | 3D Reference Organ for Spinal Cord, Male v1.1 |
+| DOI | <https://doi.org/10.48539/HBM575.VDJW.494> |
+| Criadoras | Kristen Browne (ORCID 0000-0003-4066-7531), Heidi Schlehlein (ORCID 0000-0002-3333-5646) |
+| Financiamento | National Institutes of Health |
+| Publicador | HuBMAP |
+| Licença | <https://creativecommons.org/licenses/by/4.0/> |
+| Citação publicada | Browne, Kristen, and Heidi Schlehlein. 2024. *3D Reference Organ for Spinal Cord, Male, v1.1*. https://doi.org/10.48539/HBM575.VDJW.494 |
+| Arquivo | <https://cdn.humanatlas.io/digital-objects/ref-organ/spinal-cord-male/v1.1/assets/3d-vh-m-spinal-cord.glb> (`model/gltf-binary`) |
+| Entidade espacial | "Spatial entity of male spinal cord", `representation_of` `UBERON:0002240`, dimensões 20,709 × 465,183 × 79,635 mm, criada em 2024-06-15 |
+
+Descrição publicada (resumo): criado com dados do Visible Human Male,
+fornecidos pela National Library of Medicine (Spitzer et al. 1996; Ackerman
+1998); Frostell et al. 2016 (diâmetro segmentar da medula saudável) foi usado
+como referência na preparação do modelo. Os dados da NLM seguem os termos
+descritos na seção da superfície ("Courtesy of the U.S. National Library of
+Medicine").
+
+### Crosswalk oficial (fato documentado)
+
+`assets/crosswalk.csv` do objeto digital tem 31 linhas: `VH_M_spinal_cord →
+UBERON:0002240` (spinal cord) e 30 segmentos (C1–C8, T1–T12, L1–L5, S1–S5,
+ex.: `VH_M_C1_segment_of_cervical_spinal_cord → UBERON:0006469`). O BioScale
+mapeia só o objeto inteiro ao nó `spinal-cord`; os segmentos não são nós do
+grafo, e um clique num segmento seleciona a medula (ARCHITECTURE.md §17.7).
+
+### Transformação realizada
+
+**Nenhuma.** O arquivo servido é o arquivo oficial, byte a byte (SHA-256 da
+fonte = SHA-256 da saída; política de material `original`). O material do HRA
+já é opaco: `pasted__retina2`, amarelo (`baseColorFactor` 1/0,88/0,025),
+metallic 0, roughness 0,26, com cores por vértice (`COLOR_0`).
+
+```text
+CDN oficial do HRA: ref-organ/spinal-cord-male/v1.1/assets/3d-vh-m-spinal-cord.glb
+  SHA-256 b8a2c2a288a8f7af84d5b93900b3c506a7996aa28518e9fb8a3ab9b6db6e6827 (490.652 bytes)
+    ↓  scripts/assets/prepare-hra-asset.mjs human-spinal-cord … (cópia verificada)
+public/assets/models/anatomy/human/human-spinal-cord.v1.glb  (mesmo SHA-256)
+```
+
+### Características do arquivo
+
+| Item | Valor |
+| --- | --- |
+| Estrutura | 1 cena, 31 nós (raiz `VH_M_spinal_cord` com 30 segmentos), 30 malhas, 1 material, sem texturas, UVs, animações, skins nem extensões; nenhum nó com transformação |
+| Geometria | 8.993 vértices, 16.358 triângulos, atributos `POSITION`, `NORMAL` e `COLOR_0` |
+| Draw calls | 30 |
+| Limites (Scene Units = m) | x −0,0136 a 0,0071; y 0,2845 a 0,7497; z −0,0815 a −0,0019 |
+| Dimensões | 0,0207 × 0,4652 × 0,0796 SU, iguais às do `graph.json` × 1/1000 (tolerância 1e-6 m) |
+| Validação Khronos | glTF-Validator 2.0.0-dev.3.10: 0 erros, 0 avisos, 3 *hints* `BUFFER_VIEW_TARGET_MISSING` (do arquivo oficial) |
+| Gerador | babylon.js glTF exporter for Autodesk MAYA 2023.2 |
+| Three.js | carrega pelo `GLTFLoader`; contida na superfície, posterior ao centro do corpo, abaixo do topo da cabeça (`src/app/anatomical-scenes.test.ts`) |
+
+A medula é curva no plano sagital: o centro das seções transversais medidas
+varia de z = −0,077 (y = 0,45) a z = −0,009 (y = 0,70). Por isso o centro da
+caixa envolvente, (−0,003; 0,517; −0,042), fica fora da malha. A câmera da
+cena `spinal-cord` mira esse centro para enquadrá-la inteira; os testes de
+picking miram um ponto sobre a malha.
+
+### Atribuição
+
+> Medula espinal (`human-spinal-cord.v1.glb`): "3D Reference Organ for Spinal
+> Cord, Male v1.1", Kristen Browne e Heidi Schlehlein, Human Reference Atlas
+> 3D Reference Object Library (HuBMAP),
+> https://doi.org/10.48539/HBM575.VDJW.494, licenciada sob CC BY 4.0
+> (https://creativecommons.org/licenses/by/4.0/). Dados do Visible Human
+> Project: Courtesy of the U.S. National Library of Medicine. Arquivo
+> original, sem modificações do BioScale.
+
+Exibida na interface a partir do catálogo. Como o arquivo não é modificado,
+não há `asset.copyright` próprio do BioScale nele.
+
+### Revisões
+
+- Revisão científica: **não realizada** (ARCHITECTURE.md §23).
+- Revisão de licença: mesma base documental da superfície (objeto digital do
+  HRA com CC BY 4.0 nos metadados, dados do Visible Human sob os termos da
+  NLM); cadeia verificada por hash.
+
+**LICENSE REVIEW: CONFIRMED** (CC BY 4.0)
+
+---
+
+## Encéfalo (bloqueado por licenciamento)
+
+O encéfalo é o próximo passo natural da jornada (Corpo → Sistema nervoso
+central → Encéfalo), e o HRA publica "3D Reference Organ for Brain, Male" no
+mesmo referencial. **Não foi integrado.** O GLB não está no repositório, no
+catálogo nem em `public/`; não há cena do encéfalo nem do sistema nervoso
+central. Os nós `brain` e `central-nervous-system` continuam no grafo e são
+exibidos na interface só como informação ("Representação visual ainda não
+disponível para esta estrutura.").
+
+### Fatos documentados (metadados oficiais do HRA, lidos em 2026-12-07)
+
+| Versão | DOI | Licença declarada | Texto da descrição |
+| --- | --- | --- | --- |
+| v1.2 (2022) | <https://doi.org/10.48539/HBM946.SSFX.636> | `https://alleninstitute.org/legal/terms-use` | criado com dados do "Allen Human Reference Atlas – 3D, 2020" (Ding et al. 2016), metade do encéfalo espelhada; "this organ is not licensed under Creative Commons Attribution 4.0 International (CC BY 4.0). Instead, these terms of use apply: Allen Institute Terms of Use" |
+| v1.3 (2023) | <https://doi.org/10.48539/HBM929.XKCL.339> | CC BY 4.0 | mesma origem; "In version v1.3, an update in licensing occurred; this brain model is now licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)" |
+| v1.4 (2024, a mais recente) | <https://doi.org/10.48539/HBM538.NKCT.649> | CC BY 4.0 | mesma origem e mesma frase sobre a mudança de licença na v1.3 |
+
+### Por que está bloqueado
+
+- **Questão em aberto:** os metadados afirmam a mudança de licença, mas não
+  citam documento, acordo ou autorização do Allen Institute que a
+  fundamente. A v1.2, com a mesma origem de dados, declarava explicitamente
+  os termos do Allen Institute e negava a CC BY 4.0.
+- Os Termos de Uso do Allen Institute, consultados na revisão de 2026-12-07,
+  restringem uso comercial e obras derivadas. Se ainda alcançam a malha
+  derivada do atlas, a CC BY 4.0 declarada pelo HRA não bastaria para o
+  BioScale.
+- A regra do projeto é não publicar asset com licenciamento incerto. Uma
+  declaração de licença sem base documentada é incerteza, não confirmação.
+
+**LICENSE REVIEW: BLOCKED.** Decisão do proprietário: obter confirmação
+escrita do HRA (HuBMAP) ou do Allen Institute (terms@alleninstitute.org) de
+que a malha do encéfalo do HRA v1.3+ pode ser usada sob CC BY 4.0, inclusive
+comercialmente; ou escolher outra fonte do encéfalo com licença verificável.
+O pipeline já aceita o encéfalo do HRA sem código novo: basta adicioná-lo ao
+manifesto (a transformação objeto → corpo dele é a de referência).
 
 ---
 

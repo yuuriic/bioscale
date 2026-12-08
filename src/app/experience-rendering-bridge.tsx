@@ -1,8 +1,16 @@
 "use client";
 
-import { ExperienceCanvas } from "@/rendering/canvas/experience-canvas";
-import { useExperienceAssets, useExperienceScenes } from "./experience-runtime-provider";
+import { useMemo } from "react";
+import type { SceneCapability } from "@/experience/scenes/scene-definition";
+import { ExperienceCanvas, type CanvasInteraction } from "@/rendering/canvas/experience-canvas";
+import {
+  useExperienceAssets,
+  useExperienceRuntime,
+  useExperienceScenes,
+} from "./experience-runtime-provider";
 import { useExperienceSnapshot } from "./use-experience-snapshot";
+
+const NO_CAPABILITIES: readonly SceneCapability[] = [];
 
 /**
  * Ponte da aplicação para o rendering (ARCHITECTURE.md §17.4): lê o snapshot
@@ -12,14 +20,47 @@ import { useExperienceSnapshot } from "./use-experience-snapshot";
  *
  * A cena ativa é `getScene(currentNode)`: a referência congelada do registry,
  * estável enquanto o nó não muda. A câmera é o `CameraState` do snapshot, o
- * alvo lógico aplicado pelo Camera Adapter (§17.5). Usa o snapshot completo,
- * então renderiza de novo quando qualquer parte muda; as props `scene`,
- * `camera` e `layers` mantêm a referência enquanto não mudam, e o catálogo é a
- * mesma instância durante toda a montagem.
+ * alvo lógico aplicado pelo Camera Adapter (§17.5), e a seleção é a do
+ * SelectionController. As props mantêm a referência enquanto não mudam.
+ *
+ * A política de interação é da aplicação: as capabilities da cena decidem se
+ * há seleção, rotação e zoom. Os comandos devolvidos pelo rendering passam
+ * pelo runtime: o clique seleciona (ou limpa a seleção) no
+ * SelectionController, e o fim de um gesto grava a pose no CameraController.
+ * Selecionar nunca navega.
  */
 export function ExperienceRenderingBridge() {
-  const { navigation, camera, layers } = useExperienceSnapshot();
+  const { navigation, camera, layers, selection } = useExperienceSnapshot();
   const scene = useExperienceScenes().getScene(navigation.currentNode);
   const assets = useExperienceAssets();
-  return <ExperienceCanvas scene={scene} camera={camera} layers={layers} assets={assets} />;
+  const runtime = useExperienceRuntime();
+  const capabilities = scene?.capabilities ?? NO_CAPABILITIES;
+
+  const interaction = useMemo<CanvasInteraction>(
+    () => ({
+      select: capabilities.includes("select"),
+      rotate: capabilities.includes("rotate"),
+      zoom: capabilities.includes("zoom"),
+      onSelect: (nodeId) => {
+        if (nodeId === undefined) {
+          runtime.selection.clearSelection();
+        } else {
+          runtime.selection.select(nodeId);
+        }
+      },
+      onCameraChange: (position, target) => runtime.camera.setPositionAndTarget(position, target),
+    }),
+    [capabilities, runtime],
+  );
+
+  return (
+    <ExperienceCanvas
+      scene={scene}
+      camera={camera}
+      layers={layers}
+      assets={assets}
+      selectedNodeId={selection.selectedNodeId}
+      interaction={interaction}
+    />
+  );
 }

@@ -230,10 +230,55 @@ describe("scene asset composition", () => {
     ]);
   });
 
-  it("keeps AssetReference as an opaque identity and the layer only in the scene entry", () => {
+  it("keeps AssetReference as an opaque identity and the layer and objects only in the scene entry", () => {
     expectTypeOf<keyof AssetReference>().toEqualTypeOf<"assetId">();
-    expectTypeOf<keyof SceneAsset>().toEqualTypeOf<"assetId" | "layerId">();
+    expectTypeOf<keyof SceneAsset>().toEqualTypeOf<"assetId" | "layerId" | "objects">();
     expectTypeOf<SceneAsset>().toMatchTypeOf<AssetReference>();
+  });
+});
+
+describe("SceneDefinition selectable objects", () => {
+  const withObjects = (objects: SceneAsset["objects"]): SceneDefinition =>
+    scene({ nodeId: "a", assets: [{ assetId: "model", ...(objects ? { objects } : {}) }] });
+
+  it("accepts named objects that represent existing nodes, and assets without objects", () => {
+    expect(issuesOf([withObjects([{ name: "Root", nodeId: "b" }, { name: "Part", nodeId: "c" }])])).toEqual([]);
+    expect(issuesOf([withObjects(undefined)])).toEqual([]);
+    expect(issuesOf([withObjects([])])).toEqual([]);
+  });
+
+  it("accepts an object for a node without its own scene: selection is not navigation", () => {
+    expect(issuesOf([withObjects([{ name: "Root", nodeId: "c" }])])).toEqual([]);
+  });
+
+  it("rejects an object whose node does not exist in the graph", () => {
+    expect(issuesOf([withObjects([{ name: "Root", nodeId: "missing" }])])).toEqual([
+      { code: "unknown_object_node", nodeId: "a", assetId: "model", objectNodeId: "missing" },
+    ]);
+  });
+
+  it("rejects an object name declared twice for the same asset, and empty names", () => {
+    expect(
+      issuesOf([withObjects([{ name: "Root", nodeId: "b" }, { name: "Root", nodeId: "c" }])]),
+    ).toEqual([{ code: "duplicate_object", nodeId: "a", assetId: "model", name: "Root" }]);
+    expect(issuesOf([withObjects([{ name: "  ", nodeId: "b" }])])).toEqual([
+      { code: "empty_object_name", nodeId: "a", assetId: "model" },
+    ]);
+  });
+
+  it("copies and freezes the declared objects", () => {
+    const objects = [{ name: "Root", nodeId: "b" }];
+    const registry = createSceneRegistry([withObjects(objects)], graph);
+    objects[0]!.nodeId = "c";
+    const stored = registry.getScene("a")?.assets[0]?.objects;
+    expect(stored).toEqual([{ name: "Root", nodeId: "b" }]);
+    expect(Object.isFrozen(stored)).toBe(true);
+    expect(Object.isFrozen(stored?.[0])).toBe(true);
+  });
+
+  it("omits the objects field when the scene does not declare it", () => {
+    const registry = createSceneRegistry([withObjects(undefined)], graph);
+    expect(registry.getScene("a")?.assets[0]).toEqual({ assetId: "model" });
   });
 });
 

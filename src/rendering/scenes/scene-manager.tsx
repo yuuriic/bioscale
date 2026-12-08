@@ -4,6 +4,7 @@ import type { SceneDefinition } from "@/experience/scenes/scene-definition";
 import type { AssetLoading } from "@/rendering/assets/asset-load-state";
 import { AssetModel } from "@/rendering/assets/asset-model";
 import { LayerGroups } from "@/rendering/layers/layer-groups";
+import type { AssetSelection } from "@/rendering/selection/selection-highlight";
 import { resolveSceneAssets } from "./resolve-scene-assets";
 
 export interface SceneManagerProps {
@@ -19,6 +20,8 @@ export interface SceneManagerProps {
   readonly assets: AssetCatalog;
   /** Acompanhamento do carregamento, repassado a cada asset. */
   readonly loading: AssetLoading;
+  /** Seleção atual e resposta aos cliques, repassadas a cada asset. */
+  readonly selection: AssetSelection;
 }
 
 /**
@@ -28,7 +31,7 @@ export interface SceneManagerProps {
  * no grupo (nunca transparentes), os demais nos grupos das suas layers. Não
  * interpreta câmera nem capabilities, e não corrige o estado recebido.
  */
-export function SceneManager({ scene, layers, assets, loading }: SceneManagerProps) {
+export function SceneManager({ scene, layers, assets, loading, selection }: SceneManagerProps) {
   if (scene === undefined) {
     return null;
   }
@@ -38,15 +41,17 @@ export function SceneManager({ scene, layers, assets, loading }: SceneManagerPro
     <group key={scene.nodeId} name={`scene:${scene.nodeId}`}>
       {resolved
         .filter((asset) => asset.layerId === undefined)
-        .map(({ descriptor }) => (
+        .map(({ descriptor, objects }) => (
           <AssetModel
             key={descriptor.assetId}
             descriptor={descriptor}
+            objects={objects}
             transparent={false}
             loading={loading}
+            selection={selection}
           />
         ))}
-      <LayerGroups layers={layers} assets={resolved} loading={loading} />
+      <LayerGroups layers={layers} assets={resolved} loading={loading} selection={selection} />
     </group>
   );
 }

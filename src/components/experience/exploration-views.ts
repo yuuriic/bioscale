@@ -1,0 +1,84 @@
+/**
+ * Modelos de apresentação da interface de exploração: dados prontos para
+ * exibir, sem regras de negócio, React, runtime nem rendering. A aplicação
+ * os produz a partir do grafo, das cenas e do snapshot.
+ */
+
+export interface BreadcrumbView {
+  /** Posição no percurso da sessão (o mesmo nó pode repetir-se). */
+  readonly index: number;
+  readonly nodeId: string;
+  readonly name: string;
+  readonly current: boolean;
+}
+
+export interface NavigationView {
+  readonly locationName: string;
+  readonly breadcrumbs: readonly BreadcrumbView[];
+  readonly canGoBack: boolean;
+}
+
+export interface LayerView {
+  readonly id: string;
+  readonly label: string;
+  readonly visible: boolean;
+  readonly transparent: boolean;
+  readonly isolated: boolean;
+}
+
+export interface LayersView {
+  readonly layers: readonly LayerView[];
+  /** Capabilities da cena que habilitam os controles correspondentes. */
+  readonly canIsolate: boolean;
+  readonly canMakeTransparent: boolean;
+  readonly isolatedLayerId: string | undefined;
+}
+
+/**
+ * Relação declarada no grafo, lida a partir da origem. `outgoing`: "esta
+ * estrutura <frase> <outra>"; `incoming`: "<outra> <frase> esta estrutura".
+ * Nenhuma relação inversa é inferida.
+ */
+export interface RelationView {
+  readonly direction: "outgoing" | "incoming";
+  readonly phrase: string;
+  readonly nodeId: string;
+  readonly name: string;
+}
+
+export interface SourceView {
+  readonly citation: string;
+  readonly url: string | undefined;
+}
+
+/**
+ * - `current`: a estrutura é a cena atual;
+ * - `available`: há cena para explorar;
+ * - `unavailable`: há informação científica, mas não representação visual.
+ */
+export type ExplorationAvailability = "current" | "available" | "unavailable";
+
+export interface StructureView {
+  readonly nodeId: string;
+  readonly name: string;
+  readonly selected: boolean;
+  /** Nível de organização e domínio, ex.: "Órgão · Anatomia". */
+  readonly level: string;
+  readonly summary: string | undefined;
+  readonly characteristics: readonly string[];
+  readonly scale: string | undefined;
+  readonly relations: readonly RelationView[];
+  readonly sources: readonly SourceView[];
+  readonly reviewStatus: string | undefined;
+  readonly exploration: ExplorationAvailability;
+}
+
+export interface CreditView {
+  readonly title: string;
+  readonly creators: string;
+  readonly publisher: string;
+  readonly source: { readonly label: string; readonly url: string };
+  readonly license: { readonly label: string; readonly url: string };
+  readonly modifications: readonly string[];
+  readonly notices: readonly string[];
+}

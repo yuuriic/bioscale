@@ -9,8 +9,14 @@ import {
 import { describe, expect, it, vi } from "vitest";
 import { TRANSPARENT_LAYER_OPACITY } from "@/rendering/layers/layer-transparency";
 import {
+  SELECTION_EMISSIVE_COLOR,
+  SELECTION_EMISSIVE_INTENSITY,
+} from "@/rendering/selection/selection-highlight";
+import {
+  AssetObjectNotFoundError,
   createAssetInstance,
   disposeAssetInstance,
+  setAssetHighlight,
   setAssetTransparency,
   type AssetInstance,
 } from "./asset-instance";
@@ -184,5 +190,110 @@ describe("disposeAssetInstance", () => {
       expect(spy).not.toHaveBeenCalled();
     }
     expect(geometry).not.toHaveBeenCalled();
+  });
+});
+
+describe("declared objects", () => {
+  // `a` (e o seu filho `d`) representa o nó `n1`; `b` e `c` não são declarados.
+  const objects = [{ name: "a", nodeId: "n1" }];
+
+  it("rejects an object name missing from the file", () => {
+    expect(() => createAssetInstance(loadedScene().root, [{ name: "missing", nodeId: "n1" }])).toThrow(
+      AssetObjectNotFoundError,
+    );
+  });
+
+  it("separates the material clones of a declared object from the rest, so highlights do not leak", () => {
+    const source = loadedScene();
+    const instance = createAssetInstance(source.root, objects);
+    const { a, b, d } = meshesOf(instance.root);
+
+    // `a` e `b` compartilhavam `shared` no arquivo; na montagem, só o nó declarado é separado.
+    expect(a.material).not.toBe(b.material);
+    expect((d.material as Material[])[0]).toBe(a.material);
+    expect(instance.highlights.get("n1")?.map((entry) => entry.material.name).sort()).toEqual([
+      "extra",
+      "shared",
+    ]);
+    expect(instance.highlights.has("n2")).toBe(false);
+  });
+
+  it("tags the instance and the declared objects for picking, on the clone only", () => {
+    const source = loadedScene();
+    const instance = createAssetInstance(source.root, objects);
+    expect(instance.root.userData).toMatchObject({ bioscaleAssetInstance: true });
+    expect(meshesOf(instance.root).a.userData).toMatchObject({ bioscaleNodeId: "n1" });
+    expect(meshesOf(source.root).a.userData).toEqual({});
+    expect(source.root.userData).toEqual({});
+  });
+});
+
+describe("setAssetHighlight", () => {
+  const objects = [{ name: "a", nodeId: "n1" }];
+  const emissive = (material: Material) => {
+    const { emissive: color, emissiveIntensity } = material as MeshStandardMaterial;
+    return [color.getHex(), emissiveIntensity];
+  };
+
+  it("highlights only the materials of the selected node and restores them exactly", () => {
+    const instance = createAssetInstance(loadedScene().root, objects);
+    const { a, b } = meshesOf(instance.root);
+    const original = emissive(a.material as Material);
+
+    setAssetHighlight(instance, "n1");
+    expect(emissive(a.material as Material)).toEqual([SELECTION_EMISSIVE_COLOR, SELECTION_EMISSIVE_INTENSITY]);
+    expect(emissive(b.material as Material)).toEqual(original);
+
+    setAssetHighlight(instance, undefined);
+    expect(emissive(a.material as Material)).toEqual(original);
+  });
+
+  it("ignores a selection that no object of the asset represents", () => {
+    const instance = createAssetInstance(loadedScene().root, objects);
+    const { a } = meshesOf(instance.root);
+    const original = emissive(a.material as Material);
+    setAssetHighlight(instance, "other-node");
+    expect(emissive(a.material as Material)).toEqual(original);
+  });
+
+  it("coexists with layer transparency, each restoring only its own properties", () => {
+    const instance = createAssetInstance(loadedScene().root, objects);
+    const { a } = meshesOf(instance.root);
+    const material = a.material as MeshStandardMaterial;
+
+    setAssetTransparency(instance, true);
+    setAssetHighlight(instance, "n1");
+    expect(material.opacity).toBe(TRANSPARENT_LAYER_OPACITY);
+    expect(material.emissiveIntensity).toBe(SELECTION_EMISSIVE_INTENSITY);
+
+    setAssetTransparency(instance, false);
+    expect(material.opacity).toBe(1);
+    expect(material.emissiveIntensity).toBe(SELECTION_EMISSIVE_INTENSITY);
+
+    setAssetHighlight(instance, undefined);
+    expect(material.emissiveIntensity).toBe(1);
+    expect(material.transparent).toBe(false);
+  });
+
+  it("does not touch the loaded materials, nor request shader recompilation", () => {
+    const source = loadedScene();
+    const instance = createAssetInstance(source.root, objects);
+    const version = (meshesOf(instance.root).a.material as Material).version;
+
+    setAssetHighlight(instance, "n1");
+    setAssetHighlight(instance, "n1");
+
+    expect(source.shared.emissive.getHex()).toBe(0);
+    expect((meshesOf(instance.root).a.material as Material).version).toBe(version);
+  });
+
+  it("disposes the per-node clones together with the others", () => {
+    const instance = createAssetInstance(loadedScene().root, objects);
+    const spies = [...instance.materials.keys()].map((material) => vi.spyOn(material, "dispose"));
+    expect(spies.length).toBe(4);
+    disposeAssetInstance(instance);
+    for (const spy of spies) {
+      expect(spy).toHaveBeenCalledTimes(1);
+    }
   });
 });

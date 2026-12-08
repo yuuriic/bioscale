@@ -55,7 +55,15 @@ describe("ExperienceRenderingBridge", () => {
     const props = renderBridge();
     const experience = composition.last!;
 
-    expect(Object.keys(props ?? {}).sort()).toEqual(["assets", "camera", "layers", "scene"]);
+    expect(Object.keys(props ?? {}).sort()).toEqual([
+      "assets",
+      "camera",
+      "interaction",
+      "layers",
+      "scene",
+      "selectedNodeId",
+    ]);
+    expect(props?.selectedNodeId).toBeUndefined();
     expect(props?.scene?.nodeId).toBe("human");
     // A mesma referência do registry: sem cópia, view nem memoização.
     expect(props?.scene).toBe(experience.scenes.getScene("human"));
@@ -63,9 +71,60 @@ describe("ExperienceRenderingBridge", () => {
     // O estado imutável dos controllers, não cópias.
     expect(props?.camera).toBe(experience.runtime.camera.getState());
     expect(props?.layers).toBe(experience.runtime.layers.getState());
-    expect(props?.layers).toEqual({ layers: [{ layerId: "surface", visible: true, transparent: false }] });
+    expect(props?.layers.layers.map((layer) => layer.layerId)).toEqual([
+      "surface",
+      "central-nervous-system",
+    ]);
     // O catálogo da composição, na mesma instância.
     expect(props?.assets).toBe(experience.assets);
+  });
+
+  it("derives the interaction policy from the capabilities of the active scene", () => {
+    const props = renderBridge();
+    expect(props?.interaction).toMatchObject({ select: true, rotate: true, zoom: true });
+
+    received.length = 0;
+    composition.prepare = (experience) => ({
+      ...experience,
+      scenes: Object.freeze({
+        scenes: experience.scenes.scenes,
+        getScene: (nodeId: string) => {
+          const scene = experience.scenes.getScene(nodeId);
+          return scene && { ...scene, capabilities: [] };
+        },
+      }),
+    });
+    expect(renderBridge()?.interaction).toMatchObject({ select: false, rotate: false, zoom: false });
+  });
+
+  it("turns clicks into selection and gesture ends into one camera operation, never into navigation", () => {
+    const props = renderBridge();
+    const { runtime } = composition.last!;
+    const navigation = runtime.navigation.getState();
+
+    props?.interaction.onSelect("spinal-cord");
+    expect(runtime.selection.getState()).toEqual({ selectedNodeId: "spinal-cord" });
+    props?.interaction.onSelect(undefined);
+    expect(runtime.selection.getState()).toEqual({});
+
+    let notifications = 0;
+    runtime.subscribe(() => {
+      notifications += 1;
+    });
+    props?.interaction.onCameraChange([1, 0.5, 2], [0, 0.4, 0]);
+    expect(runtime.camera.getState()).toMatchObject({ position: [1, 0.5, 2], target: [0, 0.4, 0] });
+    expect(notifications).toBe(1);
+
+    expect(runtime.navigation.getState()).toBe(navigation);
+    runtime.camera.reset();
+    expect(runtime.camera.getState()).toMatchObject({ position: [0, 0, 3], target: [0, 0, 0] });
+  });
+
+  it("passes the logical selection to be highlighted", () => {
+    composition.prepare = ({ runtime }) => {
+      runtime.selection.select("spinal-cord");
+    };
+    expect(renderBridge()?.selectedNodeId).toBe("spinal-cord");
   });
 
   it("passes the logical camera of the scene, and its later state after direct changes", () => {
@@ -127,19 +186,23 @@ describe("rendering bridge structure", () => {
 
   it("lives in the application layer and derives the active scene directly", () => {
     expect(source).toMatch(/^"use client";/);
-    expect(source).toMatch(/const \{ navigation, camera, layers \} = useExperienceSnapshot\(\);/);
+    expect(source).toMatch(
+      /const \{ navigation, camera, layers, selection \} = useExperienceSnapshot\(\);/,
+    );
     expect(source).toMatch(
       /const scene = useExperienceScenes\(\)\.getScene\(navigation\.currentNode\);/,
     );
     expect(source).toMatch(/const assets = useExperienceAssets\(\);/);
-    expect(source).toMatch(
-      /return <ExperienceCanvas scene=\{scene\} camera=\{camera\} layers=\{layers\} assets=\{assets\} \/>;/,
-    );
+    expect(source).toMatch(/selectedNodeId=\{selection\.selectedNodeId\}/);
+    expect(source).toMatch(/interaction=\{interaction\}/);
   });
 
-  it("does not connect selection, nor keep state, memoize, synchronize or write back", () => {
+  it("writes only selection and the camera pose, never navigation, layers or presets, and keeps no state", () => {
+    expect(source).toMatch(/runtime\.selection\.select\(nodeId\)/);
+    expect(source).toMatch(/runtime\.selection\.clearSelection\(\)/);
+    expect(source).toMatch(/runtime\.camera\.setPositionAndTarget\(position, target\)/);
     expect(source).not.toMatch(
-      /\b(selection|useState|useEffect|useReducer|useMemo|useCallback|useFrame|window|setPosition|setTarget|applyPreset)\b/,
+      /\b(experience\.enter|returnToBreadcrumb|runtime\.layers|applyPreset|applyLayers|useState|useEffect|useReducer|useFrame|window)\b/,
     );
   });
 });

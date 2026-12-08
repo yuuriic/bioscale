@@ -1,6 +1,7 @@
 import type { BiologicalGraph } from "@/biology/graph/biological-graph";
 import {
   SCENE_CAPABILITIES,
+  type SceneAsset,
   type SceneCapability,
   type SceneDefinition,
   type Vec3,
@@ -18,6 +19,19 @@ export type SceneRegistryIssue =
       readonly assetId: string;
       readonly layerId: string;
     }
+  | {
+      readonly code: "unknown_object_node";
+      readonly nodeId: string;
+      readonly assetId: string;
+      readonly objectNodeId: string;
+    }
+  | {
+      readonly code: "duplicate_object";
+      readonly nodeId: string;
+      readonly assetId: string;
+      readonly name: string;
+    }
+  | { readonly code: "empty_object_name"; readonly nodeId: string; readonly assetId: string }
   | { readonly code: "unknown_capability"; readonly nodeId: string; readonly capability: string }
   | {
       readonly code: "duplicate_capability";
@@ -80,9 +94,20 @@ export function validateSceneDefinitions(
       issues.push({ code: "duplicate_layer", nodeId, layerId });
     }
     const layerIds = new Set(scene.layers.map((layer) => layer.id));
-    for (const { assetId, layerId } of scene.assets) {
+    for (const { assetId, layerId, objects = [] } of scene.assets) {
       if (layerId !== undefined && !layerIds.has(layerId)) {
         issues.push({ code: "unknown_asset_layer", nodeId, assetId, layerId });
+      }
+      for (const object of objects) {
+        if (object.name.trim() === "") {
+          issues.push({ code: "empty_object_name", nodeId, assetId });
+        }
+        if (graph.getNode(object.nodeId) === undefined) {
+          issues.push({ code: "unknown_object_node", nodeId, assetId, objectNodeId: object.nodeId });
+        }
+      }
+      for (const name of duplicates(objects.map((object) => object.name))) {
+        issues.push({ code: "duplicate_object", nodeId, assetId, name });
       }
     }
     for (const capability of scene.capabilities) {
@@ -141,15 +166,25 @@ function freezeVec3([x, y, z]: Vec3): Vec3 {
   return Object.freeze([x, y, z] as const);
 }
 
+function freezeSceneAsset({ assetId, layerId, objects }: SceneAsset): SceneAsset {
+  return Object.freeze({
+    assetId,
+    ...(layerId === undefined ? {} : { layerId }),
+    ...(objects === undefined
+      ? {}
+      : {
+          objects: Object.freeze(
+            objects.map(({ name, nodeId }) => Object.freeze({ name, nodeId })),
+          ),
+        }),
+  });
+}
+
 function freezeScene(scene: SceneDefinition): SceneDefinition {
   const { position, target, fieldOfView } = scene.camera;
   return Object.freeze({
     nodeId: scene.nodeId,
-    assets: Object.freeze(
-      scene.assets.map(({ assetId, layerId }) =>
-        Object.freeze(layerId === undefined ? { assetId } : { assetId, layerId }),
-      ),
-    ),
+    assets: Object.freeze(scene.assets.map(freezeSceneAsset)),
     camera: Object.freeze({
       position: freezeVec3(position),
       target: freezeVec3(target),

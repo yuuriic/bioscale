@@ -2,13 +2,14 @@
 
 import { createContext, useContext, useState, type ReactNode } from "react";
 import type { AssetCatalog } from "@/assets/registry/asset-catalog";
+import type { BiologicalGraph } from "@/biology/graph/biological-graph";
 import type { ExperienceRuntime } from "@/experience/engine/create-experience";
 import type { SceneRegistry } from "@/experience/scenes/scene-registry";
 import { createApplicationExperience, type ApplicationExperience } from "./experience-config";
 
 /**
- * Injeção de dependência da composição da experiência: o runtime, o
- * SceneRegistry e o catálogo de assets. Transporta apenas referências: não é store e não contém
+ * Injeção de dependência da composição da experiência: o runtime, o grafo
+ * biológico, o SceneRegistry e o catálogo de assets. Transporta apenas referências: não é store e não contém
  * snapshot. É interno; consumidores usam os acessores abaixo.
  */
 const ApplicationExperienceContext = createContext<ApplicationExperience | null>(null);
@@ -45,6 +46,14 @@ export function useExperienceScenes(): SceneRegistry {
  */
 export function useExperienceAssets(): AssetCatalog {
   return useApplicationExperience("useExperienceAssets").assets;
+}
+
+/**
+ * Grafo biológico da experiência montada acima: o mesmo conhecimento usado
+ * pelo Engine, somente leitura. Lança erro fora do Provider.
+ */
+export function useBiologicalGraph(): BiologicalGraph {
+  return useApplicationExperience("useBiologicalGraph").graph;
 }
 
 function useApplicationExperience(hookName: string): ApplicationExperience {

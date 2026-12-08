@@ -4,13 +4,24 @@ import { describe, expect, it } from "vitest";
 import {
   AssetCatalogValidationError,
   createAssetCatalog,
+  type AssetCredit,
   type AssetDescriptor,
 } from "./asset-catalog";
 
 // Descrições neutras: não apontam para arquivos reais nem representam
-// estruturas biológicas.
+// estruturas biológicas. O crédito é uma fixture com o formato exigido.
+const CREDIT: AssetCredit = {
+  title: "Fixture model v1",
+  creators: ["Fixture Author"],
+  publisher: "Fixture Publisher",
+  source: { label: "fixture", url: "https://example.org/model" },
+  license: { label: "CC BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/" },
+  modifications: [],
+  notices: [],
+};
+
 function descriptor(assetId: string): AssetDescriptor {
-  return { assetId, source: `/fixtures/${assetId}.glb`, format: "glb" };
+  return { assetId, source: `/fixtures/${assetId}.glb`, format: "glb", credit: CREDIT };
 }
 
 function failure(input: readonly AssetDescriptor[]): AssetCatalogValidationError {
@@ -37,6 +48,7 @@ describe("createAssetCatalog", () => {
       assetId: "probe-a",
       source: "/fixtures/probe-a.glb",
       format: "glb",
+      credit: CREDIT,
     });
     expect(catalog.assets.map((asset) => asset.assetId)).toEqual(["probe-a", "probe-b"]);
   });
@@ -63,6 +75,41 @@ describe("createAssetCatalog", () => {
     expect(failure([invalid]).issues).toEqual([
       { code: "unknown_asset_format", assetId: "x", format: "fbx" },
     ]);
+  });
+});
+
+describe("asset credits", () => {
+  it("requires a complete credit with https links for source and license", () => {
+    const blank = {
+      ...CREDIT,
+      title: " ",
+      creators: [],
+      publisher: "",
+      source: { label: "fixture", url: "http://example.org/model" },
+      license: { label: "", url: "https://creativecommons.org/licenses/by/4.0/" },
+      modifications: [""],
+      notices: [" "],
+    };
+    expect(failure([{ ...descriptor("x"), credit: blank }]).issues).toEqual(
+      ["title", "creators", "publisher", "source", "license", "modifications", "notices"].map(
+        (field) => ({ code: "invalid_credit", assetId: "x", field }),
+      ),
+    );
+  });
+
+  it("accepts an unmodified file: modifications and notices may be empty", () => {
+    expect(() => createAssetCatalog([descriptor("x")])).not.toThrow();
+  });
+
+  it("copies and freezes the credit, including its lists and links", () => {
+    const creators = ["Fixture Author"];
+    const catalog = createAssetCatalog([{ ...descriptor("x"), credit: { ...CREDIT, creators } }]);
+    creators.push("Late");
+    const credit = catalog.getAsset("x")!.credit;
+    expect(credit.creators).toEqual(["Fixture Author"]);
+    for (const part of [credit, credit.creators, credit.source, credit.license, credit.modifications, credit.notices]) {
+      expect(Object.isFrozen(part)).toBe(true);
+    }
   });
 });
 

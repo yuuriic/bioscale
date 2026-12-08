@@ -1,11 +1,13 @@
 import type { BiologicalNode } from "@/biology/graph/biological-node";
 import { openStaxAnatomyNervousSystem } from "@/content/references/openstax";
+import { uberonNervousSystem } from "@/content/references/uberon";
 
 export const nervousSystem: BiologicalNode = {
   id: "nervous-system",
   name: "Sistema nervoso",
   domain: "anatomy",
   type: "system",
+  externalIds: [{ scheme: "UBERON", id: "UBERON:0001016", source: uberonNervousSystem }],
   educationalContent: {
     summary:
       "O sistema nervoso central é formado pelo encéfalo e pela medula espinal; o sistema nervoso periférico compreende todo o restante do sistema.",
@@ -13,5 +15,6 @@ export const nervousSystem: BiologicalNode = {
     sources: [openStaxAnatomyNervousSystem],
     reviewStatus: "pending_review",
   },
-  relations: [{ source: "nervous-system", target: "brain", type: "has_part" }],
+  // O encéfalo é parte do sistema nervoso através do sistema nervoso central.
+  relations: [{ source: "nervous-system", target: "central-nervous-system", type: "has_part" }],
 };

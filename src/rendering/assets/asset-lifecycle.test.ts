@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { describe, expect, it, vi } from "vitest";
-import type { AssetDescriptor } from "@/assets/registry/asset-catalog";
+import type { AssetCredit, AssetDescriptor } from "@/assets/registry/asset-catalog";
 import { AssetLoadStatus, assetLoadMessage } from "@/rendering/canvas/asset-load-status";
 import { AssetBoundary } from "./asset-boundary";
 import {
@@ -15,8 +15,17 @@ import {
 // Ciclo de vida dos assets sem WebGL: a transição de estado é pura, o
 // boundary é exercitado pelos seus métodos de ciclo de vida, o GLTFLoader real
 // rejeita bytes inválidos e a mensagem é renderizada no servidor.
-const SKIN: AssetDescriptor = { assetId: "skin", source: "/fixtures/skin.glb", format: "glb" };
-const BONES: AssetDescriptor = { assetId: "bones", source: "/fixtures/bones.glb", format: "glb" };
+const CREDIT: AssetCredit = {
+  title: "Fixture model v1",
+  creators: ["Fixture Author"],
+  publisher: "Fixture Publisher",
+  source: { label: "fixture", url: "https://example.org/model" },
+  license: { label: "CC BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/" },
+  modifications: [],
+  notices: [],
+};
+const SKIN: AssetDescriptor = { assetId: "skin", source: "/fixtures/skin.glb", format: "glb", credit: CREDIT };
+const BONES: AssetDescriptor = { assetId: "bones", source: "/fixtures/bones.glb", format: "glb", credit: CREDIT };
 
 const apply = (state: AssetLoadState, ...events: AssetLoadEvent[]) =>
   events.reduce(reduceAssetLoadState, state);

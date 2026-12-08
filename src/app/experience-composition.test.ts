@@ -56,9 +56,9 @@ const withProvider = (children: ReactNode) =>
   createElement(ExperienceRuntimeProvider, null, children);
 
 describe("createApplicationExperience", () => {
-  it("returns a frozen composition with only the runtime, the scenes and the assets", () => {
+  it("returns a frozen composition with only the runtime, the graph, the scenes and the assets", () => {
     const composition = createApplicationExperience();
-    expect(Object.keys(composition).sort()).toEqual(["assets", "runtime", "scenes"]);
+    expect(Object.keys(composition).sort()).toEqual(["assets", "graph", "runtime", "scenes"]);
     expect(Object.isFrozen(composition)).toBe(true);
   });
 
@@ -77,7 +77,12 @@ describe("createApplicationExperience", () => {
       target: [0, 0, 0],
       fieldOfView: DEFAULT_FIELD_OF_VIEW,
     });
-    expect(runtime.layers.getState()).toEqual({ layers: [{ layerId: "surface", visible: true, transparent: false }] });
+    expect(runtime.layers.getState()).toEqual({
+      layers: [
+        { layerId: "surface", visible: true, transparent: false },
+        { layerId: "central-nervous-system", visible: true, transparent: false },
+      ],
+    });
   });
 
   it("creates an independent runtime on every call", () => {
@@ -97,8 +102,18 @@ describe("createApplicationExperience", () => {
     const scene = scenes.getScene(INITIAL_NODE_ID);
 
     expect(scene?.nodeId).toBe("human");
-    expect(scene?.assets).toEqual([{ assetId: "human-body-surface", layerId: "surface" }]);
-    expect(scene?.layers).toEqual([{ id: "surface", label: "Superfície" }]);
+    expect(scene?.assets).toEqual([
+      { assetId: "human-body-surface", layerId: "surface" },
+      {
+        assetId: "human-spinal-cord",
+        layerId: "central-nervous-system",
+        objects: [{ name: "VH_M_spinal_cord", nodeId: "spinal-cord" }],
+      },
+    ]);
+    expect(scene?.layers).toEqual([
+      { id: "surface", label: "Superfície" },
+      { id: "central-nervous-system", label: "Sistema nervoso central (medula espinal)" },
+    ]);
     expect(scenes.getScene(INITIAL_NODE_ID)).toBe(scene);
     expect(Object.isFrozen(scene)).toBe(true);
     expect(scenes.scenes.filter((candidate) => candidate.nodeId === "human")).toEqual([scene]);
@@ -121,16 +136,67 @@ describe("createApplicationExperience", () => {
 describe("application asset catalog", () => {
   const PUBLIC = fileURLToPath(new URL("../../public", import.meta.url));
 
-  it("describes the human body surface as the only asset", () => {
+  it("describes the body surface and the spinal cord, with versioned sources", () => {
     const { assets } = createApplicationExperience();
 
-    expect(assets.assets.map((asset) => asset.assetId)).toEqual(["human-body-surface"]);
-    expect(assets.getAsset("human-body-surface")).toEqual({
-      assetId: "human-body-surface",
-      source: "/assets/models/anatomy/human/human-body-surface.v2.glb",
-      format: "glb",
-    });
+    expect(assets.assets.map((asset) => asset.assetId)).toEqual([
+      "human-body-surface",
+      "human-spinal-cord",
+    ]);
+    expect(assets.getAsset("human-body-surface")?.source).toBe(
+      "/assets/models/anatomy/human/human-body-surface.v2.glb",
+    );
+    expect(assets.getAsset("human-spinal-cord")?.source).toBe(
+      "/assets/models/anatomy/human/human-spinal-cord.v1.glb",
+    );
     expect(Object.isFrozen(assets)).toBe(true);
+  });
+
+  it("credits every asset with the verified HRA attribution, CC BY 4.0 and the NLM notice", () => {
+    const { assets } = createApplicationExperience();
+    const credits = Object.fromEntries(assets.assets.map((asset) => [asset.assetId, asset.credit]));
+
+    expect(credits["human-body-surface"]).toMatchObject({
+      title: "3D Reference Organ for Skin, Male v1.4",
+      creators: ["Kristen Browne", "Heidi Schlehlein"],
+      source: { url: "https://doi.org/10.48539/HBM953.DCMN.563" },
+      license: { label: "CC BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/" },
+    });
+    expect(credits["human-body-surface"]?.modifications).toHaveLength(1);
+    expect(credits["human-spinal-cord"]).toMatchObject({
+      title: "3D Reference Organ for Spinal Cord, Male v1.1",
+      creators: ["Kristen Browne", "Heidi Schlehlein"],
+      source: { url: "https://doi.org/10.48539/HBM575.VDJW.494" },
+      license: { label: "CC BY 4.0" },
+      modifications: [],
+    });
+    for (const credit of Object.values(credits)) {
+      expect(credit?.notices).toEqual([
+        "Dados do Visible Human Project: Courtesy of the U.S. National Library of Medicine.",
+      ]);
+    }
+  });
+
+  it("documents each credit in docs/ASSETS.md with the same title and DOI", () => {
+    const docs = readFileSync(fileURLToPath(new URL("../../docs/ASSETS.md", import.meta.url)), "utf8");
+    for (const { credit } of createApplicationExperience().assets.assets) {
+      expect(docs, credit.title).toContain(credit.source.url);
+      expect(docs, credit.title).toContain(credit.title);
+    }
+  });
+
+  it("serves models only under versioned names, with the immutable cache header", async () => {
+    for (const { source } of createApplicationExperience().assets.assets) {
+      expect(source, source).toMatch(/^\/assets\/models\/.+\.v\d+\.glb$/);
+    }
+    const config = (await import("../../next.config")).default;
+    const rules = (await config.headers?.()) ?? [];
+    expect(rules).toEqual([
+      {
+        source: "/assets/models/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+    ]);
   });
 
   it("keeps node, asset, layer and file identities distinct", () => {
@@ -186,7 +252,20 @@ describe("assertSceneAssetsInCatalog", () => {
     capabilities: [],
   });
   const catalog: AssetCatalog = createAssetCatalog([
-    { assetId: "known", source: "/fixtures/known.glb", format: "glb" },
+    {
+      assetId: "known",
+      source: "/fixtures/known.glb",
+      format: "glb",
+      credit: {
+        title: "Fixture model v1",
+        creators: ["Fixture Author"],
+        publisher: "Fixture Publisher",
+        source: { label: "fixture", url: "https://example.org/model" },
+        license: { label: "CC BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/" },
+        modifications: [],
+        notices: [],
+      },
+    },
   ]);
 
   it("accepts scenes whose assets are all in the catalog, and scenes without assets", () => {
@@ -240,7 +319,7 @@ describe("createApplicationExperience scene authority", () => {
     expect(body).toMatch(/const scenes = createSceneRegistry\(/);
     expect(body).toMatch(/createExperience\(\{ graph, scenes, initialNodeId: INITIAL_NODE_ID \}\)/);
     expect(body).toMatch(/const assets = createAssetCatalog\(/);
-    expect(body).toMatch(/return Object\.freeze\(\{ runtime, scenes, assets \}\);/);
+    expect(body).toMatch(/return Object\.freeze\(\{ runtime, graph, scenes, assets \}\);/);
   });
 });
 
@@ -379,6 +458,7 @@ describe("client composition boundaries", () => {
     expect(importsOf(file).sort()).toEqual([
       "./experience-config",
       "@/assets/registry/asset-catalog",
+      "@/biology/graph/biological-graph",
       "@/experience/engine/create-experience",
       "@/experience/scenes/scene-registry",
       "react",

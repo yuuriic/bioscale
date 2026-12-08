@@ -342,10 +342,23 @@ interface BiologicalNode {
   educationalContent?: EducationalContent
 
   relations: BiologicalRelation[]
+
+  externalIds?: ExternalIdentifier[] // ex.: { scheme: "UBERON", id: "UBERON:0002240", source }
 }
 ```
 
 O nó representa identidade, classificação e relações.
+
+`externalIds` associa o nó a termos de ontologias externas, hoje só UBERON. Cada identificador tem formato validado (`UBERON:` + 7 dígitos) e uma `ScientificReference` com data de acesso (o termo foi conferido na fonte, o OLS4 do EMBL-EBI). Um nó não repete esquema+id, e dois nós não compartilham o mesmo termo (`validate-biological-nodes.ts`). As identidades são distintas e não se derivam umas das outras:
+
+```text
+BiologicalNodeId  "spinal-cord"        identidade do BioScale (grafo, URLs, cenas)
+termo UBERON      "UBERON:0002240"     identidade na ontologia externa
+assetId           "human-spinal-cord"  identidade visual lógica (§21)
+objeto/mesh       "VH_M_spinal_cord"   nome dentro do arquivo do asset (§19)
+```
+
+O BioScale não depende da ontologia: o termo serve para verificar mapeamentos (ex.: o crosswalk oficial do HRA liga `VH_M_spinal_cord` a `UBERON:0002240`, e o teste confere que a cena liga esse objeto ao nó com o mesmo termo) e para interoperabilidade futura. Nós sem correspondência verificada não recebem termo.
 
 O nó não referencia representação visual: o domínio científico não conhece modelos, assets nem arquivos. Uma mesma estrutura pode ter várias representações conforme o contexto da experiência; a composição visual pertence à SceneDefinition (§19).
 
@@ -601,6 +614,8 @@ O estado é sempre completo: quando o preset da cena omite `fieldOfView`, aplica
 
 O CameraController aplica mudanças imediatamente e não anima. Cada estado é um snapshot imutável; a interpolação entre o estado anterior e o seguinte pertence ao TransitionController e à integração com a renderização.
 
+`setPositionAndTarget(position, target)` grava posição e alvo numa única operação, validada como um todo e notificada uma vez. É a operação usada para consolidar o fim de um gesto de órbita, zoom ou reposicionamento (§17.9): gravar posição e alvo separadamente produziria um estado intermediário observável e duas notificações.
+
 ---
 
 ## 11.3 SelectionController
@@ -637,8 +652,8 @@ O SelectionController mantém apenas a seleção lógica: o ID de um BiologicalN
 - Seleção não implica navegação: selecionar uma estrutura não entra na sua cena.
 - Navegação não implica seleção: entrar em uma cena não seleciona a estrutura.
 - Nenhum dos dois controllers limpa a seleção do outro. Quando a mudança de experiência passa pelo ExperienceController (§11.4), ele coordena a limpeza: `enter` limpa sempre, inclusive em reentrada; `back` e `returnToBreadcrumb` limpam somente quando mudam a posição. Operações sem efeito ou que falham antes da mudança preservam a seleção.
-- A tradução mesh → BiologicalNode ID (raycasting e objetos interativos) será resolvida na integração com assets e renderização; o SelectionController recebe o ID já resolvido.
-- Se um nó é selecionável na cena atual é decisão futura da cena; hoje qualquer nó existente pode ser a seleção lógica.
+- A tradução mesh → BiologicalNode ID é do rendering (§17.7): a cena declara quais objetos do asset representam quais nós (§19), e o picking resolve o nó; o SelectionController recebe o ID já resolvido.
+- Na cena 3D, só os objetos declarados pela cena são selecionáveis. A interface também pode selecionar (consultar) qualquer nó existente pelas relações exibidas, inclusive nós sem representação visual (§17.8).
 - Hover é estado transitório de interação e não faz parte da seleção. Highlight é a representação visual da seleção e pertence à renderização.
 
 ---
@@ -712,7 +727,7 @@ createExperience({ graph, scenes, initialNodeId })
 
 ```text
 navigation  getState, getBreadcrumbs, canGoBack, getCurrentRelations, setMode
-camera      getState, setPosition, setTarget, setFieldOfView, reset
+camera      getState, setPosition, setTarget, setPositionAndTarget, setFieldOfView, reset
 layers      getState, setVisibility, setTransparent, isolate, clearIsolation, reset
 selection   SelectionController inteiro (a seleção não depende da cena)
 experience  enter, back, returnToBreadcrumb: as únicas trocas de cena
@@ -723,6 +738,7 @@ experience  enter, back, returnToBreadcrumb: as únicas trocas de cena
 - O SceneManager e a ponte da aplicação não corrigem estados incoerentes: só consomem o que recebem.
 - **Mudança de API pública:** `ExperienceRuntime.navigation`, `.camera` e `.layers` deixaram de ser as instâncias completas (e não são mais `instanceof` dos controllers). Os consumidores eram apenas testes, atualizados para usar o ExperienceController ou observar os controllers diretamente.
 - A cobertura está em `create-experience.test.ts` ("runtime scene consistency"): entrada, retorno, breadcrumbs, recusa de nó sem cena sem mutação, mudanças diretas permitidas e invariante após cada passo.
+- **Bloco 02 (mudança aditiva):** `RuntimeCamera` ganhou `setPositionAndTarget` (§11.2), usada pela ponte da aplicação para consolidar gestos de câmera. Nenhuma operação removida no bloco anterior foi restaurada; trocar de cena continua exclusivo do ExperienceController.
 
 ---
 
@@ -1078,14 +1094,14 @@ experience -X→ app, rendering, assets, React
 rendering  -X→ app
 ```
 
-- O Experience Engine continua independente de framework. `createApplicationExperience` (em `src/app/experience-config.ts`) reutiliza o dataset científico e `createExperience`, e devolve a composição da aplicação, `ApplicationExperience { runtime, scenes, assets }`: o runtime, o `SceneRegistry` com que ele foi criado e o catálogo de assets (§21). É a mesma instância entregue a `createExperience` e, daí, ao ExperienceController, de modo que a aplicação e o Engine consultam a mesma autoridade de cenas, sem cópia nem outro registry. O `ExperienceRuntime` não mudou.
+- O Experience Engine continua independente de framework. `createApplicationExperience` (em `src/app/experience-config.ts`) reutiliza o dataset científico e `createExperience`, e devolve a composição da aplicação, `ApplicationExperience { runtime, graph, scenes, assets }`: o runtime, o `BiologicalGraph` e o `SceneRegistry` com que ele foi criado e o catálogo de assets (§21). É a mesma instância entregue a `createExperience` e, daí, ao ExperienceController, de modo que a aplicação e o Engine consultam a mesma autoridade de cenas, sem cópia nem outro registry. O `ExperienceRuntime` não mudou.
 - O runtime não é singleton de módulo. O `ExperienceRuntimeProvider` cria uma composição por montagem, com inicialização preguiçosa de `useState`, e a mantém estável entre renders. Em Strict Mode o inicializador pode rodar mais de uma vez em desenvolvimento; como a criação é síncrona e sem efeitos externos, a instância descartada não deixa rastro. Na renderização no servidor, cada requisição cria e descarta a sua própria instância.
-- O Context é injeção de dependência, não store: um único Context interno transporta a composição (referências ao runtime, ao `SceneRegistry` e ao catálogo), nunca um snapshot. Os acessores são estreitos: `useExperienceRuntime()` devolve apenas o runtime, `useExperienceScenes()` apenas o `SceneRegistry` e `useExperienceAssets()` apenas o catálogo, todos somente leitura; lançam erro fora do Provider. O rendering continua sem acesso ao `SceneRegistry`.
+- O Context é injeção de dependência, não store: um único Context interno transporta a composição (referências ao runtime, ao grafo, ao `SceneRegistry` e ao catálogo), nunca um snapshot. Os acessores são estreitos: `useExperienceRuntime()` devolve apenas o runtime, `useBiologicalGraph()` apenas o grafo (lido pela interface de exploração, §17.8), `useExperienceScenes()` apenas o `SceneRegistry` e `useExperienceAssets()` apenas o catálogo, todos somente leitura; lançam erro fora do Provider. O rendering continua sem acesso ao grafo e ao `SceneRegistry`.
 - O `ExperienceCanvas` é descendente do Provider, mas não o consome: recebe da ponte (§17.4) o que interpreta.
 - A composição cria o catálogo e faz a validação cruzada antes de criar o runtime: todo `SceneAsset` das cenas precisa de um `AssetDescriptor` no catálogo (`assertSceneAssetsInCatalog`, que lança `SceneAssetCatalogError` com a lista de entradas ausentes). A validação fica na aplicação, único ponto que conhece cenas e assets; o SceneRegistry continua sem conhecer o catálogo, e `experience` não importa `assets`.
 - A cena `human` é a primeira com conteúdo visual real: uma VisualLayer `surface` e o asset `human-body-surface` nessa layer. Ainda não tem capabilities.
 - A câmera lógica dessa cena (`position [0, 0, 3]`, `target [0, 0, 0]`, fov padrão 50) foi calibrada pelas dimensões medidas do asset (§21) e é a câmera do Canvas, aplicada pelo Camera Adapter (§17.5).
-- A leitura reativa do snapshot é feita por `useExperienceSnapshot` (§17.3). O rendering recebe da aplicação a cena ativa, a câmera e as layers (§17.4).
+- A leitura reativa do snapshot é feita por `useExperienceSnapshot` (§17.3). O rendering recebe da aplicação a cena ativa, a câmera, as layers, a seleção e os comandos de interação (§17.4).
 
 ## 17.3 React Experience Snapshot Bridge
 
@@ -1115,10 +1131,12 @@ O rendering não conhece a aplicação. A ponte fica em `src/app`, lê o snapsho
 ExperienceRuntime ──► useExperienceSnapshot() ──┐
 useExperienceScenes() ──────────────────────────┤
 useExperienceAssets() ──────────────────────────┴─► ExperienceRenderingBridge (src/app)
-                                                        │  scene = getScene(currentNode), camera, layers, assets
+                                                        │  scene = getScene(currentNode), camera, layers, assets,
+                                                        │  selectedNodeId, interaction (capacidades + comandos)
                                                         ▼
                                                   ExperienceCanvas (src/rendering)
                                                         ├── CameraAdapter (câmera lógica → câmera do Canvas)
+                                                        ├── ExplorationControls (gestos → pose ao fim do gesto, §17.9)
                                                         ├── luzes técnicas
                                                         ├── SceneManager
                                                         │     └── grupo da cena
@@ -1132,7 +1150,8 @@ useExperienceAssets() ───────────────────�
 - `scene === undefined` significa somente que não há representação visual registrada para o nó atual. Não significa carregamento, erro de asset, transição nem ocultação. Na composição da aplicação isso não ocorre, pelo invariante do runtime (§11.4); o rendering continua tratando o caso sem falhar e sem inventar cena.
 - O Canvas não recebe o runtime, o registry, o grafo, o snapshot completo nem controllers.
 - `LayerGroups` cria um grupo de cena por VisualLayer, na ordem declarada, com os assets da cena que pertencem a essa layer. Uma layer é renderizada se estiver visível e, havendo isolamento, for a isolada; isolar uma layer oculta não a torna visível. A visibilidade efetiva é calculada só em `isLayerRendered` e aplicada apenas no grupo: os assets continuam montados (e carregados) enquanto a layer está oculta. A transparência lógica da layer é entregue a cada asset da layer e interpretada nos materiais (§17.6); conteúdo base nunca é transparente.
-- Da navegação, só a identidade da cena ativa atravessa a fronteira. A câmera atravessa como alvo lógico (§17.5). A seleção não atravessa: não há highlight.
+- Da navegação, só a identidade da cena ativa atravessa a fronteira. A câmera atravessa como alvo lógico (§17.5). A seleção atravessa como `selectedNodeId`, só para o destaque (§17.7).
+- **Interação (Bloco 02).** A ponte deriva das capacidades da cena a política `interaction: { select, rotate, zoom, onSelect, onCameraChange }`. `onSelect(nodeId | undefined)` chama `selection.select` ou `clearSelection`; `onCameraChange(position, target)` chama `camera.setPositionAndTarget`. O rendering não conhece capacidades nem o runtime: recebe booleanos e comandos. Sem `select`, nenhum asset fica interativo e o clique fora não limpa a seleção.
 - Não há store duplicada: as props vêm diretamente do snapshot React.
 - O bridge usa o snapshot completo e, portanto, renderiza de novo quando qualquer parte muda; as props `scene`, `camera` e `layers` mantêm a referência quando não mudam, então nada é reaplicado sem mudança real. Isso é aceitável enquanto o estado lógico muda só em eventos discretos. Leituras mais granulares serão definidas guiadas por profiling.
 
@@ -1175,7 +1194,8 @@ CameraController ─► ExperienceSnapshot.camera ─► ExperienceRenderingBrid
 - Como a identidade do `CameraState` é semântica (§11.6), o efeito roda na montagem e a cada mudança de valor, nunca por frame, e não escreve nada de volta no Engine. O efeito de layout aplica a pose antes do próximo frame.
 - O Canvas não tem posição, rotação nem fov próprios: não há valores técnicos que possam divergir do CameraController. O valor inicial vem do preset da cena.
 - Por que uma prop, e não uma subscription dedicada: o alvo lógico muda só em eventos discretos e já atravessa a ponte junto com cena e layers. Uma interface de observação separada seria infraestrutura sem necessidade medida. Se a câmera passar a ter estado de alta frequência, ele pertence ao rendering, não ao Engine.
-- Não implementados nesta etapa: interpolação, animações, OrbitControls, scroll, transições entre escalas e fit-to-object.
+- O Canvas renderiza sob demanda (`frameloop="demand"`): o adapter pede um frame (`invalidate`) depois de aplicar a pose (§26).
+- Não implementados: interpolação, animações, scroll, transições entre escalas e fit-to-object. Os controles manuais (OrbitControls) estão em §17.9.
 
 Já decidido sobre a câmera:
 
@@ -1184,9 +1204,12 @@ Já decidido sobre a câmera:
 - a entrada em uma nova cena pode estabelecer um novo alvo lógico;
 - valores intermediários permanecem no rendering.
 
+Decidido no Bloco 02:
+
+- **Interação manual (órbita, zoom) — opção (A).** A pose exploratória do usuário é estado lógico da experiência, consolidado no CameraController **ao fim de cada gesto** (nunca por frame) com `setPositionAndTarget`. Durante o gesto, a pose é estado transitório do rendering. Consequências: `reset` volta ao preset da cena a partir de qualquer pose manual; a entrada em outra cena aplica o preset dela; `back` aplica o preset da cena de destino (a pose manual anterior não é restaurada: o histórico guarda nós, não poses); o snapshot e futuros deep links veem a pose consolidada. Detalhes em §17.9.
+
 Em aberto:
 
-- **Interação manual (órbita, zoom).** A pose exploratória do usuário é (A) estado semântico da experiência ou (B) estado visual transitório da sessão? A decisão afeta `reset`, `back`, histórico, deep links e URLs, Guided e Explore Mode, scroll e persistência ou reprodução da experiência.
 - **Autoridade no Guided × Explore.** Quem conduz a câmera em cada modo.
 - **Semântica do scroll.** Keyframes lógicos discretos, progresso visual contínuo ou estratégia híbrida.
 
@@ -1296,14 +1319,15 @@ O progresso de transição pertence ao rendering: fade, progresso de explode, pr
 - Camera Adapter: o `CameraState` atravessa a ponte como prop e é aplicado por efeito de layout, sem atualização por frame.
 - No runtime, trocas de cena passam só pelo ExperienceController (§11.4).
 - Opacidade de layers transparentes, ciclo de vida, falha e descarte de assets pertencem ao rendering (§17.6).
+- Órbita manual: consolidada no CameraController ao fim de cada gesto (opção A, §17.9).
+- Objeto interativo → BiologicalNode: declarado pela cena (`SceneAsset.objects`, §19) e resolvido pelo picking do rendering (§17.7).
+- Destaque da seleção: estado visual do rendering, derivado de `selectedNodeId` (§17.7).
 
 **Em aberto**
 
-- semântica de consolidação da órbita manual;
 - autoridade sobre a câmera no Guided × Explore;
 - semântica do scroll;
-- preload, cache próprio e extensões do descritor (LOD, variantes, compressão);
-- mapeamento objeto interativo → BiologicalNode.
+- preload, cache próprio e extensões do descritor (LOD, variantes, compressão).
 
 ## 17.6 Visual Layers e ciclo de vida de assets
 
@@ -1334,6 +1358,73 @@ O `useLoader` do R3F guarda em cache, por URL e durante toda a sessão, o result
 - O estado de carregamento (`AssetLoadState`: em carregamento e falhas) é estado transitório do rendering, mantido no `ExperienceCanvas` por um reducer puro, e não entra no Engine.
 - O R3F registra erros capturados por boundaries com `reportError`. O console mostra a falha como erro, embora ela tenha sido contida.
 - Fora de escopo: cache próprio, preload, filas, retry automático, CDN, streaming, Draco, Meshopt, KTX2 e LOD.
+
+## 17.7 Seleção anatômica: picking e destaque
+
+Fluxo implementado (Bloco 02):
+
+```text
+SceneDefinition.assets[].objects  { name: "VH_M_spinal_cord", nodeId: "spinal-cord" }   (declaração, §19)
+        │ SceneManager → AssetModel (prop objects)
+        ▼
+createAssetInstance: confere que o objeto existe no arquivo (senão AssetObjectNotFoundError,
+                     contida pelo AssetBoundary) e marca o objeto com o nodeId (userData)
+        │
+clique/toque no Canvas → R3F (onClick, só nas montagens interativas)
+        ▼
+resolvePick(interseções, isOccluded)  →  BiologicalNodeId | undefined
+        ▼
+ExperienceCanvas → interaction.onSelect (app) → runtime.selection.select / clearSelection
+        ▼
+ExperienceSnapshot.selection → ponte → selectedNodeId → setAssetHighlight
+```
+
+**Identidade.** O vínculo é por nome do objeto no arquivo, declarado pela cena; o nome nunca é a fonte do conteúdo científico (§11.3). Um clique em qualquer descendente do objeto declarado (ex.: os 30 segmentos da medula, que não são nós do grafo) resolve para o nó do ancestral declarado mais próximo (`boundNodeOf`). O mapeamento é verificado contra o crosswalk oficial do HRA pelo termo UBERON (§7, `src/app/anatomical-scenes.test.ts`).
+
+**Quem é interativo.** Só montagens com objetos declarados, numa cena com a capacidade `select`. A superfície do corpo não é selecionável: o grafo não tem nó de pele, e ligá-la a `human` confundiria a superfície com o organismo. Montagens não interativas ficam fora dos eventos do R3F, que intersecta os objetos com handlers a cada pressionar, soltar, clique e rolagem: o raycast contra a superfície (829 mil triângulos) custou 24,6 ms por raio, medido em Node.
+
+**Política de picking** (`src/rendering/selection/resolve-pick.ts`), nas interseções em ordem de distância:
+
+1. objetos efetivamente ocultos (layer invisível, fora do isolamento) são ignorados;
+2. montagens de layer transparente são atravessadas: não bloqueiam nem são selecionadas;
+3. o primeiro objeto visível e opaco decide: seleciona o nó do objeto declarado, ou nada se o objeto não tem nó;
+4. antes de selecionar, `isOccludedOnRay` verifica se uma montagem visível, opaca e não interativa (a superfície opaca) está à frente no mesmo raio. É o único raycast contra essas montagens, uma vez por clique e só quando há candidato.
+
+Consequências: com a superfície opaca, clicar sobre a medula não seleciona nada; com a superfície transparente, seleciona a medula. A interface orienta: "Torne a superfície transparente para selecionar estruturas internas" (só em cenas com layers que podem ficar transparentes).
+
+**Clique × arraste.** O R3F informa `event.delta` (pixels entre pressionar e soltar). Acima de `CLICK_TOLERANCE_PX = 5`, o gesto é dos controles de câmera e não seleciona. Clique ou toque fora de qualquer objeto interativo (`onPointerMissed`, delta ≤ 2) limpa a seleção. Toque gera os mesmos eventos de ponteiro; não há hover.
+
+**Destaque** (`selection-highlight.ts`, `setAssetHighlight`): emissive `0x2f6bff` com intensidade 0,55 nos materiais do nó selecionado; os demais voltam ao emissive original. Sem pós-processamento, sem dependências novas e sem alocação por mudança. Os materiais são clonados por montagem e por (nó declarado, material original), então o destaque de um nó não alcança outro nó nem outra montagem, e convive com a transparência da layer. O destaque é estado visual do rendering, derivado de `selectedNodeId`; não entra no Engine.
+
+**Requisição de frames.** Toda mutação imperativa (transparência, destaque, interatividade, pose) termina em `invalidate()`, porque o Canvas renderiza sob demanda; um teste de fronteira exige isso.
+
+Limites conhecidos: a medula tem ~2 cm de largura e ocupa ~6 px na câmera inicial do corpo inteiro (1440 × 900); aproximar ajuda, e a interface oferece a mesma consulta pelas relações. Não há hover, foco por teclado em objetos 3D, nem seleção de segmentos.
+
+## 17.8 Interface de exploração e créditos
+
+`ExplorationInterface` (`src/app`, Client Component) é o container: lê o snapshot, o grafo, as cenas e o catálogo pela composição da aplicação e entrega modelos prontos (`exploration-view-model.ts`, funções puras) ao `ExplorationPanel` (`src/components/experience`, apresentação, sem acesso ao runtime). Não tem estado próprio.
+
+| Seção | Conteúdo | Comandos |
+| --- | --- | --- |
+| Navegação | "Cena atual", percurso (breadcrumbs, `aria-current`) | Voltar → `experience.back`; item do percurso → `experience.returnToBreadcrumb` |
+| Estrutura | selecionada ou, sem seleção, a da cena; nível, resumo, características, escala, relações declaradas, fontes e estado de revisão | Explorar → `experience.enter` (só se a estrutura tem cena); relação → `selection.select` (consulta, sem navegar); Limpar seleção |
+| Camadas | por layer da cena: Visível, Transparente, Isolar/Mostrar todas (`aria-pressed`) | `layers.*`; Restaurar camadas → `layers.reset` |
+| Visualização | instruções derivadas das capacidades da cena | Restaurar visualização → `camera.reset` |
+| Créditos | por asset do catálogo: título, autoras, publicador, link da fonte (DOI), licença, modificações do BioScale, avisos (NLM) | links externos com `target="_blank"` e `rel="noreferrer"` |
+
+- **Navegação só pelo ExperienceController.** Estruturas sem cena (sistema nervoso central, encéfalo) são exibidas com "Representação visual ainda não disponível para esta estrutura." e sem botão de explorar; nunca lançam erro.
+- **Acessibilidade (§28).** O conteúdo científico existe no DOM: região `aside` rotulada, seções com títulos, `aria-live="polite"` na estrutura, controles nativos (botões, checkboxes, `details`) operáveis por teclado. Validado com Enter no botão Explorar.
+- **Layout.** Painel de 360 px à direita no desktop; folha inferior rolável (até 42% da altura) em telas de até 640 px. É interface mínima, não o design final.
+- **Créditos** vêm do `AssetDescriptor.credit` (§21), validado pelo catálogo (URLs https, sem campos vazios) e conferido contra `docs/ASSETS.md` por teste.
+
+## 17.9 Controles de exploração 3D
+
+`ExplorationControls` (`src/rendering/camera`) usa o `OrbitControls` distribuído com o `three` (nenhuma dependência nova): arrastar gira; rolar ou pinçar aproxima; botão direito ou dois dedos reposicionam. As capacidades da cena habilitam cada gesto (`rotate`, `zoom`).
+
+- **Propriedade (opção A, §17.5).** Durante o gesto, a pose é transitória: o evento `change` só pede frames (`invalidate`). No evento `end`, a pose final vai à aplicação (`onCameraChange`), que a grava com `runtime.camera.setPositionAndTarget`. O Engine nunca é escrito por frame; sem amortecimento nem rotação automática, nada roda por frame.
+- **Adoção do estado lógico.** Quando o CameraState muda (gesto consolidado, reset, troca de cena), o CameraAdapter aplica a pose e os controles adotam só o alvo, sem `controls.update()`. A atualização reposicionaria a câmera dentro dos limites ativos e afastaria a câmera renderizada do estado lógico sem consolidá-lo. Antes dessa correção, voltar da cena da medula deixava a câmera a 2,249 SU (3 × 0,7495, o limite da cena anterior) enquanto o estado lógico dizia 3 SU, e o picking errava o alvo; o teste `exploration-controls.test.ts` reproduz a armadilha.
+- **Limites** (`exploration-limits.ts`), relativos ao enquadramento da cena (distância d do preset): distância entre 0,15 d e 3 d; alvo a no máximo 0,5 d do alvo do preset, corrigido junto com a câmera para preservar a direção de visão. Configurados antes da adoção do alvo.
+- O OrbitControls é criado, conectado e descartado num único efeito de layout; o restante o configura. A pose aplicada continua sendo a do CameraAdapter.
 
 ---
 
@@ -1370,8 +1461,14 @@ O SceneManager (`src/rendering/scenes/scene-manager.tsx`) monta a composição v
 ```ts
 type Vec3 = readonly [number, number, number]
 
+interface SceneObject {
+  name: string   // nome do objeto no arquivo do asset (ex.: "VH_M_spinal_cord")
+  nodeId: string // BiologicalNode que o objeto representa nesta cena
+}
+
 interface SceneAsset extends AssetReference {
   layerId?: string // VisualLayer desta cena; ausente = conteúdo base
+  objects?: SceneObject[] // objetos selecionáveis do asset nesta cena (§17.7)
 }
 
 interface SceneDefinition {
@@ -1409,8 +1506,9 @@ Assim, comportamento e conteúdo ficam desacoplados.
 - Cada asset pertence a no máximo uma layer da cena. Sem `layerId`, o asset é conteúdo base da cena, fora das layers controláveis; isso não significa layer invisível, padrão, carregamento nem erro.
 - `VisualLayer` é um agrupamento lógico de visibilidade dentro da cena; o LayerController mantém o estado de runtime dessas layers e desconhece assets.
 - O SceneRegistry garante que cada `assetId` aparece uma única vez por cena (duas entradas iguais são inválidas mesmo em layers diferentes) e que todo `layerId` declarado existe em `layers`; os problemas são reportados, na ordem da cena, junto com os demais pelo `SceneRegistryValidationError`.
+- `objects` declara quais objetos do arquivo representam quais BiologicalNodes **nesta cena** e, portanto, são selecionáveis (§17.7). O mesmo asset pode ter objetos diferentes em cenas diferentes. O SceneRegistry valida nome não vazio, nome único por asset e nó existente no grafo (`empty_object_name`, `duplicate_object`, `unknown_object_node`); a existência do nome no arquivo é verificada pelo rendering ao montar o asset (o registro não lê arquivos) e, para os assets da aplicação, por teste com os arquivos reais.
 
-Autoridades: identidade científica → BiologicalNode / BiologicalGraph; composição da cena e pertencimento a layers → SceneDefinition; estado de runtime das layers → LayerController. A descrição técnica de cada recurso pertence ao catálogo de assets (§21), e o carregamento ao rendering. Ainda futuros: cache próprio, LOD, preload e mapeamento de objetos para BiologicalNode.
+Autoridades: identidade científica → BiologicalNode / BiologicalGraph; composição da cena, pertencimento a layers e objetos selecionáveis → SceneDefinition; estado de runtime das layers → LayerController. A descrição técnica de cada recurso pertence ao catálogo de assets (§21), e o carregamento ao rendering. Ainda futuros: cache próprio, LOD e preload.
 
 Há no máximo uma cena por nó, e toda cena aponta para um nó existente. Um nó pode existir sem cena: o grafo pode conter conhecimento que ainda não possui experiência visual.
 
@@ -1418,7 +1516,6 @@ As capacidades vêm das interações do MVP (§30) e dos controles de camadas (�
 
 Ainda não fazem parte do contrato, até existirem assets e decisões visuais que os definam:
 
-- objetos interativos (associação mesh → `BiologicalNode`, §11.3);
 - configuração de exploded view (§14);
 - transições: o §15 descreve um único fluxo genérico executado pelo Experience Engine, e não estratégias distintas declaradas por cena.
 
@@ -1497,8 +1594,21 @@ O catálogo de assets (`src/assets/registry/asset-catalog.ts`) é somente leitur
 interface AssetDescriptor extends AssetReference {
   source: string // localização do recurso
   format: "glb"  // como o rendering deve interpretá-lo
+  credit: AssetCredit // atribuição exibida na interface (§17.8)
+}
+
+interface AssetCredit {
+  title: string
+  creators: string[]
+  publisher: string
+  source: { label: string; url: string }  // ex.: DOI
+  license: { label: string; url: string }
+  modifications: string[] // vazio = arquivo original
+  notices: string[]       // ex.: aviso exigido pela NLM
 }
 ```
+
+O crédito é obrigatório: o catálogo rejeita (`invalid_credit`, com o campo) URLs que não sejam https e textos vazios, e congela o crédito com o descritor. É metadado de distribuição do recurso, não conteúdo científico.
 
 - O `AssetDescriptor` é a descrição estática do recurso, sem tipos de Three.js/R3F. O `source` é declarado explicitamente; nunca é derivado de `assetId` ou de ids biológicos.
 - O catálogo valida IDs únicos e formatos conhecidos (`AssetCatalogValidationError`), copia e congela as descrições e devolve sempre a mesma referência armazenada. Não tem operações de mutação.
@@ -1507,17 +1617,36 @@ interface AssetDescriptor extends AssetReference {
 
 Responsabilidades: SceneDefinition → composição visual da cena; catálogo de assets → identidade e descrição técnica dos recursos; rendering → carregamento e representação; SceneManager → montagem da composição da cena ativa; LayerController → estado de visibilidade em runtime.
 
-### Asset atual: `human-body-surface` (v2)
+### Assets atuais
 
-- Superfície externa do corpo humano inteiro: "3D Reference Organ for Skin, Male v1.4" do Human Reference Atlas (HuBMAP), derivada do Visible Human Male, licenciada sob CC BY 4.0. Proveniência, preparação reprodutível (`scripts/assets/prepare-human-body-surface.mjs`), hashes, atribuição e comparação de fontes estão em `docs/ASSETS.md`.
+Os dois assets vêm do Human Reference Atlas (HuBMAP), CC BY 4.0, e são servidos no **mesmo referencial nativo**, sem transformação em runtime: com a convenção oficial de posicionamento do HRA, a transformação objeto → corpo de referência é a mesma para os dois, então a transformação entre os arquivos é a identidade (demonstração em `docs/ASSETS.md`, "Referencial espacial compartilhado"). Nenhum posicionamento é inventado ou ajustado à mão. A preparação é reprodutível por `scripts/assets/prepare-hra-asset.mjs`, que confere hash, estrutura, crosswalk UBERON, transformação, dimensões e política de material.
+
+| assetId | Arquivo | Conteúdo | Tamanho | Cenas |
+| --- | --- | --- | --- | --- |
+| `human-body-surface` | `human-body-surface.v2.glb` | superfície do corpo, 1 malha, 829.184 triângulos | 19,9 MB | `human` (layer `surface`) |
+| `human-spinal-cord` | `human-spinal-cord.v1.glb` | medula espinal, 30 segmentos, 16.358 triângulos, arquivo oficial sem modificação | 0,49 MB | `human` (layer `central-nervous-system`) e `spinal-cord` (conteúdo base) |
+
+O encéfalo do HRA não foi integrado: licenciamento incerto (`docs/ASSETS.md`, "Encéfalo"). Por isso não há cenas `central-nervous-system` nem `brain`; os nós existem no grafo e aparecem na interface só como informação.
+
+### `human-body-surface` (v2)
+
+- Superfície externa do corpo humano inteiro: "3D Reference Organ for Skin, Male v1.4" do Human Reference Atlas (HuBMAP), derivada do Visible Human Male, licenciada sob CC BY 4.0. Proveniência, preparação reprodutível, hashes, atribuição e comparação de fontes estão em `docs/ASSETS.md`.
 - GLB estático com 1 malha, 414.594 vértices, 829.184 triângulos, material neutro opaco de face única, sem texturas, animação ou extensões; 19,9 MB. A geometria é a do arquivo oficial, byte a byte; só o material foi trocado.
 - Transformação nativa preservada: +Y para cima, frente voltada para +Z, origem no centro do corpo, altura 1,824 SU, largura 1,043 SU (braços abduzidos), profundidade 0,326 SU. O grafo do HRA declara essas dimensões em milímetros (× 1000). Nenhuma normalização de escala, rotação ou posição é aplicada, o que preserva o alinhamento futuro com outros órgãos de referência do HRA.
 - Composição: o catálogo da aplicação (`src/app/experience-config.ts`) declara `human-body-surface → /assets/models/anatomy/human/human-body-surface.v2.glb (glb)`; a cena `human` declara a VisualLayer `surface` e o `SceneAsset { assetId: "human-body-surface", layerId: "surface" }`. As identidades continuam independentes: nó `human`, asset `human-body-surface`, layer `surface`, arquivo `human-body-surface.v2.glb`.
-- Câmera da cena calibrada pelo asset, sem fit automático: alvo no centro, de frente, a 3 SU, fov 50. O corpo ocupa ~69% da altura do viewport e cabe com margem em 390 × 844 (`src/app/human-scene-camera.test.ts`, com o arquivo real carregado pelo `GLTFLoader`).
+- Câmera da cena calibrada pelo asset, sem fit automático: alvo no centro, de frente, a 3 SU, fov 50. O corpo ocupa ~69% da altura do viewport e cabe com margem em 390 × 844 (`src/app/anatomical-scenes.test.ts`, com o arquivo real carregado pelo `GLTFLoader`).
 - Carregamento, transparência, falha e descarte: §17.6.
+- Não é selecionável (§17.7).
 - O asset anterior (v1, Z-Anatomy) saiu do catálogo; o arquivo existe só como cópia local ignorada pelo Git, com licença parcialmente confirmada (`docs/ASSETS.md`).
 
-Em aberto: exibição da atribuição na interface antes de publicar a aplicação; composição dos posicionamentos do HRA ao adicionar o segundo sistema; normalização de escala para Scene Units entre escalas; mapeamento de meshes para BiologicalNode; otimização do tamanho e da contagem de triângulos (ver §26).
+### `human-spinal-cord` (v1)
+
+- "3D Reference Organ for Spinal Cord, Male v1.1" do HRA, CC BY 4.0, servido byte a byte como publicado (material amarelo opaco do HRA, cores por vértice). Raiz `VH_M_spinal_cord` com 30 segmentos (C1–S5); 30 draw calls.
+- Na cena `human`, fica dentro do corpo, posterior ao centro, de y = 0,284 a 0,750 SU, na layer "Sistema nervoso central (medula espinal)", visível apenas com a superfície transparente ou oculta.
+- Cena `spinal-cord`: vista anterolateral esquerda a 0,75 SU do centro da caixa envolvente, na horizontal; enquadramento verificado em 1440 × 900 e 390 × 844.
+- Objeto selecionável `VH_M_spinal_cord` → nó `spinal-cord` nas duas cenas, conforme o crosswalk oficial (`UBERON:0002240`).
+
+Em aberto: normalização de escala para Scene Units entre escalas; otimização do tamanho e da contagem de triângulos da superfície (ver §26); fonte licenciável para o encéfalo; escolha do sexo do modelo de referência.
 
 ---
 
@@ -1714,7 +1843,34 @@ Primeira referência para os próximos milestones de performance. Não é meta. 
 
 Não medido, por limitação do ambiente: FPS e tempo de frame em GPU real, memória de GPU, tempo de carregamento em rede móvel real.
 
-Riscos registrados: o asset tem 19,9 MB e ~830 mil triângulos, e o `frameloop` padrão do R3F redesenha continuamente mesmo com a cena parada. Simplificação, compressão de malha, `frameloop="demand"` e cache HTTP imutável para arquivos versionados (hoje `Cache-Control: public, max-age=0`) são candidatos para o próximo milestone, a decidir com medição em dispositivos reais.
+Riscos registrados naquela data: o asset tem 19,9 MB e ~830 mil triângulos, e o `frameloop` padrão do R3F redesenhava continuamente mesmo com a cena parada. Os dois últimos itens foram tratados no Bloco 02 (abaixo).
+
+### Renderização sob demanda e cache (Bloco 02)
+
+- **`frameloop="demand"`.** O Canvas só desenha quando algo pede: cada mutação imperativa do rendering (pose, transparência, destaque, interatividade, montagem de asset) chama `invalidate()`, e o OrbitControls pede frames durante o gesto. Um teste de fronteira exige `frameloop="demand"` e `invalidate()` em todo arquivo que muta objetos Three.
+- **Cache HTTP imutável** para `/assets/models/:path*`: `Cache-Control: public, max-age=31536000, immutable` (`next.config.ts`). Seguro porque os nomes são versionados e um arquivo nunca muda sob o mesmo nome (`docs/ASSETS.md`); um teste exige nome `.vN.glb` para todo asset do catálogo. Respostas de erro (404) continuam `no-cache`.
+
+### Baseline medida (2026-12-08, Bloco 02)
+
+Mesmo ambiente: Chrome 158 headless, **WebGL por software (SwiftShader)**, servidor local (`next dev` e `next start`), eventos de entrada reais pelo DevTools Protocol. Tempos de frame e de evento refletem a CPU rasterizando, não uma GPU; servem para comparação relativa e para verificar comportamento, não como desempenho de dispositivo.
+
+| Item | Valor medido |
+| --- | --- |
+| Draw calls por frame | 31 na cena `human` (1 superfície + 30 segmentos da medula); 30 na cena `spinal-cord` |
+| Triângulos | 845.542 na cena `human`; 16.358 na cena `spinal-cord` |
+| GLB da medula | 490.652 bytes; 241.113 transferidos com compressão; 18 a 21 ms em localhost |
+| GLB da superfície | 11.665.318 bytes transferidos; 672 a 722 ms em localhost |
+| Recarga da página (produção) | os dois GLBs vêm do cache de disco, 0 bytes transferidos; superfície em 73 ms |
+| Frames com a cena parada | 0 a 1 em 2 s, inclusive após selecionar, tornar transparente e trocar de cena |
+| Frames durante um arraste | 9 para 8 movimentos do ponteiro; 0 depois do fim do gesto |
+| Contextos WebGL | 1, sem perda, ao selecionar, girar, aproximar, restaurar, entrar, voltar, usar o percurso e falhar/recuperar um asset |
+| Processamento do clique (Event Timing) | 1 a 11 ms no handler; duração total do evento de 56 a 448 ms, dominada pelo frame seguinte em software |
+| Raycast contra a superfície | 24,6 ms por raio em Node (motivou a política de §17.7: a superfície só é testada uma vez por clique e só se houver candidato) |
+| Página pronta (navegação → todos os assets desenhados) | 1,35 s em produção; 1,7 a 1,9 s em desenvolvimento |
+| Heap JS | 68 MB em produção (desktop), 69 MB (mobile emulado) |
+| Scroll horizontal | nenhum em 1440 × 900 e 390 × 844 |
+
+Riscos que permanecem: a superfície continua com 19,9 MB e ~830 mil triângulos e é o item dominante de rede e memória (só é montada na cena `human`, mas o resultado carregado fica no cache do loader durante a sessão, §17.6); a medula usa 30 draw calls (os segmentos são objetos separados no arquivo, úteis para seleção futura por segmento); a transparência de uma malha única sem ordenação de profundidade escurece as regiões em que a superfície se sobrepõe a si mesma (braços sobre o tronco em vistas laterais). Simplificação e compressão da superfície ficam para um milestone de performance com medição em dispositivos reais.
 
 ---
 
@@ -1786,6 +1942,15 @@ DNA
 
 Não será necessário implementar todo o corpo humano inicialmente.
 
+**Jornada no grafo (Bloco 02).** O sistema nervoso central (`central-nervous-system`, UBERON:0001017) passou a ser o elo explícito entre o sistema nervoso e o encéfalo, e a medula espinal (`spinal-cord`, UBERON:0002240) entrou como ramo do SNC:
+
+```text
+human → nervous-system → central-nervous-system → brain → nervous-tissue → neuron → nucleus → chromosome → DNA
+                                   └──→ spinal-cord ──→ nervous-tissue
+```
+
+Relações declaradas: `nervous-system has_part central-nervous-system`; `central-nervous-system has_part brain` e `has_part spinal-cord`; `spinal-cord composed_of nervous-tissue`. A relação direta `nervous-system has_part brain` foi substituída pelo caminho via SNC. Representação visual atual: cenas `human` (com a medula dentro do corpo) e `spinal-cord`; o encéfalo e o SNC aguardam um modelo do encéfalo com licença verificada (`docs/ASSETS.md`).
+
 `Brain` designa o encéfalo inteiro (`brain`): cérebro, diencéfalo, tronco encefálico e cerebelo. Em português, "cérebro" corresponde apenas ao *cerebrum*, uma das regiões do encéfalo. Regiões como `cerebrum`, `cerebellum` e `brainstem`, se modeladas no futuro, serão nós próprios relacionados a `brain`.
 
 ---
@@ -1799,6 +1964,8 @@ rotate
 zoom
 select brain
 ```
+
+Implementado no Bloco 02: `rotate`, `zoom`, `isolate`, `transparent` e `select` da medula espinal (através da superfície transparente), com `explore` para a cena `spinal-cord`. `select brain` aguarda o modelo do encéfalo (licenciamento).
 
 ## Brain
 

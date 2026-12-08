@@ -1,5 +1,6 @@
 import type { BiologicalRelation } from "./biological-relation";
 import type { EducationalContent } from "./educational-content";
+import type { ExternalIdentifier } from "./external-identifier";
 import type { Scale } from "./scale";
 
 /**
@@ -35,6 +36,11 @@ export interface BiologicalNode {
   readonly domain: BiologicalDomain;
   readonly type: BiologicalNodeType;
   readonly scale?: Scale;
+  /**
+   * Termos equivalentes em ontologias externas (ex.: UBERON), com a fonte da
+   * verificação. Identificam a estrutura, não assets nem objetos renderizados.
+   */
+  readonly externalIds?: readonly ExternalIdentifier[];
   readonly educationalContent?: EducationalContent;
   /**
    * Relações declaradas. A lista não é exaustiva: a ausência de uma relação

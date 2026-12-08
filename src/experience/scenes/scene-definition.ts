@@ -41,6 +41,19 @@ export interface VisualLayer {
 }
 
 /**
+ * Objeto nomeado dentro de um recurso que, nesta cena, representa um
+ * BiologicalNode e pode ser selecionado (ARCHITECTURE.md §19). O nome é o do
+ * nó no arquivo, como publicado pela fonte; não é identidade científica nem
+ * identidade de asset. O objeto representa o nó junto com seus descendentes
+ * no arquivo (ex.: os segmentos de uma medula). Objetos não declarados não
+ * são selecionáveis.
+ */
+export interface SceneObject {
+  readonly name: string;
+  readonly nodeId: string;
+}
+
+/**
  * Entrada de um asset na composição visual da cena: a identidade opaca do
  * asset (`AssetReference`) e, opcionalmente, a VisualLayer da cena a que ele
  * pertence. Sem `layerId`, o asset é conteúdo base da cena, fora das layers
@@ -49,6 +62,8 @@ export interface VisualLayer {
 export interface SceneAsset extends AssetReference {
   /** Layer desta cena que contém o asset; deve existir em `layers`. */
   readonly layerId?: string;
+  /** Objetos do recurso que representam BiologicalNodes nesta cena. */
+  readonly objects?: readonly SceneObject[];
 }
 
 /**

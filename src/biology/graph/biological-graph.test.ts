@@ -277,3 +277,69 @@ describe("contracts", () => {
     expect(content).toBeDefined();
   });
 });
+
+describe("external identifiers", () => {
+  // Fixtures neutras: os ids seguem o formato UBERON, sem afirmar termos reais.
+  const source = { id: "fixture-term", citation: "fixture", url: "https://example.org/term" };
+  const uberon = (id: string) => ({ scheme: "UBERON" as const, id, source });
+
+  it("accepts well-formed identifiers, one structure per term", () => {
+    const nodes = [
+      node({ id: "a", externalIds: [uberon("UBERON:0000001")] }),
+      node({ id: "b", externalIds: [uberon("UBERON:0000002")] }),
+    ];
+    expect(validateBiologicalNodes(nodes)).toEqual([]);
+    expect(createBiologicalGraph(nodes).getNode("a")?.externalIds?.[0]?.id).toBe("UBERON:0000001");
+  });
+
+  it.each(["UBERON:123", "uberon:0000001", "UBERON_0000001", "FMA:7647", ""])(
+    "rejects the malformed identifier %j",
+    (id) => {
+      expect(validateBiologicalNodes([node({ id: "a", externalIds: [uberon(id)] })])).toContainEqual({
+        code: "invalid_external_identifier",
+        nodeId: "a",
+        id,
+      });
+    },
+  );
+
+  it("rejects an unknown scheme", () => {
+    const unknown = { scheme: "FMA", id: "FMA:7647", source } as unknown as ReturnType<typeof uberon>;
+    expect(validateBiologicalNodes([node({ id: "a", externalIds: [unknown] })])).toContainEqual({
+      code: "invalid_external_identifier",
+      nodeId: "a",
+      id: "FMA:7647",
+    });
+  });
+
+  it("rejects a term repeated on a node and a term shared by two nodes", () => {
+    const repeated = node({ id: "a", externalIds: [uberon("UBERON:0000001"), uberon("UBERON:0000001")] });
+    expect(validateBiologicalNodes([repeated])).toContainEqual({
+      code: "duplicate_external_identifier",
+      nodeId: "a",
+      id: "UBERON:0000001",
+    });
+
+    const shared = [
+      node({ id: "a", externalIds: [uberon("UBERON:0000001")] }),
+      node({ id: "b", externalIds: [uberon("UBERON:0000001")] }),
+    ];
+    expect(validateBiologicalNodes(shared)).toContainEqual({
+      code: "shared_external_identifier",
+      nodeId: "b",
+      id: "UBERON:0000001",
+      otherNodeId: "a",
+    });
+    expect(() => createBiologicalGraph(shared)).toThrow(BiologicalGraphValidationError);
+  });
+
+  it("validates the access date of the identifier source", () => {
+    const dated = { ...source, accessedOn: "2026-02-30" };
+    const nodes = [node({ id: "a", externalIds: [{ scheme: "UBERON", id: "UBERON:0000001", source: dated }] })];
+    expect(validateBiologicalNodes(nodes)).toContainEqual({
+      code: "invalid_reference_access_date",
+      nodeId: "a",
+      referenceId: "fixture-term",
+    });
+  });
+});

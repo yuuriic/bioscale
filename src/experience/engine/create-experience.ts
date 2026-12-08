@@ -37,6 +37,7 @@ const RUNTIME_CAMERA_OPERATIONS = [
   "getState",
   "setPosition",
   "setTarget",
+  "setPositionAndTarget",
   "setFieldOfView",
   "reset",
 ] as const satisfies readonly (keyof CameraController)[];

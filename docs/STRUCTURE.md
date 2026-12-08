@@ -8,7 +8,7 @@ as seções 5, 34 e 35.
 | --- | --- |
 | `src/app` | Rotas, layout e composição da aplicação Next.js, incluindo o `ExperienceRuntimeProvider`. |
 | `src/components/ui` | Componentes de apresentação e controles sem conhecimento de renderização. |
-| `src/components/experience` | Integração da interface React com a experiência. |
+| `src/components/experience` | Apresentação da interface de exploração (`ExplorationPanel`) e seus modelos de visualização; sem acesso ao runtime. |
 | `src/experience/engine` | Composição (`createExperience`), coordenação (`ExperienceController`) e leitura (`getExperienceSnapshot`) da experiência. |
 | `src/experience/camera` | Estado lógico da câmera (`CameraController`), centralizado nesta camada. |
 | `src/experience/navigation` | Navegação, histórico, caminhos e integração de deep links. |
@@ -22,12 +22,13 @@ as seções 5, 34 e 35.
 | `src/assets/registry` | Catálogo somente leitura de assets (`asset-catalog.ts`): `assetId → AssetDescriptor`. |
 | `src/assets/loaders` | Reservado; o carregamento dos recursos é feito pelo rendering (`src/rendering/assets`). |
 | `src/rendering/canvas` | Canvas React Three Fiber persistente (`ExperienceCanvas`) e o estado de carregamento no DOM. |
-| `src/rendering/camera` | Camera Adapter: aplica o `CameraState` lógico à câmera do Canvas. |
-| `src/rendering/assets` | Carregamento, instância própria, transparência, falha e descarte de um `AssetDescriptor` (`AssetModel`, GLB). |
-| `public/assets/models` | Arquivos de modelo servidos pela aplicação; proveniência em `docs/ASSETS.md`. Cópias locais sem autorização de distribuição ficam no `.gitignore`. |
-| `scripts/assets` | Preparação reprodutível de assets a partir das fontes oficiais (Node, sem dependências). |
+| `src/rendering/camera` | Camera Adapter (aplica o `CameraState` lógico à câmera do Canvas) e controles de exploração (OrbitControls, limites da cena). |
+| `src/rendering/selection` | Picking anatômico (marcas nas montagens, política de seleção, oclusão) e política visual do destaque. |
+| `src/rendering/assets` | Carregamento, instância própria, transparência, destaque, falha e descarte de um `AssetDescriptor` (`AssetModel`, GLB). |
+| `public/assets/models` | Arquivos de modelo servidos pela aplicação, com nome versionado e cache HTTP imutável; proveniência em `docs/ASSETS.md`. Cópias locais sem autorização de distribuição ficam no `.gitignore`. |
+| `scripts/assets` | Preparação reprodutível dos assets do HRA a partir das fontes oficiais (Node, sem dependências): manifesto e script. |
 | `src/content/nodes` | Instâncias de `BiologicalNode` (dataset), organizadas por domínio, e a composição do MVP. |
-| `src/content/references` | Instâncias de `ScientificReference` usadas pelo dataset. |
+| `src/content/references` | Instâncias de `ScientificReference` usadas pelo dataset, inclusive os termos UBERON (`uberon.ts`). |
 | `src/store` | Estado da aplicação, separado do conhecimento científico. |
 | `src/hooks` | Adaptação de comportamento para componentes React. |
 | `src/types` | Contratos compartilhados independentes de plataforma, como `AssetReference`. |
@@ -49,20 +50,24 @@ Os controladores implementados são o `NavigationController`
 `SelectionController` (`src/experience/selection`) e o `LayerController`
 (`src/experience/layers`), coordenados pelo `ExperienceController`
 (`src/experience/engine`).
-As cenas são contratos declarativos (`src/experience/scenes`); a única cena
-concreta é `human`, declarada na composição da aplicação (`src/app/experience-config.ts`).
-Não foram implementados os demais controladores,
-estado global nem animações; o único modelo é a superfície do corpo humano,
-na cena `human`. As fixtures dos testes de `biology/graph` são
-estruturais e não constituem conteúdo educacional.
+As cenas são contratos declarativos (`src/experience/scenes`); as cenas
+concretas são `human` e `spinal-cord`, declaradas na composição da aplicação
+(`src/app/experience-config.ts`). Não foram implementados os demais
+controladores, estado global nem animações; os modelos são a superfície do
+corpo humano e a medula espinal, ambos do HRA. As fixtures dos testes de
+`biology/graph` são estruturais e não constituem conteúdo educacional.
 
 ## Dataset científico inicial
 
-`src/content/nodes` contém os oito nós da jornada do MVP (ARCHITECTURE.md §29):
-`human`, `nervous-system`, `brain`, `nervous-tissue`, `neuron`, `nucleus`,
-`chromosome` e `dna`, em subdiretórios por domínio. `mvp-nodes.ts` os compõe
-explicitamente em `mvpBiologicalNodes`, pronto para `createBiologicalGraph`.
-A ordem da jornada pertence à experiência, não ao dataset.
+`src/content/nodes` contém os dez nós da jornada do MVP (ARCHITECTURE.md §29):
+`human`, `nervous-system`, `central-nervous-system`, `brain`, `spinal-cord`,
+`nervous-tissue`, `neuron`, `nucleus`, `chromosome` e `dna`, em
+subdiretórios por domínio. `mvp-nodes.ts` os compõe explicitamente em
+`mvpBiologicalNodes`, pronto para `createBiologicalGraph`. A ordem da jornada
+pertence à experiência, não ao dataset.
+
+- `nervous-system`, `central-nervous-system`, `brain` e `spinal-cord` têm
+  termo UBERON (`externalIds`), conferido no OLS4 do EMBL-EBI.
 
 - `brain` é o encéfalo inteiro, não o cerebrum ("cérebro").
 - Todo texto científico está em `educationalContent`, com referências verificadas
@@ -88,9 +93,10 @@ testes de integração com `mvpBiologicalNodes` ficam em
 `src/experience/scenes` contém o contrato `SceneDefinition` (ARCHITECTURE.md §19)
 e `createSceneRegistry`, que compõe explicitamente um conjunto de cenas e o
 valida contra um `BiologicalGraph` recebido: nó existente, uma cena por nó,
-assets, camadas e capacidades sem repetição, e câmera coerente. As cenas são
-copiadas e congeladas no registro. Nenhuma cena do MVP foi definida ainda; os
-testes usam fixtures neutras. As invariantes de câmera ficam em
+assets, camadas e capacidades sem repetição, objetos selecionáveis com nome e
+nó válidos, e câmera coerente. As cenas são copiadas e congeladas no registro.
+As cenas da aplicação são declaradas em `src/app/experience-config.ts`; os
+testes do registro usam fixtures neutras. As invariantes de câmera ficam em
 `validate-camera-preset.ts`, compartilhadas com o `CameraController`.
 
 ## CameraController
@@ -152,14 +158,21 @@ controllers.
 src/rendering/
 ├── assets/asset-model.tsx           carrega um AssetDescriptor GLB (GLTFLoader + useLoader, Suspense, AssetBoundary)
 ├── assets/asset-boundary.tsx        error boundary por asset: falha contida, informada ao Canvas
-├── assets/asset-instance.ts         clone por montagem (grafo e materiais), transparência e descarte
+├── assets/asset-instance.ts         clone por montagem (grafo e materiais), objetos declarados, transparência, destaque e descarte
 ├── assets/asset-load-state.ts       estado de carregamento/falha (reducer puro) e contrato com o Canvas
-├── assets/asset-instance.test.ts    clonagem, transparência, restauração, independência e descarte
+├── assets/asset-instance.test.ts    clonagem, objetos declarados, transparência, destaque, independência e descarte
 ├── assets/asset-lifecycle.test.ts   reducer, boundary, GLB inválido e mensagem de status
 ├── camera/apply-camera-state.ts     CameraState → PerspectiveCamera (posição, lookAt, fov)
 ├── camera/camera-adapter.tsx        aplica a câmera lógica por efeito de layout, nunca por frame
 ├── camera/camera-adapter.test.ts    aplicação na câmera do Three e estrutura do adapter
-├── canvas/experience-canvas.tsx     Canvas R3F persistente; cena, câmera, layers e catálogo por props; estado de carregamento
+├── camera/exploration-controls.tsx  OrbitControls: gestos transitórios, pose consolidada ao fim do gesto
+├── camera/exploration-limits.ts     limites de distância e de alvo relativos ao enquadramento da cena
+├── camera/exploration-controls.test.ts limites, adoção da pose lógica e estrutura dos controles
+├── selection/pick-tags.ts           marcas de picking nas montagens (raiz, transparência, interatividade, nó)
+├── selection/resolve-pick.ts        política de picking (ocultos, transparentes, oclusão) e clique × arraste
+├── selection/resolve-pick.test.ts   raycasts reais contra montagens de teste
+├── selection/selection-highlight.ts cor e intensidade do destaque; contrato de seleção do AssetModel
+├── canvas/experience-canvas.tsx     Canvas R3F persistente (frameloop="demand"); cena, câmera, layers, catálogo, seleção e interação por props
 ├── canvas/asset-load-status.tsx     carregamento, falha e "Tentar novamente" no DOM (role="status")
 ├── layers/layer-groups.tsx          um grupo de cena por VisualLayer, com visibilidade derivada e transparência repassada aos assets
 ├── layers/layer-transparency.ts     política de opacidade das layers transparentes (rendering)
@@ -173,32 +186,42 @@ src/rendering/
 
 `ExperienceCanvas` é montado uma única vez pela `ExperienceRenderingBridge`
 (`src/app`), que o layout monta (ARCHITECTURE.md §17.1 e §17.4). O rendering
-recebe a cena ativa, a câmera lógica, o estado de layers e o catálogo de assets;
+recebe a cena ativa, a câmera lógica, o estado de layers, o catálogo de assets,
+o nó selecionado e a política de interação (capacidades e comandos);
 a câmera do Canvas é a câmera lógica aplicada pelo Camera Adapter (§17.5).
-Carregamento, falha, transparência e descarte estão em §17.6. As dependências de
+Carregamento, falha, transparência e descarte estão em §17.6; picking e
+destaque em §17.7; controles em §17.9. As dependências de
 rendering são `three` e `@react-three/fiber` (`@types/three` em desenvolvimento,
-pois `three` não publica tipos próprios).
+pois `three` não publica tipos próprios); os controles usam o OrbitControls
+distribuído com o `three`.
 
 ## Composição da aplicação
 
 ```text
 src/app/
-├── experience-config.ts              catálogo e cenas da aplicação, validação cruzada e createApplicationExperience
-├── experience-runtime-provider.tsx   Client Component: Context interno com ApplicationExperience (runtime + scenes + assets); useExperienceRuntime, useExperienceScenes e useExperienceAssets
+├── experience-config.ts              catálogo (com créditos) e cenas da aplicação, validação cruzada e createApplicationExperience
+├── experience-runtime-provider.tsx   Client Component: Context interno com ApplicationExperience (runtime + graph + scenes + assets); useExperienceRuntime, useBiologicalGraph, useExperienceScenes e useExperienceAssets
 ├── experience-snapshot-reader.ts     estabiliza a identidade do snapshot para o React, sem React
 ├── use-experience-snapshot.ts        useExperienceSnapshot: leitura reativa via useSyncExternalStore
-├── experience-rendering-bridge.tsx   Client Component: deriva a cena ativa e injeta cena, câmera, layers e catálogo no ExperienceCanvas
-├── experience-composition.test.ts    Provider, hook, catálogo (hash documentado) e fronteiras da composição
+├── experience-rendering-bridge.tsx   Client Component: deriva a cena ativa e a política de interação; injeta cena, câmera, layers, catálogo e seleção no ExperienceCanvas
+├── exploration-interface.tsx         Client Component: container da interface de exploração; comandos só pelo runtime (§17.8)
+├── exploration-view-model.ts         modelos puros da interface: navegação, estrutura, layers, escala e créditos
+├── experience-composition.test.ts    Provider, hooks, catálogo (hash, título e DOI documentados, nomes versionados, cache) e fronteiras
 ├── experience-snapshot-bridge.test.ts reader, hook, SSR e estrutura da ponte
-├── experience-rendering-bridge.test.ts props injetadas no Canvas e estrutura da ponte
-└── human-scene-camera.test.ts        asset real no GLTFLoader e calibração da câmera da cena human
+├── experience-rendering-bridge.test.ts props injetadas no Canvas, política de interação e estrutura da ponte
+├── exploration-interface.test.ts     fluxos da interface com a composição real (consultar, explorar, voltar, layers, câmera)
+├── exploration-interface-markup.test.ts marcação no servidor: semântica, conteúdo, créditos e links
+├── exploration-view-model.test.ts    modelos da interface a partir da composição real
+└── anatomical-scenes.test.ts         assets reais no GLTFLoader: referencial comum, objetos e crosswalk, câmeras e picking
 ```
 
 `layout.tsx` continua Server Component e monta o `ExperienceRuntimeProvider`
 envolvendo o `ExperienceCanvas` e a interface (ARCHITECTURE.md §17.2). Componentes
 descendentes leem o snapshot com `useExperienceSnapshot` (§17.3). A
-`ExperienceRenderingBridge` é o primeiro consumidor e passa ao Canvas somente
-a cena ativa, a câmera, as layers e o catálogo (§17.4); o Canvas não consome o runtime nem o snapshot.
+`ExperienceRenderingBridge` passa ao Canvas a cena ativa, a câmera, as layers,
+o catálogo, o nó selecionado e os comandos de interação (§17.4); o Canvas não
+consome o runtime nem o snapshot. A `ExplorationInterface`, montada ao lado da
+ponte, é a interface DOM (§17.8).
 
 O `ExperienceRuntime` expõe navegação, câmera e layers apenas com as operações
 que não trocam a cena; trocar de cena é `runtime.experience.enter`, `back` ou
@@ -207,10 +230,15 @@ que não trocam a cena; trocar de cena é `runtime.experience.enter`, `back` ou
 ## Assets
 
 ```text
-scripts/assets/prepare-human-body-surface.mjs   GLB oficial do HRA → human-body-surface.v2.glb (só o material muda)
+scripts/assets/hra-assets.mjs        manifesto: fonte oficial, hashes, objeto principal, UBERON, política de material
+scripts/assets/prepare-hra-asset.mjs GLB oficial do HRA → arquivo servido, com verificação de referencial e dimensões
 public/assets/models/anatomy/human/
-└── human-body-surface.v2.glb                   versionado; CC BY 4.0 (docs/ASSETS.md)
+├── human-body-surface.v2.glb        versionado; CC BY 4.0; só o material muda (docs/ASSETS.md)
+└── human-spinal-cord.v1.glb         versionado; CC BY 4.0; arquivo oficial sem modificação
 ```
+
+O encéfalo do HRA não está no repositório (licenciamento bloqueado,
+`docs/ASSETS.md`).
 
 `human-body-surface.v1.glb` (Z-Anatomy, licença parcialmente confirmada) pode
 existir apenas como cópia local: está no `.gitignore` e fora do catálogo. Um

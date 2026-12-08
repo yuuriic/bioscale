@@ -17,6 +17,7 @@ import { mvpBiologicalNodes } from "./mvp-nodes";
 const MVP_JOURNEY = [
   "human",
   "nervous-system",
+  "central-nervous-system",
   "brain",
   "nervous-tissue",
   "neuron",
@@ -24,6 +25,9 @@ const MVP_JOURNEY = [
   "chromosome",
   "dna",
 ] as const;
+
+// Estruturas exploradas fora da linha principal da jornada.
+const BRANCHES = ["spinal-cord"] as const;
 
 // Relações que descem um nível de organização biológica.
 const STRUCTURAL_RELATIONS: readonly BiologicalRelationType[] = [
@@ -36,8 +40,8 @@ const ids = mvpBiologicalNodes.map((node) => node.id);
 const graph = createBiologicalGraph(mvpBiologicalNodes);
 
 describe("MVP biological dataset", () => {
-  it("contains exactly the eight structures of the MVP journey", () => {
-    expect([...ids].sort()).toEqual([...MVP_JOURNEY].sort());
+  it("contains exactly the structures of the MVP journey and its branches", () => {
+    expect([...ids].sort()).toEqual([...MVP_JOURNEY, ...BRANCHES].sort());
   });
 
   it("has unique ids", () => {
@@ -46,7 +50,7 @@ describe("MVP biological dataset", () => {
 
   it("is accepted by the BiologicalGraph without validation issues", () => {
     expect(validateBiologicalNodes(mvpBiologicalNodes)).toEqual([]);
-    expect(graph.nodes).toHaveLength(MVP_JOURNEY.length);
+    expect(graph.nodes).toHaveLength(MVP_JOURNEY.length + BRANCHES.length);
   });
 
   it("only declares relations to nodes that exist in the graph", () => {
@@ -131,7 +135,15 @@ describe("shared structures", () => {
   );
 
   it("keeps shared nodes free of references to the path that reaches them", () => {
-    const upstream = new Set(["human", "nervous-system", "brain", "nervous-tissue", "neuron"]);
+    const upstream = new Set([
+      "human",
+      "nervous-system",
+      "central-nervous-system",
+      "brain",
+      "spinal-cord",
+      "nervous-tissue",
+      "neuron",
+    ]);
     for (const id of ["nucleus", "chromosome", "dna"]) {
       const targets = graph.getOutgoingRelations(id).map((r) => r.target);
       expect(targets.filter((t) => upstream.has(t)), id).toEqual([]);
@@ -191,18 +203,101 @@ describe("brain identity", () => {
   // O nó representa o encéfalo inteiro, não o cerebrum ("cérebro").
   const brain = graph.getNode("brain");
 
-  it("is the whole encephalon: an organ that is part of the nervous system", () => {
+  it("is the whole encephalon: an organ that is part of the central nervous system", () => {
     expect(brain?.type).toBe("organ");
-    expect(graph.getIncomingRelations("brain")).toContainEqual({
-      source: "nervous-system",
-      target: "brain",
-      type: "has_part",
-    });
+    expect(graph.getIncomingRelations("brain")).toEqual([
+      { source: "central-nervous-system", target: "brain", type: "has_part" },
+    ]);
   });
 
-  it("is not labelled as the cerebrum", () => {
+  it("is not labelled as the cerebrum, nor split into cerebrum, cerebellum or brainstem", () => {
     expect(brain?.name).toBe("Encéfalo");
-    expect(ids).not.toContain("cerebrum");
+    for (const part of ["cerebrum", "cerebellum", "brainstem"]) {
+      expect(ids).not.toContain(part);
+    }
+  });
+});
+
+describe("central nervous system", () => {
+  const cns = graph.getNode("central-nervous-system");
+
+  it("is the division of the nervous system formed by the brain and the spinal cord", () => {
+    expect(cns?.name).toBe("Sistema nervoso central");
+    expect(cns?.type).toBe("system");
+    expect(graph.getOutgoingRelations("central-nervous-system")).toEqual([
+      { source: "central-nervous-system", target: "brain", type: "has_part" },
+      { source: "central-nervous-system", target: "spinal-cord", type: "has_part" },
+    ]);
+    expect(graph.getIncomingRelations("central-nervous-system")).toEqual([
+      { source: "nervous-system", target: "central-nervous-system", type: "has_part" },
+    ]);
+  });
+
+  it("is not the whole nervous system: the brain is no longer a direct part of it", () => {
+    expect(graph.getOutgoingRelations("nervous-system").map((r) => r.target)).toEqual([
+      "central-nervous-system",
+    ]);
+  });
+});
+
+describe("spinal cord identity", () => {
+  const spinalCord = graph.getNode("spinal-cord");
+
+  it("is the spinal cord: an organ of the central nervous system made of nervous tissue", () => {
+    expect(spinalCord?.name).toBe("Medula espinal");
+    expect(spinalCord?.type).toBe("organ");
+    expect(graph.getIncomingRelations("spinal-cord")).toEqual([
+      { source: "central-nervous-system", target: "spinal-cord", type: "has_part" },
+    ]);
+    expect(graph.getOutgoingRelations("spinal-cord")).toEqual([
+      { source: "spinal-cord", target: "nervous-tissue", type: "composed_of" },
+    ]);
+  });
+
+  it("is not confused with the vertebral column, the vertebral canal or the spinal nerves", () => {
+    for (const other of ["vertebral-column", "vertebral-canal", "spinal-nerve", "spine"]) {
+      expect(ids).not.toContain(other);
+    }
+  });
+
+  it("declares no scale, since no verified source sustains one yet", () => {
+    expect(spinalCord?.scale).toBeUndefined();
+  });
+});
+
+describe("external identifiers", () => {
+  // Termos verificados no EMBL-EBI OLS4 em 2026-12-07 (src/content/references/uberon.ts).
+  const VERIFIED_UBERON: Readonly<Record<string, string>> = {
+    "nervous-system": "UBERON:0001016",
+    "central-nervous-system": "UBERON:0001017",
+    brain: "UBERON:0000955",
+    "spinal-cord": "UBERON:0002240",
+  };
+
+  it("maps exactly the verified structures to their UBERON terms", () => {
+    const declared = Object.fromEntries(
+      mvpBiologicalNodes.flatMap((node) => (node.externalIds ?? []).map((x) => [node.id, x.id])),
+    );
+    expect(declared).toEqual(VERIFIED_UBERON);
+  });
+
+  it("records a traceable, dated source for every external identifier", () => {
+    for (const node of mvpBiologicalNodes) {
+      for (const identifier of node.externalIds ?? []) {
+        expect(identifier.scheme, node.id).toBe("UBERON");
+        expect(identifier.source.url?.startsWith("https://www.ebi.ac.uk/ols4/"), node.id).toBe(true);
+        expect(identifier.source.url, node.id).toContain(identifier.id.replace(":", "_"));
+        expect(isIsoCalendarDate(identifier.source.accessedOn ?? ""), node.id).toBe(true);
+      }
+    }
+  });
+
+  it("keeps the BiologicalNode id independent from the external identifier", () => {
+    for (const node of mvpBiologicalNodes) {
+      for (const identifier of node.externalIds ?? []) {
+        expect(node.id).not.toBe(identifier.id);
+      }
+    }
   });
 });
 
@@ -237,6 +332,7 @@ describe("provenance", () => {
     "domain",
     "type",
     "scale",
+    "externalIds",
     "relations",
     "educationalContent",
   ]);

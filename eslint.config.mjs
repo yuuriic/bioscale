@@ -107,7 +107,16 @@ const platformMessage =
 export default defineConfig([
   ...nextVitals,
   ...nextTs,
-  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),
+  globalIgnores([
+    ".next/**",
+    "out/**",
+    "build/**",
+    "next-env.d.ts",
+    // Runtime de uma extensão do VS Code (GitHub Copilot App Modernization),
+    // gerado na máquina do proprietário e ignorado pelo Git pelo próprio
+    // `.gitignore`. Não é código do BioScale.
+    ".github/modernize/.runtime/**",
+  ]),
   {
     files: ["src/**/*.{ts,tsx}"],
     rules: {

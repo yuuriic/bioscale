@@ -105,7 +105,9 @@ describe("CameraAdapter structure", () => {
 
   it("applies the logical camera in a layout effect keyed by the state identity", () => {
     expect(source).toMatch(/const threeCamera = useThree\(\(state\) => state\.camera\);/);
-    expect(source).toMatch(/useLayoutEffect\(\(\) => \{[\s\S]*applyCameraState\(threeCamera, camera\);[\s\S]*\}, \[threeCamera, camera\]\);/);
+    expect(source).toMatch(
+      /useLayoutEffect\(\(\) => \{[\s\S]*applyCameraState\(threeCamera, camera\);\s*invalidate\(\);[\s\S]*\}, \[threeCamera, camera, invalidate\]\);/,
+    );
     expect(source).toMatch(/return null;/);
   });
 

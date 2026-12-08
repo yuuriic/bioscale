@@ -1,16 +1,34 @@
-import { useLoader } from "@react-three/fiber";
+import { useLoader, useThree, type ThreeEvent } from "@react-three/fiber";
 import { Suspense, useEffect, useLayoutEffect, useMemo } from "react";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { AssetDescriptor } from "@/assets/registry/asset-catalog";
+import type { SceneObject } from "@/experience/scenes/scene-definition";
+import {
+  CLICK_TOLERANCE_PX,
+  isOccludedOnRay,
+  resolvePick,
+} from "@/rendering/selection/resolve-pick";
+import type { AssetSelection } from "@/rendering/selection/selection-highlight";
 import { AssetBoundary } from "./asset-boundary";
-import { createAssetInstance, disposeAssetInstance, setAssetTransparency } from "./asset-instance";
+import {
+  createAssetInstance,
+  disposeAssetInstance,
+  setAssetHighlight,
+  setAssetInteractive,
+  setAssetTransparency,
+} from "./asset-instance";
 import type { AssetLoadEvent, AssetLoading } from "./asset-load-state";
+
+const NO_OBJECTS: readonly SceneObject[] = [];
 
 export interface AssetModelProps {
   readonly descriptor: AssetDescriptor;
+  /** Objetos do arquivo que a cena declara como BiologicalNodes selecionáveis. */
+  readonly objects: readonly SceneObject[] | undefined;
   /** Transparência lógica da layer do asset; conteúdo base nunca é transparente. */
   readonly transparent: boolean;
   readonly loading: AssetLoading;
+  readonly selection: AssetSelection;
 }
 
 /**
@@ -21,15 +39,21 @@ export interface AssetModelProps {
  *
  * Ciclo de vida:
  * - enquanto carrega, nada é desenhado e o carregamento é informado ao Canvas;
- * - uma falha (rede, recurso inexistente, GLB inválido) é contida pelo
- *   `AssetBoundary`: só este asset deixa de ser desenhado;
+ * - uma falha (rede, recurso inexistente, GLB inválido, objeto declarado
+ *   ausente) é contida pelo `AssetBoundary`: só este asset deixa de ser
+ *   desenhado;
  * - uma nova tentativa (`loading.attempt`) remonta o boundary.
  */
-export function AssetModel({ descriptor, transparent, loading }: AssetModelProps) {
+export function AssetModel({ descriptor, objects, transparent, loading, selection }: AssetModelProps) {
   return (
     <AssetBoundary key={loading.attempt} descriptor={descriptor} report={loading.report}>
       <Suspense fallback={<AssetPending assetId={descriptor.assetId} report={loading.report} />}>
-        <GlbModel source={descriptor.source} transparent={transparent} />
+        <GlbModel
+          source={descriptor.source}
+          objects={objects ?? NO_OBJECTS}
+          transparent={transparent}
+          selection={selection}
+        />
       </Suspense>
     </AssetBoundary>
   );
@@ -61,14 +85,48 @@ function AssetPending({
 /**
  * Monta uma instância própria do GLB carregado (asset-instance.ts): o
  * resultado em cache nunca é alterado, e os materiais clonados desta
- * montagem são descartados quando ela sai de cena.
+ * montagem são descartados quando ela sai de cena. Transparência e destaque
+ * são aplicados por efeito de layout, que também pede um novo frame (o Canvas
+ * renderiza sob demanda).
+ *
+ * Só montagens com objetos declarados e seleção habilitada participam dos
+ * eventos de clique; as demais servem de oclusores no picking.
  */
-function GlbModel({ source, transparent }: { readonly source: string; readonly transparent: boolean }) {
+function GlbModel({
+  source,
+  objects,
+  transparent,
+  selection: { selectedNodeId, onPick },
+}: {
+  readonly source: string;
+  readonly objects: readonly SceneObject[];
+  readonly transparent: boolean;
+  readonly selection: AssetSelection;
+}) {
   const gltf = useLoader(GLTFLoader, source);
-  const instance = useMemo(() => createAssetInstance(gltf.scene), [gltf]);
+  const invalidate = useThree((state) => state.invalidate);
+  const scene = useThree((state) => state.scene);
+  const instance = useMemo(() => createAssetInstance(gltf.scene, objects), [gltf, objects]);
+  const interactive = objects.length > 0 && onPick !== undefined;
+
   useEffect(() => () => disposeAssetInstance(instance), [instance]);
   useLayoutEffect(() => {
     setAssetTransparency(instance, transparent);
-  }, [instance, transparent]);
-  return <primitive object={instance.root} />;
+    setAssetHighlight(instance, selectedNodeId);
+    setAssetInteractive(instance, interactive);
+    invalidate();
+  }, [instance, transparent, selectedNodeId, interactive, invalidate]);
+
+  const handleClick =
+    interactive && onPick !== undefined
+      ? (event: ThreeEvent<MouseEvent>) => {
+          event.stopPropagation();
+          if (event.delta > CLICK_TOLERANCE_PX) {
+            return; // arraste da câmera, não clique
+          }
+          onPick(resolvePick(event.intersections, (distance) => isOccludedOnRay(event.ray, scene, distance)));
+        }
+      : undefined;
+
+  return <primitive object={instance.root} onClick={handleClick} />;
 }
