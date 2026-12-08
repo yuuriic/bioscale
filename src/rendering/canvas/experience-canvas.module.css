@@ -1,0 +1,10 @@
+.viewport {
+  position: fixed;
+  inset: 0;
+}
+
+@media (max-width: 640px) {
+  .viewport[data-layout="split"] {
+    bottom: 49svh;
+  }
+}

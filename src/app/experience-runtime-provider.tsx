@@ -1,11 +1,17 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { createContext, useContext, useState, type ReactNode } from "react";
 import type { AssetCatalog } from "@/assets/registry/asset-catalog";
 import type { BiologicalGraph } from "@/biology/graph/biological-graph";
 import type { ExperienceRuntime } from "@/experience/engine/create-experience";
 import type { SceneRegistry } from "@/experience/scenes/scene-registry";
-import { createApplicationExperience, type ApplicationExperience } from "./experience-config";
+import {
+  applicationStartFor,
+  createApplicationExperience,
+  type ApplicationExperience,
+} from "./experience-config";
+import { parseExperiencePath } from "./experience-routes";
 
 /**
  * Injeção de dependência da composição da experiência: o runtime, o grafo
@@ -23,7 +29,10 @@ const ApplicationExperienceContext = createContext<ApplicationExperience | null>
  * efeitos externos, a instância descartada não deixa rastro.
  */
 export function ExperienceRuntimeProvider({ children }: { readonly children: ReactNode }) {
-  const [experience] = useState(createApplicationExperience);
+  // A rota de entrada decide o nó inicial e o modo (§25); depois disso, a
+  // navegação é do Engine e as rotas só a acompanham.
+  const pathname = usePathname();
+  const [experience] = useState(() => createApplicationExperience(applicationStartFor(parseExperiencePath(pathname))));
   return <ApplicationExperienceContext value={experience}>{children}</ApplicationExperienceContext>;
 }
 
@@ -46,6 +55,16 @@ export function useExperienceScenes(): SceneRegistry {
  */
 export function useExperienceAssets(): AssetCatalog {
   return useApplicationExperience("useExperienceAssets").assets;
+}
+
+/** Transições declaradas entre cenas, entregues ao rendering. Lança erro fora do Provider. */
+export function useSceneTransitions(): ApplicationExperience["transitions"] {
+  return useApplicationExperience("useSceneTransitions").transitions;
+}
+
+/** Experiências guiadas disponíveis, somente leitura. Lança erro fora do Provider. */
+export function useGuidedExperiences(): ApplicationExperience["guided"] {
+  return useApplicationExperience("useGuidedExperiences").guided;
 }
 
 /**

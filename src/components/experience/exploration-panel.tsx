@@ -71,6 +71,7 @@ function NavigationSection({
       <h2 id="exploration-location" className={styles.heading}>
         Cena atual: {navigation.locationName}
       </h2>
+      {navigation.representation ? <p className={styles.meta}>{navigation.representation}</p> : null}
       <nav aria-label="Percurso">
         <ol className={styles.breadcrumbs}>
           {navigation.breadcrumbs.map((crumb) => (
@@ -262,7 +263,7 @@ function CameraSection({
   );
 }
 
-function CreditsSection({ credits }: { readonly credits: readonly CreditView[] }) {
+export function CreditsSection({ credits }: { readonly credits: readonly CreditView[] }) {
   return (
     <details className={styles.section}>
       <summary className={styles.heading}>Créditos dos modelos 3D</summary>
@@ -275,15 +276,24 @@ function CreditsSection({ credits }: { readonly credits: readonly CreditView[] }
             <a href={credit.source.url} target="_blank" rel="noreferrer">
               {credit.source.label}
             </a>
-            . Licença:{" "}
-            <a href={credit.license.url} target="_blank" rel="noreferrer license">
-              {credit.license.label}
-            </a>
-            .
+            .{" "}
+            {credit.license ? (
+              <>
+                Licença:{" "}
+                <a href={credit.license.url} target="_blank" rel="noreferrer license">
+                  {credit.license.label}
+                </a>
+                .
+              </>
+            ) : (
+              "Obra original do BioScale; licença ainda não definida pelo proprietário."
+            )}
             <br />
-            {credit.modifications.length > 0
-              ? `Modificações do BioScale: ${credit.modifications.join(" ")}`
-              : "Arquivo original, sem modificações do BioScale."}
+            {credit.origin === "bioscale"
+              ? `Gerado pelo BioScale. ${credit.modifications.join(" ")}`.trim()
+              : credit.modifications.length > 0
+                ? `Modificações do BioScale: ${credit.modifications.join(" ")}`
+                : "Arquivo original, sem modificações do BioScale."}
             {credit.notices.map((notice) => (
               <span key={notice}>
                 <br />

@@ -37,12 +37,24 @@ const VIEWPORTS = [
 ] as const;
 
 /**
- * Linhas do crosswalk oficial do HRA usadas pelas cenas (docs/ASSETS.md):
- * nome do objeto no arquivo → termo UBERON.
+ * Correspondência verificada de cada objeto selecionável com um termo de
+ * ontologia (docs/ASSETS.md): para os arquivos do HRA, o crosswalk oficial
+ * (nome do objeto → UBERON); para a reconstrução do NeuroMorpho.Org, o tipo
+ * SWC de origem (soma, dendrito, axônio → GO); para o esquema do tecido, o
+ * tipo de célula ou estrutura desenhado (CL, GO).
  */
 const HRA_CROSSWALK: Readonly<Record<string, string>> = {
   VH_M_skin: "UBERON:0002097",
   VH_M_spinal_cord: "UBERON:0002240",
+};
+const OBJECT_TERMS: Readonly<Record<string, string>> = {
+  VH_M_spinal_cord: HRA_CROSSWALK.VH_M_spinal_cord!,
+  neuron_soma: "GO:0043025",
+  neuron_dendrites: "GO:0030425",
+  neuron_axon: "GO:0030424",
+  neurons: "CL:0000540",
+  glia: "CL:0000125",
+  axons: "GO:0030424",
 };
 
 const loaded = new Map<string, GLTF>();
@@ -90,6 +102,16 @@ describe("human body surface in Three.js", () => {
     expect(size.z).toBeCloseTo(0.3256, 3);
     expect(box.getCenter(new Vector3()).length()).toBeLessThan(0.01);
   });
+
+  it("uses the simplified mesh without moving the skin node out of the HRA frame", () => {
+    const [mesh] = meshesOf(loaded.get("human-body-surface")!.scene);
+    expect(mesh?.name).toBe("VH_M_skin");
+    expect(mesh?.position.toArray()).toEqual([0, 0, 0]);
+    expect(mesh?.quaternion.toArray()).toEqual([0, 0, 0, 1]);
+    expect(mesh?.scale.toArray()).toEqual([1, 1, 1]);
+    expect(mesh?.geometry.getAttribute("position").count).toBe(186_568);
+    expect(mesh?.geometry.getIndex()?.count).toBe(373_132 * 3);
+  });
 });
 
 describe("spinal cord in the shared HRA frame", () => {
@@ -116,10 +138,16 @@ describe("selectable objects declared by the scenes", () => {
     ),
   );
 
-  it("declares the spinal cord in both scenes that show it", () => {
+  it("declares the selectable objects of every scene", () => {
     expect(declared.map(({ sceneId, name, nodeId }) => [sceneId, name, nodeId])).toEqual([
       ["human", "VH_M_spinal_cord", "spinal-cord"],
       ["spinal-cord", "VH_M_spinal_cord", "spinal-cord"],
+      ["nervous-tissue", "neurons", "neuron"],
+      ["nervous-tissue", "glia", "neuroglia"],
+      ["nervous-tissue", "axons", "axon"],
+      ["neuron", "neuron_soma", "neuronal-cell-body"],
+      ["neuron", "neuron_dendrites", "dendrite"],
+      ["neuron", "neuron_axon", "axon"],
     ]);
   });
 
@@ -135,10 +163,10 @@ describe("selectable objects declared by the scenes", () => {
     }
   });
 
-  it("maps each object to the node whose UBERON term the official HRA crosswalk gives it", () => {
+  it("maps each object to the node whose ontology term the object's source gives it", () => {
     for (const { name, nodeId } of declared) {
-      const uberon = graph.getNode(nodeId)?.externalIds?.find((x) => x.scheme === "UBERON")?.id;
-      expect(uberon, `${name} → ${nodeId}`).toBe(HRA_CROSSWALK[name]);
+      const terms = graph.getNode(nodeId)?.externalIds?.map((x) => x.id) ?? [];
+      expect(terms, `${name} → ${nodeId}`).toContain(OBJECT_TERMS[name]);
     }
   });
 
@@ -152,7 +180,15 @@ describe("scene camera calibration", () => {
   const framedAssets: Readonly<Record<string, readonly string[]>> = {
     human: ["human-body-surface"],
     "spinal-cord": ["human-spinal-cord"],
+    "nervous-tissue": ["nervous-tissue-neurons", "nervous-tissue-glia", "nervous-tissue-axons"],
+    neuron: ["rat-spinal-motoneuron"],
   };
+  /**
+   * Ocupação vertical mínima. O esquema do tecido é largo demais para ocupar
+   * mais da metade da altura em paisagem e ainda caber na largura em retrato
+   * com o mesmo enquadramento.
+   */
+  const minimumHeight: Readonly<Record<string, number>> = { "nervous-tissue": 0.5 };
 
   for (const [sceneId, assetIds] of Object.entries(framedAssets)) {
     describe(sceneId, () => {
@@ -186,7 +222,7 @@ describe("scene camera calibration", () => {
         const extent = (axis: "x" | "y") => Math.max(...corners.map((corner) => Math.abs(corner[axis])));
         expect(extent("x")).toBeLessThan(0.9);
         expect(extent("y")).toBeLessThan(0.9);
-        expect(extent("y")).toBeGreaterThan(0.55);
+        expect(extent("y")).toBeGreaterThan(minimumHeight[sceneId] ?? 0.55);
       });
     });
   }
@@ -256,5 +292,38 @@ describe("anatomical picking with the real assets", () => {
     const fixture = humanScene();
     setAssetTransparency(fixture.skin, true);
     expect(clickOnCord(fixture)).toBe("spinal-cord");
+  });
+});
+
+describe("scale transitions focus on the content of the origin scene", () => {
+  const { transitions } = createApplicationExperience();
+  const verticesOf = (assetId: string) => {
+    const points: Vector3[] = [];
+    for (const mesh of meshesOf(loaded.get(assetId)!.scene)) {
+      mesh.updateWorldMatrix(true, false);
+      const position = mesh.geometry.getAttribute("position");
+      for (let i = 0; i < position.count; i += 1) {
+        points.push(new Vector3().fromBufferAttribute(position, i).applyMatrix4(mesh.matrixWorld));
+      }
+    }
+    return points;
+  };
+
+  it("descends from the body and from the spinal cord into a point on the cord", () => {
+    const cord = verticesOf("human-spinal-cord");
+    for (const { from, focus } of transitions.filter(({ to }) => to !== "neuron")) {
+      const nearest = Math.min(...cord.map((vertex) => vertex.distanceTo(new Vector3(...focus))));
+      expect(nearest, from).toBeLessThan(0.012); // dentro do raio da medula (~1 cm)
+    }
+  });
+
+  it("descends from the tissue into the cell body of the featured schematic neuron", () => {
+    const transition = transitions.find(({ to }) => to === "neuron")!;
+    const focus = new Vector3(...transition.focus);
+    // O corpo celular em destaque é uma esfera de raio 0,095 centrada no foco.
+    const onSoma = verticesOf("nervous-tissue-neurons").filter(
+      (vertex) => Math.abs(vertex.distanceTo(focus) - 0.095) < 1e-4,
+    );
+    expect(onSoma.length).toBeGreaterThanOrEqual(150);
   });
 });

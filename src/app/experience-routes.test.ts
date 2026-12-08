@@ -1,0 +1,88 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import { applicationStartFor, createApplicationExperience, INITIAL_NODE_ID } from "./experience-config";
+import { explorePath, guidedPath, guidedStepIdFromHash, parseExperiencePath } from "./experience-routes";
+
+// Deep linking (ARCHITECTURE.md §25, ADR 0005).
+const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8");
+const code = (path: string) => read(path).replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
+
+describe("experience URLs", () => {
+  it("parses explore and guided paths, and treats anything else as Explore at the start node", () => {
+    expect(parseExperiencePath("/explore/spinal-cord")).toEqual({ mode: "explore", nodeId: "spinal-cord" });
+    expect(parseExperiencePath("/explore/spinal-cord/")).toEqual({ mode: "explore", nodeId: "spinal-cord" });
+    expect(parseExperiencePath("/guided/do-corpo-ao-neuronio")).toEqual({ mode: "guided", experienceId: "do-corpo-ao-neuronio" });
+    for (const path of ["/", "", null, undefined, "/explore", "/explore/a/b", "/elsewhere/x"]) {
+      expect(parseExperiencePath(path), String(path)).toEqual({ mode: "explore", nodeId: undefined });
+    }
+    expect(parseExperiencePath("/explore/%E0%A4%A")).toEqual({ mode: "explore", nodeId: undefined });
+  });
+
+  it("builds the same paths it parses", () => {
+    expect(parseExperiencePath(explorePath("nervous-tissue"))).toEqual({ mode: "explore", nodeId: "nervous-tissue" });
+    expect(parseExperiencePath(guidedPath("do-corpo-ao-neuronio"))).toEqual({ mode: "guided", experienceId: "do-corpo-ao-neuronio" });
+  });
+
+  it("handles encoded and malformed guided step links without throwing", () => {
+    expect(guidedStepIdFromHash("#tecido%2Dnervoso")).toBe("tecido-nervoso");
+    expect(guidedStepIdFromHash("#%E0%A4%A")).toBeUndefined();
+  });
+});
+
+describe("experience start from a URL", () => {
+  it("starts Explore Mode directly in a node with a scene, without adding it to the session path", () => {
+    const start = applicationStartFor(parseExperiencePath("/explore/neuron"));
+    expect(start).toEqual({ initialNodeId: "neuron", mode: "explore" });
+    const { runtime } = createApplicationExperience(start);
+    expect(runtime.navigation.getState()).toEqual({ currentNode: "neuron", history: [], mode: "explore" });
+    expect(runtime.camera.getState()).toMatchObject({ position: [3.67, 0.52, 0.02] });
+  });
+
+  it("falls back to the start node for nodes without a scene and unknown nodes", () => {
+    for (const nodeId of ["brain", "central-nervous-system", "missing"]) {
+      expect(applicationStartFor({ mode: "explore", nodeId }), nodeId).toEqual({ initialNodeId: INITIAL_NODE_ID, mode: "explore" });
+    }
+  });
+
+  it("starts Guided Mode at the scene of the first step, and unknown experiences in Explore Mode", () => {
+    expect(applicationStartFor(parseExperiencePath("/guided/do-corpo-ao-neuronio"))).toEqual({ initialNodeId: "human", mode: "guided" });
+    expect(applicationStartFor(parseExperiencePath("/guided/missing"))).toEqual({ initialNodeId: INITIAL_NODE_ID, mode: "explore" });
+  });
+});
+
+describe("route pages and synchronization", () => {
+  it("generates explore pages only for nodes with a scene, and 404s everything else", () => {
+    const page = code("./explore/[nodeId]/page.tsx");
+    expect(page).toMatch(/export const dynamicParams = false;/);
+    expect(page).toMatch(/return scenes\.scenes\.map\(\(\{ nodeId \}\) => \(\{ nodeId \}\)\);/);
+    expect(page).toMatch(/if \(node === undefined \|\| scenes\.getScene\(nodeId\) === undefined\) \{\s*notFound\(\);/);
+    const guided = code("./guided/[experienceId]/page.tsx");
+    expect(guided).toMatch(/export const dynamicParams = false;/);
+    expect(guided).toMatch(/notFound\(\);/);
+  });
+
+  it("follows the URL through navigateTo and pushes the URL when the Engine moves, without state of its own", () => {
+    const route = code("./explore-route.tsx");
+    expect(route).toMatch(/runtime\.navigation\.setMode\("explore"\);/);
+    expect(route).toMatch(/navigateTo\(runtime, nodeId\);/);
+    expect(route).toMatch(/const live = runtime\.navigation\.getState\(\)\.currentNode;\s*if \(live !== nodeId\) \{\s*router\.push\(explorePath\(live\), \{ scroll: false \}\);/);
+    expect(route).not.toMatch(/\b(useState|useReducer|enter\(|back\(|returnToBreadcrumb)\b/);
+  });
+
+  it("drives the guided journey by discrete steps, keeping the fragment without history entries", () => {
+    const journey = code("./guided-journey.tsx");
+    expect(journey).toMatch(/runtime\.navigation\.setMode\("guided"\);/);
+    expect(journey).toMatch(/new IntersectionObserver\(/);
+    expect(journey).toMatch(/const height = document\.documentElement\.clientHeight;/);
+    expect(journey).toMatch(/addEventListener\("resize", observe\)/);
+    expect(journey).toMatch(/applyGuidedStep\(runtime, step\);/);
+    expect(journey).toMatch(/window\.history\.replaceState\(null, "", `#\$\{step\.id\}`\);/);
+    expect(journey).not.toMatch(/\b(pushState|preventDefault|wheel|addEventListener\("scroll"|requestAnimationFrame|gsap|lenis)\b/i);
+  });
+
+  it("renders the Explore page and header on the server with the node name and the journey link", () => {
+    expect(code("./page.tsx")).toMatch(/<ExploreRoute nodeId=\{INITIAL_NODE_ID\} \/>/);
+    expect(code("./explore/[nodeId]/page.tsx")).toMatch(/<SiteHeader title=\{node\.name\}/);
+  });
+});

@@ -27,6 +27,7 @@ function scene(nodeId: string, camera: CameraPreset, layerIds: readonly string[]
     camera,
     layers: layerIds.map((id) => ({ id, label: id })),
     capabilities: [],
+    representation: { kind: "schematic" },
   };
 }
 

@@ -60,8 +60,10 @@ describe("ExperienceRenderingBridge", () => {
       "camera",
       "interaction",
       "layers",
+      "presentation",
       "scene",
       "selectedNodeId",
+      "transitions",
     ]);
     expect(props?.selectedNodeId).toBeUndefined();
     expect(props?.scene?.nodeId).toBe("human");

@@ -32,6 +32,7 @@ const scenes = createSceneRegistry(
       camera: { position: [0, 0, 10], target: [0, 0, 0] },
       layers: [{ id: "outer", label: "outer" }],
       capabilities: [],
+      representation: { kind: "schematic" },
     },
     {
       nodeId: "b",
@@ -39,6 +40,7 @@ const scenes = createSceneRegistry(
       camera: { position: [0, 5, 5], target: [0, 0, 0] },
       layers: [],
       capabilities: [],
+      representation: { kind: "schematic" },
     },
   ],
   graph,
@@ -167,7 +169,7 @@ describe("useExperienceSnapshot", () => {
 
     expect(markup).toBe("<span>human</span>");
     expect(received[0]).toEqual({
-      navigation: { currentNode: "human", history: [], mode: "guided" },
+      navigation: { currentNode: "human", history: [], mode: "explore" },
       selection: {},
       camera: { position: [0, 0, 3], target: [0, 0, 0], fieldOfView: DEFAULT_FIELD_OF_VIEW },
       layers: {

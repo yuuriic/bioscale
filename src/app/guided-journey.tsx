@@ -1,0 +1,179 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { CreditsSection } from "@/components/experience/exploration-panel";
+import { applyGuidedStep, stepSubject } from "@/experience/guided/guided-experience";
+import { explorePath, guidedStepIdFromHash } from "./experience-routes";
+import {
+  useBiologicalGraph,
+  useExperienceAssets,
+  useExperienceRuntime,
+  useExperienceScenes,
+  useGuidedExperiences,
+} from "./experience-runtime-provider";
+import { describeCredits, describeRepresentation, describeStructure } from "./exploration-view-model";
+import styles from "./guided-journey.module.css";
+
+/**
+ * Experiência guiada percorrida por rolagem (ARCHITECTURE.md §12, ADR 0006).
+ *
+ * - Rolagem nativa, sem bloquear nem substituir o scroll do navegador: cada
+ *   etapa é uma seção da página, e a etapa ativa é a que cruza o meio da tela
+ *   (IntersectionObserver). Teclado, toque e leitores de tela usam a página
+ *   normalmente; os links "Anterior"/"Próxima" levam às seções.
+ * - A etapa ativa é progresso narrativo da página, não estado do Engine. Só a
+ *   mudança de etapa — discreta — passa ao Engine, por `applyGuidedStep`
+ *   (cena, enquadramento, layers e destaque); nada é escrito por frame de
+ *   rolagem. A transição visual entre cenas é do rendering.
+ * - O fragmento da URL (`#etapa`) acompanha a etapa ativa sem criar entradas
+ *   no histórico; abrir a página com um fragmento começa naquela etapa.
+ * - "Explorar esta cena" troca para Explore Mode na cena atual, mantendo cena
+ *   e pose: o usuário assume a câmera de onde a experiência a deixou.
+ */
+export function GuidedJourney({ experienceId }: { readonly experienceId: string }) {
+  const runtime = useExperienceRuntime();
+  const graph = useBiologicalGraph();
+  const assets = useExperienceAssets();
+  const scenes = useExperienceScenes();
+  const experience = useGuidedExperiences().getExperience(experienceId);
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const sectionsRef = useRef<(HTMLElement | null)[]>([]);
+
+  // Na entrada pela navegação interna, o Canvas ainda pode estar em outra cena.
+  useEffect(() => {
+    runtime.navigation.setMode("guided");
+    if (experience === undefined) {
+      return;
+    }
+    const id = guidedStepIdFromHash(window.location.hash);
+    const index = experience.steps.findIndex((step) => step.id === id);
+    if (index >= 0) {
+      sectionsRef.current[index]?.scrollIntoView({ block: "start", behavior: "instant" });
+    }
+    const firstVisible = experience.steps[Math.max(0, index)];
+    if (firstVisible !== undefined) applyGuidedStep(runtime, firstVisible);
+  }, [experience, runtime]);
+
+  // rootMargin em porcentagem se refere à largura, inclusive nos lados
+  // verticais. Use uma faixa de 1 px no meio da altura do viewport.
+  useEffect(() => {
+    let observer: IntersectionObserver | undefined;
+    const observe = () => {
+      observer?.disconnect();
+      const height = document.documentElement.clientHeight;
+      const middle = Math.floor(height / 2);
+      observer = new IntersectionObserver(
+        () => {
+          const index = sectionsRef.current.findIndex((section) => {
+            if (!section) return false;
+            const { top, bottom } = section.getBoundingClientRect();
+            return top <= middle && bottom > middle;
+          });
+          if (index >= 0) setActiveIndex(index);
+        },
+        { rootMargin: `-${middle}px 0px -${Math.max(0, height - middle - 1)}px 0px` },
+      );
+      for (const section of sectionsRef.current) {
+        if (section) observer.observe(section);
+      }
+    };
+    observe();
+    window.addEventListener("resize", observe);
+    return () => {
+      window.removeEventListener("resize", observe);
+      observer?.disconnect();
+    };
+  }, [experience]);
+
+  // Mudança de etapa: um comando discreto para o Engine e o fragmento da URL.
+  useEffect(() => {
+    const step = activeIndex === null ? undefined : experience?.steps[activeIndex];
+    if (step === undefined) {
+      return;
+    }
+    applyGuidedStep(runtime, step);
+    if (window.location.hash !== `#${step.id}`) {
+      window.history.replaceState(null, "", `#${step.id}`);
+    }
+  }, [runtime, experience, activeIndex]);
+
+  if (experience === undefined) {
+    return null;
+  }
+  const total = experience.steps.length;
+
+  return (
+    <main className={styles.journey}>
+      <header className={styles.intro}>
+        <p className={styles.brand}>
+          <Link href="/">BioScale</Link> · Jornada guiada
+        </p>
+        <h1 className={styles.title}>{experience.title}</h1>
+        <p>{experience.description}</p>
+        <nav aria-label="Etapas da jornada">
+          <ol className={styles.steps}>
+            {experience.steps.map((step, index) => (
+              <li key={step.id}>
+                <a href={`#${step.id}`} aria-current={index === activeIndex ? "step" : undefined}>
+                  {step.title}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+        <p className={styles.hint}>Role a página, use as setas do teclado ou escolha uma etapa.</p>
+      </header>
+
+      {experience.steps.map((step, index) => {
+        const structure = describeStructure(graph, scenes, stepSubject(step), step.sceneNodeId, false);
+        const previous = experience.steps[index - 1];
+        const next = experience.steps[index + 1];
+        return (
+          <section
+            key={step.id}
+            id={step.id}
+            ref={(element) => {
+              sectionsRef.current[index] = element;
+            }}
+            className={styles.step}
+            aria-labelledby={`${step.id}-title`}
+          >
+            <article className={styles.card}>
+              <div className={styles.cardContent}>
+                <p className={styles.eyebrow}>
+                  Etapa {index + 1} de {total}
+                </p>
+                <h2 id={`${step.id}-title`} className={styles.stepTitle}>
+                  {step.title}
+                </h2>
+                <p className={styles.lead}>{step.lead}</p>
+                {structure?.summary ? (
+                  <p>
+                    <strong>{structure.name}.</strong> {structure.summary}
+                  </p>
+                ) : null}
+                <p className={styles.meta}>{describeRepresentation(scenes.getScene(step.sceneNodeId))}</p>
+                {structure ? <p className={styles.meta}>Conteúdo: {structure.reviewStatus}.</p> : null}
+              </div>
+              <p className={styles.actions}>
+                {previous ? <a href={`#${previous.id}`}>Anterior</a> : null}
+                {next ? <a href={`#${next.id}`}>Próxima</a> : null}
+                <Link href={explorePath(step.sceneNodeId)} className={styles.explore}>
+                  Explorar esta cena
+                </Link>
+              </p>
+            </article>
+          </section>
+        );
+      })}
+      <footer className={styles.outro}>
+        <p>
+          As próximas escalas — núcleo, cromossomos e DNA — já fazem parte do conteúdo científico do BioScale, mas
+          ainda não têm cena.
+        </p>
+        <CreditsSection credits={describeCredits(assets)} />
+      </footer>
+    </main>
+  );
+}

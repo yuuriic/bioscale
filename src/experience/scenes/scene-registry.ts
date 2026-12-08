@@ -1,7 +1,10 @@
 import type { BiologicalGraph } from "@/biology/graph/biological-graph";
+import { isScaleUnit } from "@/biology/graph/scale";
 import {
   SCENE_CAPABILITIES,
+  SCENE_REPRESENTATION_KINDS,
   type SceneAsset,
+  type SceneRepresentation,
   type SceneCapability,
   type SceneDefinition,
   type Vec3,
@@ -38,7 +41,8 @@ export type SceneRegistryIssue =
       readonly nodeId: string;
       readonly capability: SceneCapability;
     }
-  | { readonly code: "invalid_camera"; readonly nodeId: string };
+  | { readonly code: "invalid_camera"; readonly nodeId: string }
+  | { readonly code: "invalid_representation"; readonly nodeId: string };
 
 export class SceneRegistryValidationError extends Error {
   readonly issues: readonly SceneRegistryIssue[];
@@ -121,6 +125,9 @@ export function validateSceneDefinitions(
     if (validateCameraPreset(scene.camera).length > 0) {
       issues.push({ code: "invalid_camera", nodeId });
     }
+    if (!isValidRepresentation(scene.representation)) {
+      issues.push({ code: "invalid_representation", nodeId });
+    }
   }
 
   return issues;
@@ -148,6 +155,35 @@ export function createSceneRegistry(
     scenes,
     getScene: (nodeId: string) => scenesByNodeId.get(nodeId),
   });
+}
+
+/** Tipo conhecido; cenas em escala exigem 1 SU positivo, finito e em unidade conhecida. */
+function isValidRepresentation(representation: SceneRepresentation | undefined): boolean {
+  if (representation === undefined || !(SCENE_REPRESENTATION_KINDS as readonly string[]).includes(representation.kind)) {
+    return false;
+  }
+  if (representation.kind === "schematic") {
+    return true;
+  }
+  const { value, unit } = representation.sceneUnit ?? {};
+  const origin = (representation as { origin?: unknown }).origin;
+  return (
+    typeof value === "number" &&
+    Number.isFinite(value) &&
+    value > 0 &&
+    typeof unit === "string" &&
+    isScaleUnit(unit) &&
+    typeof origin === "string" &&
+    origin.trim() !== ""
+  );
+}
+
+function freezeRepresentation(representation: SceneRepresentation): SceneRepresentation {
+  if (representation.kind === "schematic") {
+    return Object.freeze({ kind: representation.kind });
+  }
+  const { value, unit } = representation.sceneUnit;
+  return Object.freeze({ kind: representation.kind, sceneUnit: Object.freeze({ value, unit }), origin: representation.origin });
 }
 
 function duplicates<T>(values: readonly T[]): T[] {
@@ -192,5 +228,10 @@ function freezeScene(scene: SceneDefinition): SceneDefinition {
     }),
     layers: Object.freeze(scene.layers.map(({ id, label }) => Object.freeze({ id, label }))),
     capabilities: Object.freeze([...scene.capabilities]),
+    // Uma declaração ausente ou malformada chega à validação como está.
+    representation:
+      scene.representation === undefined || !isValidRepresentation(scene.representation)
+        ? scene.representation
+        : freezeRepresentation(scene.representation),
   });
 }

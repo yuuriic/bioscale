@@ -34,8 +34,8 @@ Opção **A**, com consolidação discreta:
   `controls.update()` na adoção, voltar da cena da medula prendia a câmera
   renderizada a 2,249 SU (limite da cena anterior) enquanto o estado lógico
   dizia 3 SU; o picking errava o alvo. Coberta por teste.
-- Em aberto: autoridade sobre a câmera no Guided × Explore e semântica do
-  scroll.
+- O Bloco 03 define a autoridade sobre a câmera nos modos e a progressão
+  por rolagem. [ADR 0006](./0006-controle-guided-explore.md)
 
 ## Alternativas consideradas
 

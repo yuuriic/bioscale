@@ -106,13 +106,21 @@ describe("CameraAdapter structure", () => {
   it("applies the logical camera in a layout effect keyed by the state identity", () => {
     expect(source).toMatch(/const threeCamera = useThree\(\(state\) => state\.camera\);/);
     expect(source).toMatch(
-      /useLayoutEffect\(\(\) => \{[\s\S]*applyCameraState\(threeCamera, camera\);\s*invalidate\(\);[\s\S]*\}, \[threeCamera, camera, invalidate\]\);/,
+      /useLayoutEffect\(\(\) => \{[\s\S]*applyCameraState\(threeCamera, camera\);\s*appliedRef\.current = camera;[\s\S]*invalidate\(\);\s*\}, \[threeCamera, camera, suspended, animate, appliedRef, invalidate\]\);/,
     );
     expect(source).toMatch(/return null;/);
   });
 
-  it("does not run per frame, interpolate, or touch the Experience Engine", () => {
-    expect(source).not.toMatch(/\b(useFrame|lerp|damp|setPosition|setTarget|applyPreset|subscribe)\b/);
+  it("leaves the camera to a scene transition while suspended, and interpolates only when asked", () => {
+    // Suspenso: nada é aplicado e uma interpolação em curso é descartada.
+    expect(source).toMatch(/if \(suspended\) \{\s*motionRef\.current = null;\s*return;\s*\}/);
+    // Animação só com `animate` e quando a pose muda de fato; senão, salta.
+    expect(source).toMatch(/if \(animate && !sameCamera\(appliedRef\.current, camera\)\) \{/);
+    expect(source).toMatch(/interpolateCamera\(motion\.from, motion\.to, t\)/);
+  });
+
+  it("never writes the Experience Engine, damps or reads presets", () => {
+    expect(source).not.toMatch(/\b(damp|setPosition|setTarget|setPositionAndTarget|applyPreset|subscribe)\b/);
     const imports = [...source.matchAll(/from\s*["']([^"']+)["']/g)].map((match) => match[1]);
     expect(imports.filter((specifier) => specifier?.startsWith("@/experience"))).toEqual([
       "@/experience/camera/camera-state",

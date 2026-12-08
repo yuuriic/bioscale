@@ -19,6 +19,7 @@ import { SceneManager } from "./scene-manager";
 // elementos que devolvem são inspecionados diretamente. O AssetModel não é
 // executado, então nada é carregado. Cena, layers e assets neutros.
 const CREDIT: AssetCredit = {
+  origin: "third-party",
   title: "Fixture model v1",
   creators: ["Fixture Author"],
   publisher: "Fixture Publisher",
@@ -54,6 +55,7 @@ const scene: SceneDefinition = {
     { id: "inner", label: "inner" },
   ],
   capabilities: [],
+  representation: { kind: "schematic" },
 };
 const layers: LayerControllerState = Object.freeze({
   layers: [
@@ -148,6 +150,7 @@ describe("SceneManager", () => {
         ...scene,
         camera: { position: [9, 9, 9], target: [1, 1, 1], fieldOfView: 20 },
         capabilities: ["rotate", "explode"],
+        representation: { kind: "schematic" },
       },
       layers,
       assets: catalog,

@@ -13,6 +13,7 @@ import {
 } from "./experience-runtime-provider";
 import {
   describeCredits,
+  describeRepresentation,
   describeLayers,
   describeNavigation,
   describeStructure,
@@ -31,6 +32,7 @@ import { useExperienceSnapshot } from "./use-experience-snapshot";
  * - Layers e câmera usam apenas as operações permitidas pelo runtime.
  *
  * Quando nada está selecionado, o painel mostra a estrutura da cena atual.
+ * Só existe em Explore Mode; em Guided Mode, a jornada tem a sua interface.
  */
 export function ExplorationInterface() {
   const { navigation, selection, layers } = useExperienceSnapshot();
@@ -63,10 +65,15 @@ export function ExplorationInterface() {
   );
   const credits = useMemo(() => describeCredits(assets), [assets]);
 
+  // Em Guided Mode, a experiência conduz e a interface é a da jornada (ADR 0006).
+  if (navigation.mode === "guided") {
+    return null;
+  }
+
   const shownNodeId = selection.selectedNodeId ?? navigation.currentNode;
   return (
     <ExplorationPanel
-      navigation={describeNavigation(graph, navigation)}
+      navigation={{ ...describeNavigation(graph, navigation), representation: describeRepresentation(scene) }}
       structure={describeStructure(
         graph,
         scenes,

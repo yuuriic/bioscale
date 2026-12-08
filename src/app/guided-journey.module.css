@@ -1,0 +1,139 @@
+/* Jornada guiada sobre o Canvas fixo. Interface mínima, não o design final. */
+.journey {
+  position: relative;
+  font: 15px/1.5 system-ui, sans-serif;
+  color: #1f2933;
+}
+
+/* Rolagem suave só para quem não pediu movimento reduzido, e só nesta página. */
+@media (prefers-reduced-motion: no-preference) {
+  :global(html):has(.journey) {
+    scroll-behavior: smooth;
+  }
+}
+
+.intro {
+  box-sizing: border-box;
+  min-height: 70svh;
+  max-width: min(440px, calc(100vw - 32px));
+  margin: 0 16px;
+  padding: 12px 0 24px;
+}
+
+.brand {
+  margin: 0;
+  font-weight: 700;
+}
+
+.brand a,
+.steps a,
+.actions a {
+  color: #1d4ed8;
+}
+
+.brand a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.title {
+  margin: 8px 0;
+  font-size: 26px;
+  line-height: 1.2;
+}
+
+.steps {
+  margin: 8px 0;
+  padding-left: 20px;
+}
+
+.steps a[aria-current="step"] {
+  font-weight: 700;
+  color: #1f2933;
+}
+
+.hint,
+.meta {
+  color: #52606d;
+  font-size: 13px;
+}
+
+.step {
+  box-sizing: border-box;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  padding: 24px 16px;
+  scroll-margin-top: 0;
+}
+
+.card {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 400px;
+  padding: 16px 20px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18);
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #52606d;
+}
+
+.stepTitle {
+  margin: 4px 0 8px;
+  font-size: 20px;
+}
+
+.lead {
+  font-size: 16px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 0;
+}
+
+.explore {
+  margin-left: auto;
+}
+
+.outro {
+  box-sizing: border-box;
+  min-height: 40svh;
+  max-width: min(440px, calc(100vw - 32px));
+  margin: 0 16px;
+  padding: 24px 0;
+  color: #52606d;
+}
+
+/* Celular: o cartão fica embaixo, deixando a cena visível acima. */
+@media (max-width: 640px) {
+  .step {
+    align-items: flex-end;
+    padding: 12px;
+  }
+
+  .card {
+    max-width: none;
+    max-height: 47svh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .cardContent {
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .actions {
+    flex-shrink: 0;
+  }
+}

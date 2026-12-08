@@ -16,6 +16,7 @@ import {
 // boundary é exercitado pelos seus métodos de ciclo de vida, o GLTFLoader real
 // rejeita bytes inválidos e a mensagem é renderizada no servidor.
 const CREDIT: AssetCredit = {
+  origin: "third-party",
   title: "Fixture model v1",
   creators: ["Fixture Author"],
   publisher: "Fixture Publisher",

@@ -1,0 +1,125 @@
+import { useFrame, useThree } from "@react-three/fiber";
+import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
+import { PerspectiveCamera } from "three";
+import type { CameraState } from "@/experience/camera/camera-state";
+import type { LayerControllerState } from "@/experience/layers/layer-state";
+import type { SceneDefinition } from "@/experience/scenes/scene-definition";
+import type { SceneTransition } from "@/experience/transitions/scene-transition";
+import { applyCameraState } from "@/rendering/camera/apply-camera-state";
+import { approachCamera, recedeCamera } from "@/rendering/camera/camera-motion";
+import {
+  PRESENTATION_TIMING,
+  advance,
+  ease,
+  overlayOpacity,
+  type Presentation,
+} from "./presentation-machine";
+
+export interface TransitionDriverProps {
+  readonly presentation: Presentation;
+  readonly onAdvance: (next: Presentation) => void;
+  /** Cena, layers e câmera lógicas atuais: o destino da troca. */
+  readonly scene: SceneDefinition | undefined;
+  readonly layers: LayerControllerState;
+  readonly camera: CameraState;
+  readonly transitions: readonly SceneTransition[];
+  /** A cena desenhada ainda tem assets carregando. */
+  readonly pending: boolean;
+  /** Cobertura no DOM, sobre o Canvas. */
+  readonly overlayRef: RefObject<HTMLDivElement | null>;
+  readonly appliedRef: RefObject<CameraState>;
+}
+
+/**
+ * Executa a apresentação de uma troca de cena (ARCHITECTURE.md §17.10) frame a
+ * frame: opacidade da cobertura e câmera (aproximação ao descer, afastamento
+ * ao subir). Durante a troca, a câmera é da apresentação; o CameraAdapter fica
+ * suspenso. Só pede frames enquanto a fase não é `idle`, e só atualiza o React
+ * nas fronteiras de fase.
+ */
+export function TransitionDriver(props: TransitionDriverProps) {
+  const threeCamera = useThree((state) => state.camera);
+  const invalidate = useThree((state) => state.invalidate);
+  const latestRef = useRef(props);
+  const frameRef = useRef<{ opacity: number; approachFrom: CameraState | undefined; swapped: boolean; restored: boolean }>({
+    opacity: 0,
+    approachFrom: undefined,
+    swapped: false,
+    restored: false,
+  });
+
+  useLayoutEffect(() => {
+    latestRef.current = props;
+  });
+
+  const { presentation, pending } = props;
+  useEffect(() => {
+    if (presentation.phase !== "idle") {
+      invalidate();
+    }
+  }, [presentation, pending, invalidate]);
+
+  useFrame(() => {
+    const { presentation: current, onAdvance, scene, layers, camera, transitions, pending, overlayRef, appliedRef } =
+      latestRef.current;
+    const overlay = overlayRef.current;
+    const frame = frameRef.current;
+    if (current.phase === "idle") {
+      if (frame.opacity !== 0 && overlay) {
+        overlay.style.opacity = "0";
+      }
+      frameRef.current = { opacity: 0, approachFrom: undefined, swapped: false, restored: false };
+      return;
+    }
+
+    const now = performance.now();
+    const next = advance(current, { now, appliedOpacity: frame.opacity, scene, layers, transitions, pending });
+    if (next !== current) {
+      latestRef.current = { ...latestRef.current, presentation: next };
+      onAdvance(next);
+    }
+
+    const elapsed = next.startedAt === undefined ? 0 : now - next.startedAt;
+    const from = next.fromOpacity === "current" ? frame.opacity : next.fromOpacity;
+    const opacity = overlayOpacity(next.phase, from, elapsed);
+    if (overlay) {
+      overlay.style.opacity = String(opacity);
+    }
+
+    let pose: CameraState | undefined;
+    let approachFrom = frame.approachFrom;
+    let { swapped, restored } = frame;
+    if (next.phase === "approach" || next.phase === "fade-out") {
+      // Cobrindo (de novo): a próxima troca aplica a câmera do destino.
+      swapped = false;
+      restored = false;
+    }
+    if (next.phase === "approach" && next.focus) {
+      approachFrom ??= { ...appliedRef.current, position: [threeCamera.position.x, threeCamera.position.y, threeCamera.position.z] };
+      pose = approachCamera(approachFrom, next.focus, ease(elapsed / PRESENTATION_TIMING.approach));
+    } else if (next.phase === "loading" && !swapped) {
+      // A cena nova acabou de ser montada sob a cobertura.
+      pose = next.recedeFrom ? recedeCamera(camera, next.recedeFrom, 0) : camera;
+      swapped = true;
+    } else if (next.phase === "fade-in" && next.recedeFrom) {
+      pose = recedeCamera(camera, next.recedeFrom, ease(elapsed / PRESENTATION_TIMING.recede));
+    } else if (next.phase === "fade-in" && next.restoreCamera && !restored) {
+      pose = camera;
+      restored = true;
+    }
+    if (pose && threeCamera instanceof PerspectiveCamera) {
+      applyCameraState(threeCamera, pose);
+      appliedRef.current = pose;
+    }
+
+    frameRef.current = next.phase === "idle"
+      ? { opacity: 0, approachFrom: undefined, swapped: false, restored: false }
+      : { opacity, approachFrom, swapped, restored };
+    const waitingForAssets = next.phase === "loading" && elapsed >= PRESENTATION_TIMING.settle && pending;
+    if (next.phase !== "idle" && !waitingForAssets) {
+      invalidate();
+    }
+  });
+
+  return null;
+}

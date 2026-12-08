@@ -2,13 +2,19 @@
 
 import { useMemo } from "react";
 import type { SceneCapability } from "@/experience/scenes/scene-definition";
-import { ExperienceCanvas, type CanvasInteraction } from "@/rendering/canvas/experience-canvas";
+import {
+  ExperienceCanvas,
+  type CanvasInteraction,
+  type CanvasPresentation,
+} from "@/rendering/canvas/experience-canvas";
 import {
   useExperienceAssets,
   useExperienceRuntime,
   useExperienceScenes,
+  useSceneTransitions,
 } from "./experience-runtime-provider";
 import { useExperienceSnapshot } from "./use-experience-snapshot";
+import { useReducedMotion } from "./use-reduced-motion";
 
 const NO_CAPABILITIES: readonly SceneCapability[] = [];
 
@@ -28,13 +34,21 @@ const NO_CAPABILITIES: readonly SceneCapability[] = [];
  * pelo runtime: o clique seleciona (ou limpa a seleção) no
  * SelectionController, e o fim de um gesto grava a pose no CameraController.
  * Selecionar nunca navega.
+ *
+ * Modos (§12, ADR 0006): em Explore, o usuário controla seleção e câmera; em
+ * Guided, a experiência controla cena, enquadramento e destaque, então não há
+ * seleção nem gestos no Canvas, e as mudanças de pose são interpoladas. Com
+ * `prefers-reduced-motion`, trocas e poses são imediatas.
  */
 export function ExperienceRenderingBridge() {
   const { navigation, camera, layers, selection } = useExperienceSnapshot();
   const scene = useExperienceScenes().getScene(navigation.currentNode);
   const assets = useExperienceAssets();
   const runtime = useExperienceRuntime();
-  const capabilities = scene?.capabilities ?? NO_CAPABILITIES;
+  const transitions = useSceneTransitions();
+  const reducedMotion = useReducedMotion();
+  const guided = navigation.mode === "guided";
+  const capabilities = guided ? NO_CAPABILITIES : (scene?.capabilities ?? NO_CAPABILITIES);
 
   const interaction = useMemo<CanvasInteraction>(
     () => ({
@@ -52,6 +66,10 @@ export function ExperienceRenderingBridge() {
     }),
     [capabilities, runtime],
   );
+  const presentation = useMemo<CanvasPresentation>(
+    () => ({ reducedMotion, animateCamera: guided, reserveMobileSpace: guided }),
+    [reducedMotion, guided],
+  );
 
   return (
     <ExperienceCanvas
@@ -61,6 +79,8 @@ export function ExperienceRenderingBridge() {
       assets={assets}
       selectedNodeId={selection.selectedNodeId}
       interaction={interaction}
+      transitions={transitions}
+      presentation={presentation}
     />
   );
 }

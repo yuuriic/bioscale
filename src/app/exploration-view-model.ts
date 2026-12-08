@@ -166,6 +166,7 @@ export function describeStructure(
 
 export function describeCredits(assets: AssetCatalog): readonly CreditView[] {
   return assets.assets.map(({ credit }) => ({
+    origin: credit.origin,
     title: credit.title,
     creators: credit.creators.join(", "),
     publisher: credit.publisher,
@@ -174,4 +175,22 @@ export function describeCredits(assets: AssetCatalog): readonly CreditView[] {
     modifications: credit.modifications,
     notices: credit.notices,
   }));
+}
+
+/**
+ * O que a cena mostra, em relação à escala real (ARCHITECTURE.md §16): sempre
+ * explícito, para que um esquema nunca pareça uma reconstrução.
+ */
+export function describeRepresentation(scene: SceneDefinition | undefined): string | undefined {
+  const representation = scene?.representation;
+  switch (representation?.kind) {
+    case undefined:
+      return undefined;
+    case "reference-model":
+      return `Modelo anatômico de referência, em escala real: ${representation.origin}.`;
+    case "reconstruction":
+      return `Reconstrução de dados experimentais, em escala real: ${representation.origin}.`;
+    case "schematic":
+      return "Representação esquemática do BioScale, fora de escala.";
+  }
 }

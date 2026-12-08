@@ -45,3 +45,11 @@ restringem uso comercial e obras derivadas.
   compartilharia o referencial publicado, e o alinhamento exigiria
   posicionamentos que hoje não existem. A pesquisa fica para decisão do
   proprietário.
+
+## Atualização do Bloco 03
+
+A jornada prioriza a medula, o tecido nervoso e o neurônio. O encéfalo
+continua no grafo e aguardará confirmação dos direitos. O registro NIH 3D
+não resolveu a origem da permissão. BodyParts3D 4.0 é candidata a uma cena
+independente, sujeita à avaliação da malha e à decisão do proprietário.
+A minuta de consulta está em [ASSETS.md](../ASSETS.md#candidatas-e-consulta-ao-proprietário).

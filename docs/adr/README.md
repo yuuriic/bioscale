@@ -10,3 +10,5 @@ registra o contexto, a decisão e as alternativas de uma escolha específica.
 | [0002](./0002-picking-anatomico.md) | Picking anatômico por objetos declarados na cena | aceita |
 | [0003](./0003-pose-manual-da-camera.md) | Pose manual da câmera consolidada ao fim do gesto (opção A) | aceita |
 | [0004](./0004-encefalo-bloqueado-por-licenca.md) | Encéfalo não integrado até haver licença verificável | aceita, aguardando o proprietário |
+| [0005](./0005-rotas-e-percurso.md) | Rotas estáticas e percurso de sessão no Experience Engine | aceita |
+| [0006](./0006-controle-guided-explore.md) | Controle da experiência guiada, da exploração e das transições | aceita |

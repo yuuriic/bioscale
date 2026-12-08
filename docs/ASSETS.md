@@ -12,8 +12,11 @@ fora do texto da licença) e **questão em aberto**.
 
 | Asset | Arquivo | Fonte | Licença | Situação |
 | --- | --- | --- | --- | --- |
-| `human-body-surface` | `human-body-surface.v2.glb` | HRA, Skin, Male v1.4 | CC BY 4.0 | versionado e servido pela aplicação |
+| `human-body-surface` | `human-body-surface.v3.glb` | HRA, Skin, Male v1.4 | CC BY 4.0 | malha simplificada, em uso |
+| (histórico) superfície v2 | `human-body-surface.v2.glb` | HRA, Skin, Male v1.4 | CC BY 4.0 | preservada para reprodução e cache |
 | `human-spinal-cord` | `human-spinal-cord.v1.glb` | HRA, Spinal Cord, Male v1.1 | CC BY 4.0 | versionado e servido pela aplicação (arquivo oficial, sem modificação) |
+| `nervous-tissue-neurons`, `nervous-tissue-glia`, `nervous-tissue-axons` | três GLBs `*.schematic.v1.glb` | gerador original BioScale | distribuição no projeto autorizada pelo proprietário | esquema fora de escala, em uso |
+| `rat-spinal-motoneuron` | `rat-spinal-motoneuron-nmo32021.v1.glb` | NeuroMorpho.Org, NMO_32021 | CC BY 4.0 | adaptação de reconstrução experimental, em uso |
 | (bloqueado) encéfalo | — | HRA, Brain, Male v1.4 (dados do Allen Institute) | CC BY 4.0 declarada, com base não documentada | **não baixado para o repositório**, fora do catálogo; decisão do proprietário |
 | (histórico) | `human-body-surface.v1.glb` | Z-Anatomy | CC BY-SA 4.0, com pendências | somente local: ignorado pelo Git, fora do catálogo |
 
@@ -147,7 +150,34 @@ as saídas idênticas às versionadas. Os arquivos-fonte não são versionados.
 
 ---
 
-## `human-body-surface` (v2, em uso)
+## `human-body-surface` (v3, em uso)
+
+A v3 deriva da v2 abaixo, com simplificação da malha e reordenação dos índices.
+Preserva material, identificação `VH_M_skin`, UBERON, atribuição CC BY 4.0 e
+referencial nativo. O GLB não usa quantização, extensões de compressão ou
+transformações de nó. A modelagem da medula e o alinhamento HRA são independentes
+da simplificação da superfície.
+
+- Caminho `public/assets/models/anatomy/human/human-body-surface.v3.glb`.
+- SHA-256 `d628928534b625f3e7a71cea973edb8c47a6d66f9ba56fd0aec3527f048fa16b`.
+- 8.957.028 bytes, 373.132 triângulos, 186.568 vértices, uma malha.
+- Preparação por `scripts/assets/prepare-human-surface-variant.mjs` com o
+  `cli.js` do pacote `gltfpack@1.3.0` extraído fora da aplicação. Executar
+  `node scripts/assets/prepare-human-surface-variant.mjs <cli.js> --check`
+  reproduz os bytes a partir da v2 e compara com a v3 versionada. Omitindo
+  `--check`, o comando só grava se o caminho da v3 ainda não existir.
+- Opções `-noq -si 0.45 -se 0.0002 -kn -km -ke`, com verificação do hash
+  de entrada e restauração do crédito no GLB. Métricas de geometria, navegador
+  e técnicas avaliadas estão em [ARCHITECTURE.md §26](./ARCHITECTURE.md#26-performance).
+  Referência da ferramenta: [gltfpack](https://meshoptimizer.org/gltf/).
+
+**Revisão de licença confirmada.** A cadeia e a atribuição da v2 abaixo
+aplicam-se à v3 com a declaração adicional de simplificação. A v2 fica na URL
+original com o mesmo SHA-256.
+
+---
+
+## `human-body-surface` (v2, preservada)
 
 ### Identificação
 
@@ -426,6 +456,87 @@ não há `asset.copyright` próprio do BioScale nele.
 
 ---
 
+## Tecido nervoso (esquema BioScale)
+
+O gerador original usa uma semente fixa e escreve três GLBs estáticos.
+`node scripts/assets/generate-nervous-tissue-schematic.mjs --check` tem de
+reproduzir os bytes de cada arquivo.
+[Código-fonte](https://github.com/yuuriic/bioscale/blob/main/scripts/assets/generate-nervous-tissue-schematic.mjs)
+
+| Crédito | Caminho | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| Tecido nervoso, esquema do BioScale: neurônios | `public/assets/models/histology/nervous-tissue/nervous-tissue-neurons.schematic.v1.glb` | 181.424 | `c943c9793d1c5f1362dc6dc6daff925917f01895a80feeb4fc809b4ea53d5720` |
+| Tecido nervoso, esquema do BioScale: células da glia e mielina | `public/assets/models/histology/nervous-tissue/nervous-tissue-glia.schematic.v1.glb` | 243.848 | `d57d946db16a006b0c42fc2cdb92ac286a3741494c7c888fb3bc92fc59eb3a72` |
+| Tecido nervoso, esquema do BioScale: axônios | `public/assets/models/histology/nervous-tissue/nervous-tissue-axons.schematic.v1.glb` | 6.468 | `aa306461560aae49c04eb624dbbc20897c7209e67f84723e79dcdabdb8407b90` |
+
+A composição coloca corpos neuronais multipolares com astrócitos e micróglia
+acima e axônios com mielina e oligodendrócitos abaixo. A disposição distingue
+características de substância cinzenta e branca com fins didáticos. As
+quantidades (7 neurônios, 13 células da glia e 9 axônios), a disposição,
+as formas, as cores e as dimensões são ilustrativas. Os volumes não
+representam uma amostra de uma pessoa ou um corte histológico. Os nomes
+`neurons`, `glia` e `axons` ligam os objetos a neurônio, células da glia e
+axônio no grafo. O asset da glia também contém a mielina, produzida por
+oligodendrócitos no SNC. A posição do neurônio em destaque é uma coordenada
+do esquema, em SU.
+
+Os fatos subjacentes são de Betts et al., *Anatomy and Physiology 2e*, OpenStax,
+seções [12.2](https://openstax.org/books/anatomy-and-physiology-2e/pages/12-2-nervous-tissue)
+e [13.2](https://openstax.org/books/anatomy-and-physiology-2e/pages/13-2-the-central-nervous-system).
+Nenhum texto, figura, volume ou malha dessas fontes foi incorporado. O projeto
+distribui suas próprias malhas, sem declarar licença de reutilização para
+terceiros. A revisão especializada está pendente.
+
+## Motoneurônio espinal de rato (NeuroMorpho.Org)
+
+- **Alvarez-Control-Cell-1 (NeuroMorpho.Org NMO_32021)**. Motoneurônio alfa do
+  gastrocnêmio, corno ventral lombar L4–L5, fêmea Wistar adulta de 14 a
+  15 meses, grupo controle, marcação com Neurobiotina e reconstrução
+  Neurolucida. A fonte descreve dendritos completos e axônio incompleto.
+  [Metadados do espécime](https://neuromorpho.org/neuron_info.jsp?neuron_name=Alvarez-Control-Cell-1)
+- Entrada SWC CNG de 3.477.547 bytes, SHA-256
+  `814521b19c14883d03c6598cef7b77e7670b8e64c638c372e7c05431bda28c4f`,
+  com 84.254 pontos. A URL de download e a versão estão em
+  `scripts/assets/neuromorpho-assets.mjs`.
+- A malha usa soma, dendritos e axônio, com raio de exibição mínimo de
+  0,35 µm nos neuritos, simplificação Douglas–Peucker com tolerância de
+  1,5 µm por seção sem ramificação e materiais próprios. Coordenadas em
+  milímetros, com 1 SU = 1 mm e origem do SWC preservada.
+  O GLB contém 56.121 vértices e 106.596 triângulos. A redução e as cores
+  têm fins visuais. Núcleo, sinapses, atividade e mielina não foram modelados.
+- Saída de 2.629.320 bytes em
+  `public/assets/models/cellular/neuron/rat-spinal-motoneuron-nmo32021.v1.glb`,
+  SHA-256 `7818400f6ad7ebaf1840cb2f3bccb99b5db9fff7857c4ab77d641a440060fce9`.
+  Reprodução: `node scripts/assets/prepare-neuromorpho-neuron.mjs rat-spinal-motoneuron <source.swc> --check`.
+
+**Licença CC BY 4.0 confirmada.** Os termos do NeuroMorpho.Org permitem uso
+comercial, redistribuição e adaptação sob as condições da licença. As três
+referências são atribuídas no GLB e na interface. [Termos de uso](https://neuromorpho.org/useterm.jsp)
+
+1. Rotterman TM, Nardelli P, Cope TC, Alvarez FJ. *Normal distribution of VGLUT1
+   synapses on spinal motoneuron dendrites and their reorganization after
+   nerve injury*. J Neurosci. 2014;34(10):3475–3492. [DOI](https://doi.org/10.1523/JNEUROSCI.4768-13.2014)
+2. NeuroMorpho.Org (RRID:SCR_002145).
+3. Tecuatl C, Ljungquist B, Ascoli GA. *Accelerating the continuous community
+   sharing of digital neuromorphology data*. FASEB Bioadv. 2024;6(7):207–221.
+   [DOI](https://doi.org/10.1096/fba.2024-00048)
+
+A escolha representa um espécime de rato. O conteúdo científico geral do nó
+`neuron` continua com revisão especializada pendente.
+
+### Outras fontes histológicas e celulares avaliadas
+
+| Fonte | Recurso e adequação |
+| --- | --- |
+| NeuroMorpho.Org | SWC com morfologia, unidades e metadados por espécime. A consulta de neurônios humanos de medula encontrou motoneurônios iPSC em cultura sem soma ou axônio nas reconstruções avaliadas. O SWC Wistar preserva os três domínios necessários. |
+| NIH 3D | Catálogo 3D com licenças por entrada. Não foi incorporado um volume histológico ou uma reconstrução neuronal desta fonte. |
+| Allen Institute | Atlas experimentais com termos próprios e direitos a conferir por recurso. O atlas encefálico e suas condições constam na seção seguinte. |
+| Cell Image Library | Imagens com licença individual, incluindo domínio público, CC BY e termos NC ou ND. Um corte 2D permite estudar a histologia sem fornecer profundidade 3D. [Licenças](https://cellimagelibrary.org/pages/license) |
+| Human Protein Atlas | Dados e imagens de expressão associados a tecidos, incluindo medula. CC BY 4.0 para conteúdo próprio, com ressalvas para dados de terceiros e atribuição específica. [Licença e atribuição](https://www.proteinatlas.org/about/licence) |
+| OpenStax | Referência dos fatos histológicos e celulares. A edição consultada declara CC BY-NC-SA 4.0 para seu conteúdo, que não foi incorporado aos assets. |
+
+---
+
 ## Encéfalo (bloqueado por licenciamento)
 
 O encéfalo é o próximo passo natural da jornada (Corpo → Sistema nervoso
@@ -463,6 +574,34 @@ que a malha do encéfalo do HRA v1.3+ pode ser usada sob CC BY 4.0, inclusive
 comercialmente; ou escolher outra fonte do encéfalo com licença verificável.
 O pipeline já aceita o encéfalo do HRA sem código novo: basta adicioná-lo ao
 manifesto (a transformação objeto → corpo dele é a de referência).
+
+### Candidatas e consulta ao proprietário
+
+- O registro NIH 3D `3DPX-020960` replica a declaração CC BY 4.0 e cita
+  a mesma origem no Allen Institute, sem documento de autorização adicional.
+  [NIH 3D](https://3d.nih.gov/entries/20960)
+- Os [Termos de Uso do Allen Institute](https://alleninstitute.org/legal/terms-of-use)
+  exigem permissão escrita para redistribuição comercial do conteúdo ou das
+  adaptações sujeitas aos termos. A questão específica permanece pendente.
+- BodyParts3D 4.0 identifica o encéfalo `FMA50801` como `BP6687` no pacote
+  OBJ, proveniente de um modelo masculino adulto. A página do DBCLS declara
+  CC BY 4.0 com atribuição ao BodyParts3D e ao DBCLS. A qualidade da malha e o
+  referencial ainda precisam de conferência após a decisão de prosseguir.
+  A candidata é adequada para avaliação em cena independente, sem registro
+  espacial presumido com o HRA. [Licença do DBCLS](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html)
+
+Minuta para o proprietário enviar a `terms@alleninstitute.org` ou ao HRA:
+
+> Subject: Redistribution rights for the HRA male brain reference mesh
+>
+> I maintain BioScale, an educational 3D explorer. The HRA male brain v1.2
+> (10.48539/HBM946.SSFX.636) cites the Allen Institute terms. Versions v1.3
+> (10.48539/HBM929.XKCL.339) and v1.4 (10.48539/HBM538.NKCT.649) list CC BY 4.0.
+> Could you confirm in writing whether the v1.4 mesh, including the parts
+> derived from the Allen Human Reference Atlas, may be adapted and
+> redistributed publicly in a web app and Git repository under CC BY 4.0,
+> including commercial use? Please share the applicable permission or
+> agreement and any specific attribution requirements. Thank you.
 
 ---
 

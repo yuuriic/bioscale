@@ -14,6 +14,8 @@ export interface BreadcrumbView {
 
 export interface NavigationView {
   readonly locationName: string;
+  /** Tipo de representação da cena (em escala ou esquemática); ausente sem cena. */
+  readonly representation?: string | undefined;
   readonly breadcrumbs: readonly BreadcrumbView[];
   readonly canGoBack: boolean;
 }
@@ -74,11 +76,12 @@ export interface StructureView {
 }
 
 export interface CreditView {
+  readonly origin: "third-party" | "bioscale";
   readonly title: string;
   readonly creators: string;
   readonly publisher: string;
   readonly source: { readonly label: string; readonly url: string };
-  readonly license: { readonly label: string; readonly url: string };
+  readonly license: { readonly label: string; readonly url: string } | undefined;
   readonly modifications: readonly string[];
   readonly notices: readonly string[];
 }

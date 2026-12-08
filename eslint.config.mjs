@@ -71,6 +71,8 @@ const PURE_EXPERIENCE = [
   "experience/selection",
   "experience/engine",
   "experience/layers",
+  "experience/transitions",
+  "experience/guided",
 ].map((name) => `src/${name}/**/*.{ts,tsx}`);
 
 // Camadas independentes de plataforma: além de imports, não podem tocar

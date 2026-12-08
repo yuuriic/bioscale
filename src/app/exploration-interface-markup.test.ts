@@ -45,13 +45,17 @@ describe("ExplorationInterface markup", () => {
     expect(text).toContain("Restaurar visualização");
   });
 
-  it("credits both 3D models with authors, source DOI, license, modifications and the NLM notice", () => {
+  it("credits every 3D model with authors, source, license (or its absence), modifications and notices", () => {
     expect(text).toContain("Créditos dos modelos 3D");
     expect(text).toContain("3D Reference Organ for Skin, Male v1.4");
     expect(text).toContain("3D Reference Organ for Spinal Cord, Male v1.1");
     expect(markup).toContain('href="https://doi.org/10.48539/HBM953.DCMN.563"');
     expect(markup).toContain('href="https://doi.org/10.48539/HBM575.VDJW.494"');
-    expect(markup.match(/href="https:\/\/creativecommons\.org\/licenses\/by\/4\.0\/"/g)).toHaveLength(2);
+    expect(markup.match(/href="https:\/\/creativecommons\.org\/licenses\/by\/4\.0\/"/g)).toHaveLength(3);
+    expect(markup).toContain('href="https://doi.org/10.1523/JNEUROSCI.4768-13.2014"');
+    expect(text).toContain("NeuroMorpho.Org (RRID:SCR_002145)");
+    expect(text.match(/Obra original do BioScale; licença ainda não definida pelo proprietário\./g)).toHaveLength(3);
+    expect(text.match(/Representação esquemática fora de escala/g)).toHaveLength(3);
     expect(text).toContain("Kristen Browne, Heidi Schlehlein");
     expect(text).toContain("Modificações do BioScale: Material de visualização substituído");
     expect(text).toContain("Arquivo original, sem modificações do BioScale.");

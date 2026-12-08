@@ -62,7 +62,14 @@ function initialLayers(nodeId: string): LayerControllerState {
 }
 
 function scene(nodeId: string, camera: CameraPreset): SceneDefinition {
-  return { nodeId, assets: [], camera, layers: LAYERS[nodeId] ?? [], capabilities: [] };
+  return {
+    nodeId,
+    assets: [],
+    camera,
+    layers: LAYERS[nodeId] ?? [],
+    capabilities: [],
+    representation: { kind: "schematic" },
+  };
 }
 
 const scenes = createSceneRegistry(
@@ -630,6 +637,7 @@ describe("engine module boundaries", () => {
       "experience-change-notifier.ts",
       "experience-controller.ts",
       "experience-snapshot.ts",
+      "navigate-to.ts",
     ]);
   });
 

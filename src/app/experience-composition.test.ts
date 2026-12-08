@@ -56,9 +56,9 @@ const withProvider = (children: ReactNode) =>
   createElement(ExperienceRuntimeProvider, null, children);
 
 describe("createApplicationExperience", () => {
-  it("returns a frozen composition with only the runtime, the graph, the scenes and the assets", () => {
+  it("returns a frozen composition of references: runtime, graph, scenes, assets, transitions and guided experiences", () => {
     const composition = createApplicationExperience();
-    expect(Object.keys(composition).sort()).toEqual(["assets", "graph", "runtime", "scenes"]);
+    expect(Object.keys(composition).sort()).toEqual(["assets", "graph", "guided", "runtime", "scenes", "transitions"]);
     expect(Object.isFrozen(composition)).toBe(true);
   });
 
@@ -69,7 +69,8 @@ describe("createApplicationExperience", () => {
     expect(runtime.navigation.getState()).toEqual({
       currentNode: "human",
       history: [],
-      mode: "guided",
+      // A aplicação começa em Explore Mode na rota "/" (ADR 0006).
+      mode: "explore",
     });
     expect(runtime.selection.getState()).toEqual({});
     expect(runtime.camera.getState()).toEqual({
@@ -136,15 +137,22 @@ describe("createApplicationExperience", () => {
 describe("application asset catalog", () => {
   const PUBLIC = fileURLToPath(new URL("../../public", import.meta.url));
 
-  it("describes the body surface and the spinal cord, with versioned sources", () => {
+  it("describes the anatomical, histological and cellular assets, with versioned sources", () => {
     const { assets } = createApplicationExperience();
 
     expect(assets.assets.map((asset) => asset.assetId)).toEqual([
       "human-body-surface",
       "human-spinal-cord",
+      "nervous-tissue-neurons",
+      "nervous-tissue-glia",
+      "nervous-tissue-axons",
+      "rat-spinal-motoneuron",
     ]);
+    expect(assets.getAsset("rat-spinal-motoneuron")?.source).toBe(
+      "/assets/models/cellular/neuron/rat-spinal-motoneuron-nmo32021.v1.glb",
+    );
     expect(assets.getAsset("human-body-surface")?.source).toBe(
-      "/assets/models/anatomy/human/human-body-surface.v2.glb",
+      "/assets/models/anatomy/human/human-body-surface.v3.glb",
     );
     expect(assets.getAsset("human-spinal-cord")?.source).toBe(
       "/assets/models/anatomy/human/human-spinal-cord.v1.glb",
@@ -152,7 +160,7 @@ describe("application asset catalog", () => {
     expect(Object.isFrozen(assets)).toBe(true);
   });
 
-  it("credits every asset with the verified HRA attribution, CC BY 4.0 and the NLM notice", () => {
+  it("credits the HRA assets with the verified attribution, CC BY 4.0 and the NLM notice", () => {
     const { assets } = createApplicationExperience();
     const credits = Object.fromEntries(assets.assets.map((asset) => [asset.assetId, asset.credit]));
 
@@ -162,7 +170,10 @@ describe("application asset catalog", () => {
       source: { url: "https://doi.org/10.48539/HBM953.DCMN.563" },
       license: { label: "CC BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/" },
     });
-    expect(credits["human-body-surface"]?.modifications).toHaveLength(1);
+    expect(credits["human-body-surface"]?.modifications).toEqual([
+      expect.stringContaining("material neutro e opaco"),
+      expect.stringContaining("referencial original do HRA"),
+    ]);
     expect(credits["human-spinal-cord"]).toMatchObject({
       title: "3D Reference Organ for Spinal Cord, Male v1.1",
       creators: ["Kristen Browne", "Heidi Schlehlein"],
@@ -170,10 +181,35 @@ describe("application asset catalog", () => {
       license: { label: "CC BY 4.0" },
       modifications: [],
     });
-    for (const credit of Object.values(credits)) {
-      expect(credit?.notices).toEqual([
+    for (const assetId of ["human-body-surface", "human-spinal-cord"]) {
+      expect(credits[assetId]?.notices, assetId).toEqual([
         "Dados do Visible Human Project: Courtesy of the U.S. National Library of Medicine.",
       ]);
+    }
+  });
+
+  it("credits the neuron reconstruction with its three required NeuroMorpho.Org citations and CC BY 4.0", () => {
+    const credit = createApplicationExperience().assets.getAsset("rat-spinal-motoneuron")?.credit;
+    expect(credit).toMatchObject({
+      origin: "third-party",
+      creators: ["Rotterman TM", "Nardelli P", "Cope TC", "Alvarez FJ"],
+      source: { url: "https://doi.org/10.1523/JNEUROSCI.4768-13.2014" },
+      license: { label: "CC BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/" },
+    });
+    const text = [credit?.publisher, ...(credit?.notices ?? [])].join(" ");
+    expect(text).toContain("NeuroMorpho.Org (RRID:SCR_002145)");
+    expect(text).toContain("doi:10.1096/fba.2024-00048");
+    expect(text).toMatch(/rato/);
+    expect(credit?.modifications.join(" ")).toMatch(/simplificados com tolerância de 1,5 µm/);
+  });
+
+  it("marks the nervous tissue assets as original BioScale schematics, without claiming a license", () => {
+    const { assets } = createApplicationExperience();
+    for (const assetId of ["nervous-tissue-neurons", "nervous-tissue-glia", "nervous-tissue-axons"]) {
+      const credit = assets.getAsset(assetId)?.credit;
+      expect(credit?.origin, assetId).toBe("bioscale");
+      expect(credit, assetId).not.toHaveProperty("license");
+      expect(credit?.notices.join(" "), assetId).toMatch(/esquemática fora de escala/);
     }
   });
 
@@ -205,7 +241,7 @@ describe("application asset catalog", () => {
     const descriptor = assets.getAsset(entry?.assetId ?? "");
 
     expect(new Set(["human", entry?.assetId, entry?.layerId, descriptor?.source]).size).toBe(4);
-    expect(descriptor?.source.endsWith("/human-body-surface.v2.glb")).toBe(true);
+    expect(descriptor?.source.endsWith("/human-body-surface.v3.glb")).toBe(true);
   });
 
   it("points every source at a GLB file served from public/", () => {
@@ -250,6 +286,7 @@ describe("assertSceneAssetsInCatalog", () => {
     camera: { position: [0, 0, 5], target: [0, 0, 0] },
     layers: [],
     capabilities: [],
+    representation: { kind: "schematic" },
   });
   const catalog: AssetCatalog = createAssetCatalog([
     {
@@ -257,6 +294,7 @@ describe("assertSceneAssetsInCatalog", () => {
       source: "/fixtures/known.glb",
       format: "glb",
       credit: {
+        origin: "third-party",
         title: "Fixture model v1",
         creators: ["Fixture Author"],
         publisher: "Fixture Publisher",
@@ -294,7 +332,7 @@ describe("assertSceneAssetsInCatalog", () => {
 
   it("runs in the application composition, not in the SceneRegistry", () => {
     const body = read("app/experience-config.ts").split("export function createApplicationExperience")[1];
-    expect(body).toMatch(/assertSceneAssetsInCatalog\(scenes, assets\);\n\s*const runtime = createExperience/);
+    expect(body).toMatch(/assertSceneAssetsInCatalog\(scenes, assets\);[\s\S]*const runtime = createExperience/);
     for (const file of sourceFiles("experience")) {
       expect(importsOf(file).filter((s) => s.startsWith("@/assets")), file).toEqual([]);
     }
@@ -317,9 +355,12 @@ describe("createApplicationExperience scene authority", () => {
     const body = read("app/experience-config.ts").split("export function createApplicationExperience")[1];
     expect(body?.match(/createSceneRegistry\(/g)).toHaveLength(1);
     expect(body).toMatch(/const scenes = createSceneRegistry\(/);
-    expect(body).toMatch(/createExperience\(\{ graph, scenes, initialNodeId: INITIAL_NODE_ID \}\)/);
+    expect(body).toMatch(/createExperience\(\{ graph, scenes, initialNodeId \}\)/);
+    expect(body).toMatch(/runtime\.navigation\.setMode\(mode\);/);
     expect(body).toMatch(/const assets = createAssetCatalog\(/);
-    expect(body).toMatch(/return Object\.freeze\(\{ runtime, graph, scenes, assets \}\);/);
+    expect(body).toMatch(/createSceneTransitions\(APPLICATION_TRANSITIONS, scenes\)/);
+    expect(body).toMatch(/createGuidedExperienceRegistry\(APPLICATION_GUIDED_EXPERIENCES, scenes, graph\)/);
+    expect(body).toMatch(/return Object\.freeze\(\{ runtime, graph, scenes, assets, transitions, guided \}\);/);
   });
 });
 
@@ -348,7 +389,9 @@ describe("ExperienceRuntimeProvider and useExperienceRuntime", () => {
     // Re-render real exige DOM, indisponível no Vitest atual: a garantia é a
     // semântica de estado do React, verificada estruturalmente.
     const source = read("app/experience-runtime-provider.tsx");
-    expect(source).toMatch(/const \[experience\] = useState\(createApplicationExperience\);/);
+    expect(source).toMatch(
+      /const \[experience\] = useState\(\(\) => createApplicationExperience\(applicationStartFor\(parseExperiencePath\(pathname\)\)\)\);/,
+    );
     expect(source).not.toMatch(/\buseMemo\b|\buseRef\b|\buseEffect\b/);
   });
 });
@@ -457,10 +500,12 @@ describe("client composition boundaries", () => {
     const file = "app/experience-runtime-provider.tsx";
     expect(importsOf(file).sort()).toEqual([
       "./experience-config",
+      "./experience-routes",
       "@/assets/registry/asset-catalog",
       "@/biology/graph/biological-graph",
       "@/experience/engine/create-experience",
       "@/experience/scenes/scene-registry",
+      "next/navigation",
       "react",
     ]);
     expect(read(file)).toMatch(/createContext<ApplicationExperience \| null>/);

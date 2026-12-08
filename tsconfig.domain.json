@@ -16,7 +16,9 @@
     "src/experience/camera/**/*.ts",
     "src/experience/selection/**/*.ts",
     "src/experience/engine/**/*.ts",
-    "src/experience/layers/**/*.ts"
+    "src/experience/layers/**/*.ts",
+    "src/experience/transitions/**/*.ts",
+    "src/experience/guided/**/*.ts"
   ],
   "exclude": ["node_modules", "src/**/*.test.ts"]
 }

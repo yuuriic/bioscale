@@ -26,8 +26,9 @@ const MVP_JOURNEY = [
   "dna",
 ] as const;
 
-// Estruturas exploradas fora da linha principal da jornada.
-const BRANCHES = ["spinal-cord"] as const;
+// Estruturas exploradas fora da linha principal da jornada: a medula espinal
+// e as células e partes de células das cenas de tecido nervoso e neurônio.
+const BRANCHES = ["spinal-cord", "neuroglia", "neuronal-cell-body", "dendrite", "axon"] as const;
 
 // Relações que descem um nível de organização biológica.
 const STRUCTURAL_RELATIONS: readonly BiologicalRelationType[] = [
@@ -266,25 +267,32 @@ describe("spinal cord identity", () => {
 });
 
 describe("external identifiers", () => {
-  // Termos verificados no EMBL-EBI OLS4 em 2026-12-07 (src/content/references/uberon.ts).
-  const VERIFIED_UBERON: Readonly<Record<string, string>> = {
+  // Termos verificados no EMBL-EBI OLS4 em 2026-12-07 e 2026-12-08
+  // (src/content/references/uberon.ts e ontology-terms.ts).
+  const VERIFIED_TERMS: Readonly<Record<string, string>> = {
     "nervous-system": "UBERON:0001016",
     "central-nervous-system": "UBERON:0001017",
     brain: "UBERON:0000955",
     "spinal-cord": "UBERON:0002240",
+    "nervous-tissue": "UBERON:0003714",
+    neuron: "CL:0000540",
+    neuroglia: "CL:0000125",
+    "neuronal-cell-body": "GO:0043025",
+    dendrite: "GO:0030425",
+    axon: "GO:0030424",
   };
 
-  it("maps exactly the verified structures to their UBERON terms", () => {
+  it("maps exactly the verified structures to their ontology terms", () => {
     const declared = Object.fromEntries(
       mvpBiologicalNodes.flatMap((node) => (node.externalIds ?? []).map((x) => [node.id, x.id])),
     );
-    expect(declared).toEqual(VERIFIED_UBERON);
+    expect(declared).toEqual(VERIFIED_TERMS);
   });
 
   it("records a traceable, dated source for every external identifier", () => {
     for (const node of mvpBiologicalNodes) {
       for (const identifier of node.externalIds ?? []) {
-        expect(identifier.scheme, node.id).toBe("UBERON");
+        expect(identifier.id.startsWith(`${identifier.scheme}:`), node.id).toBe(true);
         expect(identifier.source.url?.startsWith("https://www.ebi.ac.uk/ols4/"), node.id).toBe(true);
         expect(identifier.source.url, node.id).toContain(identifier.id.replace(":", "_"));
         expect(isIsoCalendarDate(identifier.source.accessedOn ?? ""), node.id).toBe(true);

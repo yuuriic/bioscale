@@ -14,19 +14,21 @@ as seções 5, 34 e 35.
 | `src/experience/navigation` | Navegação, histórico, caminhos e integração de deep links. |
 | `src/experience/selection` | Estado lógico da seleção (`SelectionController`). |
 | `src/experience/interaction` | Associação futura de interações a identificadores biológicos. |
-| `src/experience/transitions` | Coordenação futura das transições entre estruturas e escalas. |
+| `src/experience/transitions` | Declaração, validação e resolução de pares de cenas e seus focos. |
+| `src/experience/guided` | Etapas narrativas declarativas, validação e aplicação discreta ao runtime. |
 | `src/experience/layers` | Estado lógico das camadas visuais (`LayerController`). |
-| `src/experience/scenes` | `SceneDefinition` e `SceneRegistry`; coordenação futura da cena ativa. |
+| `src/experience/scenes` | Catálogo de cenas e contratos de composição, objetos interativos, câmera e representação. |
 | `src/biology/graph` | Contratos, validação estrutural e consulta do grafo científico. |
 | `src/biology/anatomy`, `histology`, `cellular`, `molecular` | Regras específicas dos quatro domínios, quando necessárias. |
 | `src/assets/registry` | Catálogo somente leitura de assets (`asset-catalog.ts`): `assetId → AssetDescriptor`. |
 | `src/assets/loaders` | Reservado; o carregamento dos recursos é feito pelo rendering (`src/rendering/assets`). |
 | `src/rendering/canvas` | Canvas React Three Fiber persistente (`ExperienceCanvas`) e o estado de carregamento no DOM. |
 | `src/rendering/camera` | Camera Adapter (aplica o `CameraState` lógico à câmera do Canvas) e controles de exploração (OrbitControls, limites da cena). |
+| `src/rendering/transitions` | Máquina pura de apresentação e driver de cobertura, troca, carregamento e câmera. |
 | `src/rendering/selection` | Picking anatômico (marcas nas montagens, política de seleção, oclusão) e política visual do destaque. |
 | `src/rendering/assets` | Carregamento, instância própria, transparência, destaque, falha e descarte de um `AssetDescriptor` (`AssetModel`, GLB). |
 | `public/assets/models` | Arquivos de modelo servidos pela aplicação, com nome versionado e cache HTTP imutável; proveniência em `docs/ASSETS.md`. Cópias locais sem autorização de distribuição ficam no `.gitignore`. |
-| `scripts/assets` | Preparação reprodutível dos assets do HRA a partir das fontes oficiais (Node, sem dependências): manifesto e script. |
+| `scripts/assets` | Preparação dos assets HRA, simplificação versionada da pele, geração do esquema e conversão SWC. |
 | `src/content/nodes` | Instâncias de `BiologicalNode` (dataset), organizadas por domínio, e a composição do MVP. |
 | `src/content/references` | Instâncias de `ScientificReference` usadas pelo dataset, inclusive os termos UBERON (`uberon.ts`). |
 | `src/store` | Estado da aplicação, separado do conhecimento científico. |
@@ -50,24 +52,24 @@ Os controladores implementados são o `NavigationController`
 `SelectionController` (`src/experience/selection`) e o `LayerController`
 (`src/experience/layers`), coordenados pelo `ExperienceController`
 (`src/experience/engine`).
-As cenas são contratos declarativos (`src/experience/scenes`); as cenas
-concretas são `human` e `spinal-cord`, declaradas na composição da aplicação
-(`src/app/experience-config.ts`). Não foram implementados os demais
-controladores, estado global nem animações; os modelos são a superfície do
-corpo humano e a medula espinal, ambos do HRA. As fixtures dos testes de
-`biology/graph` são estruturais e não constituem conteúdo educacional.
+As cenas concretas, declaradas em `src/app/experience-config.ts`, são
+`human`, `spinal-cord`, `nervous-tissue` e `neuron`. A composição declara
+também os pares de transição e a primeira jornada guiada. O progresso visual
+fica no rendering, e rolagem e URLs entram na experiência pela camada `app`.
+As fixtures de `biology/graph` são estruturais.
 
 ## Dataset científico inicial
 
-`src/content/nodes` contém os dez nós da jornada do MVP (ARCHITECTURE.md §29):
+`src/content/nodes` contém 14 nós (ARCHITECTURE.md §29):
 `human`, `nervous-system`, `central-nervous-system`, `brain`, `spinal-cord`,
-`nervous-tissue`, `neuron`, `nucleus`, `chromosome` e `dna`, em
+`nervous-tissue`, `neuron`, `neuroglia`, `neuronal-cell-body`, `dendrite`,
+`axon`, `nucleus`, `chromosome` e `dna`, em
 subdiretórios por domínio. `mvp-nodes.ts` os compõe explicitamente em
 `mvpBiologicalNodes`, pronto para `createBiologicalGraph`. A ordem da jornada
 pertence à experiência, não ao dataset.
 
-- `nervous-system`, `central-nervous-system`, `brain` e `spinal-cord` têm
-  termo UBERON (`externalIds`), conferido no OLS4 do EMBL-EBI.
+- Os identificadores externos UBERON, Cell Ontology e Gene Ontology foram
+  conferidos no OLS4 do EMBL-EBI. Cada termo aponta para a respectiva fonte.
 
 - `brain` é o encéfalo inteiro, não o cerebrum ("cérebro").
 - Todo texto científico está em `educationalContent`, com referências verificadas
@@ -76,7 +78,7 @@ pertence à experiência, não ao dataset.
   revisão por especialista (ARCHITECTURE.md §23).
 - Apenas `dna` possui `scale` (diâmetro de 2 nm); os demais não têm valor
   sustentado por fonte verificada.
-- O grafo é parcial por decisão: glia, histonas, regiões do encéfalo e outras
+- O grafo é parcial por decisão: subtipos gliais, histonas, regiões do encéfalo e outras
   estruturas não estão modeladas. Ausência de relação não significa ausência na
   biologia. Não há cardinalidade nem i18n (ARCHITECTURE.md §7–8).
 
@@ -135,13 +137,14 @@ depende do grafo.
 `experience-snapshot.ts` define o `ExperienceSnapshot` e `getExperienceSnapshot`
 (ARCHITECTURE.md §11.5): uma fotografia read-only, calculada sob demanda, dos
 estados de navegação, seleção, câmera e layers, para consumidores futuros.
-Depende apenas dos tipos de estado dos controllers; ainda não há consumidor de
-rendering.
+Depende apenas dos tipos de estado dos controllers. A aplicação usa o
+snapshot para derivar as props do rendering.
 
 `experience-change-notifier.ts` implementa `subscribe` do runtime
 (ARCHITECTURE.md §11.6): observa as operações feitas pelas referências do
 runtime e notifica, sem payload, quando o estado dos controllers muda. É
-TypeScript puro, sem imports; React ainda não o consome.
+TypeScript puro, sem imports. O hook da aplicação o consome com
+`useSyncExternalStore`.
 
 ## LayerController
 
@@ -163,7 +166,7 @@ src/rendering/
 ├── assets/asset-instance.test.ts    clonagem, objetos declarados, transparência, destaque, independência e descarte
 ├── assets/asset-lifecycle.test.ts   reducer, boundary, GLB inválido e mensagem de status
 ├── camera/apply-camera-state.ts     CameraState → PerspectiveCamera (posição, lookAt, fov)
-├── camera/camera-adapter.tsx        aplica a câmera lógica por efeito de layout, nunca por frame
+├── camera/camera-adapter.tsx        aplica a pose lógica ou interpola a pose visual em Guided
 ├── camera/camera-adapter.test.ts    aplicação na câmera do Three e estrutura do adapter
 ├── camera/exploration-controls.tsx  OrbitControls: gestos transitórios, pose consolidada ao fim do gesto
 ├── camera/exploration-limits.ts     limites de distância e de alvo relativos ao enquadramento da cena
@@ -181,6 +184,8 @@ src/rendering/
 ├── scenes/resolve-scene-assets.ts   SceneAsset → AssetDescriptor, na ordem da cena
 ├── scenes/scene-manager.tsx         grupo da cena ativa (por nodeId) com assets base e LayerGroups; nada sem cena
 ├── scenes/scene-manager.test.ts     resolução, montagem por layer, visibilidade, transparência e AssetModel
+├── transitions/presentation-machine.ts fases puras, cancelamento e destino mais recente
+├── transitions/transition-driver.tsx  cobertura e câmera de transição sob demanda
 └── rendering-boundaries.test.ts     fronteiras estruturais da camada
 ```
 
@@ -200,6 +205,11 @@ distribuído com o `three`.
 ```text
 src/app/
 ├── experience-config.ts              catálogo (com créditos) e cenas da aplicação, validação cruzada e createApplicationExperience
+├── experience-routes.ts              contratos de URL do App Router e fragmentos de etapa
+├── explore-route.tsx                 sincronização de URL de Explore com o Engine
+├── guided-journey.tsx                 narrativa, âncoras, créditos e IntersectionObserver
+├── explore/[nodeId]/page.tsx          deep links estáticos de Explore
+├── guided/[experienceId]/page.tsx     entrada estática da jornada guiada
 ├── experience-runtime-provider.tsx   Client Component: Context interno com ApplicationExperience (runtime + graph + scenes + assets); useExperienceRuntime, useBiologicalGraph, useExperienceScenes e useExperienceAssets
 ├── experience-snapshot-reader.ts     estabiliza a identidade do snapshot para o React, sem React
 ├── use-experience-snapshot.ts        useExperienceSnapshot: leitura reativa via useSyncExternalStore
@@ -232,8 +242,12 @@ que não trocam a cena; trocar de cena é `runtime.experience.enter`, `back` ou
 ```text
 scripts/assets/hra-assets.mjs        manifesto: fonte oficial, hashes, objeto principal, UBERON, política de material
 scripts/assets/prepare-hra-asset.mjs GLB oficial do HRA → arquivo servido, com verificação de referencial e dimensões
+scripts/assets/prepare-human-surface-variant.mjs superfície v2 → v3, simplificação sem quantização
+scripts/assets/generate-nervous-tissue-schematic.mjs → três GLBs ilustrativos de tecido
+scripts/assets/prepare-neuromorpho-neuron.mjs SWC de NMO_32021 → GLB com soma, dendritos e axônio
 public/assets/models/anatomy/human/
-├── human-body-surface.v2.glb        versionado; CC BY 4.0; só o material muda (docs/ASSETS.md)
+├── human-body-surface.v2.glb        CC BY 4.0; preservado como entrada da simplificação
+├── human-body-surface.v3.glb        CC BY 4.0; malha simplificada em uso
 └── human-spinal-cord.v1.glb         versionado; CC BY 4.0; arquivo oficial sem modificação
 ```
 

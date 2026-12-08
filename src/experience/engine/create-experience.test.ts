@@ -32,6 +32,7 @@ const SCENE_A: SceneDefinition = {
     { id: "inner", label: "Interna" },
   ],
   capabilities: [],
+  representation: { kind: "schematic" },
 };
 const SCENE_B: SceneDefinition = {
   nodeId: "b",
@@ -39,6 +40,7 @@ const SCENE_B: SceneDefinition = {
   camera: PRESET_B,
   layers: [{ id: "core", label: "Núcleo" }],
   capabilities: [],
+  representation: { kind: "schematic" },
 };
 const SCENE_E: SceneDefinition = {
   nodeId: "e",
@@ -46,6 +48,7 @@ const SCENE_E: SceneDefinition = {
   camera: PRESET_E,
   layers: [],
   capabilities: [],
+  representation: { kind: "schematic" },
 };
 
 const scenes = createSceneRegistry([SCENE_A, SCENE_B, SCENE_E], graph);

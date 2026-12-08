@@ -19,3 +19,5 @@ export const uberonNervousSystem = uberonTerm("0001016", "nervous system");
 export const uberonCentralNervousSystem = uberonTerm("0001017", "central nervous system");
 export const uberonBrain = uberonTerm("0000955", "brain");
 export const uberonSpinalCord = uberonTerm("0002240", "spinal cord");
+/** Consultado em 2026-12-08 (Bloco 03). */
+export const uberonNeuralTissue: ScientificReference = { ...uberonTerm("0003714", "neural tissue"), accessedOn: "2026-12-08" };

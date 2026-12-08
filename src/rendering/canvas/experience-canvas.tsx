@@ -1,11 +1,12 @@
 "use client";
 
 import { Canvas } from "@react-three/fiber";
-import { useMemo, useReducer, useState } from "react";
+import { useMemo, useReducer, useRef, useState } from "react";
 import type { AssetCatalog } from "@/assets/registry/asset-catalog";
 import type { CameraState } from "@/experience/camera/camera-state";
 import type { LayerControllerState } from "@/experience/layers/layer-state";
 import type { SceneDefinition, Vec3 } from "@/experience/scenes/scene-definition";
+import type { SceneTransition } from "@/experience/transitions/scene-transition";
 import {
   INITIAL_ASSET_LOAD_STATE,
   reduceAssetLoadState,
@@ -15,8 +16,11 @@ import { clearLoadedAsset } from "@/rendering/assets/asset-model";
 import { CameraAdapter } from "@/rendering/camera/camera-adapter";
 import { ExplorationControls } from "@/rendering/camera/exploration-controls";
 import { SceneManager } from "@/rendering/scenes/scene-manager";
+import { initialPresentation, retarget } from "@/rendering/transitions/presentation-machine";
+import { TransitionDriver } from "@/rendering/transitions/transition-driver";
 import type { AssetSelection } from "@/rendering/selection/selection-highlight";
 import { AssetLoadStatus } from "./asset-load-status";
+import styles from "./experience-canvas.module.css";
 
 /**
  * Interações que a cena atual permite, decididas pela aplicação a partir das
@@ -33,6 +37,16 @@ export interface CanvasInteraction {
   readonly onCameraChange: (position: Vec3, target: Vec3) => void;
 }
 
+/** Preferências de apresentação decididas pela aplicação. */
+export interface CanvasPresentation {
+  /** `prefers-reduced-motion`: trocas de cena e de pose imediatas. */
+  readonly reducedMotion: boolean;
+  /** Interpolar mudanças da pose lógica (Guided Mode); em Explore, a pose salta. */
+  readonly animateCamera: boolean;
+  /** Reservar espaço para a narrativa abaixo da cena em telas estreitas. */
+  readonly reserveMobileSpace: boolean;
+}
+
 export interface ExperienceCanvasProps {
   /** Cena ativa derivada pela aplicação; `undefined` quando não há cena registrada. */
   readonly scene: SceneDefinition | undefined;
@@ -45,6 +59,9 @@ export interface ExperienceCanvasProps {
   /** Seleção lógica (SelectionController), destacada na cena. */
   readonly selectedNodeId: string | undefined;
   readonly interaction: CanvasInteraction;
+  /** Transições declaradas entre cenas (dado puro da experiência). */
+  readonly transitions: readonly SceneTransition[];
+  readonly presentation: CanvasPresentation;
 }
 
 /**
@@ -74,11 +91,31 @@ export function ExperienceCanvas({
   assets,
   selectedNodeId,
   interaction,
+  transitions,
+  presentation: { reducedMotion, animateCamera, reserveMobileSpace },
 }: ExperienceCanvasProps) {
   const [loadState, report] = useReducer(reduceAssetLoadState, INITIAL_ASSET_LOAD_STATE);
   const [attempt, setAttempt] = useState(0);
   const loading = useMemo<AssetLoading>(() => ({ attempt, report }), [attempt, report]);
-  const { select, rotate, zoom, onSelect, onCameraChange } = interaction;
+  // Apresentação da troca de cena (§17.10): ajustada durante o render quando
+  // a cena ou as layers lógicas mudam; as fases avançam no TransitionDriver.
+  const [presentation, setPresentation] = useState(() => initialPresentation(scene, layers));
+  const [observed, setObserved] = useState({ scene, layers, reducedMotion });
+  if (observed.scene !== scene || observed.layers !== layers || observed.reducedMotion !== reducedMotion) {
+    setObserved({ scene, layers, reducedMotion });
+    setPresentation((current) =>
+      retarget(current, { scene, layers, previousLayers: observed.layers, transitions, reducedMotion }),
+    );
+  }
+  const idle = presentation.phase === "idle";
+  const appliedRef = useRef<CameraState>(camera);
+  const overlayRef = useRef<HTMLDivElement>(null);
+
+  // Nenhuma interação durante a troca: a câmera e a cena desenhada são da apresentação.
+  const { onSelect, onCameraChange } = interaction;
+  const select = interaction.select && idle;
+  const rotate = interaction.rotate && idle;
+  const zoom = interaction.zoom && idle;
   const selection = useMemo<AssetSelection>(
     () => ({ selectedNodeId, onPick: select ? onSelect : undefined }),
     [selectedNodeId, select, onSelect],
@@ -92,35 +129,54 @@ export function ExperienceCanvas({
   };
 
   return (
-    <div style={{ position: "fixed", inset: 0 }}>
-      <Canvas
-        frameloop="demand"
-        onPointerMissed={() => {
-          // Clique sem estrutura interativa sob o ponteiro: nada selecionável.
-          if (select) {
-            onSelect(undefined);
-          }
-        }}
-      >
-        <CameraAdapter camera={camera} />
-        <ExplorationControls
-          camera={camera}
-          preset={scene?.camera}
-          rotate={rotate}
-          zoom={zoom}
-          onChange={onCameraChange}
+    <>
+      <div className={styles.viewport} data-layout={reserveMobileSpace ? "split" : undefined}>
+        <Canvas
+          frameloop="demand"
+          onPointerMissed={() => {
+            // Clique sem estrutura interativa sob o ponteiro: nada selecionável.
+            if (select) {
+              onSelect(undefined);
+            }
+          }}
+        >
+          <CameraAdapter camera={camera} suspended={!idle} animate={animateCamera && !reducedMotion} appliedRef={appliedRef} />
+          <TransitionDriver
+            presentation={presentation}
+            onAdvance={setPresentation}
+            scene={scene}
+            layers={layers}
+            camera={camera}
+            transitions={transitions}
+            pending={loadState.loading.size > 0}
+            overlayRef={overlayRef}
+            appliedRef={appliedRef}
+          />
+          <ExplorationControls
+            camera={camera}
+            preset={presentation.displayed?.camera}
+            rotate={rotate}
+            zoom={zoom}
+            onChange={onCameraChange}
+          />
+          <ambientLight intensity={0.4} />
+          <directionalLight position={[3, 5, 4]} intensity={1.2} />
+          <SceneManager
+            scene={presentation.displayed}
+            layers={presentation.displayedLayers}
+            assets={assets}
+            loading={loading}
+            selection={selection}
+          />
+        </Canvas>
+        {/* Cobertura da troca de cena: opacidade aplicada pelo TransitionDriver, sem render do React. */}
+        <div
+          ref={overlayRef}
+          aria-hidden="true"
+          style={{ position: "absolute", inset: 0, background: "#ffffff", opacity: 0, pointerEvents: "none" }}
         />
-        <ambientLight intensity={0.4} />
-        <directionalLight position={[3, 5, 4]} intensity={1.2} />
-        <SceneManager
-          scene={scene}
-          layers={layers}
-          assets={assets}
-          loading={loading}
-          selection={selection}
-        />
-      </Canvas>
+      </div>
       <AssetLoadStatus state={loadState} onRetry={retry} />
-    </div>
+    </>
   );
 }

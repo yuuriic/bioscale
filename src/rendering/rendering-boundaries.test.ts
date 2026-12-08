@@ -80,7 +80,7 @@ describe("rendering layer boundaries", () => {
     }
   });
 
-  it("depends on the Experience Engine only through the camera, layer and scene state types", () => {
+  it("depends on the Experience Engine only through the camera, layer, scene and transition contracts", () => {
     const productionFiles = sourceFiles("rendering").filter((file) => !file.endsWith(".test.ts"));
     const engineImports = productionFiles.flatMap((file) =>
       importsOf(file).filter((s) => s.startsWith("@/experience") || s.startsWith("@/biology")),
@@ -89,7 +89,12 @@ describe("rendering layer boundaries", () => {
       "@/experience/camera/camera-state",
       "@/experience/layers/layer-state",
       "@/experience/scenes/scene-definition",
+      "@/experience/transitions/scene-transition",
     ]);
+    // Da transição, só o contrato declarativo e a função pura que o resolve.
+    for (const file of productionFiles) {
+      expect(read(file), file).not.toMatch(/\b(createSceneTransitions|validateSceneTransitions)\b/);
+    }
     for (const file of productionFiles) {
       expect(read(file), file).not.toMatch(/^import\s+(?!type\b).*["']@\/experience/m);
       expect(read(file), file).not.toMatch(
@@ -108,6 +113,8 @@ describe("rendering layer boundaries", () => {
       "assets",
       "selectedNodeId",
       "interaction",
+      "transitions",
+      "presentation",
     ]);
     expect(props).toMatch(/readonly scene: SceneDefinition \| undefined;/);
     expect(props).toMatch(/readonly camera: CameraState;/);
@@ -116,9 +123,9 @@ describe("rendering layer boundaries", () => {
     expect(props).toMatch(/readonly selectedNodeId: string \| undefined;/);
     expect(props).toMatch(/readonly interaction: CanvasInteraction;/);
     for (const file of sourceFiles("rendering").filter((f) => !f.endsWith(".test.ts"))) {
-      // Sem acesso ao runtime, ao snapshot, à navegação nem a atualizações por frame.
+      // Sem acesso ao runtime, ao snapshot nem à navegação (frames: ver "renders on demand").
       expect(code(file), file).not.toMatch(
-        /\b(useFrame|navigation|currentNode|ExperienceSnapshot|ExperienceRuntime|SelectionController|setPositionAndTarget)\b/,
+        /\b(navigation|currentNode|ExperienceSnapshot|ExperienceRuntime|SelectionController|setPositionAndTarget)\b/,
       );
     }
   });
@@ -137,7 +144,9 @@ describe("rendering layer boundaries", () => {
     // Nenhum elemento entre a abertura do Canvas e o CameraAdapter.
     const opening = canvas.slice(canvas.indexOf("<Canvas"), canvas.indexOf("<CameraAdapter"));
     expect(opening.replace(/=>/g, "").slice(1)).not.toMatch(/<[A-Za-z]/);
-    expect(canvasChildren(canvas)).toMatch(/^<CameraAdapter camera=\{camera\} \/>\s*<ExplorationControls\b/);
+    expect(canvasChildren(canvas)).toMatch(
+      /^<CameraAdapter camera=\{camera\} suspended=\{!idle\} animate=\{animateCamera && !reducedMotion\} appliedRef=\{appliedRef\} \/>\s*<TransitionDriver\b[\s\S]*?\/>\s*<ExplorationControls\b/,
+    );
 
     const productionFiles = sourceFiles("rendering").filter((f) => !f.endsWith(".test.ts"));
     const using = (pattern: RegExp) => productionFiles.filter((file) => pattern.test(read(file)));
@@ -145,6 +154,7 @@ describe("rendering layer boundaries", () => {
       "rendering/assets/asset-model.tsx",
       "rendering/camera/camera-adapter.tsx",
       "rendering/camera/exploration-controls.tsx",
+      "rendering/transitions/transition-driver.tsx",
     ]);
     expect(using(/\blookAt\b|\bupdateProjectionMatrix\b/)).toEqual([
       "rendering/camera/apply-camera-state.ts",
@@ -153,8 +163,10 @@ describe("rendering layer boundaries", () => {
     expect(using(/\bCameraState\b/).sort()).toEqual([
       "rendering/camera/apply-camera-state.ts",
       "rendering/camera/camera-adapter.tsx",
+      "rendering/camera/camera-motion.ts",
       "rendering/camera/exploration-controls.tsx",
       "rendering/canvas/experience-canvas.tsx",
+      "rendering/transitions/transition-driver.tsx",
     ]);
   });
 
@@ -162,7 +174,7 @@ describe("rendering layer boundaries", () => {
     const canvas = read("rendering/canvas/experience-canvas.tsx");
     const inside = canvasChildren(canvas);
     expect(inside).toMatch(
-      /<SceneManager\s+scene=\{scene\}\s+layers=\{layers\}\s+assets=\{assets\}\s+loading=\{loading\}\s+selection=\{selection\}\s*\/>/,
+      /<SceneManager\s+scene=\{presentation\.displayed\}\s+layers=\{presentation\.displayedLayers\}\s+assets=\{assets\}\s+loading=\{loading\}\s+selection=\{selection\}\s*\/>/,
     );
     expect(inside).toMatch(/<ambientLight\b[\s\S]*<directionalLight\b/);
     expect(inside).not.toMatch(/<mesh\b|<AssetModel\b|<AssetLoadStatus\b/);
@@ -174,14 +186,15 @@ describe("rendering layer boundaries", () => {
 
   it("presents the asset loading state in the DOM, outside the WebGL scene", () => {
     const canvas = read("rendering/canvas/experience-canvas.tsx");
-    expect(canvas).toMatch(/<\/Canvas>\s*<AssetLoadStatus state=\{loadState\} onRetry=\{retry\} \/>/);
+    // A cobertura das trocas de cena fica entre o Canvas e o estado de carregamento, que continua visível.
+    expect(canvas).toMatch(/<\/Canvas>[\s\S]*<div\s+ref=\{overlayRef\}\s+aria-hidden="true"[\s\S]*?\/>\s*<\/div>\s*<AssetLoadStatus state=\{loadState\} onRetry=\{retry\} \/>/);
     expect(canvas).toMatch(/useReducer\(reduceAssetLoadState, INITIAL_ASSET_LOAD_STATE\)/);
   });
 
   it("mutates materials only in the per-mount asset instance, never on the loaded cache", () => {
     const productionFiles = sourceFiles("rendering").filter((f) => !f.endsWith(".test.ts"));
     const mutating = productionFiles.filter((file) =>
-      /\.(material|opacity|depthWrite|transparent|needsUpdate)\s*=(?!=)/.test(read(file)),
+      /(?<!style)\.(material|opacity|depthWrite|transparent|needsUpdate)\s*=(?!=)/.test(read(file)),
     );
     expect(mutating).toEqual(["rendering/assets/asset-instance.ts"]);
     expect(read("rendering/assets/asset-model.tsx")).toMatch(
@@ -233,11 +246,21 @@ describe("rendering layer boundaries", () => {
     expect(read(file)).not.toMatch(/\b(position|rotation|scale|visible)=\{|\buseFrame\b/);
   });
 
-  it("renders on demand and never updates anything per frame", () => {
+  it("renders on demand and animates only while a camera motion or a scene transition is running", () => {
     const productionFiles = sourceFiles("rendering").filter((f) => !f.endsWith(".test.ts"));
     for (const file of productionFiles) {
-      expect(read(file), file).not.toMatch(/\buseFrame\b|enableDamping\s*=\s*true|autoRotate\s*=\s*true/);
+      expect(read(file), file).not.toMatch(/enableDamping\s*=\s*true|autoRotate\s*=\s*true/);
     }
+    // useFrame só onde há animação com fim: a interpolação de câmera e a troca de cena.
+    expect(productionFiles.filter((file) => /\buseFrame\b/.test(read(file))).sort()).toEqual([
+      "rendering/camera/camera-adapter.tsx",
+      "rendering/transitions/transition-driver.tsx",
+    ]);
+    // Nenhum dos dois pede frames quando não há animação em curso.
+    expect(code("rendering/camera/camera-adapter.tsx")).toMatch(/if \(motion === null[\s\S]*?\) \{\s*return;\s*\}/);
+    expect(code("rendering/camera/camera-adapter.tsx")).toMatch(/if \(t >= 1\) \{\s*motionRef\.current = null;\s*\} else \{\s*invalidate\(\);/);
+    expect(code("rendering/transitions/transition-driver.tsx")).toMatch(/if \(current\.phase === "idle"\) \{[\s\S]*?return;\s*\}/);
+    expect(code("rendering/transitions/transition-driver.tsx")).toMatch(/if \(next\.phase !== "idle" && !waitingForAssets\) \{\s*invalidate\(\);\s*\}/);
     // Quem chama as mutações imperativas (não quem as define) pede um frame.
     const imperative = productionFiles.filter((file) =>
       /(?<!function )(setAssetTransparency|setAssetHighlight)\(|applyCameraState\(threeCamera/.test(code(file)),
@@ -245,6 +268,7 @@ describe("rendering layer boundaries", () => {
     expect(imperative.sort()).toEqual([
       "rendering/assets/asset-model.tsx",
       "rendering/camera/camera-adapter.tsx",
+      "rendering/transitions/transition-driver.tsx",
     ]);
     for (const file of imperative) {
       expect(code(file), file).toMatch(/\binvalidate\(\)/);

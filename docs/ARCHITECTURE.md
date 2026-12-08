@@ -349,7 +349,7 @@ interface BiologicalNode {
 
 O nó representa identidade, classificação e relações.
 
-`externalIds` associa o nó a termos de ontologias externas, hoje só UBERON. Cada identificador tem formato validado (`UBERON:` + 7 dígitos) e uma `ScientificReference` com data de acesso (o termo foi conferido na fonte, o OLS4 do EMBL-EBI). Um nó não repete esquema+id, e dois nós não compartilham o mesmo termo (`validate-biological-nodes.ts`). As identidades são distintas e não se derivam umas das outras:
+`externalIds` associa o nó a termos de UBERON, Cell Ontology (CL) e Gene Ontology (GO). Cada identificador tem formato validado (prefixo do esquema e sete dígitos) e uma `ScientificReference` com data de acesso e referência ao OLS4 do EMBL-EBI. Um nó não repete esquema+id, e dois nós não compartilham o mesmo termo (`validate-biological-nodes.ts`). As identidades são distintas e não se derivam umas das outras:
 
 ```text
 BiologicalNodeId  "spinal-cord"        identidade do BioScale (grafo, URLs, cenas)
@@ -608,11 +608,11 @@ interface CameraState {
 
 O estado é sempre completo: quando o preset da cena omite `fieldOfView`, aplica-se um valor padrão, que é convenção visual do BioScale e não dado científico. `near`, `far`, aspect ratio e rotação pertencem à integração com a renderização.
 
-**Scene Unit (SU)** é a unidade abstrata do espaço 3D da experiência. Não corresponde a metro, milímetro, nanômetro ou qualquer unidade física, e não é convertida automaticamente a partir de `BiologicalNode.scale`: cada cena normaliza sua representação visual. Um DNA de cerca de 2 nm de diâmetro pode ocupar várias SU. A magnitude real é comunicada por `Scale` (§16), não pelas coordenadas da cena.
+**Scene Unit (SU)** é a unidade de coordenadas da cena. `SceneDefinition.representation` informa o tamanho físico de 1 SU nas cenas medidas e identifica as cenas esquemáticas. `BiologicalNode.scale` guarda uma dimensão científica com fonte e permanece independente dessas coordenadas (§16).
 
 `target` representa o foco espacial abstrato atual. Foco em objetos (em um nó ou mesh) foi adiado até existir informação espacial dos assets. Zoom também foi adiado: sem decidir se significa mover a câmera, alterar o campo de visão ou reescalar a cena, a operação seria ambígua.
 
-O CameraController aplica mudanças imediatamente e não anima. Cada estado é um snapshot imutável; a interpolação entre o estado anterior e o seguinte pertence ao TransitionController e à integração com a renderização.
+O CameraController aplica mudanças lógicas imediatamente. Cada estado é um snapshot imutável. A interpolação e o controle transitório da câmera pertencem ao rendering (§17.5 e §17.10).
 
 `setPositionAndTarget(position, target)` grava posição e alvo numa única operação, validada como um todo e notificada uma vez. É a operação usada para consolidar o fim de um gesto de órbita, zoom ou reposicionamento (§17.9): gravar posição e alvo separadamente produziria um estado intermediário observável e duas notificações.
 
@@ -810,7 +810,11 @@ Existirão dois modos principais.
 
 ## Guided Mode
 
-Experiência narrativa.
+O contrato `GuidedExperience` declara identidade, título, descrição e etapas ordenadas. Cada `GuidedStep` identifica uma cena e pode declarar assunto, pose completa, ajustes de layers e destaque. O registro valida nós, cenas, layers e objetos selecionáveis. A narração orienta o percurso e o conteúdo científico vem do grafo. A trajetória `do-corpo-ao-neuronio` passa pelo corpo, pela medula no corpo, pela medula isolada, pelo tecido nervoso e pelo neurônio.
+
+A rolagem é nativa. `IntersectionObserver` ativa a seção na metade da altura do viewport, medida em pixels e recalculada ao redimensionar. O progresso narrativo muda por etapa e `applyGuidedStep` aplica seus valores finais pelo runtime. Reaplicar a mesma etapa não gera notificações sem mudança. Links de etapa, teclado e toque usam os mecanismos do navegador. No celular, o Canvas ocupa a região acima do cartão e os controles de navegação permanecem acessíveis quando o texto precisa de rolagem.
+
+Em Guided, a experiência controla seleção, layers e câmera. O Canvas desabilita picking e gestos manuais. Em Explore, esses controles voltam quando a transição termina. O link de exploração aponta para a cena do cartão e preserva a pose e as layers quando aquela cena já está ativa. [ADR 0006](./adr/0006-controle-guided-explore.md)
 
 ```text
 scroll
@@ -953,6 +957,8 @@ Cada estrutura fica espacialmente separada e selecionável.
 
 # 15. Transições Entre Escalas
 
+O contrato `SceneTransition` declara `from`, `to` e `focus` por par de cenas. O ponto está no referencial da cena `from`: orienta a aproximação na descida e o afastamento no retorno. A composição valida cenas e pares. Pares sem declaração específica usam apenas a cobertura na troca. A animação ilustra mudanças de escala entre representações independentes.
+
 Uma das características principais do BioScale será a transição entre ordens de grandeza.
 
 Exemplo:
@@ -971,7 +977,7 @@ Neuron
 
 Essas transições não precisam utilizar literalmente o mesmo modelo.
 
-O Experience Engine poderá realizar:
+A mudança lógica passa pelo Experience Engine. O rendering apresenta a mudança com este fluxo:
 
 ```text
 focus
@@ -1031,6 +1037,10 @@ A interface poderá mostrar:
 ```
 
 Isso ajudará o usuário a compreender a magnitude da mudança observada.
+
+`convertLength` converte valores entre m, cm, mm, µm e nm com fatores de potência de dez. `scaleInterval` normaliza um valor ou intervalo para limites na unidade de destino. As entradas são positivas e finitas. Um intervalo tem `min < max`. Dimensões diferentes permanecem distintas.
+
+Toda cena declara sua `SceneRepresentation`. Modelos de referência e reconstruções experimentais informam o comprimento físico de 1 SU e a origem. Superfície humana e medula do HRA usam 1 SU = 1 m no referencial compartilhado. O motoneurônio usa 1 SU = 1 mm, após converter o SWC de µm para mm. O tecido nervoso é esquemático e não declara unidade física. Quando as fontes não sustentam uma medida geral do nó, a dimensão científica permanece ausente. O preset enquadra a representação no seu próprio espaço de coordenadas, com magnitudes adequadas aos planos da câmera perspectiva.
 
 ---
 
@@ -1190,12 +1200,12 @@ CameraController ─► ExperienceSnapshot.camera ─► ExperienceRenderingBrid
    ─► ExperienceCanvas (prop camera) ─► CameraAdapter (rendering) ─► PerspectiveCamera do Canvas
 ```
 
-- `CameraAdapter` (`src/rendering/camera/camera-adapter.tsx`) lê a câmera do Canvas com `useThree` e, num efeito de layout com dependências `[câmera do Canvas, camera]`, chama `applyCameraState`: posição, `lookAt(target)` com o `up` da câmera e campo de visão. A projeção só é recalculada quando o fov muda; aspect ratio, `near` e `far` ficam com o Canvas.
-- Como a identidade do `CameraState` é semântica (§11.6), o efeito roda na montagem e a cada mudança de valor, nunca por frame, e não escreve nada de volta no Engine. O efeito de layout aplica a pose antes do próximo frame.
+- `CameraAdapter` lê a câmera do Canvas com `useThree`. O efeito de layout aplica a pose diretamente em Explore ou inicia a interpolação em Guided. `applyCameraState` aplica posição, `lookAt(target)` e fov. Projeção e aspect ratio pertencem ao rendering.
+- O Adapter observa mudanças semânticas e usa a pose visual mais recente para retomar a interpolação. Em trocas de cena, o driver controla a câmera e o Adapter reaplica o alvo lógico ao término da apresentação.
 - O Canvas não tem posição, rotação nem fov próprios: não há valores técnicos que possam divergir do CameraController. O valor inicial vem do preset da cena.
 - Por que uma prop, e não uma subscription dedicada: o alvo lógico muda só em eventos discretos e já atravessa a ponte junto com cena e layers. Uma interface de observação separada seria infraestrutura sem necessidade medida. Se a câmera passar a ter estado de alta frequência, ele pertence ao rendering, não ao Engine.
 - O Canvas renderiza sob demanda (`frameloop="demand"`): o adapter pede um frame (`invalidate`) depois de aplicar a pose (§26).
-- Não implementados: interpolação, animações, scroll, transições entre escalas e fit-to-object. Os controles manuais (OrbitControls) estão em §17.9.
+- O Adapter interpola poses em Guided quando o movimento está habilitado. Durante a troca de cena (§17.10), o driver assume a câmera e suspende o Adapter. Os controles manuais estão em §17.9 e o enquadramento automático de objetos fica para uma etapa futura.
 
 Já decidido sobre a câmera:
 
@@ -1208,12 +1218,9 @@ Decidido no Bloco 02:
 
 - **Interação manual (órbita, zoom) — opção (A).** A pose exploratória do usuário é estado lógico da experiência, consolidado no CameraController **ao fim de cada gesto** (nunca por frame) com `setPositionAndTarget`. Durante o gesto, a pose é estado transitório do rendering. Consequências: `reset` volta ao preset da cena a partir de qualquer pose manual; a entrada em outra cena aplica o preset dela; `back` aplica o preset da cena de destino (a pose manual anterior não é restaurada: o histórico guarda nós, não poses); o snapshot e futuros deep links veem a pose consolidada. Detalhes em §17.9.
 
-Em aberto:
+Os modos e a progressão discreta por rolagem são definidos no §12 e no ADR 0006.
 
-- **Autoridade no Guided × Explore.** Quem conduz a câmera em cada modo.
-- **Semântica do scroll.** Keyframes lógicos discretos, progresso visual contínuo ou estratégia híbrida.
-
-### SceneManager (futuro)
+### SceneManager
 
 Poderá:
 
@@ -1236,7 +1243,7 @@ Não deve:
 
 O progresso de transição pertence ao rendering: fade, progresso de explode, progresso da interpolação da câmera, cena que sai e opacidade intermediária.
 
-`LayerController.applyLayers` substitui a configuração imediatamente quando a cena muda. Uma transição futura poderá precisar congelar a representação visual da cena anterior e suas layers como estado transitório do rendering.
+`LayerController.applyLayers` substitui a configuração lógica quando a cena muda. A apresentação mantém a cena anterior e suas layers até que a cobertura opaca permita trocar a montagem (§17.10).
 
 ### React, R3F e subscriptions
 
@@ -1316,7 +1323,7 @@ O progresso de transição pertence ao rendering: fade, progresso de explode, pr
 - O SceneManager não será dono da navegação nem do grafo científico.
 - A aplicação lê o SceneRegistry pela composição da aplicação (`useExperienceScenes`), na mesma instância usada pelo Engine; o `ExperienceRuntime` não expõe cenas.
 - A SceneDefinition é a autoridade da composição visual da cena e do pertencimento de assets a layers; o BiologicalNode não referencia representação visual.
-- Camera Adapter: o `CameraState` atravessa a ponte como prop e é aplicado por efeito de layout, sem atualização por frame.
+- Camera Adapter: o `CameraState` atravessa a ponte como prop. A pose visual interpolada permanece no rendering.
 - No runtime, trocas de cena passam só pelo ExperienceController (§11.4).
 - Opacidade de layers transparentes, ciclo de vida, falha e descarte de assets pertencem ao rendering (§17.6).
 - Órbita manual: consolidada no CameraController ao fim de cada gesto (opção A, §17.9).
@@ -1325,8 +1332,6 @@ O progresso de transição pertence ao rendering: fade, progresso de explode, pr
 
 **Em aberto**
 
-- autoridade sobre a câmera no Guided × Explore;
-- semântica do scroll;
 - preload, cache próprio e extensões do descritor (LOD, variantes, compressão).
 
 ## 17.6 Visual Layers e ciclo de vida de assets
@@ -1428,6 +1433,23 @@ Limites conhecidos: a medula tem ~2 cm de largura e ocupa ~6 px na câmera inici
 
 ---
 
+## 17.10 Apresentação das trocas
+
+`ExperienceCanvas` e a máquina pura de apresentação mantêm o grupo visível.
+A sequência é aproximação quando prevista, cobertura, montagem do destino,
+espera pelos assets e abertura. A subida usa afastamento no destino.
+`TransitionDriver` aplica opacidade e câmera com `useFrame` e aguarda os eventos
+de carregamento sem pedir frames continuamente. React recebe as mudanças de
+fase e de cena. O status de falha e a nova tentativa permanecem acessíveis
+por cima da narrativa.
+
+Durante a troca, a seleção e os gestos manuais ficam suspensos. Um novo destino
+antes da cobertura é usado quando o grupo troca. Retornar à cena ainda
+visível cancela a saída e restaura sua pose lógica. Se o destino mudar durante
+o carregamento ou a abertura, a cobertura parte da opacidade atual. Movimento
+reduzido troca cena e pose por corte, inclusive ao ser ativado em uma transição
+em curso. O Canvas e o contexto WebGL persistem.
+
 # 18. Scene Manager
 
 O SceneManager é responsável pela cena ativa.
@@ -1448,7 +1470,7 @@ Todos utilizarão o mesmo renderer.
 O SceneManager (`src/rendering/scenes/scene-manager.tsx`) monta a composição visual da cena ativa dentro do Canvas persistente:
 
 - Recebe `scene: SceneDefinition | undefined`, `layers: LayerControllerState`, o catálogo de assets (§17.4) e o acompanhamento de carregamento do Canvas (§17.6). Não recebe runtime, SceneRegistry, BiologicalGraph, NavigationController nem a composição da aplicação, e não consulta `src/app`.
-- Sem cena, não monta nada; o Canvas continua montado. Não há fallback visual nem cena anterior mantida.
+- Sem cena, não monta assets. A retenção de uma cena anterior durante as trocas pertence à apresentação (§17.10).
 - Com cena, monta um grupo identificado por `scene.nodeId` (a key do elemento raiz faz a subárvore ser remontada quando a cena muda). Resolve cada `SceneAsset` no catálogo (`resolveSceneAssets`, na ordem da cena; um asset ausente lança erro, pois a composição já o teria rejeitado), monta os assets sem layer diretamente no grupo da cena, sempre opacos, e entrega os demais aos `LayerGroups`, que os montam no grupo da sua layer.
 - Carregar, interpretar a transparência e conter falhas é responsabilidade do `AssetModel` (`src/rendering/assets/asset-model.tsx`), não do SceneManager, que também não aplica visibilidade.
 - Não interpreta `camera` nem `capabilities` da cena: a câmera chega ao Canvas pelo estado lógico (§17.5).
@@ -1475,6 +1497,7 @@ interface SceneDefinition {
   nodeId: string
 
   assets: SceneAsset[]
+  representation: SceneRepresentation // origem e unidade da representação (§16)
 
   camera: {
     position: Vec3 // Scene Units (§11.2)
@@ -1517,7 +1540,7 @@ As capacidades vêm das interações do MVP (§30) e dos controles de camadas (�
 Ainda não fazem parte do contrato, até existirem assets e decisões visuais que os definam:
 
 - configuração de exploded view (§14);
-- transições: o §15 descreve um único fluxo genérico executado pelo Experience Engine, e não estratégias distintas declaradas por cena.
+- parâmetros de animação: as trocas usam o contrato separado `SceneTransition` (§15).
 
 ---
 
@@ -1619,21 +1642,23 @@ Responsabilidades: SceneDefinition → composição visual da cena; catálogo de
 
 ### Assets atuais
 
-Os dois assets vêm do Human Reference Atlas (HuBMAP), CC BY 4.0, e são servidos no **mesmo referencial nativo**, sem transformação em runtime: com a convenção oficial de posicionamento do HRA, a transformação objeto → corpo de referência é a mesma para os dois, então a transformação entre os arquivos é a identidade (demonstração em `docs/ASSETS.md`, "Referencial espacial compartilhado"). Nenhum posicionamento é inventado ou ajustado à mão. A preparação é reprodutível por `scripts/assets/prepare-hra-asset.mjs`, que confere hash, estrutura, crosswalk UBERON, transformação, dimensões e política de material.
+A superfície e a medula do Human Reference Atlas (HuBMAP), CC BY 4.0, compartilham o referencial nativo. A transformação relativa é identidade segundo os posicionamentos do HRA. A documentação de proveniência cobre a preparação destes arquivos, do esquema original e da reconstrução celular. [ASSETS.md](./ASSETS.md)
 
 | assetId | Arquivo | Conteúdo | Tamanho | Cenas |
 | --- | --- | --- | --- | --- |
-| `human-body-surface` | `human-body-surface.v2.glb` | superfície do corpo, 1 malha, 829.184 triângulos | 19,9 MB | `human` (layer `surface`) |
+| `human-body-surface` | `human-body-surface.v3.glb` | superfície do corpo, 1 malha, 373.132 triângulos | 8,96 MB | `human` (layer `surface`) |
 | `human-spinal-cord` | `human-spinal-cord.v1.glb` | medula espinal, 30 segmentos, 16.358 triângulos, arquivo oficial sem modificação | 0,49 MB | `human` (layer `central-nervous-system`) e `spinal-cord` (conteúdo base) |
+| `nervous-tissue-neurons`, `nervous-tissue-glia`, `nervous-tissue-axons` | três GLBs `*.schematic.v1.glb` | composição procedural fora de escala | 0,43 MB no conjunto | `nervous-tissue` |
+| `rat-spinal-motoneuron` | `rat-spinal-motoneuron-nmo32021.v1.glb` | soma, dendritos e axônio incompleto de um espécime Wistar, NMO_32021 | 2,63 MB | `neuron` |
 
 O encéfalo do HRA não foi integrado: licenciamento incerto (`docs/ASSETS.md`, "Encéfalo"). Por isso não há cenas `central-nervous-system` nem `brain`; os nós existem no grafo e aparecem na interface só como informação.
 
-### `human-body-surface` (v2)
+### `human-body-surface` (v3)
 
 - Superfície externa do corpo humano inteiro: "3D Reference Organ for Skin, Male v1.4" do Human Reference Atlas (HuBMAP), derivada do Visible Human Male, licenciada sob CC BY 4.0. Proveniência, preparação reprodutível, hashes, atribuição e comparação de fontes estão em `docs/ASSETS.md`.
-- GLB estático com 1 malha, 414.594 vértices, 829.184 triângulos, material neutro opaco de face única, sem texturas, animação ou extensões; 19,9 MB. A geometria é a do arquivo oficial, byte a byte; só o material foi trocado.
+- GLB estático com 1 malha, 186.568 vértices, 373.132 triângulos e o material neutro opaco de face única da v2. A geometria foi simplificada com o `gltfpack`, sem quantização (§26).
 - Transformação nativa preservada: +Y para cima, frente voltada para +Z, origem no centro do corpo, altura 1,824 SU, largura 1,043 SU (braços abduzidos), profundidade 0,326 SU. O grafo do HRA declara essas dimensões em milímetros (× 1000). Nenhuma normalização de escala, rotação ou posição é aplicada, o que preserva o alinhamento futuro com outros órgãos de referência do HRA.
-- Composição: o catálogo da aplicação (`src/app/experience-config.ts`) declara `human-body-surface → /assets/models/anatomy/human/human-body-surface.v2.glb (glb)`; a cena `human` declara a VisualLayer `surface` e o `SceneAsset { assetId: "human-body-surface", layerId: "surface" }`. As identidades continuam independentes: nó `human`, asset `human-body-surface`, layer `surface`, arquivo `human-body-surface.v2.glb`.
+- A cena `human` declara o asset `human-body-surface` na layer `surface`. A URL v3 é resolvida pelo catálogo. A v2 é a entrada de reprodução e mantém os bytes da sua URL imutável.
 - Câmera da cena calibrada pelo asset, sem fit automático: alvo no centro, de frente, a 3 SU, fov 50. O corpo ocupa ~69% da altura do viewport e cabe com margem em 390 × 844 (`src/app/anatomical-scenes.test.ts`, com o arquivo real carregado pelo `GLTFLoader`).
 - Carregamento, transparência, falha e descarte: §17.6.
 - Não é selecionável (§17.7).
@@ -1646,7 +1671,7 @@ O encéfalo do HRA não foi integrado: licenciamento incerto (`docs/ASSETS.md`, 
 - Cena `spinal-cord`: vista anterolateral esquerda a 0,75 SU do centro da caixa envolvente, na horizontal; enquadramento verificado em 1440 × 900 e 390 × 844.
 - Objeto selecionável `VH_M_spinal_cord` → nó `spinal-cord` nas duas cenas, conforme o crosswalk oficial (`UBERON:0002240`).
 
-Em aberto: normalização de escala para Scene Units entre escalas; otimização do tamanho e da contagem de triângulos da superfície (ver §26); fonte licenciável para o encéfalo; escolha do sexo do modelo de referência.
+Em aberto: fonte licenciável para o encéfalo e escolha do sexo do modelo de referência.
 
 ---
 
@@ -1763,6 +1788,26 @@ O usuário poderá retornar para qualquer ponto anterior.
 
 # 25. Deep Linking
 
+O App Router gera páginas estáticas para `/explore/human`, `/explore/spinal-cord`,
+`/explore/nervous-tissue`, `/explore/neuron` e `/guided/do-corpo-ao-neuronio`.
+A raiz abre Explore no corpo. Nós sem cena, nós desconhecidos e jornadas
+desconhecidas retornam 404. O layout raiz mantém o Provider e o Canvas.
+Um deep link de Explore inicializa o nó diretamente, com percurso vazio.
+Em navegação no cliente, `navigateTo` reconcilia a URL pelo
+`ExperienceController`. Passos internos de Explore fazem push da URL.
+
+O histórico do navegador registra endereços e o Engine guarda o percurso
+semântico da sessão. Voltar ou avançar pelo navegador reaplica a URL, retornando
+ao breadcrumb mais recente daquele nó quando ele já estiver no percurso, ou
+entrando no destino. Voltar e clicar num breadcrumb da experiência aplicam a
+operação do Engine e refletem a cena resultante na URL. Seleção, pose e layers
+permanecem no runtime.
+
+Guided usa `#<stepId>`. O fragmento válido aplica a etapa na entrada do
+cliente. Na entrada, um fragmento inválido usa o início da jornada. A rolagem
+atualiza o fragmento com `replaceState`, enquanto links de etapa usam âncoras
+nativas. [ADR 0005](./adr/0005-rotas-e-percurso.md)
+
 Cada estrutura explorável deverá possuir URL própria.
 
 Exemplo:
@@ -1874,6 +1919,43 @@ Riscos que permanecem: a superfície continua com 19,9 MB e ~830 mil triângulos
 
 ---
 
+### Superfície simplificada (Bloco 03, 2026-12-08)
+
+| Medida | v2 | v3 |
+| --- | ---: | ---: |
+| Arquivo GLB | 19.902.280 B | 8.957.028 B |
+| Transferência HTTP a frio (desenvolvimento) | 11.665.318 B | 5.320.284 B |
+| Download em localhost | 502 ms | 301 ms |
+| Triângulos da superfície | 829.184 | 373.132 |
+| Vértices da superfície | 414.594 | 186.568 |
+| Buffers da superfície | 19.900.464 B | 8.955.216 B |
+| Draw calls da cena do corpo | 31 | 31 |
+| Heap JS após cenário de Explore | 61 MiB | 42 MiB |
+
+A variante v3 é uma simplificação conservadora sem quantização. Foram
+comparados GLBs Meshopt com e sem quantização. Sem quantização, a variante
+Meshopt preservou a contagem de triângulos e atingiu 6,69 MB com gzip.
+A variante com quantização chegou a 2,18 MB, mantendo a contagem e exigindo
+desquantização. Draco exige um decodificador adicional no GLTFLoader e o seu
+custo não foi medido. A v3 reduz o peso da transferência e a geometria com o
+GLTFLoader já instalado. Continua com o cache por URL vigente e a montagem
+seletiva por cena.
+
+Todos os vértices e um centroide a cada quatro faces foram comparados com a
+superfície de destino via BVH, nos dois sentidos. O maior desvio amostral foi
+0,383 mm, com P99 de 0,123 mm no sentido v2 → v3. No sentido inverso, máximo
+0,266 mm e P99 de 0,081 mm. A maior variação dos limites foi 0,027 mm. A
+comparação visual e o teste de oclusão e picking confirmaram o enquadramento e
+o acesso às estruturas internas quando a pele está transparente.
+
+Tempos e heap são de uma execução fria por variante, em Chrome headless com
+SwiftShader, 1440 × 900 e servidor local. A leitura de heap mede a sessão,
+não a memória de GPU. O tempo total observado até a página ficar pronta
+variou de 2.054 ms (v2) para 2.141 ms (v3). FPS e comportamento em GPU física
+permanecem sem medição. [Procedência e reprodução da v3](./ASSETS.md#human-body-surface-v3-em-uso)
+
+---
+
 # 27. Mobile
 
 A experiência deverá ser projetada desde o início considerando dispositivos móveis.
@@ -1952,6 +2034,12 @@ human → nervous-system → central-nervous-system → brain → nervous-tissue
 Relações declaradas: `nervous-system has_part central-nervous-system`; `central-nervous-system has_part brain` e `has_part spinal-cord`; `spinal-cord composed_of nervous-tissue`. A relação direta `nervous-system has_part brain` foi substituída pelo caminho via SNC. Representação visual atual: cenas `human` (com a medula dentro do corpo) e `spinal-cord`; o encéfalo e o SNC aguardam um modelo do encéfalo com licença verificada (`docs/ASSETS.md`).
 
 `Brain` designa o encéfalo inteiro (`brain`): cérebro, diencéfalo, tronco encefálico e cerebelo. Em português, "cérebro" corresponde apenas ao *cerebrum*, uma das regiões do encéfalo. Regiões como `cerebrum`, `cerebellum` e `brainstem`, se modeladas no futuro, serão nós próprios relacionados a `brain`.
+
+**Jornada visual (Bloco 03).** Corpo humano → medula espinal → tecido
+nervoso → neurônio. O grafo passou a distinguir `neuroglia` como componente
+do tecido e `neuronal-cell-body`, `dendrite` e `axon` como partes do neurônio.
+O esquema do tecido e a reconstrução de rato têm identificações próprias no
+catálogo visual. A sequência educativa é declarada em `GuidedExperience`.
 
 ---
 

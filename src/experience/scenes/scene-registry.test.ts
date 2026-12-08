@@ -25,6 +25,7 @@ function scene(overrides: Partial<SceneDefinition> & Pick<SceneDefinition, "node
     camera: { position: [0, 0, 10], target: [0, 0, 0] },
     layers: [],
     capabilities: [],
+    representation: { kind: "schematic" },
     ...overrides,
   };
 }
@@ -39,6 +40,7 @@ function fullScene(): SceneDefinition {
       { id: "inner", label: "Interna" },
     ],
     capabilities: ["rotate", "zoom", "select"],
+    representation: { kind: "schematic" },
   };
 }
 
@@ -234,6 +236,52 @@ describe("scene asset composition", () => {
     expectTypeOf<keyof AssetReference>().toEqualTypeOf<"assetId">();
     expectTypeOf<keyof SceneAsset>().toEqualTypeOf<"assetId" | "layerId" | "objects">();
     expectTypeOf<SceneAsset>().toMatchTypeOf<AssetReference>();
+  });
+});
+
+describe("SceneDefinition representation (scale convention)", () => {
+  const measured = (value: number, unit: string): SceneDefinition =>
+    scene({
+      nodeId: "a",
+      representation: { kind: "reconstruction", sceneUnit: { value, unit }, origin: "fixture specimen" } as SceneDefinition["representation"],
+    });
+
+  it("accepts measured scenes with a positive scene unit in a physical unit, and schematic scenes", () => {
+    expect(issuesOf([measured(1, "m")])).toEqual([]);
+    expect(issuesOf([measured(1, "mm")])).toEqual([]);
+    expect(issuesOf([measured(0.5, "µm")])).toEqual([]);
+    expect(issuesOf([scene({ nodeId: "a", representation: { kind: "schematic" } })])).toEqual([]);
+  });
+
+  it("rejects missing, unknown or malformed representations", () => {
+    for (const representation of [
+      undefined,
+      { kind: "photo" },
+      { kind: "reference-model" },
+      { kind: "reference-model", sceneUnit: { value: 0, unit: "m" } },
+      { kind: "reference-model", sceneUnit: { value: Number.NaN, unit: "m" } },
+      { kind: "reference-model", sceneUnit: { value: 1, unit: "SU" }, origin: "x" },
+      { kind: "reference-model", sceneUnit: { value: 1, unit: "m" } },
+      { kind: "reference-model", sceneUnit: { value: 1, unit: "m" }, origin: " " },
+    ]) {
+      const invalid = scene({ nodeId: "a", representation: representation as SceneDefinition["representation"] });
+      expect(issuesOf([invalid]), JSON.stringify(representation)).toEqual([
+        { code: "invalid_representation", nodeId: "a" },
+      ]);
+    }
+  });
+
+  it("keeps the declaration frozen, without carrying extra fields into the registry", () => {
+    const input = measured(1, "mm");
+    const stored = createSceneRegistry([input], graph).getScene("a")!.representation;
+    expect(stored).toEqual({ kind: "reconstruction", sceneUnit: { value: 1, unit: "mm" }, origin: "fixture specimen" });
+    expect(Object.isFrozen(stored)).toBe(true);
+    expect(stored.kind !== "schematic" && Object.isFrozen(stored.sceneUnit)).toBe(true);
+    const schematic = createSceneRegistry(
+      [scene({ nodeId: "a", representation: { kind: "schematic", sceneUnit: { value: 1, unit: "m" } } as never })],
+      graph,
+    ).getScene("a")!.representation;
+    expect(schematic).toEqual({ kind: "schematic" });
   });
 });
 

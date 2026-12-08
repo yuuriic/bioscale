@@ -1,0 +1,33 @@
+/* Cabeçalho mínimo sobre o Canvas; não é o design visual definitivo. */
+.header {
+  position: relative;
+  max-width: min(520px, calc(100vw - 32px));
+  padding: 12px 16px;
+  font: 15px/1.45 system-ui, sans-serif;
+  color: #1f2933;
+}
+
+.brand {
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.brand a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.title {
+  margin: 2px 0;
+  font-size: 22px;
+  line-height: 1.25;
+}
+
+.journey {
+  margin: 4px 0 0;
+}
+
+.journey a {
+  color: #1d4ed8;
+}

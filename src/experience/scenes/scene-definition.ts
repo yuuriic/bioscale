@@ -1,3 +1,4 @@
+import type { ScaleUnit } from "@/biology/graph/scale";
 import type { AssetReference } from "@/types/asset-reference";
 
 /**
@@ -73,6 +74,28 @@ export interface SceneAsset extends AssetReference {
  * ou parâmetros de animação. O BiologicalNode continua descrevendo apenas
  * o que a estrutura é.
  */
+/**
+ * O que as coordenadas da cena representam (ARCHITECTURE.md §16). A dimensão
+ * científica de uma estrutura pertence ao BiologicalNode (`scale`); esta
+ * declaração diz apenas se a geometria exibida está em escala e com que
+ * unidade física corresponde a 1 Scene Unit.
+ *
+ * - `reference-model`: modelo anatômico de referência em escala (ex.: HRA);
+ * - `reconstruction`: reconstrução de dados experimentais, em escala;
+ * - `schematic`: representação educacional fora de escala, sem medidas.
+ */
+export type SceneRepresentation =
+  | {
+      readonly kind: "reference-model" | "reconstruction";
+      /** 1 SU nesta cena corresponde a `value` `unit`. */
+      readonly sceneUnit: { readonly value: number; readonly unit: ScaleUnit };
+      /** De onde vêm os dados medidos (ex.: espécie e fonte), para exibição. */
+      readonly origin: string;
+    }
+  | { readonly kind: "schematic" };
+
+export const SCENE_REPRESENTATION_KINDS = ["reference-model", "reconstruction", "schematic"] as const;
+
 export interface SceneDefinition {
   /** BiologicalNode representado; no máximo uma cena por nó. */
   readonly nodeId: string;
@@ -86,4 +109,6 @@ export interface SceneDefinition {
   /** Camadas oferecidas; vazio quando a cena não possui camadas. */
   readonly layers: readonly VisualLayer[];
   readonly capabilities: readonly SceneCapability[];
+  /** Obrigatória: toda cena declara se está em escala ou é esquemática. */
+  readonly representation: SceneRepresentation;
 }

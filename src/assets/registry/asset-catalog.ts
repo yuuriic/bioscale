@@ -19,14 +19,24 @@ export interface CreditLink {
  * (docs/ASSETS.md). É metadado de licenciamento, não conteúdo científico, e
  * não depende dos metadados internos do arquivo.
  */
+/**
+ * Origem do recurso: `third-party` (publicado por terceiros, com licença
+ * verificada) ou `bioscale` (gerado pelo próprio BioScale; a licença das
+ * obras do projeto ainda não foi definida pelo proprietário).
+ */
+export const ASSET_ORIGINS = ["third-party", "bioscale"] as const;
+export type AssetOrigin = (typeof ASSET_ORIGINS)[number];
+
 export interface AssetCredit {
+  readonly origin: AssetOrigin;
   /** Título do recurso na fonte, com a versão. */
   readonly title: string;
   readonly creators: readonly string[];
   /** Projeto ou organização que publica o recurso. */
   readonly publisher: string;
   readonly source: CreditLink;
-  readonly license: CreditLink;
+  /** Obrigatória para recursos de terceiros. */
+  readonly license?: CreditLink;
   /** Modificações feitas pelo BioScale; vazio quando o arquivo é o original. */
   readonly modifications: readonly string[];
   /** Créditos adicionais exigidos pela fonte ou por terceiros. */
@@ -122,11 +132,11 @@ function creditIssues(credit: AssetCredit): string[] {
   if (isBlank(credit.title)) issues.push("title");
   if (credit.creators.length === 0 || credit.creators.some(isBlank)) issues.push("creators");
   if (isBlank(credit.publisher)) issues.push("publisher");
-  for (const [field, link] of [
-    ["source", credit.source],
-    ["license", credit.license],
-  ] as const) {
-    if (isBlank(link.label) || !link.url.startsWith("https://")) issues.push(field);
+  if (!(ASSET_ORIGINS as readonly string[]).includes(credit.origin)) issues.push("origin");
+  const invalidLink = (link: CreditLink) => isBlank(link.label) || !link.url.startsWith("https://");
+  if (invalidLink(credit.source)) issues.push("source");
+  if (credit.license === undefined ? credit.origin !== "bioscale" : invalidLink(credit.license)) {
+    issues.push("license");
   }
   if (credit.modifications.some(isBlank)) issues.push("modifications");
   if (credit.notices.some(isBlank)) issues.push("notices");
@@ -135,11 +145,14 @@ function creditIssues(credit: AssetCredit): string[] {
 
 function freezeCredit(credit: AssetCredit): AssetCredit {
   return Object.freeze({
+    origin: credit.origin,
     title: credit.title,
     creators: Object.freeze([...credit.creators]),
     publisher: credit.publisher,
     source: Object.freeze({ label: credit.source.label, url: credit.source.url }),
-    license: Object.freeze({ label: credit.license.label, url: credit.license.url }),
+    ...(credit.license === undefined
+      ? {}
+      : { license: Object.freeze({ label: credit.license.label, url: credit.license.url }) }),
     modifications: Object.freeze([...credit.modifications]),
     notices: Object.freeze([...credit.notices]),
   });
