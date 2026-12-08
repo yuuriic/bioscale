@@ -6,7 +6,14 @@ import { SiteHeader } from "@/app/site-header";
 
 // Composição usada só para gerar as páginas: as mesmas cenas, grafo e jornadas da aplicação.
 const { graph, scenes, guided } = createApplicationExperience();
-const [journey] = guided.experiences;
+
+/** Jornada oferecida no cabeçalho: a primeira que passa pela cena da página. */
+function journeyFor(nodeId: string) {
+  return (
+    guided.experiences.find(({ steps }) => steps.some(({ sceneNodeId }) => sceneNodeId === nodeId)) ??
+    guided.experiences[0]!
+  );
+}
 
 /** Só existem páginas para nós com cena; qualquer outro caminho é 404 (§25). */
 export const dynamicParams = false;
@@ -33,9 +40,10 @@ export default async function ExplorePage({ params }: ExplorePageProps) {
   if (node === undefined || scenes.getScene(nodeId) === undefined) {
     notFound();
   }
+  const journey = journeyFor(nodeId);
   return (
     <main>
-      <SiteHeader title={node.name} journey={{ id: journey!.id, title: journey!.title }} />
+      <SiteHeader title={node.name} journey={{ id: journey.id, title: journey.title }} />
       <ExploreRoute nodeId={nodeId} />
     </main>
   );

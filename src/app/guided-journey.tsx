@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { CreditsSection } from "@/components/experience/exploration-panel";
 import { applyGuidedStep, stepSubject } from "@/experience/guided/guided-experience";
-import { explorePath, guidedStepIdFromHash } from "./experience-routes";
+import { explorePath, guidedPath, guidedStepIdFromHash } from "./experience-routes";
 import {
   useBiologicalGraph,
   useExperienceAssets,
@@ -36,7 +36,10 @@ export function GuidedJourney({ experienceId }: { readonly experienceId: string 
   const graph = useBiologicalGraph();
   const assets = useExperienceAssets();
   const scenes = useExperienceScenes();
-  const experience = useGuidedExperiences().getExperience(experienceId);
+  const guided = useGuidedExperiences();
+  const experience = guided.getExperience(experienceId);
+  const preceding = guided.getPrecedingExperience(experienceId);
+  const continuation = experience?.continuation === undefined ? undefined : guided.getExperience(experience.continuation);
   const [activeIndex, setActiveIndex] = useState<number | "intro" | null>(null);
   const introRef = useRef<HTMLElement>(null);
   const sectionsRef = useRef<(HTMLElement | null)[]>([]);
@@ -128,6 +131,11 @@ export function GuidedJourney({ experienceId }: { readonly experienceId: string 
         </p>
         <h1 className={styles.title}>{experience.title}</h1>
         <p>{experience.description}</p>
+        {preceding ? (
+          <p className={styles.meta}>
+            Continuação da jornada <Link href={guidedPath(preceding.id)}>{preceding.title}</Link>.
+          </p>
+        ) : null}
         <nav aria-label="Etapas da jornada">
           <ol className={styles.steps}>
             {experience.steps.map((step, index) => (
@@ -185,10 +193,15 @@ export function GuidedJourney({ experienceId }: { readonly experienceId: string 
         );
       })}
       <footer ref={outroRef} className={styles.outro}>
-        <p>
-          As próximas escalas — núcleo, cromossomos e DNA — já fazem parte do conteúdo científico do BioScale, mas
-          ainda não têm cena.
-        </p>
+        {continuation ? (
+          <p>
+            Continue na próxima jornada:{" "}
+            <Link href={guidedPath(continuation.id)} className={styles.explore}>
+              {continuation.title}
+            </Link>
+          </p>
+        ) : null}
+        {experience.closing ? <p>{experience.closing}</p> : null}
         <CreditsSection credits={describeCredits(assets)} />
       </footer>
     </main>

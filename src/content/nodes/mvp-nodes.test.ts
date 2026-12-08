@@ -30,6 +30,19 @@ const MVP_JOURNEY = [
 // e as células e partes de células das cenas de tecido nervoso e neurônio.
 const BRANCHES = ["spinal-cord", "neuroglia", "neuronal-cell-body", "dendrite", "axon"] as const;
 
+// Estruturas subcelulares representadas nas cenas do corpo celular e do núcleo
+// (Bloco 05).
+const SUBCELLULAR = [
+  "plasma-membrane",
+  "mitochondrion",
+  "rough-endoplasmic-reticulum",
+  "golgi-apparatus",
+  "nuclear-envelope",
+  "nuclear-pore-complex",
+  "nucleolus",
+  "chromatin",
+] as const;
+
 // Relações que descem um nível de organização biológica.
 const STRUCTURAL_RELATIONS: readonly BiologicalRelationType[] = [
   "contains",
@@ -41,8 +54,8 @@ const ids = mvpBiologicalNodes.map((node) => node.id);
 const graph = createBiologicalGraph(mvpBiologicalNodes);
 
 describe("MVP biological dataset", () => {
-  it("contains exactly the structures of the MVP journey and its branches", () => {
-    expect([...ids].sort()).toEqual([...MVP_JOURNEY, ...BRANCHES].sort());
+  it("contains exactly the structures of the MVP journey, its branches and the subcellular structures", () => {
+    expect([...ids].sort()).toEqual([...MVP_JOURNEY, ...BRANCHES, ...SUBCELLULAR].sort());
   });
 
   it("has unique ids", () => {
@@ -51,7 +64,7 @@ describe("MVP biological dataset", () => {
 
   it("is accepted by the BiologicalGraph without validation issues", () => {
     expect(validateBiologicalNodes(mvpBiologicalNodes)).toEqual([]);
-    expect(graph.nodes).toHaveLength(MVP_JOURNEY.length + BRANCHES.length);
+    expect(graph.nodes).toHaveLength(MVP_JOURNEY.length + BRANCHES.length + SUBCELLULAR.length);
   });
 
   it("only declares relations to nodes that exist in the graph", () => {
@@ -119,11 +132,23 @@ describe("shared structures", () => {
   const extended = createBiologicalGraph([...mvpBiologicalNodes, otherPath]);
 
   it.each([
-    ["nucleus", "organelle"],
     ["chromosome", "chromosome"],
     ["dna", "dna"],
   ] as const)("%s exists as a single node of its type", (id, type) => {
     expect(mvpBiologicalNodes.filter((n) => n.type === type).map((n) => n.id)).toEqual([id]);
+  });
+
+  // Desde o Bloco 05 há outras organelas (mitocôndria, Golgi, nucléolo): o
+  // núcleo deixa de ser o único nó do tipo, mas continua sendo uma única
+  // estrutura, sem duplicata por nome ou termo de ontologia.
+  it("nucleus exists as a single organelle node, without duplicates by name or ontology term", () => {
+    const nucleusLike = mvpBiologicalNodes.filter(
+      (n) =>
+        n.id === "nucleus" ||
+        n.name === "Núcleo" ||
+        (n.externalIds ?? []).some((x) => x.id === "GO:0005634"),
+    );
+    expect(nucleusLike.map((n) => [n.id, n.type])).toEqual([["nucleus", "organelle"]]);
   });
 
   it.each(["nucleus", "chromosome", "dna"])(
@@ -144,8 +169,9 @@ describe("shared structures", () => {
       "spinal-cord",
       "nervous-tissue",
       "neuron",
+      "neuronal-cell-body",
     ]);
-    for (const id of ["nucleus", "chromosome", "dna"]) {
+    for (const id of ["nucleus", "chromosome", "dna", ...SUBCELLULAR]) {
       const targets = graph.getOutgoingRelations(id).map((r) => r.target);
       expect(targets.filter((t) => upstream.has(t)), id).toEqual([]);
     }
@@ -280,6 +306,17 @@ describe("external identifiers", () => {
     "neuronal-cell-body": "GO:0043025",
     dendrite: "GO:0030425",
     axon: "GO:0030424",
+    // Bloco 05: GO release 2026-07-26, consultado pela API do OLS4 em 2026-12-08.
+    "plasma-membrane": "GO:0005886",
+    mitochondrion: "GO:0005739",
+    "rough-endoplasmic-reticulum": "GO:0005791",
+    "golgi-apparatus": "GO:0005794",
+    nucleus: "GO:0005634",
+    "nuclear-envelope": "GO:0005635",
+    "nuclear-pore-complex": "GO:0005643",
+    nucleolus: "GO:0005730",
+    chromatin: "GO:0000785",
+    chromosome: "GO:0005694",
   };
 
   it("maps exactly the verified structures to their ontology terms", () => {
@@ -312,6 +349,87 @@ describe("external identifiers", () => {
 describe("scale", () => {
   it("states that DNA measures 2 nm in diameter", () => {
     expect(graph.getNode("dna")?.scale).toEqual({ dimension: "diameter", value: 2, unit: "nm" });
+  });
+
+  it("declares no universal dimension for the nucleus, the cell body or any organelle", () => {
+    for (const id of ["neuronal-cell-body", "nucleus", ...SUBCELLULAR]) {
+      expect(graph.getNode(id)?.scale, id).toBeUndefined();
+    }
+  });
+
+  it("states the neuronal nuclear size only as a range qualified by context, with its source", () => {
+    const content = graph.getNode("nucleus")?.educationalContent;
+    const sized = content?.characteristics?.filter((text) => /µm/.test(text)) ?? [];
+    expect(sized).toEqual([expect.stringMatching(/^Em neurônios, .*3 a 18 µm conforme o tamanho do neurônio\.$/)]);
+    expect(content?.sources.map((s) => s.id)).toContain("uthealth-neuroscience-online-1-8");
+  });
+});
+
+describe("subcellular organization (Block 05)", () => {
+  const relation = (source: string, type: BiologicalRelationType, target: string) =>
+    graph.getOutgoingRelations(source).some((r) => r.target === target && r.type === type);
+
+  it("descends from the neuron to the nucleus through the cell body, keeping the direct containment", () => {
+    expect(relation("neuron", "has_part", "neuronal-cell-body")).toBe(true);
+    expect(relation("neuronal-cell-body", "contains", "nucleus")).toBe(true);
+    // A navegação visual passa pelo corpo celular, mas o grafo não é uma árvore.
+    expect(relation("neuron", "contains", "nucleus")).toBe(true);
+  });
+
+  it("places the organelles in the cell body and the mitochondria in the whole neuron", () => {
+    for (const organelle of ["rough-endoplasmic-reticulum", "golgi-apparatus", "mitochondrion"]) {
+      expect(relation("neuronal-cell-body", "contains", organelle), organelle).toBe(true);
+    }
+    expect(relation("neuron", "contains", "mitochondrion")).toBe(true);
+    expect(relation("neuron", "has_part", "plasma-membrane")).toBe(true);
+  });
+
+  it("follows the Gene Ontology part_of structure inside the nucleus", () => {
+    // GO: nuclear envelope part_of nucleus; nuclear pore part_of nuclear envelope;
+    // nucleolus part_of nuclear lumen; chromatin part_of chromosome.
+    expect(relation("nucleus", "has_part", "nuclear-envelope")).toBe(true);
+    expect(relation("nuclear-envelope", "has_part", "nuclear-pore-complex")).toBe(true);
+    expect(relation("nucleus", "has_part", "nucleolus")).toBe(true);
+    expect(relation("nucleus", "contains", "chromatin")).toBe(true);
+    expect(relation("chromosome", "composed_of", "chromatin")).toBe(true);
+  });
+
+  it("distinguishes chromatin, chromosome and DNA as separate nodes, keeping chromosome → DNA", () => {
+    expect(graph.getNode("chromatin")?.type).toBe("cellular_structure");
+    expect(graph.getNode("chromosome")?.type).toBe("chromosome");
+    expect(graph.getNode("dna")?.type).toBe("dna");
+    expect(relation("chromatin", "composed_of", "dna")).toBe(true);
+    expect(relation("chromosome", "composed_of", "dna")).toBe(true);
+    expect(relation("mitochondrion", "contains", "dna")).toBe(true);
+  });
+
+  it("connects the rough ER to the nuclear envelope and to the Golgi without containment", () => {
+    expect(graph.getOutgoingRelations("rough-endoplasmic-reticulum")).toEqual([
+      { source: "rough-endoplasmic-reticulum", target: "nuclear-envelope", type: "connected_to" },
+      { source: "rough-endoplasmic-reticulum", target: "golgi-apparatus", type: "associated_with" },
+    ]);
+  });
+
+  it("does not duplicate the generic endoplasmic reticulum, the cytoplasm or the nuclear membranes", () => {
+    for (const absent of ["endoplasmic-reticulum", "cytoplasm", "nucleoplasm", "nuclear-inner-membrane", "nuclear-outer-membrane"]) {
+      expect(ids, absent).not.toContain(absent);
+    }
+  });
+
+  it("supports neuron-specific characteristics with a neuron-specific source", () => {
+    for (const id of ["neuronal-cell-body", "rough-endoplasmic-reticulum", "mitochondrion", "nucleolus", "nucleus"]) {
+      const content = graph.getNode(id)?.educationalContent;
+      const neuronal = content?.characteristics?.filter((text) => /neurônio/.test(text)) ?? [];
+      expect(neuronal.length, id).toBeGreaterThan(0);
+      expect(content?.sources.map((s) => s.id), id).toContain("uthealth-neuroscience-online-1-8");
+    }
+  });
+
+  it("describes Nissl substance as rough ER, absent from the axon hillock, without claiming a uniform appearance", () => {
+    const soma = graph.getNode("neuronal-cell-body")?.educationalContent?.characteristics?.join(" ") ?? "";
+    expect(soma).toMatch(/substância de Nissl/);
+    expect(soma).toMatch(/varia entre tipos de neurônio/);
+    expect(soma).toMatch(/cone de implantação é livre de ribossomos/);
   });
 });
 

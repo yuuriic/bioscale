@@ -49,6 +49,32 @@ describe("experience start from a URL", () => {
     expect(applicationStartFor(parseExperiencePath("/guided/do-corpo-ao-neuronio"))).toEqual({ initialNodeId: "human", mode: "guided" });
     expect(applicationStartFor(parseExperiencePath("/guided/missing"))).toEqual({ initialNodeId: INITIAL_NODE_ID, mode: "explore" });
   });
+
+  it("deep links the subcellular scenes and journey (Block 05) with an empty session path", () => {
+    for (const nodeId of ["neuronal-cell-body", "nucleus"]) {
+      const start = applicationStartFor(parseExperiencePath(`/explore/${nodeId}`));
+      expect(start, nodeId).toEqual({ initialNodeId: nodeId, mode: "explore" });
+      const { runtime, scenes } = createApplicationExperience(start);
+      expect(runtime.navigation.getState(), nodeId).toEqual({ currentNode: nodeId, history: [], mode: "explore" });
+      expect(runtime.camera.getState().position, nodeId).toEqual(scenes.getScene(nodeId)?.camera.position);
+    }
+    expect(applicationStartFor(parseExperiencePath("/guided/do-neuronio-ao-nucleo"))).toEqual({ initialNodeId: "neuron", mode: "guided" });
+    // A jornada anterior mantém endereço e significado.
+    expect(applicationStartFor(parseExperiencePath("/guided/do-corpo-ao-neuronio"))).toEqual({ initialNodeId: "human", mode: "guided" });
+  });
+
+  it("generates exactly the six explore pages and the two journeys", () => {
+    const { scenes, guided } = createApplicationExperience();
+    expect(scenes.scenes.map(({ nodeId }) => explorePath(nodeId))).toEqual([
+      "/explore/human",
+      "/explore/spinal-cord",
+      "/explore/nervous-tissue",
+      "/explore/neuron",
+      "/explore/neuronal-cell-body",
+      "/explore/nucleus",
+    ]);
+    expect(guided.experiences.map(({ id }) => guidedPath(id))).toEqual(["/guided/do-corpo-ao-neuronio", "/guided/do-neuronio-ao-nucleo"]);
+  });
 });
 
 describe("route pages and synchronization", () => {
@@ -84,5 +110,15 @@ describe("route pages and synchronization", () => {
   it("renders the Explore page and header on the server with the node name and the journey link", () => {
     expect(code("./page.tsx")).toMatch(/<ExploreRoute nodeId=\{INITIAL_NODE_ID\} \/>/);
     expect(code("./explore/[nodeId]/page.tsx")).toMatch(/<SiteHeader title=\{node\.name\}/);
+    // O cabeçalho oferece a jornada que passa pela cena da página.
+    expect(code("./explore/[nodeId]/page.tsx")).toMatch(/steps\.some\(\(\{ sceneNodeId \}\) => sceneNodeId === nodeId\)/);
+  });
+
+  it("links the end of the first journey to the start of the second, and back", () => {
+    const journey = code("./guided-journey.tsx");
+    expect(journey).toMatch(/guided\.getPrecedingExperience\(experienceId\)/);
+    expect(journey).toMatch(/<Link href=\{guidedPath\(continuation\.id\)\}/);
+    expect(journey).toMatch(/<Link href=\{guidedPath\(preceding\.id\)\}/);
+    expect(journey).toMatch(/experience\.closing \?/);
   });
 });

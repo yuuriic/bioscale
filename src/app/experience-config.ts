@@ -88,6 +88,34 @@ function nervousTissueSchematicCredit(part: string): AssetCredit {
   };
 }
 
+const SUBCELLULAR_GENERATOR = {
+  label: "scripts/assets/generate-subcellular-schematic.mjs",
+  url: "https://github.com/yuuriic/bioscale/blob/main/scripts/assets/generate-subcellular-schematic.mjs",
+} as const;
+
+/**
+ * Esquemas intracelulares originais do BioScale (docs/ASSETS.md): fora de
+ * escala e sem relação geométrica com o motoneurônio reconstruído.
+ */
+function subcellularSchematicCredit(title: string): AssetCredit {
+  return {
+    origin: "bioscale",
+    title,
+    creators: ["BioScale"],
+    publisher: "BioScale",
+    source: SUBCELLULAR_GENERATOR,
+    modifications: [],
+    notices: [
+      "Representação esquemática fora de escala: não é o interior do motoneurônio NMO_32021 nem de outro espécime; quantidade, tamanho, posição e cor das estruturas são ilustrativos.",
+      "O corte frontal, a face clara do corte e o truncamento dos prolongamentos são recursos de visualização, não estruturas biológicas.",
+      "Baseada em fatos de OpenStax Biology 2e (seções 4.3 e 4.4), definições da Gene Ontology e Neuroscience Online (UTHealth, seção 1, capítulo 8), sem cópia de texto ou figuras.",
+    ],
+  };
+}
+
+const SOMA_MODELS = "/assets/models/cellular/neuronal-cell-body";
+const NUCLEUS_MODELS = "/assets/models/cellular/nucleus";
+
 /**
  * Recursos visuais servidos pela aplicação (ARCHITECTURE.md §21). O `source`
  * é a URL pública do arquivo em `public/`, versionada e imutável;
@@ -131,6 +159,60 @@ const APPLICATION_ASSETS: readonly AssetDescriptor[] = [
     format: "glb",
     credit: RAT_SPINAL_MOTONEURON_CREDIT,
   },
+  {
+    assetId: "neuronal-soma-surface",
+    source: `${SOMA_MODELS}/neuronal-soma-surface.schematic.v1.glb`,
+    format: "glb",
+    credit: subcellularSchematicCredit("Corpo celular neuronal, esquema do BioScale: membrana plasmática"),
+  },
+  {
+    assetId: "neuronal-soma-processes",
+    source: `${SOMA_MODELS}/neuronal-soma-processes.schematic.v1.glb`,
+    format: "glb",
+    credit: subcellularSchematicCredit("Corpo celular neuronal, esquema do BioScale: início dos dendritos e do axônio"),
+  },
+  {
+    assetId: "neuronal-soma-nucleus",
+    source: `${SOMA_MODELS}/neuronal-soma-nucleus.schematic.v1.glb`,
+    format: "glb",
+    credit: subcellularSchematicCredit("Corpo celular neuronal, esquema do BioScale: núcleo"),
+  },
+  {
+    assetId: "neuronal-soma-rough-er",
+    source: `${SOMA_MODELS}/neuronal-soma-rough-er.schematic.v1.glb`,
+    format: "glb",
+    credit: subcellularSchematicCredit("Corpo celular neuronal, esquema do BioScale: retículo endoplasmático rugoso"),
+  },
+  {
+    assetId: "neuronal-soma-golgi",
+    source: `${SOMA_MODELS}/neuronal-soma-golgi.schematic.v1.glb`,
+    format: "glb",
+    credit: subcellularSchematicCredit("Corpo celular neuronal, esquema do BioScale: complexo de Golgi"),
+  },
+  {
+    assetId: "neuronal-soma-mitochondria",
+    source: `${SOMA_MODELS}/neuronal-soma-mitochondria.schematic.v1.glb`,
+    format: "glb",
+    credit: subcellularSchematicCredit("Corpo celular neuronal, esquema do BioScale: mitocôndrias"),
+  },
+  {
+    assetId: "nucleus-envelope",
+    source: `${NUCLEUS_MODELS}/nucleus-envelope.schematic.v1.glb`,
+    format: "glb",
+    credit: subcellularSchematicCredit("Núcleo em intérfase, esquema do BioScale: envelope nuclear e poros"),
+  },
+  {
+    assetId: "nucleus-chromatin",
+    source: `${NUCLEUS_MODELS}/nucleus-chromatin.schematic.v1.glb`,
+    format: "glb",
+    credit: subcellularSchematicCredit("Núcleo em intérfase, esquema do BioScale: cromatina"),
+  },
+  {
+    assetId: "nucleus-nucleolus",
+    source: `${NUCLEUS_MODELS}/nucleus-nucleolus.schematic.v1.glb`,
+    format: "glb",
+    credit: subcellularSchematicCredit("Núcleo em intérfase, esquema do BioScale: nucléolo"),
+  },
 ];
 
 /** Modelos de referência do HRA: coordenadas em metros (1 SU = 1 m, docs/ASSETS.md). */
@@ -162,6 +244,14 @@ const SPINAL_CORD_OBJECT = { name: "VH_M_spinal_cord", nodeId: "spinal-cord" } a
  *   levemente de cima, a 5,2 SU do centro.
  * - `neuron`: reconstrução NMO_32021 em escala (1 SU = 1 mm), vista de lado
  *   (eixo +X), a 3,8 SU do centro da caixa envolvente.
+ * - `neuronal-cell-body`: esquema original (fora de escala) com corte frontal
+ *   em z = 0,25. Enquadra membrana, núcleo e organelas (2,44 × 3,03 × 1,22 SU,
+ *   centro (0,042; −0,109; −0,288)), de frente, um pouco acima e à direita,
+ *   a 7,6 SU; os prolongamentos truncados podem sair do quadro.
+ * - `nucleus`: esquema original do núcleo em intérfase com corte frontal em
+ *   z = 0,22 (2,02 × 1,86 × 1,19 SU, centro (0,009; −0,010; −0,376)), a 6,8 SU.
+ *   Conteúdo arredondado: a largura de um celular em retrato limita a
+ *   ocupação vertical.
  *
  * Não há cenas para o sistema nervoso central nem para o encéfalo: o modelo
  * de encéfalo disponível no HRA está bloqueado por licenciamento
@@ -231,22 +321,101 @@ const APPLICATION_SCENES: readonly SceneDefinition[] = [
       origin: "motoneurônio de rato (Rattus norvegicus), medula espinal lombar; NeuroMorpho.Org NMO_32021",
     },
   },
+  {
+    nodeId: "neuronal-cell-body",
+    assets: [
+      {
+        assetId: "neuronal-soma-surface",
+        layerId: "surface",
+        objects: [{ name: "plasma_membrane", nodeId: "plasma-membrane" }],
+      },
+      {
+        assetId: "neuronal-soma-processes",
+        layerId: "surface",
+        objects: [
+          { name: "dendrites", nodeId: "dendrite" },
+          { name: "axon", nodeId: "axon" },
+        ],
+      },
+      { assetId: "neuronal-soma-nucleus", layerId: "nucleus", objects: [{ name: "nucleus", nodeId: "nucleus" }] },
+      {
+        assetId: "neuronal-soma-rough-er",
+        layerId: "rough-er",
+        objects: [{ name: "rough_endoplasmic_reticulum", nodeId: "rough-endoplasmic-reticulum" }],
+      },
+      { assetId: "neuronal-soma-golgi", layerId: "golgi", objects: [{ name: "golgi_apparatus", nodeId: "golgi-apparatus" }] },
+      { assetId: "neuronal-soma-mitochondria", layerId: "mitochondria", objects: [{ name: "mitochondria", nodeId: "mitochondrion" }] },
+    ],
+    camera: { position: [1.255, 1.711, 6.99], target: [0.042, -0.109, -0.288] },
+    layers: [
+      { id: "surface", label: "Membrana plasmática e início dos prolongamentos" },
+      { id: "nucleus", label: "Núcleo" },
+      { id: "rough-er", label: "Retículo endoplasmático rugoso (substância de Nissl)" },
+      { id: "golgi", label: "Complexo de Golgi" },
+      { id: "mitochondria", label: "Mitocôndrias" },
+    ],
+    capabilities: ["rotate", "zoom", "select", "isolate", "transparent"],
+    representation: {
+      kind: "schematic",
+      note: "Organização intracelular típica de corpos celulares neuronais, segundo a literatura; não é o interior do motoneurônio reconstruído (NMO_32021). A abertura na membrana é um corte ilustrativo e os prolongamentos foram truncados.",
+    },
+  },
+  {
+    nodeId: "nucleus",
+    assets: [
+      {
+        assetId: "nucleus-envelope",
+        layerId: "envelope",
+        objects: [
+          { name: "nuclear_envelope", nodeId: "nuclear-envelope" },
+          { name: "nuclear_pores", nodeId: "nuclear-pore-complex" },
+        ],
+      },
+      { assetId: "nucleus-chromatin", layerId: "chromatin", objects: [{ name: "chromatin", nodeId: "chromatin" }] },
+      { assetId: "nucleus-nucleolus", layerId: "nucleolus", objects: [{ name: "nucleolus", nodeId: "nucleolus" }] },
+    ],
+    camera: { position: [1.912, 1.621, 5.946], target: [0.009, -0.01, -0.376] },
+    layers: [
+      { id: "envelope", label: "Envelope nuclear e poros" },
+      { id: "chromatin", label: "Cromatina" },
+      { id: "nucleolus", label: "Nucléolo" },
+    ],
+    capabilities: ["rotate", "zoom", "select", "isolate", "transparent"],
+    representation: {
+      kind: "schematic",
+      note: "Núcleo em intérfase, no contexto do corpo celular neuronal. A distribuição da cromatina, o número de poros e a posição do nucléolo são ilustrativos, e não há cromossomos individualizados. A abertura no envelope é um corte ilustrativo.",
+    },
+  },
 ];
 
 /** Ponto sobre a medula, na meia altura (centroide medido; anatomical-scenes.test.ts). */
 const SPINAL_CORD_MIDPOINT = [-0.0092, 0.517, -0.0717] as const;
 
 /**
+ * Centroide dos vértices do soma da reconstrução NMO_32021, em mm (medido no
+ * GLB; anatomical-scenes.test.ts). É um ponto da morfologia publicada, não a
+ * posição de um núcleo: o SWC não registra organelas.
+ */
+const RECONSTRUCTED_SOMA_CENTROID = [-0.0032, 0.0121, -0.0225] as const;
+
+/** Centro do núcleo no esquema do corpo celular (`SOMA_NUCLEUS_CENTER` do gerador). */
+const SCHEMATIC_SOMA_NUCLEUS_CENTER = [0.03, 0.05, 0] as const;
+
+/**
  * Transições entre escalas (ARCHITECTURE.md §15). Os focos são pontos sobre o
  * conteúdo da cena de origem, medidos nos arquivos: a medula no referencial
- * do HRA (comum às cenas `human` e `spinal-cord`) e o corpo celular do
+ * do HRA (comum às cenas `human` e `spinal-cord`), o corpo celular do
  * neurônio em destaque no esquema do tecido (`FEATURED_NEURON_CENTER` do
- * gerador). Não são posicionamentos anatômicos.
+ * gerador), o soma da reconstrução e o núcleo do esquema do corpo celular.
+ * Não são posicionamentos anatômicos, e a passagem da reconstrução ao esquema
+ * não afirma continuidade geométrica entre as duas representações.
  */
 const APPLICATION_TRANSITIONS: readonly SceneTransition[] = [
   { from: "human", to: "spinal-cord", focus: SPINAL_CORD_MIDPOINT },
   { from: "spinal-cord", to: "nervous-tissue", focus: SPINAL_CORD_MIDPOINT },
   { from: "nervous-tissue", to: "neuron", focus: [0.05, 0.45, 0.15] },
+  { from: "neuron", to: "neuronal-cell-body", focus: RECONSTRUCTED_SOMA_CENTROID },
+  { from: "neuronal-cell-body", to: "nucleus", focus: SCHEMATIC_SOMA_NUCLEUS_CENTER },
 ];
 
 /**
@@ -259,6 +428,7 @@ const APPLICATION_GUIDED_EXPERIENCES: readonly GuidedExperience[] = [
     id: "do-corpo-ao-neuronio",
     title: "Do corpo ao neurônio",
     description: "Da anatomia humana a um esquema de tecido nervoso e à reconstrução de um motoneurônio de rato.",
+    continuation: "do-neuronio-ao-nucleo",
     steps: [
       {
         id: "corpo-humano",
@@ -293,6 +463,62 @@ const APPLICATION_GUIDED_EXPERIENCES: readonly GuidedExperience[] = [
         title: "Um neurônio",
         lead: "Observe um motoneurônio da medula espinal de rato, reconstruído a partir de dados experimentais.",
         sceneNodeId: "neuron",
+      },
+    ],
+  },
+  {
+    id: "do-neuronio-ao-nucleo",
+    title: "Do neurônio ao núcleo",
+    description:
+      "Da reconstrução de um motoneurônio de rato a esquemas do corpo celular e do núcleo, baseados na literatura científica.",
+    closing:
+      "Cromatina, cromossomos e DNA já fazem parte do conteúdo científico do BioScale, mas ainda não têm cena própria.",
+    steps: [
+      {
+        id: "neuronio",
+        title: "O neurônio",
+        lead: "A jornada continua no motoneurônio de rato reconstruído a partir de dados experimentais. Observe de onde partem os dendritos e o axônio.",
+        sceneNodeId: "neuron",
+      },
+      {
+        id: "corpo-celular-reconstruido",
+        title: "O corpo celular na reconstrução",
+        lead: "O corpo celular destacado pertence à reconstrução. Ela registra a forma do neurônio, não o seu interior.",
+        sceneNodeId: "neuron",
+        subjectNodeId: "neuronal-cell-body",
+        camera: { position: [0.6098, 0.1044, -0.0225], target: [-0.0032, 0.0121, -0.0225], fieldOfView: 24 },
+        highlight: "neuronal-cell-body",
+      },
+      {
+        id: "corpo-celular",
+        title: "Dentro do corpo celular",
+        lead: "A partir daqui o modelo muda de natureza: esta cena é um esquema do BioScale, fora de escala, baseado na literatura. Não é o interior do motoneurônio reconstruído, e a abertura na membrana é um corte ilustrativo.",
+        sceneNodeId: "neuronal-cell-body",
+      },
+      {
+        id: "organizacao-intracelular",
+        title: "A organização intracelular",
+        lead: "Pelo corte, observe o retículo endoplasmático rugoso em destaque, o complexo de Golgi e as mitocôndrias ao redor do núcleo.",
+        sceneNodeId: "neuronal-cell-body",
+        subjectNodeId: "rough-endoplasmic-reticulum",
+        camera: { position: [1.04, 1.13, 3.27], target: [0.06, -0.05, -0.27], fieldOfView: 45 },
+        highlight: "rough-endoplasmic-reticulum",
+      },
+      {
+        id: "nucleo",
+        title: "O núcleo",
+        lead: "O núcleo, também em esquema: o envelope nuclear com seus poros, aberto por um corte ilustrativo.",
+        sceneNodeId: "nucleus",
+      },
+      {
+        id: "cromatina-e-nucleolo",
+        title: "Cromatina e nucléolo",
+        lead: "Com o envelope transparente, observe a cromatina em destaque e o nucléolo. A distribuição das fibras é ilustrativa e não mostra cromossomos individualizados.",
+        sceneNodeId: "nucleus",
+        subjectNodeId: "chromatin",
+        camera: { position: [1.13, 0.94, 2.98], target: [0.04, 0, -0.32], fieldOfView: 45 },
+        layers: [{ layerId: "envelope", transparent: true }],
+        highlight: "chromatin",
       },
     ],
   },

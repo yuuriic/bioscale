@@ -122,7 +122,44 @@ describe("ExplorationInterface flows", () => {
     props.actions.onExplore(props.navigation.directDestination!.nodeId);
     expect(runtime.navigation.getState()).toMatchObject({ currentNode: "spinal-cord", history: ["human"] });
     expect(runtime.selection.getState()).toEqual({});
-    expect(propsFor(experience).navigation.directDestination).toBeUndefined();
+    // Desde o Bloco 05, a descida direta vem das transições declaradas, também a partir da medula.
+    expect(propsFor(experience).navigation.directDestination).toEqual({ nodeId: "nervous-tissue", name: "Tecido nervoso" });
+  });
+
+  it("descends directly from the neuron to the cell body and to the nucleus, and offers nothing below the nucleus", () => {
+    const { runtime, experience } = render();
+    runtime.experience.enter("neuron");
+    const atNeuron = propsFor(experience);
+    expect(atNeuron.navigation.directDestination).toEqual({ nodeId: "neuronal-cell-body", name: "Corpo celular do neurônio" });
+    expect(atNeuron.navigation.representation).toMatch(/^Reconstrução de dados experimentais/);
+
+    atNeuron.actions.onExplore("neuronal-cell-body");
+    const atSoma = propsFor(experience);
+    expect(runtime.navigation.getState()).toMatchObject({ currentNode: "neuronal-cell-body", history: ["human", "neuron"] });
+    expect(atSoma.navigation.representation).toMatch(/^Representação esquemática do BioScale, fora de escala\. .*não é o interior do motoneurônio reconstruído/);
+    expect(atSoma.navigation.directDestination).toEqual({ nodeId: "nucleus", name: "Núcleo" });
+
+    atSoma.actions.onExplore(atSoma.navigation.directDestination!.nodeId);
+    const atNucleus = propsFor(experience);
+    expect(runtime.navigation.getState().currentNode).toBe("nucleus");
+    expect(atNucleus.navigation.breadcrumbs.map((crumb) => crumb.nodeId)).toEqual(["human", "neuron", "neuronal-cell-body", "nucleus"]);
+    expect(atNucleus.navigation.directDestination).toBeUndefined();
+
+    atNucleus.actions.onBack();
+    expect(runtime.navigation.getState().currentNode).toBe("neuronal-cell-body");
+  });
+
+  it("keeps structures drawn in the scene but without a scene informative, never explorable", () => {
+    const { runtime, experience } = render();
+    runtime.experience.enter("nucleus");
+    for (const nodeId of ["chromatin", "nucleolus", "nuclear-envelope", "nuclear-pore-complex"]) {
+      runtime.selection.select(nodeId);
+      expect(propsFor(experience).structure, nodeId).toMatchObject({ nodeId, exploration: "represented" });
+    }
+    runtime.selection.select("chromosome");
+    expect(propsFor(experience).structure).toMatchObject({ exploration: "unavailable" });
+    runtime.selection.select("neuronal-cell-body");
+    expect(propsFor(experience).structure).toMatchObject({ exploration: "available" });
   });
 
   it("drives layers and the camera only through the permitted operations", () => {

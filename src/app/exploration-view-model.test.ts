@@ -2,14 +2,16 @@ import { describe, expect, it } from "vitest";
 import { createApplicationExperience } from "./experience-config";
 import {
   describeCredits,
+  describeDirectDestination,
   describeLayers,
   describeNavigation,
+  describeRepresentation,
   describeScale,
   describeStructure,
 } from "./exploration-view-model";
 
 // Modelos da interface a partir da composição real da aplicação.
-const { graph, scenes, assets } = createApplicationExperience();
+const { graph, scenes, assets, transitions } = createApplicationExperience();
 
 describe("describeStructure", () => {
   it("describes the selected spinal cord with its declared relations and an available scene", () => {
@@ -31,11 +33,19 @@ describe("describeStructure", () => {
   });
 
   it("offers no visual exploration for structures without a scene, but keeps their information", () => {
-    for (const nodeId of ["central-nervous-system", "brain", "nucleus"]) {
+    // O núcleo ganhou cena no Bloco 05; cromossomo e DNA continuam sem cena.
+    for (const nodeId of ["central-nervous-system", "brain", "chromosome", "dna"]) {
       const view = describeStructure(graph, scenes, nodeId, "human", true);
       expect(view?.exploration, nodeId).toBe("unavailable");
       expect(view?.summary, nodeId).toBeTruthy();
     }
+  });
+
+  it("tells apart structures drawn in the current scene without a scene of their own", () => {
+    expect(describeStructure(graph, scenes, "dendrite", "neuron", true)?.exploration).toBe("represented");
+    expect(describeStructure(graph, scenes, "golgi-apparatus", "neuronal-cell-body", true)?.exploration).toBe("represented");
+    expect(describeStructure(graph, scenes, "golgi-apparatus", "nucleus", true)?.exploration).toBe("unavailable");
+    expect(describeStructure(graph, scenes, "nucleus", "neuronal-cell-body", true)?.exploration).toBe("available");
   });
 
   it("marks the structure of the current scene as current, not explorable again", () => {
@@ -45,6 +55,33 @@ describe("describeStructure", () => {
 
   it("returns nothing for an unknown node", () => {
     expect(describeStructure(graph, scenes, "missing", "human", true)).toBeUndefined();
+  });
+});
+
+describe("describeRepresentation", () => {
+  it("identifies the change from the experimental reconstruction to the intracellular schematic", () => {
+    expect(describeRepresentation(scenes.getScene("neuron"))).toBe(
+      "Reconstrução de dados experimentais, em escala real: motoneurônio de rato (Rattus norvegicus), medula espinal lombar; NeuroMorpho.Org NMO_32021.",
+    );
+    const soma = describeRepresentation(scenes.getScene("neuronal-cell-body"));
+    expect(soma).toMatch(/^Representação esquemática do BioScale, fora de escala\. /);
+    expect(soma).toContain("não é o interior do motoneurônio reconstruído (NMO_32021)");
+    expect(soma).toContain("corte ilustrativo");
+    const nucleus = describeRepresentation(scenes.getScene("nucleus"));
+    expect(nucleus).toContain("Núcleo em intérfase");
+    expect(nucleus).toContain("não há cromossomos individualizados");
+    expect(nucleus).toContain("corte ilustrativo");
+    // O esquema do tecido continua sem nota, como antes.
+    expect(describeRepresentation(scenes.getScene("nervous-tissue"))).toBe("Representação esquemática do BioScale, fora de escala.");
+  });
+});
+
+describe("describeDirectDestination", () => {
+  it("follows the declared descending transitions, never the ascending ones", () => {
+    expect(describeDirectDestination(graph, transitions, "human")).toEqual({ nodeId: "spinal-cord", name: "Medula espinal" });
+    expect(describeDirectDestination(graph, transitions, "neuron")).toEqual({ nodeId: "neuronal-cell-body", name: "Corpo celular do neurônio" });
+    expect(describeDirectDestination(graph, transitions, "neuronal-cell-body")).toEqual({ nodeId: "nucleus", name: "Núcleo" });
+    expect(describeDirectDestination(graph, transitions, "nucleus")).toBeUndefined();
   });
 });
 
@@ -117,6 +154,15 @@ describe("describeCredits", () => {
       "Tecido nervoso, esquema do BioScale: células da glia e mielina",
       "Tecido nervoso, esquema do BioScale: axônios",
       "Alvarez-Control-Cell-1 (NeuroMorpho.Org NMO_32021)",
+      "Corpo celular neuronal, esquema do BioScale: membrana plasmática",
+      "Corpo celular neuronal, esquema do BioScale: início dos dendritos e do axônio",
+      "Corpo celular neuronal, esquema do BioScale: núcleo",
+      "Corpo celular neuronal, esquema do BioScale: retículo endoplasmático rugoso",
+      "Corpo celular neuronal, esquema do BioScale: complexo de Golgi",
+      "Corpo celular neuronal, esquema do BioScale: mitocôndrias",
+      "Núcleo em intérfase, esquema do BioScale: envelope nuclear e poros",
+      "Núcleo em intérfase, esquema do BioScale: cromatina",
+      "Núcleo em intérfase, esquema do BioScale: nucléolo",
     ]);
     const thirdParty = credits.filter((credit) => credit.origin === "third-party");
     expect(thirdParty.slice(0, 2).every((credit) => credit.creators === "Kristen Browne, Heidi Schlehlein")).toBe(true);

@@ -23,6 +23,8 @@ export const neuron: BiologicalNode = {
     { source: "neuron", target: "neuronal-cell-body", type: "has_part" },
     { source: "neuron", target: "dendrite", type: "has_part" },
     { source: "neuron", target: "axon", type: "has_part" },
+    { source: "neuron", target: "plasma-membrane", type: "has_part" },
+    { source: "neuron", target: "mitochondrion", type: "contains" },
   ],
   externalIds: [{ scheme: "CL", id: "CL:0000540", source: clNeuron }],
 };

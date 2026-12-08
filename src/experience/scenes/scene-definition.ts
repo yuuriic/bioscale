@@ -92,7 +92,16 @@ export type SceneRepresentation =
       /** De onde vêm os dados medidos (ex.: espécie e fonte), para exibição. */
       readonly origin: string;
     }
-  | { readonly kind: "schematic" };
+  | {
+      readonly kind: "schematic";
+      /**
+       * Esclarecimento exibido junto à indicação de esquema: em que o esquema se
+       * baseia, o que ele não é (ex.: o interior de um espécime reconstruído) e
+       * quais recursos são só de visualização (ex.: um corte ilustrativo).
+       * Opcional; quando presente, não pode ser vazio.
+       */
+      readonly note?: string;
+    };
 
 export const SCENE_REPRESENTATION_KINDS = ["reference-model", "reconstruction", "schematic"] as const;
 

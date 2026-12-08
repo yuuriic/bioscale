@@ -147,7 +147,19 @@ describe("application asset catalog", () => {
       "nervous-tissue-glia",
       "nervous-tissue-axons",
       "rat-spinal-motoneuron",
+      "neuronal-soma-surface",
+      "neuronal-soma-processes",
+      "neuronal-soma-nucleus",
+      "neuronal-soma-rough-er",
+      "neuronal-soma-golgi",
+      "neuronal-soma-mitochondria",
+      "nucleus-envelope",
+      "nucleus-chromatin",
+      "nucleus-nucleolus",
     ]);
+    expect(assets.getAsset("nucleus-chromatin")?.source).toBe(
+      "/assets/models/cellular/nucleus/nucleus-chromatin.schematic.v1.glb",
+    );
     expect(assets.getAsset("rat-spinal-motoneuron")?.source).toBe(
       "/assets/models/cellular/neuron/rat-spinal-motoneuron-nmo32021.v1.glb",
     );
@@ -213,6 +225,24 @@ describe("application asset catalog", () => {
     }
   });
 
+  it("marks the intracellular assets as original schematics, unrelated to the reconstructed specimen", () => {
+    const { assets } = createApplicationExperience();
+    const subcellular = assets.assets.filter(({ source }) => /\/cellular\/(neuronal-cell-body|nucleus)\//.test(source));
+    expect(subcellular).toHaveLength(9);
+    for (const { assetId, source, credit } of subcellular) {
+      expect(source, assetId).toMatch(/\.schematic\.v1\.glb$/);
+      expect(credit.origin, assetId).toBe("bioscale");
+      expect(credit, assetId).not.toHaveProperty("license");
+      expect(credit.source.url, assetId).toBe(
+        "https://github.com/yuuriic/bioscale/blob/main/scripts/assets/generate-subcellular-schematic.mjs",
+      );
+      const notices = credit.notices.join(" ");
+      expect(notices, assetId).toMatch(/esquemática fora de escala: não é o interior do motoneurônio NMO_32021/);
+      expect(notices, assetId).toMatch(/corte frontal.*recursos de visualização/);
+      expect(notices, assetId).toMatch(/OpenStax Biology 2e.*Gene Ontology.*Neuroscience Online/);
+    }
+  });
+
   it("documents each credit in docs/ASSETS.md with the same title and DOI", () => {
     const docs = readFileSync(fileURLToPath(new URL("../../docs/ASSETS.md", import.meta.url)), "utf8");
     for (const { credit } of createApplicationExperience().assets.assets) {
@@ -274,6 +304,62 @@ describe("application asset catalog", () => {
       for (const { assetId } of scene.assets) {
         expect(assets.getAsset(assetId), `${scene.nodeId}/${assetId}`).toBeDefined();
       }
+    }
+  });
+});
+
+describe("application guided experiences", () => {
+  const { guided } = createApplicationExperience();
+  const first = guided.getExperience("do-corpo-ao-neuronio")!;
+  const second = guided.getExperience("do-neuronio-ao-nucleo")!;
+
+  it("keeps the original journey and its steps unchanged", () => {
+    expect(first.steps.map((step) => [step.id, step.sceneNodeId])).toEqual([
+      ["corpo-humano", "human"],
+      ["medula-no-corpo", "human"],
+      ["medula-espinal", "spinal-cord"],
+      ["tecido-nervoso", "nervous-tissue"],
+      ["neuronio", "neuron"],
+    ]);
+  });
+
+  it("continues from the end of the original journey into the subcellular one", () => {
+    expect(first.continuation).toBe("do-neuronio-ao-nucleo");
+    expect(guided.getPrecedingExperience("do-neuronio-ao-nucleo")?.id).toBe("do-corpo-ao-neuronio");
+    // A nova jornada começa na mesma cena em que a anterior termina.
+    expect(second.steps[0]?.sceneNodeId).toBe(first.steps.at(-1)?.sceneNodeId);
+    expect(second.continuation).toBeUndefined();
+    expect(second.closing).toMatch(/Cromatina, cromossomos e DNA .* ainda não têm cena própria\./);
+  });
+
+  it("descends neuron → cell body → nucleus, covering organization, cell body, interior and nucleus", () => {
+    expect(second.steps.map((step) => [step.id, step.sceneNodeId, step.subjectNodeId ?? step.sceneNodeId, step.highlight ?? null])).toEqual([
+      ["neuronio", "neuron", "neuron", null],
+      ["corpo-celular-reconstruido", "neuron", "neuronal-cell-body", "neuronal-cell-body"],
+      ["corpo-celular", "neuronal-cell-body", "neuronal-cell-body", null],
+      ["organizacao-intracelular", "neuronal-cell-body", "rough-endoplasmic-reticulum", "rough-endoplasmic-reticulum"],
+      ["nucleo", "nucleus", "nucleus", null],
+      ["cromatina-e-nucleolo", "nucleus", "chromatin", "chromatin"],
+    ]);
+  });
+
+  it("says where the model changes from the reconstruction to the schematic, and what is illustrative", () => {
+    const lead = (id: string) => second.steps.find((step) => step.id === id)!.lead;
+    expect(lead("corpo-celular-reconstruido")).toMatch(/registra a forma do neurônio, não o seu interior/);
+    expect(lead("corpo-celular")).toMatch(/esquema do BioScale, fora de escala/);
+    expect(lead("corpo-celular")).toMatch(/Não é o interior do motoneurônio reconstruído/);
+    expect(lead("corpo-celular")).toMatch(/corte ilustrativo/);
+    expect(lead("cromatina-e-nucleolo")).toMatch(/não mostra cromossomos individualizados/);
+  });
+
+  it("frames close-up steps within the exploration limits of their scene (≥ 0.15 of the preset distance)", () => {
+    const { scenes } = createApplicationExperience();
+    const distance = (a: readonly number[], b: readonly number[]) => Math.hypot(...a.map((v, i) => v - b[i]!));
+    for (const step of second.steps.filter((candidate) => candidate.camera !== undefined)) {
+      const preset = scenes.getScene(step.sceneNodeId)!.camera;
+      const presetDistance = distance(preset.position, preset.target);
+      expect(distance(step.camera!.position, step.camera!.target), step.id).toBeGreaterThanOrEqual(0.15 * presetDistance);
+      expect(distance(step.camera!.target, preset.target), step.id).toBeLessThanOrEqual(0.5 * presetDistance);
     }
   });
 });

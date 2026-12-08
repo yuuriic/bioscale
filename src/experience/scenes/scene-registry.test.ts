@@ -283,6 +283,22 @@ describe("SceneDefinition representation (scale convention)", () => {
     ).getScene("a")!.representation;
     expect(schematic).toEqual({ kind: "schematic" });
   });
+
+  it("accepts an optional, non-blank note on schematic scenes and keeps it frozen", () => {
+    const note = "Fixture: not the interior of the reconstructed specimen; the opening is illustrative.";
+    const input = scene({ nodeId: "a", representation: { kind: "schematic", note } });
+    expect(issuesOf([input])).toEqual([]);
+    const stored = createSceneRegistry([input], graph).getScene("a")!.representation;
+    expect(stored).toEqual({ kind: "schematic", note });
+    expect(Object.isFrozen(stored)).toBe(true);
+  });
+
+  it("rejects a blank or non-text note on a schematic scene", () => {
+    for (const note of ["", "   ", 42]) {
+      const invalid = scene({ nodeId: "a", representation: { kind: "schematic", note } as never });
+      expect(issuesOf([invalid]), JSON.stringify(note)).toEqual([{ code: "invalid_representation", nodeId: "a" }]);
+    }
+  });
 });
 
 describe("SceneDefinition selectable objects", () => {

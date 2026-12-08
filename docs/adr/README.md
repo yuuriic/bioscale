@@ -12,3 +12,4 @@ registra o contexto, a decisão e as alternativas de uma escolha específica.
 | [0004](./0004-encefalo-bloqueado-por-licenca.md) | Encéfalo não integrado até haver licença verificável | aceita, aguardando o proprietário |
 | [0005](./0005-rotas-e-percurso.md) | Rotas estáticas e percurso de sessão no Experience Engine | aceita |
 | [0006](./0006-controle-guided-explore.md) | Controle da experiência guiada, da exploração e das transições | aceita |
+| [0007](./0007-representacao-intracelular-esquematica.md) | Representação intracelular esquemática e passagem da reconstrução ao esquema | aceita |

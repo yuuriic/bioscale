@@ -360,6 +360,8 @@ objeto/mesh       "VH_M_spinal_cord"   nome dentro do arquivo do asset (§19)
 
 O BioScale não depende da ontologia: o termo serve para verificar mapeamentos (ex.: o crosswalk oficial do HRA liga `VH_M_spinal_cord` a `UBERON:0002240`, e o teste confere que a cena liga esse objeto ao nó com o mesmo termo) e para interoperabilidade futura. Nós sem correspondência verificada não recebem termo.
 
+**Bloco 05.** As estruturas subcelulares representadas receberam termos do GO (release 2026-07-26, conferidos na API do OLS4): `plasma-membrane` GO:0005886, `mitochondrion` GO:0005739, `rough-endoplasmic-reticulum` GO:0005791, `golgi-apparatus` GO:0005794, `nucleus` GO:0005634, `nuclear-envelope` GO:0005635, `nuclear-pore-complex` GO:0005643, `nucleolus` GO:0005730, `chromatin` GO:0000785 e `chromosome` GO:0005694. As relações seguem a estrutura `part_of` do GO (envelope e nucléolo como partes do núcleo, poro como parte do envelope, cromatina como material do cromossomo) sem transformar o grafo em árvore: `neuron contains nucleus` permanece ao lado de `neuron has_part neuronal-cell-body` e `neuronal-cell-body contains nucleus`. Não há nós para citoplasma, nucleoplasma, retículo endoplasmático genérico nem membranas nucleares isoladas: nenhuma cena os representa como objeto, e o conteúdo os descreve. O DNA não recebeu termo: o esquema ChEBI não é suportado e nenhuma cena o exige.
+
 O nó não referencia representação visual: o domínio científico não conhece modelos, assets nem arquivos. Uma mesma estrutura pode ter várias representações conforme o contexto da experiência; a composição visual pertence à SceneDefinition (§19).
 
 Não possui texto científico próprio: todo texto científico pertence a `EducationalContent` (§22), que exige referências. Assim existe uma única fonte de verdade rastreável.
@@ -812,6 +814,8 @@ Existirão dois modos principais.
 
 O contrato `GuidedExperience` declara identidade, título, descrição e etapas ordenadas. Cada `GuidedStep` identifica uma cena e pode declarar assunto, pose completa, ajustes de layers e destaque. O registro valida nós, cenas, layers e objetos selecionáveis. A narração orienta o percurso e o conteúdo científico vem do grafo. A trajetória `do-corpo-ao-neuronio` passa pelo corpo, pela medula no corpo, pela medula isolada, pelo tecido nervoso e pelo neurônio.
 
+Desde o Bloco 05, uma experiência pode declarar `continuation` (outra experiência registrada, validada: existe e não é ela mesma) e `closing` (texto narrativo do encerramento). O registro expõe `getPrecedingExperience`. `do-corpo-ao-neuronio` mantém etapas e endereço e oferece no encerramento `do-neuronio-ao-nucleo`, cuja introdução aponta de volta. A nova jornada tem seis etapas: o neurônio; o corpo celular destacado na reconstrução (que registra a forma, não o interior); o esquema do corpo celular (onde a mudança de modelo é anunciada); a organização intracelular, com o RE rugoso em destaque; o núcleo; e cromatina e nucléolo, com o envelope transparente. Começa na cena em que a anterior termina, então a passagem entre jornadas não troca a cena. Não há catálogo de jornadas.
+
 A rolagem é nativa. `IntersectionObserver` ativa a seção na metade da altura do viewport, medida em pixels e recalculada ao redimensionar. A introdução mostra o corpo e limpa o fragmento. A região de créditos mantém o estado da última etapa. O progresso narrativo muda por etapa e `applyGuidedStep` aplica seus valores finais pelo runtime. Reaplicar a mesma etapa não gera notificações sem mudança. Links de etapa, teclado e toque usam os mecanismos do navegador. No celular, o Canvas ocupa a região acima do cartão e os controles de navegação permanecem acessíveis quando o texto precisa de rolagem.
 
 Em Guided, a experiência controla seleção, layers e câmera. O Canvas desabilita picking e gestos manuais. Em Explore, esses controles voltam quando a transição termina. O link de exploração aponta para a cena do cartão e preserva a pose e as layers quando aquela cena já está ativa. [ADR 0006](./adr/0006-controle-guided-explore.md)
@@ -959,6 +963,8 @@ Cada estrutura fica espacialmente separada e selecionável.
 
 O contrato `SceneTransition` declara `from`, `to` e `focus` por par de cenas. O ponto está no referencial da cena `from`: orienta a aproximação na descida e o afastamento no retorno. A composição valida cenas e pares. Pares sem declaração específica usam apenas a cobertura na troca. A animação ilustra mudanças de escala entre representações independentes.
 
+Pares declarados: corpo → medula e medula → tecido (ponto sobre a medula), tecido → neurônio (soma do neurônio em destaque no esquema), neurônio → corpo celular (centroide dos vértices do soma da reconstrução NMO_32021) e corpo celular → núcleo (centro do núcleo do esquema). A passagem da reconstrução ao esquema intracelular não afirma continuidade geométrica nem localiza um núcleo no espécime ([ADR 0007](./adr/0007-representacao-intracelular-esquematica.md)). As transições também dizem ao painel do Explore qual descida oferecer diretamente (§17.8).
+
 Uma das características principais do BioScale será a transição entre ordens de grandeza.
 
 Exemplo:
@@ -1041,6 +1047,8 @@ Isso ajudará o usuário a compreender a magnitude da mudança observada.
 `convertLength` converte valores entre m, cm, mm, µm e nm com fatores de potência de dez. `scaleInterval` normaliza um valor ou intervalo para limites na unidade de destino. As entradas são positivas e finitas. Um intervalo tem `min < max`. Dimensões diferentes permanecem distintas.
 
 Toda cena declara sua `SceneRepresentation`. Modelos de referência e reconstruções experimentais informam o comprimento físico de 1 SU e a origem. Superfície humana e medula do HRA usam 1 SU = 1 m no referencial compartilhado. O motoneurônio usa 1 SU = 1 mm, após converter o SWC de µm para mm. O tecido nervoso é esquemático e não declara unidade física. Quando as fontes não sustentam uma medida geral do nó, a dimensão científica permanece ausente. O preset enquadra a representação no seu próprio espaço de coordenadas, com magnitudes adequadas aos planos da câmera perspectiva.
+
+Uma representação esquemática pode declarar `note` (Bloco 05), exibido logo após "fora de escala". As cenas do corpo celular e do núcleo o usam para dizer que seguem a literatura, que não são o interior do motoneurônio reconstruído e que a abertura é um corte ilustrativo. Nenhuma dimensão física foi atribuída a núcleo, corpo celular ou organelas: o núcleo tem tamanhos muito diferentes entre células, e o intervalo de 3 a 18 µm descrito para neurônios aparece como característica textual com contexto e fonte, nunca como `scale` do nó nem derivado do esquema.
 
 ---
 
@@ -1418,6 +1426,7 @@ Limites conhecidos: a medula tem ~2 cm de largura e ocupa ~6 px na câmera inici
 | Créditos | por asset do catálogo: título, autoras, publicador, link da fonte (DOI), licença, modificações do BioScale, avisos (NLM) | links externos com `target="_blank"` e `rel="noreferrer"` |
 
 - **Navegação só pelo ExperienceController.** Estruturas sem cena (sistema nervoso central, encéfalo) são exibidas com "Representação visual ainda não disponível para esta estrutura." e sem botão de explorar; nunca lançam erro.
+- **Descida direta e estruturas sem cena própria (Bloco 05).** A seção de navegação oferece "Ver mais de perto: <estrutura>" para a primeira transição declarada que parte da cena atual (§15), no lugar do caso especial corpo → medula; o rótulo não depende de gênero gramatical. Uma estrutura desenhada como objeto da cena atual, mas sem cena própria (ex.: cromatina na cena do núcleo), aparece como `represented`: "Esta estrutura aparece nesta cena, mas ainda não tem cena própria para explorar.", sem ação de exploração.
 - **Acessibilidade (§28).** O conteúdo científico existe no DOM: região `aside` rotulada, seções com títulos, `aria-live="polite"` na estrutura, controles nativos (botões, checkboxes, `details`) operáveis por teclado. Validado com Enter no botão Explorar.
 - **Layout.** Painel de 360 px à direita no desktop; folha inferior rolável (até 42% da altura) em telas de até 640 px. É interface mínima, não o design final.
 - **Créditos** vêm do `AssetDescriptor.credit` (§21), validado pelo catálogo (URLs https, sem campos vazios) e conferido contra `docs/ASSETS.md` por teste.
@@ -1517,6 +1526,9 @@ interface SceneDefinition {
 
   layers: { id: string; label: string }[]
 
+  // SceneRepresentation: medida ({ kind, sceneUnit, origin }) ou
+  // esquemática ({ kind: "schematic", note? }), §16
+
   capabilities: (
     | "rotate"
     | "zoom"
@@ -1544,6 +1556,8 @@ Assim, comportamento e conteúdo ficam desacoplados.
 Autoridades: identidade científica → BiologicalNode / BiologicalGraph; composição da cena, pertencimento a layers e objetos selecionáveis → SceneDefinition; estado de runtime das layers → LayerController. A descrição técnica de cada recurso pertence ao catálogo de assets (§21), e o carregamento ao rendering. Ainda futuros: cache próprio, LOD e preload.
 
 Há no máximo uma cena por nó, e toda cena aponta para um nó existente. Um nó pode existir sem cena: o grafo pode conter conhecimento que ainda não possui experiência visual.
+
+`SceneAsset` não tem transformação: cada asset está no referencial da própria cena. Por isso o núcleo desenhado na cena do corpo celular e os arquivos da cena do núcleo são assets distintos, gerados com o mesmo perfil de forma ([ADR 0007](./adr/0007-representacao-intracelular-esquematica.md)).
 
 As capacidades vêm das interações do MVP (§30) e dos controles de camadas (§13). Ações narrativas próprias de uma estrutura (ex.: revelar cromatina) não são capacidades genéricas.
 
@@ -1660,6 +1674,10 @@ A superfície e a medula do Human Reference Atlas (HuBMAP), CC BY 4.0, compartil
 | `human-spinal-cord` | `human-spinal-cord.v1.glb` | medula espinal, 30 segmentos, 16.358 triângulos, arquivo oficial sem modificação | 0,49 MB | `human` (layer `central-nervous-system`) e `spinal-cord` (conteúdo base) |
 | `nervous-tissue-neurons`, `nervous-tissue-glia`, `nervous-tissue-axons` | três GLBs `*.schematic.v1.glb` | composição procedural fora de escala | 0,43 MB no conjunto | `nervous-tissue` |
 | `rat-spinal-motoneuron` | `rat-spinal-motoneuron-nmo32021.v1.glb` | soma, dendritos e axônio incompleto de um espécime Wistar, NMO_32021 | 2,63 MB | `neuron` |
+| `neuronal-soma-surface`, `-processes`, `-nucleus`, `-rough-er`, `-golgi`, `-mitochondria` | seis GLBs `neuronal-soma-*.schematic.v1.glb` | esquema original do corpo celular com corte frontal: membrana, início de dendritos e axônio, núcleo, RE rugoso (Nissl), Golgi e mitocôndrias; 62.478 triângulos, 10 draw calls | 1,59 MB no conjunto | `neuronal-cell-body` (layers `surface`, `nucleus`, `rough-er`, `golgi`, `mitochondria`) |
+| `nucleus-envelope`, `nucleus-chromatin`, `nucleus-nucleolus` | três GLBs `nucleus-*.schematic.v1.glb` | esquema original do núcleo em intérfase com corte frontal: membranas nucleares, 115 poros, cromatina descondensada e nucléolo; 111.308 triângulos, 6 draw calls | 2,77 MB no conjunto | `nucleus` (layers `envelope`, `chromatin`, `nucleolus`) |
+
+Os esquemas intracelulares (Bloco 05) são gerados por `scripts/assets/generate-subcellular-schematic.mjs`, reproduzíveis byte a byte, e validados pelo Khronos glTF-Validator sem erros, avisos, infos ou hints. As câmeras foram calibradas pelas caixas reais: corpo celular (membrana, núcleo e organelas; os prolongamentos truncados podem sair do quadro) a 7,6 SU e núcleo a 6,8 SU, com ocupação vertical limitada pela largura de um celular em retrato (`anatomical-scenes.test.ts`).
 
 O encéfalo do HRA não foi integrado: licenciamento incerto (`docs/ASSETS.md`, "Encéfalo"). Por isso não há cenas `central-nervous-system` nem `brain`; os nós existem no grafo e aparecem na interface só como informação.
 
@@ -1799,7 +1817,10 @@ O usuário poderá retornar para qualquer ponto anterior.
 # 25. Deep Linking
 
 O App Router gera páginas estáticas para `/explore/human`, `/explore/spinal-cord`,
-`/explore/nervous-tissue`, `/explore/neuron` e `/guided/do-corpo-ao-neuronio`.
+`/explore/nervous-tissue`, `/explore/neuron`, `/explore/neuronal-cell-body`,
+`/explore/nucleus`, `/guided/do-corpo-ao-neuronio` e `/guided/do-neuronio-ao-nucleo`.
+O cabeçalho de cada página de Explore oferece a primeira jornada que passa pela
+cena da página.
 A raiz abre Explore no corpo. Nós sem cena, nós desconhecidos e jornadas
 desconhecidas retornam 404. O layout raiz mantém o Provider e o Canvas.
 Um deep link de Explore inicializa o nó diretamente, com percurso vazio.
@@ -1966,6 +1987,44 @@ permanecem sem medição. [Procedência e reprodução da v3](./ASSETS.md#human-
 
 ---
 
+### Cenas subcelulares (Bloco 05, 2026-12-08)
+
+Servidor de produção local (`next start` num clone limpo), Chrome headless
+com aceleração de hardware, WebGL 2.0 via ANGLE D3D11 e GPU física NVIDIA
+GeForce RTX 3050 Laptop, 1440 × 900. As quatro cenas anteriores mantêm os
+números do Bloco 04.
+
+| Cena | Draw calls | Triângulos | GLBs (bytes) | Transferido a frio (gzip) |
+| --- | ---: | ---: | ---: | ---: |
+| Corpo | 31 | 389.490 | — | — |
+| Medula | 30 | 16.358 | — | — |
+| Tecido | 4 | 15.860 | — | — |
+| Neurônio | 3 | 106.596 | — | — |
+| Corpo celular | 10 | 62.478 | 1.587.368 | 872.253 |
+| Núcleo | 6 | 111.308 | 2.767.288 | 1.566.346 |
+
+- Carga direta a frio: corpo celular pronto em 987 ms e núcleo em 689 ms
+  (navegação → assets desenhados, localhost). Cada GLB novo levou 4 a 53 ms
+  (Resource Timing). Decodificação pelo `GLTFLoader` em Node, mediana de oito
+  amostras após aquecimento: 0,18 a 1,36 ms por arquivo.
+- **20 ciclos completos pelas seis cenas** (120 trocas pelos botões "Ver mais
+  de perto" e pelo percurso): um Canvas, um contexto, nenhuma perda, 0 frames
+  em 2 s de repouso. O renderer estabiliza em 54 geometrias (a soma das malhas
+  dos 15 GLBs, cache intencional por URL do `useLoader`, §17.6), uma textura e
+  até dois programas. Cada GLB foi solicitado uma única vez na sessão; na
+  recarga, os arquivos vieram do cache (0 bytes).
+- Descarte: 518 dos 520 clones de material observados foram descartados; os
+  dois restantes pertencem à cena do corpo, montada no fim do ciclo.
+- Heap JS após coleta solicitada: 43,04 MB (ciclo 1), 45,16 MB (ciclo 10) e
+  45,15 MB (ciclo 20). O aumento em relação ao Bloco 04 (~37 MB) acompanha os
+  nove GLBs adicionais mantidos pelo cache; a estabilidade entre os ciclos 10
+  e 20 não indica vazamento. As amostras incluem a instrumentação.
+- Celular apenas emulado (390 × 844 e 360 × 800, toque por DevTools
+  Protocol); nenhum aparelho físico foi medido. Rede móvel real e memória de
+  GPU não foram medidas.
+
+---
+
 # 27. Mobile
 
 A experiência deverá ser projetada desde o início considerando dispositivos móveis.
@@ -2051,6 +2110,14 @@ do tecido e `neuronal-cell-body`, `dendrite` e `axon` como partes do neurônio.
 O esquema do tecido e a reconstrução de rato têm identificações próprias no
 catálogo visual. A sequência educativa é declarada em `GuidedExperience`.
 
+**Jornada subcelular (Bloco 05).** Neurônio → corpo celular → núcleo, com seis
+cenas exploráveis. O grafo ganhou membrana plasmática, mitocôndria, RE rugoso,
+complexo de Golgi, envelope nuclear, complexo de poro nuclear, nucléolo e
+cromatina (22 nós). O usuário distingue quatro naturezas de representação:
+modelo anatômico humano de referência (HRA), tecido nervoso esquemático,
+reconstrução experimental de motoneurônio de rato e esquemas intracelulares
+fundamentados na literatura. Cromossomos e DNA continuam sem cena.
+
 ---
 
 # 30. Interações do MVP
@@ -2092,12 +2159,16 @@ select axon
 select synaptic terminal
 ```
 
+Implementado no Bloco 05: a cena `neuron` desce ao corpo celular pelo soma da reconstrução; a cena `neuronal-cell-body` (esquema) oferece `rotate`, `zoom`, `select`, `isolate` e `transparent` para membrana, prolongamentos, núcleo, RE rugoso, Golgi e mitocôndrias, e desce ao núcleo. `explode` continua fora do contrato.
+
 ## Nucleus
 
 ```text
 enter
 reveal chromatin
 ```
+
+Implementado no Bloco 05: `enter` pelo corpo celular; a cromatina é vista pelo corte ilustrativo ou com o envelope transparente (layers), sem ação narrativa genérica. Envelope, poros, cromatina e nucléolo são selecionáveis e informativos.
 
 ## Chromosome
 

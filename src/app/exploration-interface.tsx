@@ -10,9 +10,11 @@ import {
   useExperienceAssets,
   useExperienceRuntime,
   useExperienceScenes,
+  useSceneTransitions,
 } from "./experience-runtime-provider";
 import {
   describeCredits,
+  describeDirectDestination,
   describeRepresentation,
   describeLayers,
   describeNavigation,
@@ -40,6 +42,7 @@ export function ExplorationInterface() {
   const scenes = useExperienceScenes();
   const graph = useBiologicalGraph();
   const assets = useExperienceAssets();
+  const transitions = useSceneTransitions();
   const scene = scenes.getScene(navigation.currentNode);
   const capabilities = scene?.capabilities ?? [];
 
@@ -71,15 +74,13 @@ export function ExplorationInterface() {
   }
 
   const shownNodeId = selection.selectedNodeId ?? navigation.currentNode;
-  const spinalCord = scene?.nodeId === "human" && scenes.getScene("spinal-cord") !== undefined
-    ? graph.getNode("spinal-cord")
-    : undefined;
   return (
     <ExplorationPanel
       navigation={{
         ...describeNavigation(graph, navigation),
         representation: describeRepresentation(scene),
-        directDestination: spinalCord && { nodeId: spinalCord.id, name: spinalCord.name },
+        // Descida declarada pelas transições (ex.: corpo → medula, neurônio → corpo celular).
+        directDestination: describeDirectDestination(graph, transitions, navigation.currentNode),
       }}
       structure={describeStructure(
         graph,

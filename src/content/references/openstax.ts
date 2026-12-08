@@ -37,7 +37,15 @@ export const openStaxBiologyEukaryoticCells: ScientificReference = {
   id: "openstax-biology-2e-4-3",
   citation: `${BIOLOGY_2E} Section 4.3, Eukaryotic Cells.`,
   url: "https://openstax.org/books/biology-2e/pages/4-3-eukaryotic-cells",
-  accessedOn: "2026-09-28",
+  // Reconsultada no Bloco 05 para as estruturas do núcleo e as organelas.
+  accessedOn: "2026-12-08",
+};
+
+export const openStaxBiologyEndomembraneSystem: ScientificReference = {
+  id: "openstax-biology-2e-4-4",
+  citation: `${BIOLOGY_2E} Section 4.4, The Endomembrane System and Proteins.`,
+  url: "https://openstax.org/books/biology-2e/pages/4-4-the-endomembrane-system-and-proteins",
+  accessedOn: "2026-12-08",
 };
 
 export const openStaxBiologyDnaStructure: ScientificReference = {

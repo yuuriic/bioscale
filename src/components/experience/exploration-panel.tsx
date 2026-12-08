@@ -94,7 +94,7 @@ function NavigationSection({
         </button>
         {directDestination ? (
           <button type="button" className={styles.button} onClick={() => actions.onExplore(directDestination.nodeId)}>
-            Ir à cena da {directDestination.name.toLocaleLowerCase("pt-BR")}
+            Ver mais de perto: {directDestination.name}
           </button>
         ) : null}
       </div>
@@ -131,6 +131,9 @@ function StructureSection({
           <button type="button" className={styles.primary} onClick={() => actions.onExplore(structure.nodeId)}>
             Explorar {structure.name}
           </button>
+        ) : null}
+        {structure.exploration === "represented" ? (
+          <p className={styles.note}>Esta estrutura aparece nesta cena, mas ainda não tem cena própria para explorar.</p>
         ) : null}
         {structure.exploration === "unavailable" ? (
           <p className={styles.note}>Representação visual ainda não disponível para esta estrutura.</p>

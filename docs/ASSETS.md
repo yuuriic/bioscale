@@ -17,6 +17,8 @@ fora do texto da licença) e **questão em aberto**.
 | `human-spinal-cord` | `human-spinal-cord.v1.glb` | HRA, Spinal Cord, Male v1.1 | CC BY 4.0 | versionado e servido pela aplicação (arquivo oficial, sem modificação) |
 | `nervous-tissue-neurons`, `nervous-tissue-glia`, `nervous-tissue-axons` | três GLBs `*.schematic.v1.glb` | gerador original BioScale | distribuição no projeto autorizada pelo proprietário | esquema fora de escala, em uso |
 | `rat-spinal-motoneuron` | `rat-spinal-motoneuron-nmo32021.v1.glb` | NeuroMorpho.Org, NMO_32021 | CC BY 4.0 | adaptação de reconstrução experimental, em uso |
+| `neuronal-soma-*` (6) | seis GLBs `neuronal-soma-*.schematic.v1.glb` | gerador original BioScale | obra original; licença ainda não definida pelo proprietário | esquema intracelular fora de escala, em uso |
+| `nucleus-*` (3) | três GLBs `nucleus-*.schematic.v1.glb` | gerador original BioScale | obra original; licença ainda não definida pelo proprietário | esquema do núcleo em intérfase, fora de escala, em uso |
 | (bloqueado) encéfalo | — | HRA, Brain, Male v1.4 (dados do Allen Institute) | CC BY 4.0 declarada, com base não documentada | **não baixado para o repositório**, fora do catálogo; decisão do proprietário |
 | (histórico) | `human-body-surface.v1.glb` | Z-Anatomy | CC BY-SA 4.0, com pendências | somente local: ignorado pelo Git, fora do catálogo |
 
@@ -534,6 +536,139 @@ A escolha representa um espécime de rato. O conteúdo científico geral do nó
 | Cell Image Library | Imagens com licença individual, incluindo domínio público, CC BY e termos NC ou ND. Um corte 2D permite estudar a histologia sem fornecer profundidade 3D. [Licenças](https://cellimagelibrary.org/pages/license) |
 | Human Protein Atlas | Dados e imagens de expressão associados a tecidos, incluindo medula. CC BY 4.0 para conteúdo próprio, com ressalvas para dados de terceiros e atribuição específica. [Licença e atribuição](https://www.proteinatlas.org/about/licence) |
 | OpenStax | Referência dos fatos histológicos e celulares. A edição consultada declara CC BY-NC-SA 4.0 para seu conteúdo, que não foi incorporado aos assets. |
+
+---
+
+## Corpo celular e núcleo (esquemas intracelulares do BioScale)
+
+Bloco 05, 2026-12-08. As cenas `neuronal-cell-body` e `nucleus` usam
+representações **esquemáticas e originais**, geradas por
+`scripts/assets/generate-subcellular-schematic.mjs`
+([código-fonte](https://github.com/yuuriic/bioscale/blob/main/scripts/assets/generate-subcellular-schematic.mjs)).
+Não são reconstruções: não descrevem o interior do motoneurônio NMO_32021 nem
+de outro espécime.
+
+### Por que não o interior do motoneurônio reconstruído (fato documentado e inferência técnica)
+
+O SWC do NMO_32021 descreve a morfologia (pontos e raios do soma, dendritos e
+axônio). Não contém organelas, posição do núcleo, distribuição de mitocôndrias,
+organização da cromatina nem dimensões intracelulares daquele espécime. Por
+isso a reconstrução continua a terminar na forma do neurônio, nenhum objeto
+dela recebe nome de núcleo ou organela (verificado em teste), e a passagem
+para o interior troca de representação, com a mudança declarada na interface
+(`SceneRepresentation.note`) e na jornada guiada. O foco da transição
+neurônio → corpo celular é o centroide dos vértices do soma publicado
+(−0,0032; 0,0121; −0,0225 mm), um ponto da morfologia, não a posição de um
+núcleo.
+
+### Fontes candidatas avaliadas (fatos documentados em 2026-12-08)
+
+Tipos de representação considerados: (1) reconstrução experimental,
+(2) modelo científico de referência, (3) esquema educacional, (4) modelo
+procedural original e (5) estrutura molecular experimental.
+
+| Fonte | Recurso e licença (texto da fonte) | Adequação ao soma neuronal e ao núcleo |
+| --- | --- | --- |
+| Allen Cell Explorer (Allen Institute for Cell Science) | Termos de uso: "You may not redistribute the Content or Improvements for commercial purposes without our written permission"; uso, cópia e obras derivadas "for research or other noncommercial purposes". [Termos](https://www.allencell.org/terms-of-use.html) | O site organiza o conteúdo em torno de células hiPS humanas (menu "About our hiPS cells"; os termos não listam tipos celulares); nenhum modelo de soma neuronal foi identificado. Redistribuição comercial exige permissão escrita. **Não usado.** |
+| EMPIAR (EMBL-EBI) | "All data archived in EMPIAR can be re-used freely without any conditions or restrictions" (CC0). [Sobre](https://www.ebi.ac.uk/empiar/about) | Dados brutos de microscopia eletrônica (tipo 1/5), volumosos, sem malha de soma neuronal pronta; exigiriam segmentação própria de um espécime. Não usado neste bloco. |
+| EMDB (EMBL-EBI) | "EM data and metadata of an EMDB entry are distributed publicly without restriction"; os termos do EMBL-EBI esperam atribuição. [Políticas](https://www.ebi.ac.uk/emdb/documentation/policies) | Mapas de densidade de complexos macromoleculares (tipo 5), escala molecular; candidatos futuros para o complexo de poro ou nucleossomos, não para o soma. Não usado. |
+| NIH 3D | "Users are responsible for selecting and applying the appropriate license to their content"; licença por entrada. [Termos](https://3d.nih.gov/terms) | Não houve busca exaustiva de entradas; licença e proveniência teriam de ser conferidas entrada a entrada. Nenhuma foi incorporada. |
+| Cell Image Library | Licença escolhida por item: domínio público, CC BY, CC BY-NC-SA, CC BY-NC-ND ou copyright. [Licenças](https://cellimagelibrary.org/pages/license) | Imagens e volumes por item; cortes 2D não dão a geometria 3D de um esquema didático. Não usado. |
+| Human Protein Atlas | "Creative Commons Attribution 4.0 International License" para as partes próprias, com dados de terceiros sob outras condições. [Licença](https://www.proteinatlas.org/about/licence) | Imunofluorescência subcelular 2D de linhagens celulares; referência de localização, não de geometria. Não usado. |
+| OpenStax Biology 2e, seções 4.3 e 4.4 | CC BY-NC-SA 4.0 (página do livro). | Fatos gerais de membrana, organelas, envelope, poros, nucléolo e cromatina; apenas citados, nada copiado. |
+| Gene Ontology (via OLS4) | "licensed under the Creative Commons Attribution 4.0 Unported License". [Política de citação](https://geneontology.org/docs/go-citation-policy/) | Identificadores e definições das estruturas (release 2026-07-26); citados. |
+| Neuroscience Online (UTHealth), seção 1, cap. 8 | Livro eletrônico de acesso aberto; sem licença de reutilização declarada na página. [Capítulo](https://nba.uth.tmc.edu/neuroscience/m/s1/chapter08.html) | Características do soma neuronal (substância de Nissl, cone de implantação, núcleo e nucléolo de neurônios); apenas fatos citados. |
+| NCBI Bookshelf (Basic Neurochemistry; Cooper, *The Cell*) | Acesso automatizado bloqueado por reCAPTCHA na data. | Não verificados; **não citados**. |
+
+Decisão: nenhum recurso externo reúne, ao mesmo tempo, identidade neuronal,
+geometria 3D adequada a um esquema didático, proveniência e licença
+compatível. A representação é um **modelo procedural original (tipo 4)**
+fundamentado nas fontes acima e identificado como esquemático. UniProt e Cell
+Ontology tratam de proteínas e tipos celulares; não foram consultados para
+geometria.
+
+### Arquivos
+
+| Crédito | Caminho | Bytes | SHA-256 | Vértices | Triângulos | Malhas |
+| --- | --- | ---: | --- | ---: | ---: | ---: |
+| Corpo celular neuronal, esquema do BioScale: membrana plasmática | `public/assets/models/cellular/neuronal-cell-body/neuronal-soma-surface.schematic.v1.glb` | 523.936 | `8d6b110dcfd860a9e53283a7290b06f34c4e9e342fa4ea54fec00f47f2f12fad` | 10.978 | 21.504 | 2 |
+| Corpo celular neuronal, esquema do BioScale: início dos dendritos e do axônio | `public/assets/models/cellular/neuronal-cell-body/neuronal-soma-processes.schematic.v1.glb` | 46.464 | `a625295ee564f26b30e1e63410aa240c2496240d36f2aedc4d4a993d0b432ed9` | 1.000 | 1.678 | 2 |
+| Corpo celular neuronal, esquema do BioScale: núcleo | `public/assets/models/cellular/neuronal-cell-body/neuronal-soma-nucleus.schematic.v1.glb` | 92.756 | `1c20b12d8757f3cba99642743120391394e54dd164c6a21105439e80b1ebe8c9` | 2.108 | 3.312 | 2 |
+| Corpo celular neuronal, esquema do BioScale: retículo endoplasmático rugoso | `public/assets/models/cellular/neuronal-cell-body/neuronal-soma-rough-er.schematic.v1.glb` | 707.108 | `7cd10b0447e0e25260eb4bf5b20d618b764f12ce551d85772fd0c410debdfb24` | 15.760 | 27.200 | 2 |
+| Corpo celular neuronal, esquema do BioScale: complexo de Golgi | `public/assets/models/cellular/neuronal-cell-body/neuronal-soma-golgi.schematic.v1.glb` | 93.148 | `de18721bef346b2045829d49b12cd96211e39b5c20eba7032589d668eee6767a` | 1.944 | 3.744 | 1 |
+| Corpo celular neuronal, esquema do BioScale: mitocôndrias | `public/assets/models/cellular/neuronal-cell-body/neuronal-soma-mitochondria.schematic.v1.glb` | 123.956 | `c8e29c555aebdb7a7bfb55ea6f5ab32f2071aead8157ba8fa9e0e9f5aacdcee4` | 2.580 | 5.040 | 1 |
+| Núcleo em intérfase, esquema do BioScale: envelope nuclear e poros | `public/assets/models/cellular/nucleus/nucleus-envelope.schematic.v1.glb` | 1.757.388 | `7339d0bfe31c90e9af06c13b64b4f7b85654fb9ff85c3207d67ce8ab9c0e4720` | 38.214 | 69.672 | 4 |
+| Núcleo em intérfase, esquema do BioScale: cromatina | `public/assets/models/cellular/nucleus/nucleus-chromatin.schematic.v1.glb` | 951.284 | `5cb283baf46f2b0356c77072704ff2c7c702ac79ccb2d72f28b3f99f2f1df3ad` | 19.942 | 39.260 | 1 |
+| Núcleo em intérfase, esquema do BioScale: nucléolo | `public/assets/models/cellular/nucleus/nucleus-nucleolus.schematic.v1.glb` | 58.616 | `416762a45d5f55a39d24cad5047a956ccff25e599bc26ee0376426bac712468e` | 1.190 | 2.376 | 1 |
+
+Cena do corpo celular: 1.587.368 bytes, 62.478 triângulos e 10 draw calls.
+Cena do núcleo: 2.767.288 bytes, 111.308 triângulos e 6 draw calls. Sem
+texturas, UVs, animações, extensões nem transformações de nó. Khronos
+glTF-Validator 2.0.0-dev.3.10: **0 erros, 0 avisos, 0 infos e 0 hints** nos
+nove arquivos.
+
+### Conteúdo, objetos e simplificações
+
+- **Corpo celular** (coordenadas esquemáticas, sem unidade física): membrana
+  com espessura (`plasma_membrane`), aberta por um plano de corte frontal em
+  z = 0,25, com a face do corte em material claro; forma levemente mais alta
+  que larga, com elevações de onde partem cinco dendritos (dois ramificados,
+  `dendrites`) e um cone de implantação que se afina até o início do axônio
+  (`axon`), ambos truncados; núcleo fechado e central (`nucleus`), não
+  esférico, com marcas de poros; 12 pilhas de 3 a 4 cisternas do RE rugoso com
+  1.092 ribossomos nas duas faces (substância de Nissl,
+  `rough_endoplasmic_reticulum`); três pilhas curvas do Golgi com vesículas,
+  junto ao núcleo (`golgi_apparatus`); 30 mitocôndrias ovais
+  (`mitochondria`). Regras do gerador, verificadas em teste: nenhuma organela
+  à frente do corte, todas dentro da membrana e afastadas do cone de
+  implantação (fonte: livre de ribossomos e da maioria das organelas).
+- **Núcleo em intérfase:** membranas nucleares externa e interna com espaço
+  perinuclear, todas abertas por um plano em z = 0,22 (`nuclear_envelope`);
+  115 complexos de poro, com anel citoplasmático, anel nuclear, canal e disco
+  escuro marcando a abertura (`nuclear_pores`; as membranas não são
+  perfuradas na malha); 26 fibras de cromatina descondensada no nucleoplasma,
+  sem territórios nem cromossomos individualizados (`chromatin`); nucléolo
+  irregular, sem membrana, perto do centro, com cerca de um terço do núcleo
+  (`nucleolus`).
+- **Ilustrativo, não medido:** quantidades, tamanhos relativos, posições,
+  espessura das membranas, largura do espaço perinuclear, forma do núcleo e
+  disposição da cromatina. O mesmo perfil de forma do núcleo é usado nas duas
+  cenas para continuidade perceptiva, sem afirmar continuidade geométrica.
+- **Recursos de visualização:** o corte frontal, a face clara do corte, o
+  truncamento dos prolongamentos e a espessura exagerada das membranas.
+
+### Convenção de cores
+
+As cores são convenções do BioScale para distinguir estruturas, não
+propriedades naturais (organelas não têm essas cores; em microscopia, cor vem
+de corantes ou marcadores). Membrana e soma usam o laranja do soma da
+reconstrução, dendritos o azul e o axônio o amarelo dela, para continuidade
+entre as cenas. Envelope nuclear lilás, poros creme com canal escuro,
+cromatina rosada, nucléolo violeta, RE rugoso verde-azulado com ribossomos
+escuros, Golgi verde e mitocôndrias vermelhas.
+
+### Reprodução
+
+`node scripts/assets/generate-subcellular-schematic.mjs --check` regenera os
+nove arquivos (semente 2026120805, posições e normais arredondadas a 1e-5) e
+compara byte a byte; o script recusa qualquer saída cujo SHA-256 difira do
+fixado. Sem `--check`, grava os arquivos, sempre com os mesmos bytes. Usa só
+`glb-writer.mjs`, sem dependências.
+
+### Fatos de apoio (sem cópia de texto ou figuras)
+
+- Clark MA, Douglas M, Choi J. *Biology 2e*. OpenStax; 2018. Seções
+  [4.3](https://openstax.org/books/biology-2e/pages/4-3-eukaryotic-cells) e
+  [4.4](https://openstax.org/books/biology-2e/pages/4-4-the-endomembrane-system-and-proteins).
+- Gene Ontology, definições de GO:0005635, GO:0005643, GO:0005730 e
+  GO:0005794 (release 2026-07-26), consultadas no OLS4.
+- Waymire JC. *Organization of Cell Types*. Neuroscience Online, seção 1,
+  capítulo 8. McGovern Medical School, UTHealth; revisado em 2026-08-18.
+  [Capítulo](https://nba.uth.tmc.edu/neuroscience/m/s1/chapter08.html)
+
+**Licença:** obra original do projeto, distribuída no repositório; a licença
+das obras do BioScale ainda não foi definida pelo proprietário. Revisão
+científica especializada **pendente**.
 
 ---
 

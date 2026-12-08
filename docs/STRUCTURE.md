@@ -28,9 +28,9 @@ as seções 5, 34 e 35.
 | `src/rendering/selection` | Picking anatômico (marcas nas montagens, política de seleção, oclusão) e política visual do destaque. |
 | `src/rendering/assets` | Carregamento, instância própria, transparência, destaque, falha e descarte de um `AssetDescriptor` (`AssetModel`, GLB). |
 | `public/assets/models` | Arquivos de modelo servidos pela aplicação, com nome versionado e cache HTTP imutável; proveniência em `docs/ASSETS.md`. Cópias locais sem autorização de distribuição ficam no `.gitignore`. |
-| `scripts/assets` | Preparação dos assets HRA, simplificação versionada da pele, geração do esquema e conversão SWC. |
+| `scripts/assets` | Preparação dos assets HRA, simplificação versionada da pele, geração dos esquemas do tecido e intracelulares (corpo celular e núcleo) e conversão SWC. |
 | `src/content/nodes` | Instâncias de `BiologicalNode` (dataset), organizadas por domínio, e a composição do MVP. |
-| `src/content/references` | Instâncias de `ScientificReference` usadas pelo dataset, inclusive os termos UBERON (`uberon.ts`). |
+| `src/content/references` | Instâncias de `ScientificReference` usadas pelo dataset, inclusive os termos UBERON (`uberon.ts`), CL e GO (`ontology-terms.ts`) e o Neuroscience Online (`neuroscience-online.ts`). |
 | `src/store` | Estado da aplicação, separado do conhecimento científico. |
 | `src/hooks` | Adaptação de comportamento para componentes React. |
 | `src/types` | Contratos compartilhados independentes de plataforma, como `AssetReference`. |
@@ -53,17 +53,20 @@ Os controladores implementados são o `NavigationController`
 (`src/experience/layers`), coordenados pelo `ExperienceController`
 (`src/experience/engine`).
 As cenas concretas, declaradas em `src/app/experience-config.ts`, são
-`human`, `spinal-cord`, `nervous-tissue` e `neuron`. A composição declara
-também os pares de transição e a primeira jornada guiada. O progresso visual
+`human`, `spinal-cord`, `nervous-tissue`, `neuron`, `neuronal-cell-body` e
+`nucleus`. A composição declara também os pares de transição e as duas
+jornadas guiadas, ligadas por `continuation`. O progresso visual
 fica no rendering, e rolagem e URLs entram na experiência pela camada `app`.
 As fixtures de `biology/graph` são estruturais.
 
 ## Dataset científico inicial
 
-`src/content/nodes` contém 14 nós (ARCHITECTURE.md §29):
+`src/content/nodes` contém 22 nós (ARCHITECTURE.md §29):
 `human`, `nervous-system`, `central-nervous-system`, `brain`, `spinal-cord`,
 `nervous-tissue`, `neuron`, `neuroglia`, `neuronal-cell-body`, `dendrite`,
-`axon`, `nucleus`, `chromosome` e `dna`, em
+`axon`, `plasma-membrane`, `mitochondrion`, `rough-endoplasmic-reticulum`,
+`golgi-apparatus`, `nucleus`, `nuclear-envelope`, `nuclear-pore-complex`,
+`nucleolus`, `chromatin`, `chromosome` e `dna`, em
 subdiretórios por domínio. `mvp-nodes.ts` os compõe explicitamente em
 `mvpBiologicalNodes`, pronto para `createBiologicalGraph`. A ordem da jornada
 pertence à experiência, não ao dataset.
@@ -77,7 +80,8 @@ pertence à experiência, não ao dataset.
 - Todo o conteúdo está em `pending_review`: fundamentado em fontes, ainda sem
   revisão por especialista (ARCHITECTURE.md §23).
 - Apenas `dna` possui `scale` (diâmetro de 2 nm); os demais não têm valor
-  sustentado por fonte verificada.
+  sustentado por fonte verificada. O intervalo de 3 a 18 µm do núcleo de
+  neurônios é texto com contexto no conteúdo de `nucleus`, não `scale`.
 - O grafo é parcial por decisão: subtipos gliais, histonas, regiões do encéfalo e outras
   estruturas não estão modeladas. Ausência de relação não significa ausência na
   biologia. Não há cardinalidade nem i18n (ARCHITECTURE.md §7–8).

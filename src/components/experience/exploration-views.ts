@@ -57,9 +57,11 @@ export interface SourceView {
 /**
  * - `current`: a estrutura é a cena atual;
  * - `available`: há cena para explorar;
+ * - `represented`: a estrutura aparece como objeto da cena atual, mas não tem
+ *   cena própria;
  * - `unavailable`: há informação científica, mas não representação visual.
  */
-export type ExplorationAvailability = "current" | "available" | "unavailable";
+export type ExplorationAvailability = "current" | "available" | "represented" | "unavailable";
 
 export interface StructureView {
   readonly nodeId: string;

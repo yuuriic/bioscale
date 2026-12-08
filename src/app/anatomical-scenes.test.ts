@@ -55,6 +55,18 @@ const OBJECT_TERMS: Readonly<Record<string, string>> = {
   neurons: "CL:0000540",
   glia: "CL:0000125",
   axons: "GO:0030424",
+  // Esquemas intracelulares (Bloco 05): a estrutura desenhada pelo gerador.
+  plasma_membrane: "GO:0005886",
+  dendrites: "GO:0030425",
+  axon: "GO:0030424",
+  nucleus: "GO:0005634",
+  rough_endoplasmic_reticulum: "GO:0005791",
+  golgi_apparatus: "GO:0005794",
+  mitochondria: "GO:0005739",
+  nuclear_envelope: "GO:0005635",
+  nuclear_pores: "GO:0005643",
+  chromatin: "GO:0000785",
+  nucleolus: "GO:0005730",
 };
 
 const loaded = new Map<string, GLTF>();
@@ -148,6 +160,17 @@ describe("selectable objects declared by the scenes", () => {
       ["neuron", "neuron_soma", "neuronal-cell-body"],
       ["neuron", "neuron_dendrites", "dendrite"],
       ["neuron", "neuron_axon", "axon"],
+      ["neuronal-cell-body", "plasma_membrane", "plasma-membrane"],
+      ["neuronal-cell-body", "dendrites", "dendrite"],
+      ["neuronal-cell-body", "axon", "axon"],
+      ["neuronal-cell-body", "nucleus", "nucleus"],
+      ["neuronal-cell-body", "rough_endoplasmic_reticulum", "rough-endoplasmic-reticulum"],
+      ["neuronal-cell-body", "golgi_apparatus", "golgi-apparatus"],
+      ["neuronal-cell-body", "mitochondria", "mitochondrion"],
+      ["nucleus", "nuclear_envelope", "nuclear-envelope"],
+      ["nucleus", "nuclear_pores", "nuclear-pore-complex"],
+      ["nucleus", "chromatin", "chromatin"],
+      ["nucleus", "nucleolus", "nucleolus"],
     ]);
   });
 
@@ -182,13 +205,24 @@ describe("scene camera calibration", () => {
     "spinal-cord": ["human-spinal-cord"],
     "nervous-tissue": ["nervous-tissue-neurons", "nervous-tissue-glia", "nervous-tissue-axons"],
     neuron: ["rat-spinal-motoneuron"],
+    // O corpo celular é enquadrado pela membrana, pelo núcleo e pelas organelas;
+    // os prolongamentos truncados podem sair do quadro.
+    "neuronal-cell-body": [
+      "neuronal-soma-surface",
+      "neuronal-soma-nucleus",
+      "neuronal-soma-rough-er",
+      "neuronal-soma-golgi",
+      "neuronal-soma-mitochondria",
+    ],
+    nucleus: ["nucleus-envelope", "nucleus-chromatin", "nucleus-nucleolus"],
   };
   /**
    * Ocupação vertical mínima. O esquema do tecido é largo demais para ocupar
    * mais da metade da altura em paisagem e ainda caber na largura em retrato
-   * com o mesmo enquadramento.
+   * com o mesmo enquadramento. Corpo celular e núcleo são quase tão largos
+   * quanto altos: a largura de um celular em retrato limita a altura ocupada.
    */
-  const minimumHeight: Readonly<Record<string, number>> = { "nervous-tissue": 0.5 };
+  const minimumHeight: Readonly<Record<string, number>> = { "nervous-tissue": 0.5, "neuronal-cell-body": 0.45, nucleus: 0.35 };
 
   for (const [sceneId, assetIds] of Object.entries(framedAssets)) {
     describe(sceneId, () => {
@@ -311,7 +345,7 @@ describe("scale transitions focus on the content of the origin scene", () => {
 
   it("descends from the body and from the spinal cord into a point on the cord", () => {
     const cord = verticesOf("human-spinal-cord");
-    for (const { from, focus } of transitions.filter(({ to }) => to !== "neuron")) {
+    for (const { from, focus } of transitions.filter(({ from: origin }) => origin === "human" || origin === "spinal-cord")) {
       const nearest = Math.min(...cord.map((vertex) => vertex.distanceTo(new Vector3(...focus))));
       expect(nearest, from).toBeLessThan(0.012); // dentro do raio da medula (~1 cm)
     }
@@ -325,5 +359,171 @@ describe("scale transitions focus on the content of the origin scene", () => {
       (vertex) => Math.abs(vertex.distanceTo(focus) - 0.095) < 1e-4,
     );
     expect(onSoma.length).toBeGreaterThanOrEqual(150);
+  });
+});
+
+describe("scale transitions into the intracellular schematics (Block 05)", () => {
+  const { transitions } = createApplicationExperience();
+  const verticesOfObject = (assetId: string, name: string) => {
+    const points: Vector3[] = [];
+    const object = loaded.get(assetId)!.scene.getObjectByName(name)!;
+    object.updateWorldMatrix(true, true);
+    object.traverse((child) => {
+      if (child instanceof Mesh) {
+        const position = child.geometry.getAttribute("position");
+        for (let i = 0; i < position.count; i += 1) {
+          points.push(new Vector3().fromBufferAttribute(position, i).applyMatrix4(child.matrixWorld));
+        }
+      }
+    });
+    return points;
+  };
+
+  it("descends from the reconstructed neuron into its soma, a point of the published morphology", () => {
+    const transition = transitions.find(({ to }) => to === "neuronal-cell-body")!;
+    expect(transition.from).toBe("neuron");
+    const soma = verticesOfObject("rat-spinal-motoneuron", "neuron_soma");
+    const centroid = soma.reduce((sum, vertex) => sum.add(vertex), new Vector3()).divideScalar(soma.length);
+    const focus = new Vector3(...transition.focus);
+    expect(focus.distanceTo(centroid)).toBeLessThan(1e-4);
+    expect(new Box3().setFromPoints(soma).containsPoint(focus)).toBe(true);
+  });
+
+  it("does not attribute a nucleus or organelles to the reconstruction", () => {
+    loaded.get("rat-spinal-motoneuron")!.scene.traverse((object) => {
+      expect(object.name).not.toMatch(/nucle|mitochond|golgi|reticul/i);
+    });
+  });
+
+  it("descends from the cell body scheme into the center of its schematic nucleus", () => {
+    const transition = transitions.find(({ to }) => to === "nucleus")!;
+    expect(transition.from).toBe("neuronal-cell-body");
+    const focus = new Vector3(...transition.focus);
+    const distances = verticesOfObject("neuronal-soma-nucleus", "nucleus_envelope").map((vertex) => vertex.distanceTo(focus));
+    expect(Math.min(...distances)).toBeGreaterThan(0.29);
+    expect(Math.max(...distances)).toBeLessThan(0.36);
+  });
+});
+
+describe("intracellular schematics (Block 05)", () => {
+  const SOMA_CUT_Z = 0.25;
+  const NUCLEUS_CUT_Z = 0.22;
+  const pointsOf = (assetId: string, name?: string) => {
+    const root = loaded.get(assetId)!.scene;
+    const object = name === undefined ? root : root.getObjectByName(name)!;
+    object.updateWorldMatrix(true, true);
+    const points: Vector3[] = [];
+    object.traverse((child) => {
+      if (child instanceof Mesh) {
+        const position = child.geometry.getAttribute("position");
+        for (let i = 0; i < position.count; i += 1) {
+          points.push(new Vector3().fromBufferAttribute(position, i).applyMatrix4(child.matrixWorld));
+        }
+      }
+    });
+    return points;
+  };
+  const sample = (points: readonly Vector3[], count: number) =>
+    points.filter((_, i) => i % Math.max(1, Math.floor(points.length / count)) === 0);
+  /** Um raio horizontal, para fora, a partir de cada ponto amostrado encontra a membrana (abaixo do corte, ela é fechada). */
+  const enclosedBy = (points: readonly Vector3[], shell: Object3D) =>
+    points.every((point) => {
+      const direction = new Vector3(point.x, point.y, 0).normalize();
+      return new Raycaster(point, direction).intersectObject(shell, true).length > 0;
+    });
+
+  it("opens the membrane and the nuclear envelope only by a flat frontal cut, drawn as a separate cut face", () => {
+    expect(Math.max(...pointsOf("neuronal-soma-surface", "plasma_membrane_surface").map((p) => p.z))).toBeLessThanOrEqual(SOMA_CUT_Z + 1e-6);
+    for (const p of pointsOf("neuronal-soma-surface", "plasma_membrane_cut_face")) {
+      expect(Math.abs(p.z - SOMA_CUT_Z)).toBeLessThan(1e-6);
+    }
+    expect(Math.max(...pointsOf("nucleus-envelope", "nuclear_membranes").map((p) => p.z))).toBeLessThanOrEqual(NUCLEUS_CUT_Z + 1e-6);
+    for (const p of pointsOf("nucleus-envelope", "nuclear_envelope_cut_face")) {
+      expect(Math.abs(p.z - NUCLEUS_CUT_Z)).toBeLessThan(1e-6);
+    }
+  });
+
+  it("keeps the organelles inside the cell body, behind the cut and away from the axon hillock", () => {
+    const axon = pointsOf("neuronal-soma-processes", "axon");
+    const axonDirection = axon.reduce((sum, p) => sum.add(p), new Vector3()).normalize();
+    const membrane = loaded.get("neuronal-soma-surface")!.scene.getObjectByName("plasma_membrane_surface")!;
+    for (const assetId of ["neuronal-soma-rough-er", "neuronal-soma-golgi", "neuronal-soma-mitochondria"]) {
+      const points = pointsOf(assetId);
+      expect(Math.max(...points.map((p) => p.z)), assetId).toBeLessThan(SOMA_CUT_Z);
+      // Cone de implantação: livre de ribossomos e da maioria das organelas (Neuroscience Online).
+      expect(Math.min(...points.map((p) => p.angleTo(axonDirection))), assetId).toBeGreaterThan(0.6);
+      expect(enclosedBy(sample(points, 150), membrane), assetId).toBe(true);
+    }
+  });
+
+  it("draws the nucleus as a non-spherical body and places chromatin and nucleolus inside the inner membrane", () => {
+    const center = new Vector3(0.03, 0.05, 0);
+    const radii = pointsOf("neuronal-soma-nucleus", "nucleus_envelope").map((p) => p.distanceTo(center));
+    expect(Math.max(...radii) / Math.min(...radii)).toBeGreaterThan(1.05);
+    const membranes = loaded.get("nucleus-envelope")!.scene.getObjectByName("nuclear_membranes")!;
+    for (const assetId of ["nucleus-chromatin", "nucleus-nucleolus"]) {
+      const points = pointsOf(assetId);
+      expect(Math.max(...points.map((p) => p.z)), assetId).toBeLessThan(NUCLEUS_CUT_Z);
+      expect(enclosedBy(sample(points, 200), membranes), assetId).toBe(true);
+    }
+  });
+
+  it("represents interphase chromatin as a single object, without individual chromosomes", () => {
+    expect(loaded.get("nucleus-chromatin")!.scene.children.map((child) => child.name)).toEqual(["chromatin"]);
+    for (const assetId of assets.assets.map((asset) => asset.assetId)) {
+      loaded.get(assetId)!.scene.traverse((object) => {
+        expect(object.name, assetId).not.toMatch(/chromosom/i);
+      });
+    }
+  });
+
+  /** Cena montada como no rendering: cada asset numa layer, interativo quando declara objetos. */
+  function mountScene(sceneId: string) {
+    const definition = scenes.getScene(sceneId)!;
+    const scene = new Scene();
+    const layers = new Map<string, Group>();
+    const instances = new Map<string, ReturnType<typeof createAssetInstance>>();
+    for (const { assetId, layerId, objects } of definition.assets) {
+      const instance = createAssetInstance(loaded.get(assetId)!.scene, objects);
+      setAssetInteractive(instance, (objects ?? []).length > 0);
+      const layer = layers.get(layerId ?? "") ?? new Group();
+      layers.set(layerId ?? "", layer);
+      layer.add(instance.root);
+      scene.add(layer);
+      instances.set(assetId, instance);
+    }
+    scene.updateMatrixWorld(true);
+    return { scene, layers, instances };
+  }
+
+  function pick(mounted: ReturnType<typeof mountScene>, from: Vector3, toward: Vector3) {
+    const raycaster = new Raycaster(from, toward.clone().sub(from).normalize());
+    const intersections = raycaster.intersectObjects([...mounted.instances.values()].map((instance) => instance.root), true);
+    return resolvePick(intersections, (distance) => isOccludedOnRay(raycaster.ray, mounted.scene, distance));
+  }
+
+  it("selects the nucleus through the illustrative opening, and the membrane when the opening faces away", () => {
+    const camera = new Vector3(...scenes.getScene("neuronal-cell-body")!.camera.position);
+    const nucleusCenter = new Vector3(0.03, 0.05, 0);
+    const mounted = mountScene("neuronal-cell-body");
+    expect(pick(mounted, camera, nucleusCenter)).toBe("nucleus");
+    const behind = new Vector3(0.03, 0.05, -6);
+    expect(pick(mounted, behind, nucleusCenter)).toBe("plasma-membrane");
+    // Com a membrana transparente, a política de picking a atravessa.
+    setAssetTransparency(mounted.instances.get("neuronal-soma-surface")!, true);
+    expect(pick(mounted, behind, nucleusCenter)).toBe("nucleus");
+  });
+
+  it("selects the nucleolus once the chromatin layer is hidden, and a nuclear pore on the envelope", () => {
+    const camera = new Vector3(...scenes.getScene("nucleus")!.camera.position);
+    const mounted = mountScene("nucleus");
+    const nucleolusCenter = new Box3().setFromObject(loaded.get("nucleus-nucleolus")!.scene).getCenter(new Vector3());
+    mounted.layers.get("chromatin")!.visible = false;
+    expect(pick(mounted, camera, nucleolusCenter)).toBe("nucleolus");
+    mounted.layers.get("chromatin")!.visible = true;
+    // O ponto mais externo em +X de um canal de poro, visto de fora do núcleo.
+    const porePoint = pointsOf("nucleus-envelope", "nuclear_pore_channels").reduce((best, p) => (p.x > best.x ? p : best));
+    const outside = porePoint.clone().multiplyScalar(1.5);
+    expect(pick(mounted, outside, porePoint.clone().multiplyScalar(0.99))).toBe("nuclear-pore-complex");
   });
 });

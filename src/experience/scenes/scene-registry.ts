@@ -163,7 +163,8 @@ function isValidRepresentation(representation: SceneRepresentation | undefined):
     return false;
   }
   if (representation.kind === "schematic") {
-    return true;
+    const { note } = representation as { note?: unknown };
+    return note === undefined || (typeof note === "string" && note.trim() !== "");
   }
   const { value, unit } = representation.sceneUnit ?? {};
   const origin = (representation as { origin?: unknown }).origin;
@@ -180,7 +181,9 @@ function isValidRepresentation(representation: SceneRepresentation | undefined):
 
 function freezeRepresentation(representation: SceneRepresentation): SceneRepresentation {
   if (representation.kind === "schematic") {
-    return Object.freeze({ kind: representation.kind });
+    return Object.freeze(
+      representation.note === undefined ? { kind: representation.kind } : { kind: representation.kind, note: representation.note },
+    );
   }
   const { value, unit } = representation.sceneUnit;
   return Object.freeze({ kind: representation.kind, sceneUnit: Object.freeze({ value, unit }), origin: representation.origin });

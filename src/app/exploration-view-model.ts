@@ -15,6 +15,7 @@ import type { LayerControllerState } from "@/experience/layers/layer-state";
 import type { NavigationState } from "@/experience/navigation/navigation-state";
 import type { SceneDefinition } from "@/experience/scenes/scene-definition";
 import type { SceneRegistry } from "@/experience/scenes/scene-registry";
+import type { SceneTransition } from "@/experience/transitions/scene-transition";
 
 /**
  * Tradução do grafo, das cenas e do snapshot para os modelos da interface
@@ -116,9 +117,25 @@ export function describeLayers(
 }
 
 /**
+ * Destino de escala menor oferecido diretamente na cena atual: a primeira
+ * transição declarada que parte dela (ARCHITECTURE.md §15). A transição diz
+ * que a cena desce visualmente para a outra; não é uma relação biológica.
+ */
+export function describeDirectDestination(
+  graph: BiologicalGraph,
+  transitions: readonly SceneTransition[],
+  currentNodeId: string,
+): { readonly nodeId: string; readonly name: string } | undefined {
+  const transition = transitions.find(({ from }) => from === currentNodeId);
+  return transition === undefined ? undefined : { nodeId: transition.to, name: nameOf(graph, transition.to) };
+}
+
+/**
  * Estrutura exibida no painel: a selecionada, ou a da cena atual. As relações
  * são as declaradas no grafo, de saída e de entrada, lidas sem inferir
- * inversos. A exploração depende apenas de existir cena para o nó.
+ * inversos. A exploração depende apenas de existir cena para o nó; uma
+ * estrutura sem cena própria, mas desenhada como objeto da cena atual, é
+ * identificada como tal.
  */
 export function describeStructure(
   graph: BiologicalGraph,
@@ -158,11 +175,16 @@ export function describeStructure(
     exploration:
       nodeId === currentNodeId
         ? "current"
-        : scenes.getScene(nodeId) === undefined
-          ? "unavailable"
-          : "available",
+        : scenes.getScene(nodeId) !== undefined
+          ? "available"
+          : isObjectOfScene(scenes.getScene(currentNodeId), nodeId)
+            ? "represented"
+            : "unavailable",
   };
 }
+
+const isObjectOfScene = (scene: SceneDefinition | undefined, nodeId: string) =>
+  scene?.assets.some(({ objects = [] }) => objects.some((object) => object.nodeId === nodeId)) ?? false;
 
 export function describeCredits(assets: AssetCatalog): readonly CreditView[] {
   return assets.assets.map(({ credit }) => ({
@@ -191,6 +213,8 @@ export function describeRepresentation(scene: SceneDefinition | undefined): stri
     case "reconstruction":
       return `Reconstrução de dados experimentais, em escala real: ${representation.origin}.`;
     case "schematic":
-      return "Representação esquemática do BioScale, fora de escala.";
+      return representation.note === undefined
+        ? "Representação esquemática do BioScale, fora de escala."
+        : `Representação esquemática do BioScale, fora de escala. ${representation.note}`;
   }
 }

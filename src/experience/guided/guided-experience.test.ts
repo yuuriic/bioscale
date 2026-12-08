@@ -144,6 +144,37 @@ describe("guided experience contract", () => {
       { code: "empty_experience", experienceId: "body-to-cell" },
     ]);
   });
+
+  it("links a journey to its continuation and finds the preceding one, without merging them", () => {
+    const deeper: GuidedExperience = {
+      id: "cell-to-inside",
+      title: "Da célula ao interior",
+      description: "Continuação de teste.",
+      steps: [{ id: "cell", title: "Célula", lead: "Retome da célula.", sceneNodeId: "cell" }],
+      closing: "Fim de teste.",
+    };
+    const registry = createGuidedExperienceRegistry([{ ...JOURNEY, continuation: deeper.id }, deeper], scenes, graph);
+
+    expect(registry.getExperience("body-to-cell")?.continuation).toBe("cell-to-inside");
+    expect(registry.getExperience("cell-to-inside")?.closing).toBe("Fim de teste.");
+    expect(registry.getPrecedingExperience("cell-to-inside")?.id).toBe("body-to-cell");
+    expect(registry.getPrecedingExperience("body-to-cell")).toBeUndefined();
+    // Cada jornada mantém as próprias etapas: a ligação não as funde.
+    expect(registry.getExperience("body-to-cell")?.steps).toHaveLength(JOURNEY.steps.length);
+    expect(Object.isFrozen(registry.getExperience("body-to-cell"))).toBe(true);
+  });
+
+  it("rejects a continuation that is unregistered or the journey itself, and a blank closing", () => {
+    expect(validateGuidedExperiences([{ ...JOURNEY, continuation: "missing" }], scenes, graph)).toEqual([
+      { code: "unknown_continuation", experienceId: "body-to-cell", continuation: "missing" },
+    ]);
+    expect(validateGuidedExperiences([{ ...JOURNEY, continuation: "body-to-cell" }], scenes, graph)).toEqual([
+      { code: "unknown_continuation", experienceId: "body-to-cell", continuation: "body-to-cell" },
+    ]);
+    expect(validateGuidedExperiences([{ ...JOURNEY, closing: "  " }], scenes, graph)).toEqual([
+      { code: "empty_text", experienceId: "body-to-cell" },
+    ]);
+  });
 });
 
 describe("applyGuidedStep", () => {

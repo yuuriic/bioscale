@@ -52,6 +52,13 @@ export interface GuidedExperience {
   readonly title: string;
   readonly description: string;
   readonly steps: readonly GuidedStep[];
+  /**
+   * Experiência registrada que continua esta a partir do seu fim, oferecida
+   * no encerramento. Liga trajetórias sem fundi-las nem criar um catálogo.
+   */
+  readonly continuation?: string;
+  /** Texto narrativo do encerramento, sem afirmações científicas. */
+  readonly closing?: string;
 }
 
 export type GuidedExperienceIssue =
@@ -74,7 +81,8 @@ export type GuidedExperienceIssue =
       readonly experienceId: string;
       readonly stepId: string;
       readonly nodeId: string;
-    };
+    }
+  | { readonly code: "unknown_continuation"; readonly experienceId: string; readonly continuation: string };
 
 export class GuidedExperienceValidationError extends Error {
   readonly issues: readonly GuidedExperienceIssue[];
@@ -96,6 +104,7 @@ export function validateGuidedExperiences(
 ): GuidedExperienceIssue[] {
   const issues: GuidedExperienceIssue[] = [];
   const ids = new Set<string>();
+  const registered = new Set(experiences.map((experience) => experience.id));
   for (const experience of experiences) {
     const experienceId = experience.id;
     if (!SLUG.test(experienceId)) {
@@ -105,8 +114,16 @@ export function validateGuidedExperiences(
       issues.push({ code: "duplicate_experience", experienceId });
     }
     ids.add(experienceId);
-    if (experience.title.trim() === "" || experience.description.trim() === "") {
+    if (
+      experience.title.trim() === "" ||
+      experience.description.trim() === "" ||
+      (experience.closing !== undefined && experience.closing.trim() === "")
+    ) {
       issues.push({ code: "empty_text", experienceId });
+    }
+    const { continuation } = experience;
+    if (continuation !== undefined && (continuation === experienceId || !registered.has(continuation))) {
+      issues.push({ code: "unknown_continuation", experienceId, continuation });
     }
     if (experience.steps.length === 0) {
       issues.push({ code: "empty_experience", experienceId });
@@ -160,6 +177,8 @@ export function validateGuidedExperiences(
 export interface GuidedExperienceRegistry {
   readonly experiences: readonly GuidedExperience[];
   getExperience(id: string): GuidedExperience | undefined;
+  /** Experiência cujo encerramento continua nesta, se houver. */
+  getPrecedingExperience(id: string): GuidedExperience | undefined;
 }
 
 /** Copia, congela e valida as experiências guiadas contra as cenas e o grafo. */
@@ -174,7 +193,11 @@ export function createGuidedExperienceRegistry(
     throw new GuidedExperienceValidationError(issues);
   }
   const byId = new Map(experiences.map((experience) => [experience.id, experience]));
-  return Object.freeze({ experiences, getExperience: (id: string) => byId.get(id) });
+  return Object.freeze({
+    experiences,
+    getExperience: (id: string) => byId.get(id),
+    getPrecedingExperience: (id: string) => experiences.find((experience) => experience.continuation === id),
+  });
 }
 
 /** Nó cujo conteúdo científico a etapa apresenta. */
@@ -224,6 +247,8 @@ function freezeExperience(experience: GuidedExperience): GuidedExperience {
     id: experience.id,
     title: experience.title,
     description: experience.description,
+    ...(experience.continuation === undefined ? {} : { continuation: experience.continuation }),
+    ...(experience.closing === undefined ? {} : { closing: experience.closing }),
     steps: Object.freeze(
       experience.steps.map((step) =>
         Object.freeze({

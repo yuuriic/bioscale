@@ -38,9 +38,11 @@ describe("ExplorationInterface markup", () => {
     expect(text).toContain("Restaurar camadas");
   });
 
-  it("names the direct spinal cord destination as a navigation button", () => {
-    expect(markup).toContain("Ir à cena da ");
-    expect(text).toContain("Ir à cena da medula espinal");
+  it("names the direct spinal cord destination as a navigation button, with a gender-neutral label", () => {
+    // O rótulo anterior ("Ir à cena da …") só concordava com nomes femininos;
+    // as novas descidas levam ao corpo celular e ao núcleo.
+    expect(markup).toMatch(/<button type="button"[^>]*>Ver mais de perto: <!-- -->Medula espinal<\/button>/);
+    expect(text).not.toContain("Ir à cena da");
   });
 
   it("explains the camera interaction and offers to restore the view", () => {
@@ -59,8 +61,11 @@ describe("ExplorationInterface markup", () => {
     expect(markup.match(/href="https:\/\/creativecommons\.org\/licenses\/by\/4\.0\/"/g)).toHaveLength(3);
     expect(markup).toContain('href="https://doi.org/10.1523/JNEUROSCI.4768-13.2014"');
     expect(text).toContain("NeuroMorpho.Org (RRID:SCR_002145)");
-    expect(text.match(/Obra original do BioScale; licença ainda não definida pelo proprietário\./g)).toHaveLength(3);
-    expect(text.match(/Representação esquemática fora de escala/g)).toHaveLength(3);
+    // 3 esquemas do tecido nervoso e 9 esquemas intracelulares (Bloco 05).
+    expect(text.match(/Obra original do BioScale; licença ainda não definida pelo proprietário\./g)).toHaveLength(12);
+    expect(text.match(/Representação esquemática fora de escala/g)).toHaveLength(12);
+    expect(text.match(/não é o interior do motoneurônio NMO_32021 nem de outro espécime/g)).toHaveLength(9);
+    expect(text.match(/são recursos de visualização, não estruturas biológicas/g)).toHaveLength(9);
     expect(text).toContain("Kristen Browne, Heidi Schlehlein");
     expect(text).toContain("Modificações do BioScale: Material de visualização substituído");
     expect(text).toContain("Arquivo original, sem modificações do BioScale.");
