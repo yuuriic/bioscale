@@ -4,7 +4,12 @@
 }
 
 @media (max-width: 640px) {
-  .viewport[data-layout="split"] {
+  .viewport[data-layout="guided"] {
     bottom: 49svh;
+  }
+
+  .viewport[data-layout="explore"] {
+    top: 4svh;
+    bottom: 42svh;
   }
 }

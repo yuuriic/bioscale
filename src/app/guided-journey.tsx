@@ -37,8 +37,10 @@ export function GuidedJourney({ experienceId }: { readonly experienceId: string 
   const assets = useExperienceAssets();
   const scenes = useExperienceScenes();
   const experience = useGuidedExperiences().getExperience(experienceId);
-  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [activeIndex, setActiveIndex] = useState<number | "intro" | null>(null);
+  const introRef = useRef<HTMLElement>(null);
   const sectionsRef = useRef<(HTMLElement | null)[]>([]);
+  const outroRef = useRef<HTMLElement>(null);
 
   // Na entrada pela navegação interna, o Canvas ainda pode estar em outra cena.
   useEffect(() => {
@@ -65,16 +67,23 @@ export function GuidedJourney({ experienceId }: { readonly experienceId: string 
       const middle = Math.floor(height / 2);
       observer = new IntersectionObserver(
         () => {
-          const index = sectionsRef.current.findIndex((section) => {
+          const coversMiddle = (section: HTMLElement | null) => {
             if (!section) return false;
             const { top, bottom } = section.getBoundingClientRect();
             return top <= middle && bottom > middle;
-          });
-          if (index >= 0) setActiveIndex(index);
+          };
+          const index = sectionsRef.current.findIndex(coversMiddle);
+          if (index >= 0) {
+            setActiveIndex(index);
+          } else if (coversMiddle(introRef.current)) {
+            setActiveIndex("intro");
+          } else if (experience && coversMiddle(outroRef.current)) {
+            setActiveIndex(experience.steps.length - 1);
+          }
         },
         { rootMargin: `-${middle}px 0px -${Math.max(0, height - middle - 1)}px 0px` },
       );
-      for (const section of sectionsRef.current) {
+      for (const section of [introRef.current, ...sectionsRef.current, outroRef.current]) {
         if (section) observer.observe(section);
       }
     };
@@ -88,12 +97,16 @@ export function GuidedJourney({ experienceId }: { readonly experienceId: string 
 
   // Mudança de etapa: um comando discreto para o Engine e o fragmento da URL.
   useEffect(() => {
-    const step = activeIndex === null ? undefined : experience?.steps[activeIndex];
+    const step = activeIndex === null ? undefined : experience?.steps[activeIndex === "intro" ? 0 : activeIndex];
     if (step === undefined) {
       return;
     }
     applyGuidedStep(runtime, step);
-    if (window.location.hash !== `#${step.id}`) {
+    if (activeIndex === "intro") {
+      if (window.location.hash) {
+        window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
+    } else if (window.location.hash !== `#${step.id}`) {
       window.history.replaceState(null, "", `#${step.id}`);
     }
   }, [runtime, experience, activeIndex]);
@@ -102,10 +115,14 @@ export function GuidedJourney({ experienceId }: { readonly experienceId: string 
     return null;
   }
   const total = experience.steps.length;
+  const currentStep = typeof activeIndex === "number" ? activeIndex : 0;
 
   return (
     <main className={styles.journey}>
-      <header className={styles.intro}>
+      <p className={styles.srOnly} role="status">
+        Etapa {currentStep + 1} de {total}. {experience.steps[currentStep]?.title}
+      </p>
+      <header ref={introRef} className={styles.intro}>
         <p className={styles.brand}>
           <Link href="/">BioScale</Link> · Jornada guiada
         </p>
@@ -115,14 +132,14 @@ export function GuidedJourney({ experienceId }: { readonly experienceId: string 
           <ol className={styles.steps}>
             {experience.steps.map((step, index) => (
               <li key={step.id}>
-                <a href={`#${step.id}`} aria-current={index === activeIndex ? "step" : undefined}>
+                <a href={`#${step.id}`} aria-current={index === currentStep ? "step" : undefined}>
                   {step.title}
                 </a>
               </li>
             ))}
           </ol>
         </nav>
-        <p className={styles.hint}>Role a página, use as setas do teclado ou escolha uma etapa.</p>
+        <p className={styles.hint}>Role para avançar ou escolha uma etapa da lista.</p>
       </header>
 
       {experience.steps.map((step, index) => {
@@ -157,8 +174,8 @@ export function GuidedJourney({ experienceId }: { readonly experienceId: string 
                 {structure ? <p className={styles.meta}>Conteúdo: {structure.reviewStatus}.</p> : null}
               </div>
               <p className={styles.actions}>
-                {previous ? <a href={`#${previous.id}`}>Anterior</a> : null}
-                {next ? <a href={`#${next.id}`}>Próxima</a> : null}
+                {previous ? <a href={`#${previous.id}`} aria-label={`Etapa anterior, ${previous.title}`}>Anterior</a> : null}
+                {next ? <a href={`#${next.id}`} aria-label={`Próxima etapa, ${next.title}`}>Próxima</a> : null}
                 <Link href={explorePath(step.sceneNodeId)} className={styles.explore}>
                   Explorar esta cena
                 </Link>
@@ -167,7 +184,7 @@ export function GuidedJourney({ experienceId }: { readonly experienceId: string 
           </section>
         );
       })}
-      <footer className={styles.outro}>
+      <footer ref={outroRef} className={styles.outro}>
         <p>
           As próximas escalas — núcleo, cromossomos e DNA — já fazem parte do conteúdo científico do BioScale, mas
           ainda não têm cena.

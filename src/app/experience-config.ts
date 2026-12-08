@@ -258,7 +258,7 @@ const APPLICATION_GUIDED_EXPERIENCES: readonly GuidedExperience[] = [
   {
     id: "do-corpo-ao-neuronio",
     title: "Do corpo ao neurônio",
-    description: "Uma descida por escalas: do corpo humano à medula espinal, ao tecido nervoso e a um único neurônio.",
+    description: "Da anatomia humana a um esquema de tecido nervoso e à reconstrução de um motoneurônio de rato.",
     steps: [
       {
         id: "corpo-humano",
@@ -291,7 +291,7 @@ const APPLICATION_GUIDED_EXPERIENCES: readonly GuidedExperience[] = [
       {
         id: "neuronio",
         title: "Um neurônio",
-        lead: "Uma reconstrução real: um neurônio motor da medula espinal de rato, publicado no NeuroMorpho.Org, em escala.",
+        lead: "Observe um motoneurônio da medula espinal de rato, reconstruído a partir de dados experimentais.",
         sceneNodeId: "neuron",
       },
     ],

@@ -41,6 +41,8 @@ export function ExplorationControls({ camera, preset, rotate, zoom, onChange }: 
   const element = useThree((state) => state.gl.domElement);
   const invalidate = useThree((state) => state.invalidate);
   const controlsRef = useRef<OrbitControls | null>(null);
+  const gesture = useRef<"idle" | "active" | "interrupted">("idle");
+  const previousPreset = useRef(preset);
   const latest = useRef<{ onChange: ExplorationControlsProps["onChange"]; limits: ExplorationLimits | undefined }>({
     onChange,
     limits: undefined,
@@ -51,7 +53,18 @@ export function ExplorationControls({ camera, preset, rotate, zoom, onChange }: 
   });
 
   useLayoutEffect(() => {
+    // O construtor do OrbitControls chama update() mirando a origem.
+    // Preserve a pose já aplicada pelo CameraAdapter antes do primeiro frame.
+    const initialPosition = threeCamera.position.clone();
+    const initialOrientation = threeCamera.quaternion.clone();
     const controls = new OrbitControls(threeCamera, element);
+    threeCamera.position.copy(initialPosition);
+    threeCamera.quaternion.copy(initialOrientation);
+    const handleStart = () => {
+      if (controls.enabled) {
+        gesture.current = "active";
+      }
+    };
     const handleChange = () => {
       const { limits } = latest.current;
       const correction = limits ? targetCorrection(controls.target, limits) : undefined;
@@ -62,18 +75,27 @@ export function ExplorationControls({ camera, preset, rotate, zoom, onChange }: 
       invalidate();
     };
     const handleEnd = () => {
+      const wasActive = gesture.current === "active";
+      gesture.current = "idle";
+      controls.enabled = controls.enableRotate || controls.enableZoom;
+      if (!wasActive) {
+        return;
+      }
       const { position } = threeCamera;
       const { target } = controls;
       latest.current.onChange([position.x, position.y, position.z], [target.x, target.y, target.z]);
     };
+    controls.addEventListener("start", handleStart);
     controls.addEventListener("change", handleChange);
     controls.addEventListener("end", handleEnd);
     controlsRef.current = controls;
     return () => {
+      controls.removeEventListener("start", handleStart);
       controls.removeEventListener("change", handleChange);
       controls.removeEventListener("end", handleEnd);
       controls.dispose();
       controlsRef.current = null;
+      gesture.current = "idle";
     };
   }, [threeCamera, element, invalidate]);
 
@@ -84,6 +106,13 @@ export function ExplorationControls({ camera, preset, rotate, zoom, onChange }: 
       return;
     }
     const limits = preset ? explorationLimits(preset) : undefined;
+    const sceneChanged = previousPreset.current !== preset;
+    previousPreset.current = preset;
+    if (gesture.current === "active" && (sceneChanged || (!rotate && !zoom))) {
+      gesture.current = "interrupted";
+    }
+    // Um pointerup tardio termina internamente o gesto, sem gravar na cena nova.
+    controls.enabled = (rotate || zoom) && gesture.current !== "interrupted";
     controls.enableRotate = rotate;
     controls.enableZoom = zoom;
     controls.enablePan = rotate;

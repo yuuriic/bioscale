@@ -17,7 +17,9 @@
 - A cena lógica muda pelo Experience Engine. O rendering controla cobertura,
   cena visível, espera de assets e pose de transição. O driver suspende o
   Adapter até a troca terminar. Mudanças rápidas usam o destino mais recente.
-  O retorno antecipado cancela a cobertura da cena ainda visível.
+  Uma aproximação sem o foco do novo destino passa à cobertura. O retorno
+  antecipado interpola a pose da cena ainda visível. O controle manual
+  retorna após a apresentação e o encerramento do gesto interrompido.
 - Entrar em Guided aplica a primeira etapa ou a etapa do fragmento. Explorar
   a cena ativa preserva o estado lógico da pose e das layers e devolve
   o controle manual ao fim da apresentação em andamento. Movimento reduzido

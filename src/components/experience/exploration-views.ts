@@ -18,6 +18,7 @@ export interface NavigationView {
   readonly representation?: string | undefined;
   readonly breadcrumbs: readonly BreadcrumbView[];
   readonly canGoBack: boolean;
+  readonly directDestination?: { readonly nodeId: string; readonly name: string } | undefined;
 }
 
 export interface LayerView {

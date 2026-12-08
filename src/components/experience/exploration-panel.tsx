@@ -66,6 +66,7 @@ function NavigationSection({
   readonly navigation: NavigationView;
   readonly actions: ExplorationActions;
 }) {
+  const { directDestination } = navigation;
   return (
     <section className={styles.section} aria-labelledby="exploration-location">
       <h2 id="exploration-location" className={styles.heading}>
@@ -87,9 +88,16 @@ function NavigationSection({
           ))}
         </ol>
       </nav>
-      <button type="button" className={styles.button} disabled={!navigation.canGoBack} onClick={actions.onBack}>
-        Voltar
-      </button>
+      <div className={styles.actions}>
+        <button type="button" className={styles.button} disabled={!navigation.canGoBack} onClick={actions.onBack}>
+          Voltar
+        </button>
+        {directDestination ? (
+          <button type="button" className={styles.button} onClick={() => actions.onExplore(directDestination.nodeId)}>
+            Ir à cena da {directDestination.name.toLocaleLowerCase("pt-BR")}
+          </button>
+        ) : null}
+      </div>
     </section>
   );
 }

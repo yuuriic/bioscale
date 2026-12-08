@@ -76,6 +76,18 @@ describe("ExplorationControls structure", () => {
     expect(code).toMatch(/const handleEnd = \(\) => \{[\s\S]*latest\.current\.onChange\(/);
   });
 
+  it("rejects the end of a gesture interrupted by a scene or mode change", () => {
+    expect(code).toContain('controls.addEventListener("start", handleStart);');
+    expect(code).toContain("const sceneChanged = previousPreset.current !== preset;");
+    expect(code).toMatch(/if \(gesture\.current === "active" && \(sceneChanged \|\| \(!rotate && !zoom\)\)\) \{\s*gesture\.current = "interrupted";/);
+    expect(code).toMatch(/if \(!wasActive\) \{\s*return;\s*\}[\s\S]*?latest\.current\.onChange\(/);
+  });
+
+  it("keeps the applied position and orientation when the controls are constructed", () => {
+    expect(code).toMatch(/initialPosition = threeCamera\.position\.clone\(\);[\s\S]*?initialOrientation = threeCamera\.quaternion\.clone\(\);[\s\S]*?new OrbitControls/);
+    expect(code).toMatch(/new OrbitControls\(threeCamera, element\);\s*threeCamera\.position\.copy\(initialPosition\);\s*threeCamera\.quaternion\.copy\(initialOrientation\);/);
+  });
+
   it("never runs per frame, damps or auto-rotates, and never writes presets or the Engine directly", () => {
     expect(code).not.toMatch(/\b(useFrame|enableDamping|autoRotate|applyPreset|reset\(|setPositionAndTarget)\b/);
   });

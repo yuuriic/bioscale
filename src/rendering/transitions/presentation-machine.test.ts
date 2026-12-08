@@ -108,9 +108,50 @@ describe("scene presentation", () => {
   it("follows the latest logical scene on rapid changes, without stacking transitions", () => {
     const first = target(initialPresentation(OUTER, L_OUTER), INNER, L_INNER);
     const second = target(first, OTHER, L_OTHER, L_INNER);
-    expect(second).toBe(first); // ainda cobrindo `outer`; o destino é lido ao cobrir
-    const covered = run(second, 0, T.approach + T.fadeOut + 40, { scene: OTHER, layers: L_OTHER });
+    expect(second).toMatchObject({ displayed: OUTER, displayedLayers: L_OUTER, phase: "fade-out", focus: undefined });
+    const covered = run(second, 0, T.fadeOut + 40, { scene: OTHER, layers: L_OTHER });
     expect(covered.state).toMatchObject({ displayed: OTHER, displayedLayers: L_OTHER, phase: "loading" });
+  });
+
+  it("keeps approaching when only the destination layers change", () => {
+    const approaching = target(initialPresentation(OUTER, L_OUTER), INNER, L_INNER);
+    expect(target(approaching, INNER, layers("changed"), L_INNER)).toBe(approaching);
+  });
+
+  it("reverses an outgoing fade from the opacity already applied", () => {
+    const leaving = run(target(initialPresentation(OUTER, L_OUTER), OTHER, L_OTHER), 0, 140, {
+      scene: OTHER,
+      layers: L_OTHER,
+    });
+    const back = target(leaving.state, OUTER, L_OUTER);
+    const resumed = advance(back, {
+      now: 160,
+      appliedOpacity: leaving.opacity,
+      scene: OUTER,
+      layers: L_OUTER,
+      transitions: TRANSITIONS,
+      pending: false,
+    });
+    expect(resumed).toMatchObject({ phase: "fade-in", fromOpacity: leaving.opacity, restoreCamera: true });
+    expect(leaving.opacity).toBeGreaterThan(0);
+  });
+
+  it("replaces a loading destination without briefly revealing it", () => {
+    const waiting = run(target(initialPresentation(OUTER, L_OUTER), OTHER, L_OTHER), 0, T.fadeOut + T.settle + 180, {
+      scene: OTHER,
+      layers: L_OTHER,
+    }, () => true);
+    const leaving = target(waiting.state, INNER, L_INNER);
+    expect(leaving).toMatchObject({ displayed: OTHER, phase: "fade-out", fromOpacity: "current" });
+    const changed = advance(leaving, {
+      now: 800,
+      appliedOpacity: waiting.opacity,
+      scene: INNER,
+      layers: L_INNER,
+      transitions: TRANSITIONS,
+      pending: true,
+    });
+    expect(overlayOpacity(changed.phase, changed.fromOpacity as number, 100)).toBe(1);
   });
 
   it("covers again from the current opacity when the scene changes during the fade-in", () => {
@@ -159,5 +200,13 @@ describe("camera motion", () => {
     expect(interpolateCamera(start, end, 0)).toEqual(start);
     expect(interpolateCamera(start, end, 1)).toEqual(end);
     expect(interpolateCamera(start, end, 0.5).fieldOfView).toBe(45);
+  });
+
+  it("orbits between opposite views without getting closer than the intended endpoints", () => {
+    const behind = { ...start, position: [0, 0, -4] as const };
+    for (const progress of [0.25, 0.5, 0.75]) {
+      const pose = interpolateCamera(start, behind, progress);
+      expect(Math.hypot(...pose.position)).toBeCloseTo(10 - 6 * progress);
+    }
   });
 });

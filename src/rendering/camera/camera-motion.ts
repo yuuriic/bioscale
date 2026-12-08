@@ -1,3 +1,4 @@
+import { Quaternion, Vector3 } from "three";
 import type { CameraState } from "@/experience/camera/camera-state";
 import type { Vec3 } from "@/experience/scenes/scene-definition";
 
@@ -20,11 +21,23 @@ const along = (target: Vec3, direction: Vec3, k: number): Vec3 => [
   target[2] + direction[2] * k,
 ];
 
-/** Pose intermediária entre duas poses, com `t` em [0, 1]. */
+/** Orbita o alvo móvel e interpola a distância sem atravessá-lo. */
 export function interpolateCamera(from: CameraState, to: CameraState, t: number): CameraState {
+  if (t <= 0) return from;
+  if (t >= 1) return to;
+
+  const start = new Vector3(...offset(from));
+  const end = new Vector3(...offset(to));
+  const startDistance = start.length();
+  const endDistance = end.length();
+  start.normalize();
+  end.normalize();
+  const rotation = new Quaternion().setFromUnitVectors(start, end);
+  const direction = start.applyQuaternion(new Quaternion().slerp(rotation, t)).toArray();
+  const target = lerp3(from.target, to.target, t);
   return {
-    position: lerp3(from.position, to.position, t),
-    target: lerp3(from.target, to.target, t),
+    position: along(target, direction, lerp(startDistance, endDistance, t)),
+    target,
     fieldOfView: lerp(from.fieldOfView, to.fieldOfView, t),
   };
 }

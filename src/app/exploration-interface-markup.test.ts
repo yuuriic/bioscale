@@ -38,6 +38,11 @@ describe("ExplorationInterface markup", () => {
     expect(text).toContain("Restaurar camadas");
   });
 
+  it("names the direct spinal cord destination as a navigation button", () => {
+    expect(markup).toContain("Ir à cena da ");
+    expect(text).toContain("Ir à cena da medula espinal");
+  });
+
   it("explains the camera interaction and offers to restore the view", () => {
     expect(text).toContain("Arraste para girar");
     expect(text).toContain("clique ou toque numa estrutura para selecioná-la");

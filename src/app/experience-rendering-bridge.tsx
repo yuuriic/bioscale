@@ -67,8 +67,8 @@ export function ExperienceRenderingBridge() {
     [capabilities, runtime],
   );
   const presentation = useMemo<CanvasPresentation>(
-    () => ({ reducedMotion, animateCamera: guided, reserveMobileSpace: guided }),
-    [reducedMotion, guided],
+    () => ({ reducedMotion, animateCamera: guided, layout: navigation.mode }),
+    [reducedMotion, guided, navigation.mode],
   );
 
   return (

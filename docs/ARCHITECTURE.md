@@ -812,7 +812,7 @@ Existirão dois modos principais.
 
 O contrato `GuidedExperience` declara identidade, título, descrição e etapas ordenadas. Cada `GuidedStep` identifica uma cena e pode declarar assunto, pose completa, ajustes de layers e destaque. O registro valida nós, cenas, layers e objetos selecionáveis. A narração orienta o percurso e o conteúdo científico vem do grafo. A trajetória `do-corpo-ao-neuronio` passa pelo corpo, pela medula no corpo, pela medula isolada, pelo tecido nervoso e pelo neurônio.
 
-A rolagem é nativa. `IntersectionObserver` ativa a seção na metade da altura do viewport, medida em pixels e recalculada ao redimensionar. O progresso narrativo muda por etapa e `applyGuidedStep` aplica seus valores finais pelo runtime. Reaplicar a mesma etapa não gera notificações sem mudança. Links de etapa, teclado e toque usam os mecanismos do navegador. No celular, o Canvas ocupa a região acima do cartão e os controles de navegação permanecem acessíveis quando o texto precisa de rolagem.
+A rolagem é nativa. `IntersectionObserver` ativa a seção na metade da altura do viewport, medida em pixels e recalculada ao redimensionar. A introdução mostra o corpo e limpa o fragmento. A região de créditos mantém o estado da última etapa. O progresso narrativo muda por etapa e `applyGuidedStep` aplica seus valores finais pelo runtime. Reaplicar a mesma etapa não gera notificações sem mudança. Links de etapa, teclado e toque usam os mecanismos do navegador. No celular, o Canvas ocupa a região acima do cartão e os controles de navegação permanecem acessíveis quando o texto precisa de rolagem.
 
 Em Guided, a experiência controla seleção, layers e câmera. O Canvas desabilita picking e gestos manuais. Em Explore, esses controles voltam quando a transição termina. O link de exploração aponta para a cena do cartão e preserva a pose e as layers quando aquela cena já está ativa. [ADR 0006](./adr/0006-controle-guided-explore.md)
 
@@ -1424,6 +1424,13 @@ Limites conhecidos: a medula tem ~2 cm de largura e ocupa ~6 px na câmera inici
 
 ## 17.9 Controles de exploração 3D
 
+O término de um gesto iniciado antes de uma troca de cena ou modo não consolida
+a pose na cena nova, inclusive nos cortes com movimento reduzido. A montagem
+do OrbitControls preserva a pose que já veio do CameraAdapter. O controle
+manual retorna após o fim da apresentação e do gesto anterior. No Explore móvel, o viewport
+3D fica entre o cabeçalho e o painel inferior. O painel da cena do corpo oferece
+entrada direta na cena da medula, com a seleção 3D ainda sujeita à oclusão.
+
 `ExplorationControls` (`src/rendering/camera`) usa o `OrbitControls` distribuído com o `three` (nenhuma dependência nova): arrastar gira; rolar ou pinçar aproxima; botão direito ou dois dedos reposicionam. As capacidades da cena habilitam cada gesto (`rotate`, `zoom`).
 
 - **Propriedade (opção A, §17.5).** Durante o gesto, a pose é transitória: o evento `change` só pede frames (`invalidate`). No evento `end`, a pose final vai à aplicação (`onCameraChange`), que a grava com `runtime.camera.setPositionAndTarget`. O Engine nunca é escrito por frame; sem amortecimento nem rotação automática, nada roda por frame.
@@ -1444,8 +1451,11 @@ fase e de cena. O status de falha e a nova tentativa permanecem acessíveis
 por cima da narrativa.
 
 Durante a troca, a seleção e os gestos manuais ficam suspensos. Um novo destino
-antes da cobertura é usado quando o grupo troca. Retornar à cena ainda
-visível cancela a saída e restaura sua pose lógica. Se o destino mudar durante
+antes da cobertura é usado quando o grupo troca. Se o foco da aproximação
+deixar de corresponder ao novo destino, a cobertura começa a partir da pose
+visual corrente. Retornar à cena ainda visível interpola o retorno à sua pose
+lógica. A interpolação entre poses da mesma cena percorre um arco ao redor do
+alvo, com distância interpolada. Se o destino mudar durante
 o carregamento ou a abertura, a cobertura parte da opacidade atual. Movimento
 reduzido troca cena e pose por corte, inclusive ao ser ativado em uma transição
 em curso. O Canvas e o contexto WebGL persistem.

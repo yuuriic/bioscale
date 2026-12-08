@@ -118,7 +118,14 @@ export function retarget(state: Presentation, target: PresentationTarget): Prese
         restoreCamera: false,
       };
     }
-    case "approach":
+    case "approach": {
+      const resolved = resolveSceneTransition(transitions, state.displayed.nodeId, scene.nodeId);
+      if (resolved?.direction === "descend" && resolved.transition.focus === state.focus) {
+        return state;
+      }
+      // O foco anterior perdeu o destino. Cubra a cena a partir da pose atual.
+      return { ...state, phase: "fade-out", startedAt: undefined, fromOpacity: 0, focus: undefined };
+    }
     case "fade-out":
       // Continua cobrindo a cena desenhada; o destino final é lido ao cobrir.
       return state;

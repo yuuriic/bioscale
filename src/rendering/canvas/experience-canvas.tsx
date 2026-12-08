@@ -43,8 +43,8 @@ export interface CanvasPresentation {
   readonly reducedMotion: boolean;
   /** Interpolar mudanças da pose lógica (Guided Mode); em Explore, a pose salta. */
   readonly animateCamera: boolean;
-  /** Reservar espaço para a narrativa abaixo da cena em telas estreitas. */
-  readonly reserveMobileSpace: boolean;
+  /** Define o espaço reservado para o painel ou a narrativa em telas estreitas. */
+  readonly layout: "guided" | "explore";
 }
 
 export interface ExperienceCanvasProps {
@@ -92,7 +92,7 @@ export function ExperienceCanvas({
   selectedNodeId,
   interaction,
   transitions,
-  presentation: { reducedMotion, animateCamera, reserveMobileSpace },
+  presentation: { reducedMotion, animateCamera, layout },
 }: ExperienceCanvasProps) {
   const [loadState, report] = useReducer(reduceAssetLoadState, INITIAL_ASSET_LOAD_STATE);
   const [attempt, setAttempt] = useState(0);
@@ -130,7 +130,7 @@ export function ExperienceCanvas({
 
   return (
     <>
-      <div className={styles.viewport} data-layout={reserveMobileSpace ? "split" : undefined}>
+      <div className={styles.viewport} data-layout={layout}>
         <Canvas
           frameloop="demand"
           onPointerMissed={() => {

@@ -115,6 +115,16 @@ describe("ExplorationInterface flows", () => {
     expect(runtime.selection.getState()).toEqual({});
   });
 
+  it("offers a direct route from the body to the spinal cord without changing selection", () => {
+    const { runtime, experience, props } = render();
+    expect(props.navigation.directDestination).toEqual({ nodeId: "spinal-cord", name: "Medula espinal" });
+    expect(runtime.selection.getState()).toEqual({});
+    props.actions.onExplore(props.navigation.directDestination!.nodeId);
+    expect(runtime.navigation.getState()).toMatchObject({ currentNode: "spinal-cord", history: ["human"] });
+    expect(runtime.selection.getState()).toEqual({});
+    expect(propsFor(experience).navigation.directDestination).toBeUndefined();
+  });
+
   it("drives layers and the camera only through the permitted operations", () => {
     const { props, runtime } = render();
     props.actions.onSetTransparent("surface", true);

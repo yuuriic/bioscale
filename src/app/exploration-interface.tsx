@@ -71,9 +71,16 @@ export function ExplorationInterface() {
   }
 
   const shownNodeId = selection.selectedNodeId ?? navigation.currentNode;
+  const spinalCord = scene?.nodeId === "human" && scenes.getScene("spinal-cord") !== undefined
+    ? graph.getNode("spinal-cord")
+    : undefined;
   return (
     <ExplorationPanel
-      navigation={{ ...describeNavigation(graph, navigation), representation: describeRepresentation(scene) }}
+      navigation={{
+        ...describeNavigation(graph, navigation),
+        representation: describeRepresentation(scene),
+        directDestination: spinalCord && { nodeId: spinalCord.id, name: spinalCord.name },
+      }}
       structure={describeStructure(
         graph,
         scenes,

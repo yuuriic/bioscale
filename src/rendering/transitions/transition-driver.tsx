@@ -6,7 +6,7 @@ import type { LayerControllerState } from "@/experience/layers/layer-state";
 import type { SceneDefinition } from "@/experience/scenes/scene-definition";
 import type { SceneTransition } from "@/experience/transitions/scene-transition";
 import { applyCameraState } from "@/rendering/camera/apply-camera-state";
-import { approachCamera, recedeCamera } from "@/rendering/camera/camera-motion";
+import { approachCamera, interpolateCamera, recedeCamera } from "@/rendering/camera/camera-motion";
 import {
   PRESENTATION_TIMING,
   advance,
@@ -30,6 +30,13 @@ export interface TransitionDriverProps {
   readonly appliedRef: RefObject<CameraState>;
 }
 
+const IDLE_FRAME = {
+  opacity: 0,
+  approachFrom: undefined,
+  loadedPose: undefined,
+  restoreFrom: undefined,
+};
+
 /**
  * Executa a apresentação de uma troca de cena (ARCHITECTURE.md §17.10) frame a
  * frame: opacidade da cobertura e câmera (aproximação ao descer, afastamento
@@ -41,12 +48,12 @@ export function TransitionDriver(props: TransitionDriverProps) {
   const threeCamera = useThree((state) => state.camera);
   const invalidate = useThree((state) => state.invalidate);
   const latestRef = useRef(props);
-  const frameRef = useRef<{ opacity: number; approachFrom: CameraState | undefined; swapped: boolean; restored: boolean }>({
-    opacity: 0,
-    approachFrom: undefined,
-    swapped: false,
-    restored: false,
-  });
+  const frameRef = useRef<{
+    opacity: number;
+    approachFrom: CameraState | undefined;
+    loadedPose: CameraState | undefined;
+    restoreFrom: CameraState | undefined;
+  }>(IDLE_FRAME);
 
   useLayoutEffect(() => {
     latestRef.current = props;
@@ -68,7 +75,7 @@ export function TransitionDriver(props: TransitionDriverProps) {
       if (frame.opacity !== 0 && overlay) {
         overlay.style.opacity = "0";
       }
-      frameRef.current = { opacity: 0, approachFrom: undefined, swapped: false, restored: false };
+      frameRef.current = IDLE_FRAME;
       return;
     }
 
@@ -88,24 +95,24 @@ export function TransitionDriver(props: TransitionDriverProps) {
 
     let pose: CameraState | undefined;
     let approachFrom = frame.approachFrom;
-    let { swapped, restored } = frame;
+    let { loadedPose, restoreFrom } = frame;
     if (next.phase === "approach" || next.phase === "fade-out") {
       // Cobrindo (de novo): a próxima troca aplica a câmera do destino.
-      swapped = false;
-      restored = false;
+      loadedPose = undefined;
+      restoreFrom = undefined;
     }
     if (next.phase === "approach" && next.focus) {
       approachFrom ??= { ...appliedRef.current, position: [threeCamera.position.x, threeCamera.position.y, threeCamera.position.z] };
       pose = approachCamera(approachFrom, next.focus, ease(elapsed / PRESENTATION_TIMING.approach));
-    } else if (next.phase === "loading" && !swapped) {
-      // A cena nova acabou de ser montada sob a cobertura.
+    } else if (next.phase === "loading" && loadedPose !== camera) {
+      // Aplique também mudanças de pose na mesma cena enquanto está coberta.
       pose = next.recedeFrom ? recedeCamera(camera, next.recedeFrom, 0) : camera;
-      swapped = true;
+      loadedPose = camera;
+    } else if (next.phase === "fade-in" && next.restoreCamera) {
+      restoreFrom ??= appliedRef.current;
+      pose = interpolateCamera(restoreFrom, camera, ease(elapsed / PRESENTATION_TIMING.fadeIn));
     } else if (next.phase === "fade-in" && next.recedeFrom) {
       pose = recedeCamera(camera, next.recedeFrom, ease(elapsed / PRESENTATION_TIMING.recede));
-    } else if (next.phase === "fade-in" && next.restoreCamera && !restored) {
-      pose = camera;
-      restored = true;
     }
     if (pose && threeCamera instanceof PerspectiveCamera) {
       applyCameraState(threeCamera, pose);
@@ -113,8 +120,8 @@ export function TransitionDriver(props: TransitionDriverProps) {
     }
 
     frameRef.current = next.phase === "idle"
-      ? { opacity: 0, approachFrom: undefined, swapped: false, restored: false }
-      : { opacity, approachFrom, swapped, restored };
+      ? IDLE_FRAME
+      : { opacity, approachFrom, loadedPose, restoreFrom };
     const waitingForAssets = next.phase === "loading" && elapsed >= PRESENTATION_TIMING.settle && pending;
     if (next.phase !== "idle" && !waitingForAssets) {
       invalidate();
