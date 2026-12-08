@@ -67,6 +67,9 @@ const OBJECT_TERMS: Readonly<Record<string, string>> = {
   nuclear_pores: "GO:0005643",
   chromatin: "GO:0000785",
   nucleolus: "GO:0005730",
+  // Bloco 06A.
+  chromatin_territories: "GO:0000785",
+  condensed_chromosome: "GO:0005694",
 };
 
 const loaded = new Map<string, GLTF>();
@@ -171,6 +174,8 @@ describe("selectable objects declared by the scenes", () => {
       ["nucleus", "nuclear_pores", "nuclear-pore-complex"],
       ["nucleus", "chromatin", "chromatin"],
       ["nucleus", "nucleolus", "nucleolus"],
+      ["chromatin", "chromatin_territories", "chromatin"],
+      ["chromosome", "condensed_chromosome", "chromosome"],
     ]);
   });
 
@@ -215,6 +220,8 @@ describe("scene camera calibration", () => {
       "neuronal-soma-mitochondria",
     ],
     nucleus: ["nucleus-envelope", "nucleus-chromatin", "nucleus-nucleolus"],
+    chromatin: ["interphase-chromatin"],
+    chromosome: ["condensed-chromosome"],
   };
   /**
    * Ocupação vertical mínima. O esquema do tecido é largo demais para ocupar
@@ -222,7 +229,7 @@ describe("scene camera calibration", () => {
    * com o mesmo enquadramento. Corpo celular e núcleo são quase tão largos
    * quanto altos: a largura de um celular em retrato limita a altura ocupada.
    */
-  const minimumHeight: Readonly<Record<string, number>> = { "nervous-tissue": 0.5, "neuronal-cell-body": 0.45, nucleus: 0.35 };
+  const minimumHeight: Readonly<Record<string, number>> = { "nervous-tissue": 0.5, "neuronal-cell-body": 0.45, nucleus: 0.35, chromatin: 0.5 };
 
   for (const [sceneId, assetIds] of Object.entries(framedAssets)) {
     describe(sceneId, () => {
@@ -470,7 +477,8 @@ describe("intracellular schematics (Block 05)", () => {
 
   it("represents interphase chromatin as a single object, without individual chromosomes", () => {
     expect(loaded.get("nucleus-chromatin")!.scene.children.map((child) => child.name)).toEqual(["chromatin"]);
-    for (const assetId of assets.assets.map((asset) => asset.assetId)) {
+    // Só a cena do cromossomo (Bloco 06A) desenha um cromossomo condensado.
+    for (const assetId of assets.assets.map((asset) => asset.assetId).filter((id) => id !== "condensed-chromosome")) {
       loaded.get(assetId)!.scene.traverse((object) => {
         expect(object.name, assetId).not.toMatch(/chromosom/i);
       });
@@ -525,5 +533,93 @@ describe("intracellular schematics (Block 05)", () => {
     const porePoint = pointsOf("nucleus-envelope", "nuclear_pore_channels").reduce((best, p) => (p.x > best.x ? p : best));
     const outside = porePoint.clone().multiplyScalar(1.5);
     expect(pick(mounted, outside, porePoint.clone().multiplyScalar(0.99))).toBe("nuclear-pore-complex");
+  });
+});
+
+describe("chromatin and chromosome schematics (Block 06A)", () => {
+  const meshesUnder = (assetId: string, name: string) => meshesOf(loaded.get(assetId)!.scene.getObjectByName(name)!);
+  const worldPoints = (mesh: Mesh) => {
+    mesh.updateWorldMatrix(true, false);
+    const position = mesh.geometry.getAttribute("position");
+    return Array.from({ length: position.count }, (_, i) => new Vector3().fromBufferAttribute(position, i).applyMatrix4(mesh.matrixWorld));
+  };
+
+  it("descends from the nucleus into a point on its chromatin fibres", () => {
+    const transition = createApplicationExperience().transitions.find(({ to }) => to === "chromatin")!;
+    expect(transition.from).toBe("nucleus");
+    const focus = new Vector3(...transition.focus);
+    const nearest = Math.min(...meshesOf(loaded.get("nucleus-chromatin")!.scene).flatMap(worldPoints).map((p) => p.distanceTo(focus)));
+    expect(nearest).toBeLessThan(1e-3);
+  });
+
+  it("declares no scale transition between chromatin and the condensed chromosome", () => {
+    const { transitions } = createApplicationExperience();
+    expect(transitions.filter(({ from, to }) => [from, to].includes("chromosome"))).toEqual([]);
+    expect(transitions.filter(({ from }) => from === "chromatin")).toEqual([]);
+  });
+
+  it("draws each interphase territory as one continuous fibre, inside the illustrative portion of nucleoplasm", () => {
+    const territories = meshesUnder("interphase-chromatin", "chromatin_territories");
+    expect(territories.map((mesh) => mesh.name)).toEqual([1, 2, 3, 4, 5].map((i) => `chromatin_territory_${i}`));
+    /** Componentes conectados pelos índices dos triângulos (union-find). */
+    const components = (mesh: Mesh) => {
+      const index = mesh.geometry.getIndex()!;
+      const parent = Array.from({ length: mesh.geometry.getAttribute("position").count }, (_, i) => i);
+      const find = (i: number): number => (parent[i] === i ? i : (parent[i] = find(parent[i]!)));
+      for (let t = 0; t < index.count; t += 3) {
+        const a = find(index.getX(t));
+        parent[find(index.getX(t + 1))] = a;
+        parent[find(index.getX(t + 2))] = a;
+      }
+      return new Set(parent.map((_, i) => find(i))).size;
+    };
+    for (const mesh of territories) {
+      const inside = worldPoints(mesh).every(({ x, y, z }) => (x / 0.82) ** 2 + (y / 1.1) ** 2 + (z / 0.82) ** 2 <= 1.0001);
+      expect(inside, mesh.name).toBe(true);
+      // Uma fibra contínua: o tubo e suas duas tampas, nunca peças independentes.
+      expect(components(mesh), mesh.name).toBe(3);
+    }
+    const materials = new Set(territories.map((mesh) => (mesh.material as Material).name));
+    expect(materials.size).toBe(5);
+  });
+
+  it("joins two sister chromatids that are closest and narrowest at the centromere", () => {
+    const chromatids = meshesUnder("condensed-chromosome", "condensed_chromosome");
+    expect(chromatids.map((mesh) => mesh.name)).toEqual(["sister_chromatid_a", "sister_chromatid_b"]);
+    const [left, right] = chromatids.map(worldPoints);
+    const width = (points: Vector3[], y: number) => {
+      const band = points.filter((p) => Math.abs(p.y - y) < 0.03);
+      return Math.max(...band.map((p) => p.x)) - Math.min(...band.map((p) => p.x));
+    };
+    const innerGap = (y: number) =>
+      Math.min(...right!.filter((p) => Math.abs(p.y - y) < 0.03).map((p) => p.x)) -
+      Math.max(...left!.filter((p) => Math.abs(p.y - y) < 0.03).map((p) => p.x));
+    // Centrômero em y = 0: constrição e menor distância entre as cromátides.
+    for (const y of [0.6, -0.8, -1.4]) {
+      expect(width(left!, 0), `width at ${y}`).toBeLessThan(width(left!, y));
+      expect(innerGap(0), `gap at ${y}`).toBeLessThanOrEqual(innerGap(y));
+    }
+    // Braços de comprimentos diferentes (ilustrativos), como num cromossomo com centrômero fora do meio.
+    const box = new Box3().setFromObject(loaded.get("condensed-chromosome")!.scene);
+    expect(-box.min.y).toBeGreaterThan(box.max.y);
+  });
+
+  it("selects the chromatin and the chromosome in their scenes", () => {
+    for (const [sceneId, assetId, expected] of [
+      ["chromatin", "interphase-chromatin", "chromatin"],
+      ["chromosome", "condensed-chromosome", "chromosome"],
+    ] as const) {
+      const definition = scenes.getScene(sceneId)!;
+      const instance = createAssetInstance(loaded.get(assetId)!.scene, definition.assets[0]!.objects);
+      setAssetInteractive(instance, true);
+      const scene = new Scene();
+      scene.add(instance.root);
+      scene.updateMatrixWorld(true);
+      const target = meshesOf(instance.root).flatMap(worldPoints)[0]!;
+      const camera = new Vector3(...definition.camera.position);
+      const raycaster = new Raycaster(camera, target.clone().sub(camera).normalize());
+      const hits = raycaster.intersectObject(instance.root, true);
+      expect(resolvePick(hits, (distance) => isOccludedOnRay(raycaster.ray, scene, distance)), sceneId).toBe(expected);
+    }
   });
 });

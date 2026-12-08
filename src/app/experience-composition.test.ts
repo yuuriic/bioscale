@@ -156,6 +156,8 @@ describe("application asset catalog", () => {
       "nucleus-envelope",
       "nucleus-chromatin",
       "nucleus-nucleolus",
+      "interphase-chromatin",
+      "condensed-chromosome",
     ]);
     expect(assets.getAsset("nucleus-chromatin")?.source).toBe(
       "/assets/models/cellular/nucleus/nucleus-chromatin.schematic.v1.glb",
@@ -241,6 +243,19 @@ describe("application asset catalog", () => {
       expect(notices, assetId).toMatch(/corte frontal.*recursos de visualização/);
       expect(notices, assetId).toMatch(/OpenStax Biology 2e.*Gene Ontology.*Neuroscience Online/);
     }
+  });
+
+  it("marks the chromatin and chromosome assets as schematics without nucleosomes or DNA (Block 06A)", () => {
+    const { assets } = createApplicationExperience();
+    for (const assetId of ["interphase-chromatin", "condensed-chromosome"]) {
+      const credit = assets.getAsset(assetId)?.credit;
+      expect(credit?.origin, assetId).toBe("bioscale");
+      expect(credit, assetId).not.toHaveProperty("license");
+      expect(credit?.notices.join(" "), assetId).toMatch(/^Representação esquemática fora de escala/);
+      expect(credit?.notices, assetId).toContain("Nucleossomos e DNA não são representados.");
+      expect(credit?.notices.join(" "), assetId).toMatch(/OpenStax Biology 2e \(seções 10\.1 e 10\.2\)/);
+    }
+    expect(assets.getAsset("condensed-chromosome")?.credit.notices[0]).toMatch(/ausente nesta forma do núcleo em intérfase/);
   });
 
   it("documents each credit in docs/ASSETS.md with the same title and DOI", () => {
@@ -329,7 +344,8 @@ describe("application guided experiences", () => {
     // A nova jornada começa na mesma cena em que a anterior termina.
     expect(second.steps[0]?.sceneNodeId).toBe(first.steps.at(-1)?.sceneNodeId);
     expect(second.continuation).toBeUndefined();
-    expect(second.closing).toMatch(/Cromatina, cromossomos e DNA .* ainda não têm cena própria\./);
+    // Etapas intactas; só o encerramento acompanha as cenas de cromatina e cromossomo (Bloco 06A).
+    expect(second.closing).toBe("A cromatina e o cromossomo condensado já podem ser explorados a partir da cena do núcleo. O DNA ainda não tem cena própria.");
   });
 
   it("descends neuron → cell body → nucleus, covering organization, cell body, interior and nucleus", () => {

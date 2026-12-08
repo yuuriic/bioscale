@@ -59,11 +59,15 @@ describe("experience start from a URL", () => {
       expect(runtime.camera.getState().position, nodeId).toEqual(scenes.getScene(nodeId)?.camera.position);
     }
     expect(applicationStartFor(parseExperiencePath("/guided/do-neuronio-ao-nucleo"))).toEqual({ initialNodeId: "neuron", mode: "guided" });
+    for (const nodeId of ["chromatin", "chromosome"]) {
+      const { runtime } = createApplicationExperience(applicationStartFor(parseExperiencePath(`/explore/${nodeId}`)));
+      expect(runtime.navigation.getState(), nodeId).toEqual({ currentNode: nodeId, history: [], mode: "explore" });
+    }
     // A jornada anterior mantém endereço e significado.
     expect(applicationStartFor(parseExperiencePath("/guided/do-corpo-ao-neuronio"))).toEqual({ initialNodeId: "human", mode: "guided" });
   });
 
-  it("generates exactly the six explore pages and the two journeys", () => {
+  it("generates exactly the eight explore pages and the two journeys", () => {
     const { scenes, guided } = createApplicationExperience();
     expect(scenes.scenes.map(({ nodeId }) => explorePath(nodeId))).toEqual([
       "/explore/human",
@@ -72,6 +76,8 @@ describe("experience start from a URL", () => {
       "/explore/neuron",
       "/explore/neuronal-cell-body",
       "/explore/nucleus",
+      "/explore/chromatin",
+      "/explore/chromosome",
     ]);
     expect(guided.experiences.map(({ id }) => guidedPath(id))).toEqual(["/guided/do-corpo-ao-neuronio", "/guided/do-neuronio-ao-nucleo"]);
   });

@@ -34,7 +34,8 @@ describe("describeStructure", () => {
 
   it("offers no visual exploration for structures without a scene, but keeps their information", () => {
     // O núcleo ganhou cena no Bloco 05; cromossomo e DNA continuam sem cena.
-    for (const nodeId of ["central-nervous-system", "brain", "chromosome", "dna"]) {
+    // Núcleo (Bloco 05), cromatina e cromossomo (Bloco 06A) têm cena; o DNA ainda não.
+    for (const nodeId of ["central-nervous-system", "brain", "dna"]) {
       const view = describeStructure(graph, scenes, nodeId, "human", true);
       expect(view?.exploration, nodeId).toBe("unavailable");
       expect(view?.summary, nodeId).toBeTruthy();
@@ -81,7 +82,10 @@ describe("describeDirectDestination", () => {
     expect(describeDirectDestination(graph, transitions, "human")).toEqual({ nodeId: "spinal-cord", name: "Medula espinal" });
     expect(describeDirectDestination(graph, transitions, "neuron")).toEqual({ nodeId: "neuronal-cell-body", name: "Corpo celular do neurônio" });
     expect(describeDirectDestination(graph, transitions, "neuronal-cell-body")).toEqual({ nodeId: "nucleus", name: "Núcleo" });
-    expect(describeDirectDestination(graph, transitions, "nucleus")).toBeUndefined();
+    expect(describeDirectDestination(graph, transitions, "nucleus")).toEqual({ nodeId: "chromatin", name: "Cromatina" });
+    // Condensação não é aproximação: nenhuma descida declarada parte da cromatina ou do cromossomo.
+    expect(describeDirectDestination(graph, transitions, "chromatin")).toBeUndefined();
+    expect(describeDirectDestination(graph, transitions, "chromosome")).toBeUndefined();
   });
 });
 
@@ -163,6 +167,8 @@ describe("describeCredits", () => {
       "Núcleo em intérfase, esquema do BioScale: envelope nuclear e poros",
       "Núcleo em intérfase, esquema do BioScale: cromatina",
       "Núcleo em intérfase, esquema do BioScale: nucléolo",
+      "Cromatina em intérfase, esquema do BioScale: territórios cromossômicos",
+      "Cromossomo condensado, esquema do BioScale: cromátides-irmãs",
     ]);
     const thirdParty = credits.filter((credit) => credit.origin === "third-party");
     expect(thirdParty.slice(0, 2).every((credit) => credit.creators === "Kristen Browne, Heidi Schlehlein")).toBe(true);

@@ -126,7 +126,7 @@ describe("ExplorationInterface flows", () => {
     expect(propsFor(experience).navigation.directDestination).toEqual({ nodeId: "nervous-tissue", name: "Tecido nervoso" });
   });
 
-  it("descends directly from the neuron to the cell body and to the nucleus, and offers nothing below the nucleus", () => {
+  it("descends directly from the neuron to the cell body, to the nucleus and to the chromatin", () => {
     const { runtime, experience } = render();
     runtime.experience.enter("neuron");
     const atNeuron = propsFor(experience);
@@ -143,7 +143,7 @@ describe("ExplorationInterface flows", () => {
     const atNucleus = propsFor(experience);
     expect(runtime.navigation.getState().currentNode).toBe("nucleus");
     expect(atNucleus.navigation.breadcrumbs.map((crumb) => crumb.nodeId)).toEqual(["human", "neuron", "neuronal-cell-body", "nucleus"]);
-    expect(atNucleus.navigation.directDestination).toBeUndefined();
+    expect(atNucleus.navigation.directDestination).toEqual({ nodeId: "chromatin", name: "Cromatina" });
 
     atNucleus.actions.onBack();
     expect(runtime.navigation.getState().currentNode).toBe("neuronal-cell-body");
@@ -152,14 +152,36 @@ describe("ExplorationInterface flows", () => {
   it("keeps structures drawn in the scene but without a scene informative, never explorable", () => {
     const { runtime, experience } = render();
     runtime.experience.enter("nucleus");
-    for (const nodeId of ["chromatin", "nucleolus", "nuclear-envelope", "nuclear-pore-complex"]) {
+    for (const nodeId of ["nucleolus", "nuclear-envelope", "nuclear-pore-complex"]) {
       runtime.selection.select(nodeId);
       expect(propsFor(experience).structure, nodeId).toMatchObject({ nodeId, exploration: "represented" });
     }
-    runtime.selection.select("chromosome");
+    runtime.selection.select("dna");
     expect(propsFor(experience).structure).toMatchObject({ exploration: "unavailable" });
+    runtime.selection.select("chromosome");
+    expect(propsFor(experience).structure).toMatchObject({ exploration: "available" });
+    // Desde o Bloco 06A a cromatina tem cena própria: desenhada no núcleo, mas explorável.
+    runtime.selection.select("chromatin");
+    expect(propsFor(experience).structure).toMatchObject({ exploration: "available" });
     runtime.selection.select("neuronal-cell-body");
     expect(propsFor(experience).structure).toMatchObject({ exploration: "available" });
+  });
+
+  it("reaches the condensed chromosome from the chromatin through the graph, and returns", () => {
+    const { runtime, experience } = render();
+    runtime.experience.enter("nucleus");
+    propsFor(experience).actions.onExplore("chromatin");
+    const atChromatin = propsFor(experience);
+    expect(atChromatin.navigation.representation).toMatch(/Cromatina em intérfase/);
+    expect(atChromatin.structure?.relations).toContainEqual({ direction: "incoming", phrase: "é composto(a) por", nodeId: "chromosome", name: "Cromossomo" });
+    atChromatin.actions.onConsult("chromosome");
+    expect(propsFor(experience).structure).toMatchObject({ nodeId: "chromosome", exploration: "available" });
+    propsFor(experience).actions.onExplore("chromosome");
+    const atChromosome = propsFor(experience);
+    expect(runtime.navigation.getState()).toMatchObject({ currentNode: "chromosome", history: ["human", "nucleus", "chromatin"] });
+    expect(atChromosome.navigation.representation).toMatch(/No núcleo em intérfase, a cromatina não forma esta estrutura/);
+    atChromosome.actions.onBack();
+    expect(runtime.navigation.getState().currentNode).toBe("chromatin");
   });
 
   it("drives layers and the camera only through the permitted operations", () => {

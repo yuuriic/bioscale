@@ -19,6 +19,7 @@ fora do texto da licença) e **questão em aberto**.
 | `rat-spinal-motoneuron` | `rat-spinal-motoneuron-nmo32021.v1.glb` | NeuroMorpho.Org, NMO_32021 | CC BY 4.0 | adaptação de reconstrução experimental, em uso |
 | `neuronal-soma-*` (6) | seis GLBs `neuronal-soma-*.schematic.v1.glb` | gerador original BioScale | obra original; licença ainda não definida pelo proprietário | esquema intracelular fora de escala, em uso |
 | `nucleus-*` (3) | três GLBs `nucleus-*.schematic.v1.glb` | gerador original BioScale | obra original; licença ainda não definida pelo proprietário | esquema do núcleo em intérfase, fora de escala, em uso |
+| `interphase-chromatin`, `condensed-chromosome` | `interphase-chromatin.schematic.v1.glb`, `condensed-chromosome.schematic.v1.glb` | gerador original BioScale | obra original; licença ainda não definida pelo proprietário | esquemas da cromatina em intérfase e do cromossomo condensado, fora de escala, em uso |
 | (bloqueado) encéfalo | — | HRA, Brain, Male v1.4 (dados do Allen Institute) | CC BY 4.0 declarada, com base não documentada | **não baixado para o repositório**, fora do catálogo; decisão do proprietário |
 | (histórico) | `human-body-surface.v1.glb` | Z-Anatomy | CC BY-SA 4.0, com pendências | somente local: ignorado pelo Git, fora do catálogo |
 
@@ -669,6 +670,52 @@ fixado. Sem `--check`, grava os arquivos, sempre com os mesmos bytes. Usa só
 **Licença:** obra original do projeto, distribuída no repositório; a licença
 das obras do BioScale ainda não foi definida pelo proprietário. Revisão
 científica especializada **pendente**.
+
+## Cromatina em intérfase e cromossomo condensado (esquemas do BioScale)
+
+Bloco 06A, 2026-12-08. Gerados pelo mesmo script, com semente própria
+(2026120806) aplicada depois da geração anterior, cujos nove arquivos
+continuam idênticos byte a byte. Nenhum recurso externo foi usado: os
+repositórios avaliados no Bloco 05 não oferecem cromatina interfásica nem
+cromossomo condensado em malha com licença e proveniência adequadas a um
+esquema didático, e estruturas moleculares (nucleossomos, DNA) ficam para um
+bloco próprio.
+
+| Crédito | Caminho | Bytes | SHA-256 | Vértices | Triângulos | Malhas |
+| --- | --- | ---: | --- | ---: | ---: | ---: |
+| Cromatina em intérfase, esquema do BioScale: territórios cromossômicos | `public/assets/models/cellular/chromatin/interphase-chromatin.schematic.v1.glb` | 814.592 | `75e7b9816bcd18deec105b17c2b65c746f5d19e989ebe4001e61efdb09e3dc5d` | 16.900 | 33.660 | 5 |
+| Cromossomo condensado, esquema do BioScale: cromátides-irmãs | `public/assets/models/molecular/chromosome/condensed-chromosome.schematic.v1.glb` | 605.488 | `243dc37c43157d6e9c6d0df6e95f2dbdc7cc52f4fc8bc51d9c97e453fab4b0fd` | 12.612 | 25.032 | 2 |
+
+Khronos glTF-Validator 2.0.0-dev.3.10: 0 erros, 0 avisos, 0 infos e 0 hints
+nos dois arquivos.
+
+- **Cromatina em intérfase** (`chromatin_territories` → `chromatin`): recorte
+  ilustrativo do nucleoplasma (elipsoide de semieixos 0,82 × 1,10 × 0,82 SU)
+  com cinco territórios. Cada território é **uma única fibra contínua**
+  (verificado em teste), que pode cruzar um pouco a borda do vizinho. Cores
+  convencionais, como na pintura cromossômica; número, forma, posição dos
+  territórios e espessura das fibras são ilustrativos (células somáticas
+  humanas têm 46 cromossomos).
+- **Cromossomo condensado** (`condensed_chromosome` → `chromosome`): duas
+  cromátides-irmãs, cada uma uma fibra enrolada em hélice em torno de um núcleo
+  liso, lado a lado, mais próximas e mais estreitas no centrômero (constrição);
+  braços de comprimentos diferentes. Representa o estado da divisão celular,
+  não o núcleo em intérfase. Comprimentos, enrolamento e cores são ilustrativos.
+- Não há nucleossomos nem DNA desenhados, e nenhuma medida física é atribuída
+  às formas. O diâmetro de cerca de 1 µm do par de cromátides condensadas
+  aparece só como texto do nó `chromosome`, com fonte.
+
+Fatos de apoio, sem cópia de texto ou figuras: Clark MA, Douglas M, Choi J.
+*Biology 2e*. OpenStax; 2018. Seções
+[10.1](https://openstax.org/books/biology-2e/pages/10-1-cell-division) e
+[10.2](https://openstax.org/books/biology-2e/pages/10-2-the-cell-cycle)
+(CC BY-NC-SA 4.0); Cremer T, Cremer M. Chromosome territories. *Cold Spring
+Harb Perspect Biol*. 2010;2:a003889,
+[doi:10.1101/cshperspect.a003889](https://doi.org/10.1101/cshperspect.a003889)
+(consultado o resumo; texto completo indisponível na data).
+
+**Licença:** obra original do projeto; licença das obras do BioScale ainda não
+definida pelo proprietário. Revisão científica especializada **pendente**.
 
 ---
 

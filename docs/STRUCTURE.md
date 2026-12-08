@@ -28,9 +28,9 @@ as seções 5, 34 e 35.
 | `src/rendering/selection` | Picking anatômico (marcas nas montagens, política de seleção, oclusão) e política visual do destaque. |
 | `src/rendering/assets` | Carregamento, instância própria, transparência, destaque, falha e descarte de um `AssetDescriptor` (`AssetModel`, GLB). |
 | `public/assets/models` | Arquivos de modelo servidos pela aplicação, com nome versionado e cache HTTP imutável; proveniência em `docs/ASSETS.md`. Cópias locais sem autorização de distribuição ficam no `.gitignore`. |
-| `scripts/assets` | Preparação dos assets HRA, simplificação versionada da pele, geração dos esquemas do tecido e intracelulares (corpo celular e núcleo) e conversão SWC. |
+| `scripts/assets` | Preparação dos assets HRA, simplificação versionada da pele, geração dos esquemas do tecido e intracelulares (corpo celular, núcleo, cromatina e cromossomo) e conversão SWC. |
 | `src/content/nodes` | Instâncias de `BiologicalNode` (dataset), organizadas por domínio, e a composição do MVP. |
-| `src/content/references` | Instâncias de `ScientificReference` usadas pelo dataset, inclusive os termos UBERON (`uberon.ts`), CL e GO (`ontology-terms.ts`) e o Neuroscience Online (`neuroscience-online.ts`). |
+| `src/content/references` | Instâncias de `ScientificReference` usadas pelo dataset, inclusive os termos UBERON (`uberon.ts`), CL e GO (`ontology-terms.ts`) o Neuroscience Online (`neuroscience-online.ts`) e literatura revisada com DOI (`literature.ts`). |
 | `src/store` | Estado da aplicação, separado do conhecimento científico. |
 | `src/hooks` | Adaptação de comportamento para componentes React. |
 | `src/types` | Contratos compartilhados independentes de plataforma, como `AssetReference`. |
@@ -53,8 +53,8 @@ Os controladores implementados são o `NavigationController`
 (`src/experience/layers`), coordenados pelo `ExperienceController`
 (`src/experience/engine`).
 As cenas concretas, declaradas em `src/app/experience-config.ts`, são
-`human`, `spinal-cord`, `nervous-tissue`, `neuron`, `neuronal-cell-body` e
-`nucleus`. A composição declara também os pares de transição e as duas
+`human`, `spinal-cord`, `nervous-tissue`, `neuron`, `neuronal-cell-body`,
+`nucleus`, `chromatin` e `chromosome`. A composição declara também os pares de transição e as duas
 jornadas guiadas, ligadas por `continuation`. O progresso visual
 fica no rendering, e rolagem e URLs entram na experiência pela camada `app`.
 As fixtures de `biology/graph` são estruturais.

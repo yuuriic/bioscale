@@ -113,6 +113,23 @@ function subcellularSchematicCredit(title: string): AssetCredit {
   };
 }
 
+/** Esquemas da cromatina em intérfase e do cromossomo condensado (Bloco 06A, docs/ASSETS.md). */
+function chromatinSchematicCredit(title: string, notice: string): AssetCredit {
+  return {
+    origin: "bioscale",
+    title,
+    creators: ["BioScale"],
+    publisher: "BioScale",
+    source: SUBCELLULAR_GENERATOR,
+    modifications: [],
+    notices: [
+      notice,
+      "Nucleossomos e DNA não são representados.",
+      "Baseada em fatos de OpenStax Biology 2e (seções 10.1 e 10.2) e de Cremer e Cremer, Cold Spring Harb Perspect Biol 2010 (territórios cromossômicos), sem cópia de texto ou figuras.",
+    ],
+  };
+}
+
 const SOMA_MODELS = "/assets/models/cellular/neuronal-cell-body";
 const NUCLEUS_MODELS = "/assets/models/cellular/nucleus";
 
@@ -213,6 +230,24 @@ const APPLICATION_ASSETS: readonly AssetDescriptor[] = [
     format: "glb",
     credit: subcellularSchematicCredit("Núcleo em intérfase, esquema do BioScale: nucléolo"),
   },
+  {
+    assetId: "interphase-chromatin",
+    source: "/assets/models/cellular/chromatin/interphase-chromatin.schematic.v1.glb",
+    format: "glb",
+    credit: chromatinSchematicCredit(
+      "Cromatina em intérfase, esquema do BioScale: territórios cromossômicos",
+      "Representação esquemática fora de escala: recorte ilustrativo do nucleoplasma; número, forma e posição dos territórios, espessura das fibras e cores são ilustrativos.",
+    ),
+  },
+  {
+    assetId: "condensed-chromosome",
+    source: "/assets/models/molecular/chromosome/condensed-chromosome.schematic.v1.glb",
+    format: "glb",
+    credit: chromatinSchematicCredit(
+      "Cromossomo condensado, esquema do BioScale: cromátides-irmãs",
+      "Representação esquemática fora de escala: cromossomo replicado e condensado como na divisão celular, ausente nesta forma do núcleo em intérfase; braços, enrolamento e cores são ilustrativos.",
+    ),
+  },
 ];
 
 /** Modelos de referência do HRA: coordenadas em metros (1 SU = 1 m, docs/ASSETS.md). */
@@ -248,6 +283,10 @@ const SPINAL_CORD_OBJECT = { name: "VH_M_spinal_cord", nodeId: "spinal-cord" } a
  *   em z = 0,25. Enquadra membrana, núcleo e organelas (2,44 × 3,03 × 1,22 SU,
  *   centro (0,042; −0,109; −0,288)), de frente, um pouco acima e à direita,
  *   a 7,6 SU; os prolongamentos truncados podem sair do quadro.
+ * - `chromatin`: recorte esquemático do nucleoplasma com cinco territórios
+ *   (1,46 × 2,00 × 1,19 SU, centro (−0,033; −0,078; 0,012)), a 5,2 SU.
+ * - `chromosome`: cromossomo condensado esquemático (0,90 × 2,77 × 0,40 SU,
+ *   centro (0,001; −0,400; 0)), quase de frente, a 4,4 SU.
  * - `nucleus`: esquema original do núcleo em intérfase com corte frontal em
  *   z = 0,22 (2,02 × 1,86 × 1,19 SU, centro (0,009; −0,010; −0,376)), a 6,8 SU.
  *   Conteúdo arredondado: a largura de um celular em retrato limita a
@@ -386,6 +425,38 @@ const APPLICATION_SCENES: readonly SceneDefinition[] = [
       note: "Núcleo em intérfase, no contexto do corpo celular neuronal. A distribuição da cromatina, o número de poros e a posição do nucléolo são ilustrativos, e não há cromossomos individualizados. A abertura no envelope é um corte ilustrativo.",
     },
   },
+  {
+    nodeId: "chromatin",
+    assets: [
+      {
+        assetId: "interphase-chromatin",
+        objects: [{ name: "chromatin_territories", nodeId: "chromatin" }],
+      },
+    ],
+    camera: { position: [1.522, 0.855, 4.885], target: [-0.033, -0.078, 0.012] },
+    layers: [],
+    capabilities: ["rotate", "zoom", "select"],
+    representation: {
+      kind: "schematic",
+      note: "Cromatina em intérfase, num recorte ilustrativo do nucleoplasma. Cada cor marca a fibra contínua de um cromossomo descondensado no seu território, como na pintura cromossômica; número, forma e posição dos territórios e espessura das fibras são ilustrativos. Nucleossomos e DNA não são representados.",
+    },
+  },
+  {
+    nodeId: "chromosome",
+    assets: [
+      {
+        assetId: "condensed-chromosome",
+        objects: [{ name: "condensed_chromosome", nodeId: "chromosome" }],
+      },
+    ],
+    camera: { position: [0.969, 0.127, 4.26], target: [0.003, -0.4, 0] },
+    layers: [],
+    capabilities: ["rotate", "zoom", "select"],
+    representation: {
+      kind: "schematic",
+      note: "Cromossomo replicado e condensado, como na divisão celular: duas cromátides-irmãs unidas no centrômero. No núcleo em intérfase, a cromatina não forma esta estrutura. Comprimento dos braços, enrolamento e cores são ilustrativos.",
+    },
+  },
 ];
 
 /** Ponto sobre a medula, na meia altura (centroide medido; anatomical-scenes.test.ts). */
@@ -397,6 +468,9 @@ const SPINAL_CORD_MIDPOINT = [-0.0092, 0.517, -0.0717] as const;
  * posição de um núcleo: o SWC não registra organelas.
  */
 const RECONSTRUCTED_SOMA_CENTROID = [-0.0032, 0.0121, -0.0225] as const;
+
+/** Vértice de uma fibra de cromatina na cena do núcleo (`nucleus-chromatin`; anatomical-scenes.test.ts). */
+const NUCLEUS_CHROMATIN_POINT = [0.3077, -0.3007, 0.0794] as const;
 
 /** Centro do núcleo no esquema do corpo celular (`SOMA_NUCLEUS_CENTER` do gerador). */
 const SCHEMATIC_SOMA_NUCLEUS_CENTER = [0.03, 0.05, 0] as const;
@@ -416,6 +490,9 @@ const APPLICATION_TRANSITIONS: readonly SceneTransition[] = [
   { from: "nervous-tissue", to: "neuron", focus: [0.05, 0.45, 0.15] },
   { from: "neuron", to: "neuronal-cell-body", focus: RECONSTRUCTED_SOMA_CENTROID },
   { from: "neuronal-cell-body", to: "nucleus", focus: SCHEMATIC_SOMA_NUCLEUS_CENTER },
+  // Cromatina ↔ cromossomo não é uma descida de escala (é condensação), então
+  // não há transição declarada: a navegação passa pelas relações do grafo.
+  { from: "nucleus", to: "chromatin", focus: NUCLEUS_CHROMATIN_POINT },
 ];
 
 /**
@@ -472,7 +549,7 @@ const APPLICATION_GUIDED_EXPERIENCES: readonly GuidedExperience[] = [
     description:
       "Da reconstrução de um motoneurônio de rato a esquemas do corpo celular e do núcleo, baseados na literatura científica.",
     closing:
-      "Cromatina, cromossomos e DNA já fazem parte do conteúdo científico do BioScale, mas ainda não têm cena própria.",
+      "A cromatina e o cromossomo condensado já podem ser explorados a partir da cena do núcleo. O DNA ainda não tem cena própria.",
     steps: [
       {
         id: "neuronio",

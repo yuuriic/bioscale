@@ -484,3 +484,38 @@ describe("provenance", () => {
     }
   });
 });
+
+describe("chromatin and chromosome content (Block 06A)", () => {
+  const chromatinContent = graph.getNode("chromatin")?.educationalContent;
+  const chromosomeContent = graph.getNode("chromosome")?.educationalContent;
+
+  it("describes interphase chromatin territories with a peer-reviewed source", () => {
+    expect(chromatinContent?.characteristics?.join(" ")).toMatch(/território cromossômico/);
+    expect(chromatinContent?.characteristics?.join(" ")).toMatch(/semicondensada/);
+    expect(chromatinContent?.sources.map((s) => s.id)).toEqual(
+      expect.arrayContaining(["cremer-2010-chromosome-territories", "openstax-biology-2e-10-2"]),
+    );
+    const cremer = chromatinContent?.sources.find((s) => s.id === "cremer-2010-chromosome-territories");
+    expect(cremer?.doi).toBe("10.1101/cshperspect.a003889");
+  });
+
+  it("describes condensation, sister chromatids and the centromere, with the size only in context", () => {
+    const text = chromosomeContent?.characteristics?.join(" ") ?? "";
+    expect(text).toMatch(/prófase/);
+    expect(text).toMatch(/cromátides-irmãs/);
+    expect(text).toMatch(/centrômero, que aparece como uma constrição/);
+    expect(text).toMatch(/Condensadas e unidas, as cromátides-irmãs têm diâmetro de cerca de 1 µm/);
+    expect(graph.getNode("chromosome")?.scale).toBeUndefined();
+    expect(chromosomeContent?.sources.map((s) => s.id)).toEqual(
+      expect.arrayContaining(["openstax-biology-2e-10-1", "openstax-biology-2e-10-2"]),
+    );
+  });
+
+  it("keeps chromatin, chromosome and DNA as distinct, non-linear relations", () => {
+    expect(graph.getOutgoingRelations("chromosome").map((r) => [r.type, r.target])).toEqual([
+      ["composed_of", "dna"],
+      ["composed_of", "chromatin"],
+    ]);
+    expect(graph.getOutgoingRelations("chromatin").map((r) => [r.type, r.target])).toEqual([["composed_of", "dna"]]);
+  });
+});

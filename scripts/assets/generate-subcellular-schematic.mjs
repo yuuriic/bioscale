@@ -71,6 +71,14 @@ export const OUTPUTS = {
     file: `${NUCLEUS_DIRECTORY}/nucleus-nucleolus.schematic.v1.glb`,
     sha256: "416762a45d5f55a39d24cad5047a956ccff25e599bc26ee0376426bac712468e",
   },
+  "interphase-chromatin": {
+    file: "public/assets/models/cellular/chromatin/interphase-chromatin.schematic.v1.glb",
+    sha256: "75e7b9816bcd18deec105b17c2b65c746f5d19e989ebe4001e61efdb09e3dc5d",
+  },
+  "condensed-chromosome": {
+    file: "public/assets/models/molecular/chromosome/condensed-chromosome.schematic.v1.glb",
+    sha256: "243dc37c43157d6e9c6d0df6e95f2dbdc7cc52f4fc8bc51d9c97e453fab4b0fd",
+  },
 };
 
 const GENERATOR = "BioScale generate-subcellular-schematic v1";
@@ -93,7 +101,13 @@ function random(seed) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-const rand = random(SEED);
+/**
+ * Fonte aleatória ativa. Os esquemas da cromatina e do cromossomo (Bloco 06A)
+ * trocam para uma semente própria depois da geração anterior, cuja sequência
+ * (e cujos bytes) não mudam.
+ */
+let source = random(SEED);
+const rand = () => source();
 const between = (min, max) => min + (max - min) * rand();
 function randomDirection() {
   const z = between(-1, 1);
@@ -632,7 +646,7 @@ const MATERIALS = {
  * Um GLB com objetos nomeados. Objeto com uma parte = nó com malha; com mais
  * partes = nó sem malha com filhos (o picking resolve para o objeto declarado).
  */
-function glbOf(objects) {
+function glbOf(objects, notice = NOTICE) {
   const meshes = [];
   const materials = [];
   const nodes = [];
@@ -660,8 +674,133 @@ function glbOf(objects) {
       nodes[parent].children.push(nodes.length - 1);
     }
   }
-  return { bytes: writeGlb({ meshes, materials, nodes, scene, asset: { generator: GENERATOR, copyright: NOTICE } }), meshes };
+  return { bytes: writeGlb({ meshes, materials, nodes, scene, asset: { generator: GENERATOR, copyright: notice } }), meshes };
 }
+
+
+// --- Cromatina em intérfase e cromossomo condensado (Bloco 06A) ------------------------
+// Fatos de apoio: OpenStax Biology 2e, seções 10.1 e 10.2 (cromatina semicondensada
+// na intérfase; condensação na prófase; cromátides-irmãs ligadas por coesinas, mais
+// próximas no centrômero, que aparece como constrição) e Cremer & Cremer 2010
+// (territórios cromossômicos na intérfase). Nucleossomos e DNA não são desenhados.
+const SEED_CHROMATIN = 2026120806;
+source = random(SEED_CHROMATIN);
+
+const NOTICE_CHROMATIN =
+  "Original schematic representation by BioScale, not to scale and not a reconstruction: an illustrative " +
+  "portion of the interphase nucleoplasm in which each colour marks the decondensed chromatin fibre of one " +
+  "chromosome in its territory, as in chromosome painting. Number, shape and position of the territories and " +
+  "fibre thickness are illustrative; nucleosomes and DNA are not depicted. Based on facts from OpenStax " +
+  "Biology 2e (sections 10.1, 10.2) and Cremer & Cremer 2010 (doi:10.1101/cshperspect.a003889); no text or " +
+  "figures copied.";
+const NOTICE_CHROMOSOME =
+  "Original schematic representation by BioScale, not to scale and not a reconstruction: a replicated, " +
+  "condensed chromosome as during cell division, with two sister chromatids joined at the centromere; it is " +
+  "not present in this form in the interphase nucleus. Arm lengths, coiling and colours are illustrative; " +
+  "nucleosomes and DNA are not depicted. Based on facts from OpenStax Biology 2e (sections 10.1, 10.2); no " +
+  "text or figures copied.";
+
+/** Recorte do nucleoplasma: elipsoide um pouco mais alto que largo (cabe em retrato e paisagem). */
+const REGION_AXES = [0.82, 1.1, 0.82];
+const insideRegion = ([x, y, z], margin) =>
+  (x / (REGION_AXES[0] - margin)) ** 2 + (y / (REGION_AXES[1] - margin)) ** 2 + (z / (REGION_AXES[2] - margin)) ** 2 <= 1;
+/** Territórios: centros e semieixos ilustrativos; cada um recebe uma única fibra contínua. */
+const TERRITORIES = [
+  { center: [-0.3, 0.56, 0.06], semi: [0.4, 0.42, 0.42] },
+  { center: [0.32, 0.4, -0.14], semi: [0.4, 0.46, 0.4] },
+  { center: [-0.3, -0.12, -0.18], semi: [0.42, 0.44, 0.4] },
+  { center: [0.3, -0.26, 0.2], semi: [0.4, 0.42, 0.42] },
+  { center: [0.0, -0.7, -0.04], semi: [0.42, 0.34, 0.42] },
+];
+const TERRITORY_FIBER = { steps: 560, step: 0.022, radius: 0.013, intermingling: 1.12 };
+const insideTerritory = ({ center, semi }, point, scaleFactor) =>
+  ((point[0] - center[0]) / (semi[0] * scaleFactor)) ** 2 +
+    ((point[1] - center[1]) / (semi[1] * scaleFactor)) ** 2 +
+    ((point[2] - center[2]) / (semi[2] * scaleFactor)) ** 2 <=
+  1;
+const territorySurfaces = TERRITORIES.map((territory) => {
+  const surface = new Surface();
+  let point = territory.center;
+  let direction = randomDirection();
+  const path = [point];
+  for (let s = 0; s < TERRITORY_FIBER.steps; s += 1) {
+    let next;
+    for (let attempt = 0; attempt < 40 && next === undefined; attempt += 1) {
+      const candidate = normalize(add(direction, scale(randomDirection(), attempt === 0 ? 0.5 : 1.3)));
+      const position = add(point, scale(candidate, TERRITORY_FIBER.step));
+      // A fibra pode cruzar um pouco a borda do território (mistura entre vizinhos), nunca o recorte.
+      if (insideRegion(position, 0.03) && insideTerritory(territory, position, TERRITORY_FIBER.intermingling)) {
+        direction = candidate;
+        next = position;
+      }
+    }
+    if (next === undefined) {
+      direction = normalize(sub(territory.center, point));
+      next = add(point, scale(direction, TERRITORY_FIBER.step));
+    }
+    point = next;
+    path.push(point);
+  }
+  tube(surface, path, path.map(() => TERRITORY_FIBER.radius), 6, { capStart: true, capEnd: true });
+  return surface;
+});
+
+/**
+ * Cromossomo condensado: cada cromátide é uma fibra enrolada em hélice em torno de
+ * um núcleo liso, com braço curto em cima e longo embaixo, constrição no
+ * centrômero (y = 0) e pontas arredondadas. As cromátides se tocam no centrômero
+ * e se afastam em direção às pontas.
+ */
+const CHROMOSOME = { shortArm: 0.95, longArm: 1.75, coilRadius: 0.17, constriction: 0.55, gap: 0.005, spread: 0.05, fiber: 0.034, pitch: 0.074 };
+const chromatidRadius = (y) => {
+  const toEnd = y >= 0 ? CHROMOSOME.shortArm - y : CHROMOSOME.longArm + y;
+  const taper = toEnd >= CHROMOSOME.coilRadius ? 1 : Math.sqrt(Math.max(0, 1 - (1 - toEnd / CHROMOSOME.coilRadius) ** 2));
+  return CHROMOSOME.coilRadius * (1 - CHROMOSOME.constriction * Math.exp(-((y / 0.13) ** 2))) * Math.max(0.12, taper);
+};
+const chromatidAxisX = (y, side) => {
+  const arm = y >= 0 ? CHROMOSOME.shortArm : CHROMOSOME.longArm;
+  return side * (chromatidRadius(y) + CHROMOSOME.fiber + CHROMOSOME.gap / 2 + CHROMOSOME.spread * (y / arm) ** 2);
+};
+let coilTurns = 0;
+const chromatidSurfaces = [-1, 1].map((side) => {
+  const surface = new Surface();
+  const length = CHROMOSOME.shortArm + CHROMOSOME.longArm;
+  const coreRings = 70;
+  const core = [];
+  const coreRadii = [];
+  for (let i = 0; i <= coreRings; i += 1) {
+    const y = CHROMOSOME.shortArm - (length * i) / coreRings;
+    core.push([chromatidAxisX(y, side), y, 0]);
+    coreRadii.push(chromatidRadius(y) * 0.8);
+  }
+  tube(surface, core, coreRadii, 14, { capStart: true, capEnd: true });
+  const turns = length / CHROMOSOME.pitch;
+  const perTurn = 18;
+  const coil = [];
+  for (let k = 0; k <= Math.round(turns * perTurn); k += 1) {
+    const t = k / (turns * perTurn);
+    const y = CHROMOSOME.shortArm - length * t;
+    const angle = side * 2 * Math.PI * turns * t;
+    const r = chromatidRadius(y);
+    coil.push([chromatidAxisX(y, side) + r * Math.cos(angle), y, r * Math.sin(angle)]);
+  }
+  tube(surface, coil, coil.map(() => CHROMOSOME.fiber), 8, { capStart: true, capEnd: true });
+  coilTurns += turns;
+  return surface;
+});
+
+const TERRITORY_COLORS = [
+  [0.86, 0.46, 0.62],
+  [0.45, 0.62, 0.9],
+  [0.55, 0.78, 0.42],
+  [0.95, 0.72, 0.32],
+  [0.68, 0.52, 0.9],
+];
+const territoryMaterials = TERRITORY_COLORS.map((color, i) => material(`BioScale schematic chromatin territory ${i + 1}`, color));
+const chromatidMaterials = [
+  material("BioScale schematic sister chromatid A", [0.74, 0.46, 0.78]),
+  material("BioScale schematic sister chromatid B", [0.62, 0.4, 0.74]),
+];
 
 const files = {
   "neuronal-soma-surface": glbOf([
@@ -717,6 +856,24 @@ const files = {
   ]),
   "nucleus-chromatin": glbOf([{ name: "chromatin", parts: [{ name: "chromatin", surface: chromatin, material: MATERIALS.chromatin }] }]),
   "nucleus-nucleolus": glbOf([{ name: "nucleolus", parts: [{ name: "nucleolus", surface: nucleolusSurface, material: MATERIALS.nucleolus }] }]),
+  "interphase-chromatin": glbOf(
+    [
+      {
+        name: "chromatin_territories",
+        parts: territorySurfaces.map((surface, i) => ({ name: `chromatin_territory_${i + 1}`, surface, material: territoryMaterials[i] })),
+      },
+    ],
+    NOTICE_CHROMATIN,
+  ),
+  "condensed-chromosome": glbOf(
+    [
+      {
+        name: "condensed_chromosome",
+        parts: chromatidSurfaces.map((surface, i) => ({ name: `sister_chromatid_${"ab"[i]}`, surface, material: chromatidMaterials[i] })),
+      },
+    ],
+    NOTICE_CHROMOSOME,
+  ),
 };
 
 // --- Saída -----------------------------------------------------------------------------
@@ -759,7 +916,7 @@ console.log(
     {
       report,
       anchors: { somaNucleusCenter: SOMA_NUCLEUS_CENTER, nucleolusCenter: NUCLEOLUS_CENTER, somaCutZ: SOMA_CUT_Z, nucleusCutZ: NUCLEUS_CUT_Z },
-      counts: { golgiStacks: golgiStacks.length, ribosomes: ribosomeCount, mitochondria: mitochondrionCount, nuclearPores: poreCount, chromatinFibers: fiberCount, dendrites: DENDRITES.length },
+      counts: { golgiStacks: golgiStacks.length, ribosomes: ribosomeCount, mitochondria: mitochondrionCount, nuclearPores: poreCount, chromatinFibers: fiberCount, dendrites: DENDRITES.length, chromatinTerritories: TERRITORIES.length, chromatidCoilTurns: Math.round(coilTurns) },
     },
     null,
     1,

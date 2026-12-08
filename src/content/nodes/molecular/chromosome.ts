@@ -1,7 +1,11 @@
 import type { BiologicalNode } from "@/biology/graph/biological-node";
 import { medlinePlusChromosome } from "@/content/references/medlineplus";
 import { goChromosome } from "@/content/references/ontology-terms";
-import { openStaxBiologyEukaryoticCells } from "@/content/references/openstax";
+import {
+  openStaxBiologyCellCycle,
+  openStaxBiologyCellDivision,
+  openStaxBiologyEukaryoticCells,
+} from "@/content/references/openstax";
 
 export const chromosome: BiologicalNode = {
   id: "chromosome",
@@ -14,8 +18,12 @@ export const chromosome: BiologicalNode = {
     characteristics: [
       "Cromatina é o material que compõe os cromossomos, tanto condensados quanto descondensados.",
       "Os cromossomos só ficam visíveis e distinguíveis uns dos outros quando a célula se prepara para se dividir.",
+      "Os cromossomos se condensam no início da mitose (prófase) e voltam a se descondensar no fim (telófase).",
+      "Depois da replicação do DNA, cada cromossomo é formado por duas cromátides-irmãs, ligadas por proteínas chamadas coesinas e mais próximas no centrômero, que aparece como uma constrição.",
+      "Condensadas e unidas, as cromátides-irmãs têm diâmetro de cerca de 1 µm e são visíveis ao microscópio óptico.",
+      "Células somáticas humanas têm 46 cromossomos.",
     ],
-    sources: [medlinePlusChromosome, openStaxBiologyEukaryoticCells],
+    sources: [medlinePlusChromosome, openStaxBiologyEukaryoticCells, openStaxBiologyCellDivision, openStaxBiologyCellCycle],
     reviewStatus: "pending_review",
   },
   relations: [

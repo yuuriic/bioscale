@@ -963,7 +963,7 @@ Cada estrutura fica espacialmente separada e selecionável.
 
 O contrato `SceneTransition` declara `from`, `to` e `focus` por par de cenas. O ponto está no referencial da cena `from`: orienta a aproximação na descida e o afastamento no retorno. A composição valida cenas e pares. Pares sem declaração específica usam apenas a cobertura na troca. A animação ilustra mudanças de escala entre representações independentes.
 
-Pares declarados: corpo → medula e medula → tecido (ponto sobre a medula), tecido → neurônio (soma do neurônio em destaque no esquema), neurônio → corpo celular (centroide dos vértices do soma da reconstrução NMO_32021) e corpo celular → núcleo (centro do núcleo do esquema). A passagem da reconstrução ao esquema intracelular não afirma continuidade geométrica nem localiza um núcleo no espécime ([ADR 0007](./adr/0007-representacao-intracelular-esquematica.md)). As transições também dizem ao painel do Explore qual descida oferecer diretamente (§17.8).
+Pares declarados: corpo → medula e medula → tecido (ponto sobre a medula), tecido → neurônio (soma do neurônio em destaque no esquema), neurônio → corpo celular (centroide dos vértices do soma da reconstrução NMO_32021), corpo celular → núcleo (centro do núcleo do esquema) e núcleo → cromatina (vértice de uma fibra da cena do núcleo, Bloco 06A). Cromatina ↔ cromossomo condensado não tem transição declarada: condensação é mudança de estado, não aproximação; a troca passa pelas relações do grafo (`chromosome composed_of chromatin`) com a cobertura padrão, reversível. A passagem da reconstrução ao esquema intracelular não afirma continuidade geométrica nem localiza um núcleo no espécime ([ADR 0007](./adr/0007-representacao-intracelular-esquematica.md)). As transições também dizem ao painel do Explore qual descida oferecer diretamente (§17.8).
 
 Uma das características principais do BioScale será a transição entre ordens de grandeza.
 
@@ -1676,6 +1676,8 @@ A superfície e a medula do Human Reference Atlas (HuBMAP), CC BY 4.0, compartil
 | `rat-spinal-motoneuron` | `rat-spinal-motoneuron-nmo32021.v1.glb` | soma, dendritos e axônio incompleto de um espécime Wistar, NMO_32021 | 2,63 MB | `neuron` |
 | `neuronal-soma-surface`, `-processes`, `-nucleus`, `-rough-er`, `-golgi`, `-mitochondria` | seis GLBs `neuronal-soma-*.schematic.v1.glb` | esquema original do corpo celular com corte frontal: membrana, início de dendritos e axônio, núcleo, RE rugoso (Nissl), Golgi e mitocôndrias; 62.478 triângulos, 10 draw calls | 1,59 MB no conjunto | `neuronal-cell-body` (layers `surface`, `nucleus`, `rough-er`, `golgi`, `mitochondria`) |
 | `nucleus-envelope`, `nucleus-chromatin`, `nucleus-nucleolus` | três GLBs `nucleus-*.schematic.v1.glb` | esquema original do núcleo em intérfase com corte frontal: membranas nucleares, 115 poros, cromatina descondensada e nucléolo; 111.308 triângulos, 6 draw calls | 2,77 MB no conjunto | `nucleus` (layers `envelope`, `chromatin`, `nucleolus`) |
+| `interphase-chromatin` | `interphase-chromatin.schematic.v1.glb` | recorte ilustrativo do nucleoplasma com cinco territórios, cada um uma fibra contínua de cromatina descondensada; 33.660 triângulos, 5 draw calls | 0,81 MB | `chromatin` |
+| `condensed-chromosome` | `condensed-chromosome.schematic.v1.glb` | cromossomo replicado e condensado: duas cromátides-irmãs de fibra enrolada, constrição no centrômero; 25.032 triângulos, 2 draw calls | 0,61 MB | `chromosome` |
 
 Os esquemas intracelulares (Bloco 05) são gerados por `scripts/assets/generate-subcellular-schematic.mjs`, reproduzíveis byte a byte, e validados pelo Khronos glTF-Validator sem erros, avisos, infos ou hints. As câmeras foram calibradas pelas caixas reais: corpo celular (membrana, núcleo e organelas; os prolongamentos truncados podem sair do quadro) a 7,6 SU e núcleo a 6,8 SU, com ocupação vertical limitada pela largura de um celular em retrato (`anatomical-scenes.test.ts`).
 
@@ -1818,7 +1820,8 @@ O usuário poderá retornar para qualquer ponto anterior.
 
 O App Router gera páginas estáticas para `/explore/human`, `/explore/spinal-cord`,
 `/explore/nervous-tissue`, `/explore/neuron`, `/explore/neuronal-cell-body`,
-`/explore/nucleus`, `/guided/do-corpo-ao-neuronio` e `/guided/do-neuronio-ao-nucleo`.
+`/explore/nucleus`, `/explore/chromatin`, `/explore/chromosome`,
+`/guided/do-corpo-ao-neuronio` e `/guided/do-neuronio-ao-nucleo`.
 O cabeçalho de cada página de Explore oferece a primeira jornada que passa pela
 cena da página.
 A raiz abre Explore no corpo. Nós sem cena, nós desconhecidos e jornadas
@@ -2177,6 +2180,8 @@ isolate
 rotate
 unfold
 ```
+
+Implementado no Bloco 06A: cenas `chromatin` (cromatina em intérfase organizada em territórios) e `chromosome` (cromossomo condensado com duas cromátides-irmãs), com `rotate`, `zoom` e `select`. A cena do núcleo desce à cromatina; cromatina e cromossomo ligam-se pelas relações do grafo, sem sugerir que o cromossomo condensado esteja presente no núcleo em intérfase. `unfold` e as escalas de nucleossomo e DNA continuam fora.
 
 ## DNA
 

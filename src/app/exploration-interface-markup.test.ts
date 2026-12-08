@@ -61,9 +61,9 @@ describe("ExplorationInterface markup", () => {
     expect(markup.match(/href="https:\/\/creativecommons\.org\/licenses\/by\/4\.0\/"/g)).toHaveLength(3);
     expect(markup).toContain('href="https://doi.org/10.1523/JNEUROSCI.4768-13.2014"');
     expect(text).toContain("NeuroMorpho.Org (RRID:SCR_002145)");
-    // 3 esquemas do tecido nervoso e 9 esquemas intracelulares (Bloco 05).
-    expect(text.match(/Obra original do BioScale; licença ainda não definida pelo proprietário\./g)).toHaveLength(12);
-    expect(text.match(/Representação esquemática fora de escala/g)).toHaveLength(12);
+    // 3 esquemas do tecido nervoso, 9 intracelulares (Bloco 05) e 2 de cromatina e cromossomo (Bloco 06A).
+    expect(text.match(/Obra original do BioScale; licença ainda não definida pelo proprietário\./g)).toHaveLength(14);
+    expect(text.match(/Representação esquemática fora de escala/g)).toHaveLength(14);
     expect(text.match(/não é o interior do motoneurônio NMO_32021 nem de outro espécime/g)).toHaveLength(9);
     expect(text.match(/são recursos de visualização, não estruturas biológicas/g)).toHaveLength(9);
     expect(text).toContain("Kristen Browne, Heidi Schlehlein");

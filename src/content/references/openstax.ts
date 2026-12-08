@@ -54,3 +54,17 @@ export const openStaxBiologyDnaStructure: ScientificReference = {
   url: "https://openstax.org/books/biology-2e/pages/14-2-dna-structure-and-sequencing",
   accessedOn: "2026-09-28",
 };
+
+export const openStaxBiologyCellDivision: ScientificReference = {
+  id: "openstax-biology-2e-10-1",
+  citation: `${BIOLOGY_2E} Section 10.1, Cell Division.`,
+  url: "https://openstax.org/books/biology-2e/pages/10-1-cell-division",
+  accessedOn: "2026-12-08",
+};
+
+export const openStaxBiologyCellCycle: ScientificReference = {
+  id: "openstax-biology-2e-10-2",
+  citation: `${BIOLOGY_2E} Section 10.2, The Cell Cycle.`,
+  url: "https://openstax.org/books/biology-2e/pages/10-2-the-cell-cycle",
+  accessedOn: "2026-12-08",
+};
