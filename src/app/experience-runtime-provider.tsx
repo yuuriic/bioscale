@@ -1,13 +1,14 @@
 "use client";
 
 import { createContext, useContext, useState, type ReactNode } from "react";
+import type { AssetCatalog } from "@/assets/registry/asset-catalog";
 import type { ExperienceRuntime } from "@/experience/engine/create-experience";
 import type { SceneRegistry } from "@/experience/scenes/scene-registry";
 import { createApplicationExperience, type ApplicationExperience } from "./experience-config";
 
 /**
- * Injeção de dependência da composição da experiência: o runtime e o
- * SceneRegistry. Transporta apenas referências: não é store e não contém
+ * Injeção de dependência da composição da experiência: o runtime, o
+ * SceneRegistry e o catálogo de assets. Transporta apenas referências: não é store e não contém
  * snapshot. É interno; consumidores usam os acessores abaixo.
  */
 const ApplicationExperienceContext = createContext<ApplicationExperience | null>(null);
@@ -36,6 +37,14 @@ export function useExperienceRuntime(): ExperienceRuntime {
  */
 export function useExperienceScenes(): SceneRegistry {
   return useApplicationExperience("useExperienceScenes").scenes;
+}
+
+/**
+ * Catálogo de assets da experiência montada acima, somente leitura. Lança
+ * erro fora do Provider.
+ */
+export function useExperienceAssets(): AssetCatalog {
+  return useApplicationExperience("useExperienceAssets").assets;
 }
 
 function useApplicationExperience(hookName: string): ApplicationExperience {

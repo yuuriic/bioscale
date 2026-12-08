@@ -86,6 +86,7 @@ Sempre que possível, deverá ser percebida como uma **transição espacial cont
 ## Human Atlas
 
 https://github.com/slorksmo/Human-Atlas
+https://github.com/Z-Anatomy/Models-of-human-anatomy
 
 O projeto Human Atlas é uma das principais referências de interação para o domínio anatômico do BioScale.
 
@@ -676,12 +677,12 @@ back() sem histórico             nenhuma mudança
 returnToBreadcrumb(posição atual) nenhuma mudança
 ```
 
-- Sem SceneDefinition para o destino, a operação falha (`SceneNotAvailableError`) antes de qualquer mutação. Isso não é o mesmo que um BiologicalNode inexistente: o ExperienceController não consulta o grafo e apenas informa que não há experiência visual disponível. Como os controllers seguem utilizáveis diretamente, o percurso pode conter nós sem cena; voltar para eles também falha sem mutação.
+- Sem SceneDefinition para o destino, a operação falha (`SceneNotAvailableError`) antes de qualquer mutação. Isso não é o mesmo que um BiologicalNode inexistente: o ExperienceController não consulta o grafo e apenas informa que não há experiência visual disponível. Fora do `ExperienceRuntime`, os controllers seguem utilizáveis diretamente e o percurso pode conter nós sem cena; voltar para eles também falha sem mutação.
 - Um índice de breadcrumb inválido falha com o mesmo erro da navegação, sem mutação.
 - Toda mudança de cena efetiva limpa a seleção, e o preset da cena de destino passa a ser a base do reset da câmera.
 - Toda mudança de cena efetiva aplica as layers declaradas da cena de destino em estado inicial. O estado anterior das layers de uma cena não é restaurado: `back`, o retorno por breadcrumb e a reentrada começam da definição declarativa. Operações sem efeito e falhas resolvidas antes da mudança preservam as layers.
 - A construção não altera os controllers recebidos. O ExperienceController coordena apenas mudanças depois que a experiência existe; o estado inicial vem da composição (abaixo).
-- O ExperienceController não possui estado nem histórico próprios: o NavigationController é a única fonte do percurso, e todos os controllers continuam utilizáveis diretamente, inclusive `back` e `returnToBreadcrumb` da navegação.
+- O ExperienceController não possui estado nem histórico próprios: o NavigationController é a única fonte do percurso. No `ExperienceRuntime`, é o único caminho para trocar de cena (abaixo); fora dele, os controllers continuam utilizáveis diretamente.
 - Não há rollback. A navegação é a primeira mutação e falha antes de alterar estado; `clearSelection` não falha; e `applyPreset` e `applyLayers` não falham para cenas de um SceneRegistry validado, que usa a mesma regra de câmera do CameraController e rejeita IDs de layer repetidos. Outra implementação de SceneRegistry precisa preservar essas invariantes.
 - A coordenação não aplica política de capabilities às layers.
 - As mudanças são lógicas e imediatas. Transições visuais (preparar destino → transição → consolidar estado visual) continuam adiadas até existir renderização.
@@ -700,6 +701,28 @@ createExperience({ graph, scenes, initialNodeId })
 ```
 
 `createExperience` não chama `enter` nem aplica presets ou layers depois da construção: cada controller já nasce no estado da cena inicial. O retorno é apenas o conjunto de referências aos controllers, não um estado agregado nem um store. O grafo e o registro devem descrever o mesmo conhecimento; isso continua sendo responsabilidade de quem os compõe.
+
+### Consistência entre cena e estado no runtime
+
+**Problema (resolvido).** O runtime expunha o NavigationController inteiro. `runtime.navigation.navigate(x)` mudava `currentNode` sem passar pelo ExperienceController: a aplicação derivava a SceneDefinition de `x`, mas o LayerController continuava com as layers da cena anterior, e a câmera com o preset anterior. O mesmo valia para `navigation.back`/`returnToBreadcrumb`, `layers.applyLayers` e `camera.applyPreset`. Os assets da nova cena cujas layers não existiam na configuração antiga simplesmente não eram montados. Não havia consumidor de produção dessas chamadas; só testes as usavam para provocar o estado.
+
+**Invariante.** No `ExperienceRuntime`, o nó atual sempre possui SceneDefinition no registro, a configuração do LayerController é a das layers dessa cena (na ordem declarada) e a base de `reset` da câmera é o preset dela.
+
+**Correção.** O runtime expõe a navegação, a câmera e as layers como vistas congeladas com apenas as operações que não trocam a cena:
+
+```text
+navigation  getState, getBreadcrumbs, canGoBack, getCurrentRelations, setMode
+camera      getState, setPosition, setTarget, setFieldOfView, reset
+layers      getState, setVisibility, setTransparent, isolate, clearIsolation, reset
+selection   SelectionController inteiro (a seleção não depende da cena)
+experience  enter, back, returnToBreadcrumb: as únicas trocas de cena
+```
+
+- As operações omitidas não existem na vista, nem por cast; o TypeScript também as rejeita (`RuntimeNavigation`, `RuntimeCamera`, `RuntimeLayers`).
+- Nenhum segundo proprietário de estado: os controllers não mudaram, as vistas apontam para as mesmas instâncias observadas, e o ExperienceController continua o único coordenador.
+- O SceneManager e a ponte da aplicação não corrigem estados incoerentes: só consomem o que recebem.
+- **Mudança de API pública:** `ExperienceRuntime.navigation`, `.camera` e `.layers` deixaram de ser as instâncias completas (e não são mais `instanceof` dos controllers). Os consumidores eram apenas testes, atualizados para usar o ExperienceController ou observar os controllers diretamente.
+- A cobertura está em `create-experience.test.ts` ("runtime scene consistency"): entrada, retorno, breadcrumbs, recusa de nó sem cena sem mutação, mudanças diretas permitidas e invariante após cada passo.
 
 ---
 
@@ -733,7 +756,7 @@ interface ExperienceSnapshot {
 - Por isso, fotografias antigas continuam válidas depois de qualquer mudança posterior.
 - A função recebe apenas os quatro controllers de estado do runtime, não o ExperienceController.
 
-Nenhum consumidor existe ainda: a integração com rendering não foi implementada.
+O consumidor atual é a ponte da aplicação para o rendering (§17.3 e §17.4).
 
 ---
 
@@ -754,7 +777,7 @@ A combinação com a interface é `subscribe` + `getExperienceSnapshot` (§11.5)
 
 - A notificação significa apenas "o estado observável pode ter mudado". Não há payload: nem tipo de evento, nem estado, nem snapshot. Não é um event bus.
 - É síncrona: ocorre ao fim da operação, antes de ela retornar, sem timers, microtasks ou debounce.
-- A fronteira vive no runtime, não nos controllers. Os objetos expostos pelo runtime são versões observadas das mesmas instâncias (Proxy nativo, com tipos, métodos e `instanceof` preservados), então mutações diretas nos controllers também notificam. O ExperienceController trabalha com as instâncias originais.
+- A fronteira vive no runtime, não nos controllers. O notifier observa as instâncias com Proxy nativo (tipos, métodos e `instanceof` preservados); o runtime expõe o ExperienceController e o SelectionController observados e, para navegação, câmera e layers, vistas das instâncias observadas restritas às operações permitidas (§11.4). Mutações diretas permitidas também notificam. O ExperienceController trabalha com as instâncias originais.
 - Mudança é detectada pela identidade dos estados dos quatro controllers antes e depois da operação. Isso depende de um contrato dos controllers: a identidade do estado é semântica. Operação sem efeito mantém a mesma referência de estado; mudança observável produz uma nova referência. O notifier não compara valores. Operações que falham antes de mudar estado não notificam, e seu erro é propagado sem alteração.
 - Exceção deliberada: `LayerController.applyLayers()` sempre cria um novo estado, mesmo equivalente, porque representa uma nova configuração (§13); por isso notifica.
 - No CameraController, a equivalência compara os valores (componentes de `position` e `target`, e `fieldOfView`), sem tolerância numérica, depois da validação. `applyPreset` decide separadamente a base de `reset` e o estado atual: a base passa a ser o preset sempre que difere dela, mesmo que a câmera já mostre esses valores, e o estado só muda de referência se seus valores mudarem. A base não é estado observável, então trocá-la sozinha não notifica, mas altera o `reset` futuro.
@@ -869,7 +892,7 @@ interface LayerControllerState {
 ```
 
 - Visibilidade e transparência são independentes: uma camada pode estar invisível e transparente, e o rendering decide como interpretar a combinação.
-- Transparência é uma intenção binária. O grau de opacidade é decisão de rendering/estilo, não do estado lógico.
+- Transparência é uma intenção binária. O grau de opacidade é decisão de rendering/estilo, não do estado lógico (política atual em §17.6).
 - Isolamento é uma intenção ortogonal: registra qual camada isolar sem alterar visibilidade ou transparência de nenhuma camada. Limpar o isolamento devolve exatamente os estados anteriores.
 - `reset` volta ao estado inicial da configuração atual: todas visíveis, nenhuma transparente, nenhuma isolada.
 - O LayerController não valida as capabilities da cena: se a cena permite isolar ou tornar transparente é política da coordenação da experiência.
@@ -1033,9 +1056,9 @@ experience -X→ rendering    proibido (ESLint e testes de fronteira)
 
 - `ExperienceCanvas` é o Canvas React Three Fiber persistente. Existe uma única instância, montada pela ponte da aplicação (§17.4) dentro do layout raiz, que não é remontado entre páginas. As cenas são montadas dentro dele pelo SceneManager (§18); nenhum BiologicalNode ou SceneDefinition cria Canvas próprio.
 - `ExperienceCanvas` é o único Client Component da camada; o layout e as páginas continuam Server Components. O Canvas é pré-renderizado no servidor sem carregamento dinâmico: o contexto WebGL é criado apenas no navegador.
-- `RenderingProbe` é um objeto técnico temporário (um cubo com iluminação mínima) que comprova o pipeline Next → React → R3F → Three → WebGL. Não é científico e será removido quando existirem cenas reais.
-- A câmera do Canvas é apenas técnica, para tornar o probe visível. Ainda não é controlada pelo CameraController.
-- O rendering não lê o ExperienceSnapshot nem o runtime: recebe da aplicação, por props, apenas o estado que interpreta (§17.4). O único Context existente transporta a composição da aplicação: runtime e cenas (§17.2).
+- O `RenderingProbe` (cubo técnico que comprovou o pipeline Next → React → R3F → Three → WebGL) foi removido quando o primeiro asset real passou a renderizar pelo pipeline (§21). As duas luzes que ele trazia ficaram no Canvas como iluminação técnica.
+- A câmera do Canvas não tem valores próprios: o Camera Adapter aplica a ela o estado lógico do CameraController (§17.5). As luzes continuam técnicas.
+- O rendering não lê o ExperienceSnapshot nem o runtime: recebe da aplicação, por props, apenas o estado que interpreta (§17.4). O único Context existente transporta a composição da aplicação: runtime, cenas e catálogo de assets (§17.2).
 
 ## 17.2 Client Experience Composition
 
@@ -1049,19 +1072,20 @@ layout.tsx (Server Component)
 ```
 
 ```text
-app        → experience, rendering
-rendering  → experience   (futuro)
-experience -X→ app, rendering, React
+app        → experience, rendering, assets
+rendering  → experience (tipos), assets
+experience -X→ app, rendering, assets, React
 rendering  -X→ app
 ```
 
-- O Experience Engine continua independente de framework. `createApplicationExperience` (em `src/app/experience-config.ts`) reutiliza o dataset científico e `createExperience`, e devolve a composição da aplicação, `ApplicationExperience { runtime, scenes }`: o runtime e o `SceneRegistry` com que ele foi criado. É a mesma instância entregue a `createExperience` e, daí, ao ExperienceController, de modo que a aplicação e o Engine consultam a mesma autoridade de cenas, sem cópia nem outro registry. O `ExperienceRuntime` não mudou.
+- O Experience Engine continua independente de framework. `createApplicationExperience` (em `src/app/experience-config.ts`) reutiliza o dataset científico e `createExperience`, e devolve a composição da aplicação, `ApplicationExperience { runtime, scenes, assets }`: o runtime, o `SceneRegistry` com que ele foi criado e o catálogo de assets (§21). É a mesma instância entregue a `createExperience` e, daí, ao ExperienceController, de modo que a aplicação e o Engine consultam a mesma autoridade de cenas, sem cópia nem outro registry. O `ExperienceRuntime` não mudou.
 - O runtime não é singleton de módulo. O `ExperienceRuntimeProvider` cria uma composição por montagem, com inicialização preguiçosa de `useState`, e a mantém estável entre renders. Em Strict Mode o inicializador pode rodar mais de uma vez em desenvolvimento; como a criação é síncrona e sem efeitos externos, a instância descartada não deixa rastro. Na renderização no servidor, cada requisição cria e descarta a sua própria instância.
-- O Context é injeção de dependência, não store: um único Context interno transporta a composição (referências ao runtime e ao `SceneRegistry`), nunca um snapshot. Os acessores são estreitos: `useExperienceRuntime()` devolve apenas o runtime e `useExperienceScenes()` apenas o `SceneRegistry`, somente leitura; ambos lançam erro fora do Provider. Nenhuma cena ativa é derivada ainda, e o rendering continua sem acesso ao `SceneRegistry`.
-- O `ExperienceCanvas` é descendente do Provider, mas ainda não o consome.
-- A SceneDefinition inicial (`human`) é um bootstrap técnico temporário: sem assets, layers ou capabilities, e não é uma cena científica.
-- A câmera lógica dessa cena e a câmera técnica do Canvas R3F continuam independentes.
-- A leitura reativa do snapshot é feita por `useExperienceSnapshot` (§17.3). O rendering recebe da aplicação apenas o estado de layers (§17.4).
+- O Context é injeção de dependência, não store: um único Context interno transporta a composição (referências ao runtime, ao `SceneRegistry` e ao catálogo), nunca um snapshot. Os acessores são estreitos: `useExperienceRuntime()` devolve apenas o runtime, `useExperienceScenes()` apenas o `SceneRegistry` e `useExperienceAssets()` apenas o catálogo, todos somente leitura; lançam erro fora do Provider. O rendering continua sem acesso ao `SceneRegistry`.
+- O `ExperienceCanvas` é descendente do Provider, mas não o consome: recebe da ponte (§17.4) o que interpreta.
+- A composição cria o catálogo e faz a validação cruzada antes de criar o runtime: todo `SceneAsset` das cenas precisa de um `AssetDescriptor` no catálogo (`assertSceneAssetsInCatalog`, que lança `SceneAssetCatalogError` com a lista de entradas ausentes). A validação fica na aplicação, único ponto que conhece cenas e assets; o SceneRegistry continua sem conhecer o catálogo, e `experience` não importa `assets`.
+- A cena `human` é a primeira com conteúdo visual real: uma VisualLayer `surface` e o asset `human-body-surface` nessa layer. Ainda não tem capabilities.
+- A câmera lógica dessa cena (`position [0, 0, 3]`, `target [0, 0, 0]`, fov padrão 50) foi calibrada pelas dimensões medidas do asset (§21) e é a câmera do Canvas, aplicada pelo Camera Adapter (§17.5).
+- A leitura reativa do snapshot é feita por `useExperienceSnapshot` (§17.3). O rendering recebe da aplicação a cena ativa, a câmera e as layers (§17.4).
 
 ## 17.3 React Experience Snapshot Bridge
 
@@ -1089,24 +1113,28 @@ O rendering não conhece a aplicação. A ponte fica em `src/app`, lê o snapsho
 
 ```text
 ExperienceRuntime ──► useExperienceSnapshot() ──┐
-useExperienceScenes() ──────────────────────────┴─► ExperienceRenderingBridge (src/app)
-                                                        │  scene = getScene(currentNode), layers
+useExperienceScenes() ──────────────────────────┤
+useExperienceAssets() ──────────────────────────┴─► ExperienceRenderingBridge (src/app)
+                                                        │  scene = getScene(currentNode), camera, layers, assets
                                                         ▼
                                                   ExperienceCanvas (src/rendering)
-                                                        ├── RenderingProbe
-                                                        └── SceneManager
-                                                              └── grupo da cena → LayerGroups
+                                                        ├── CameraAdapter (câmera lógica → câmera do Canvas)
+                                                        ├── luzes técnicas
+                                                        ├── SceneManager
+                                                        │     └── grupo da cena
+                                                        │           ├── assets sem layer
+                                                        │           └── LayerGroups → assets da layer
+                                                        └── AssetLoadStatus (DOM, fora do WebGL)
 ```
 
 - `ExperienceRenderingBridge` é um Client Component da aplicação e o primeiro consumidor real de `useExperienceSnapshot`. O layout (Server Component) monta a ponte dentro do `ExperienceRuntimeProvider`, ao lado do conteúdo DOM.
-- `ExperienceCanvas` recebe `scene: SceneDefinition | undefined` e `layers: LayerControllerState`. A ponte deriva a cena ativa diretamente, com `useExperienceScenes().getScene(snapshot.navigation.currentNode)`: é a referência congelada do registry, estável enquanto o nó não muda, sem cópia, view nem memoização. `layers` é o estado imutável do LayerController, sem cópia nem estado local. O rendering importa do Experience Engine apenas esses dois tipos (`rendering → experience`) e nunca importa `src/app`.
-- `scene === undefined` significa somente que não há representação visual registrada para o nó atual. Não significa carregamento, erro de asset, transição nem ocultação.
+- `ExperienceCanvas` recebe `scene: SceneDefinition | undefined`, `camera: CameraState`, `layers: LayerControllerState` e `assets: AssetCatalog`, a mesma instância do catálogo durante toda a montagem. A ponte deriva a cena ativa diretamente, com `useExperienceScenes().getScene(snapshot.navigation.currentNode)`: é a referência congelada do registry, estável enquanto o nó não muda, sem cópia, view nem memoização. `camera` e `layers` são os estados imutáveis do CameraController e do LayerController, sem cópia nem estado local. O rendering importa do Experience Engine apenas esses três tipos (`rendering → experience`), importa o catálogo de `src/assets` e nunca importa `src/app`.
+- `scene === undefined` significa somente que não há representação visual registrada para o nó atual. Não significa carregamento, erro de asset, transição nem ocultação. Na composição da aplicação isso não ocorre, pelo invariante do runtime (§11.4); o rendering continua tratando o caso sem falhar e sem inventar cena.
 - O Canvas não recebe o runtime, o registry, o grafo, o snapshot completo nem controllers.
-- `LayerGroups` cria um grupo de cena vazio por VisualLayer, na ordem declarada. Uma layer é renderizada se estiver visível e, havendo isolamento, for a isolada; isolar uma layer oculta não a torna visível. A transparência lógica ainda não é interpretada, porque os grupos não têm materiais. Os grupos receberão o conteúdo dos assets de cada layer.
-- A cena técnica de `human` não tem layers, então nenhum grupo existe hoje; nenhuma layer científica foi inventada, e o `RenderingProbe` não mudou.
-- Da navegação, só a identidade da cena ativa atravessa a fronteira. Câmera e seleção não atravessam: a câmera do Canvas continua técnica, e não há modelos nem highlight.
+- `LayerGroups` cria um grupo de cena por VisualLayer, na ordem declarada, com os assets da cena que pertencem a essa layer. Uma layer é renderizada se estiver visível e, havendo isolamento, for a isolada; isolar uma layer oculta não a torna visível. A visibilidade efetiva é calculada só em `isLayerRendered` e aplicada apenas no grupo: os assets continuam montados (e carregados) enquanto a layer está oculta. A transparência lógica da layer é entregue a cada asset da layer e interpretada nos materiais (§17.6); conteúdo base nunca é transparente.
+- Da navegação, só a identidade da cena ativa atravessa a fronteira. A câmera atravessa como alvo lógico (§17.5). A seleção não atravessa: não há highlight.
 - Não há store duplicada: as props vêm diretamente do snapshot React.
-- O bridge usa o snapshot completo e, portanto, renderiza de novo quando qualquer parte muda, mesmo passando apenas cena e layers; as props `scene` e `layers` mantêm a referência quando não mudam. Isso é aceitável temporariamente. Estratégias para estado de alta frequência (como câmera) e leituras mais granulares serão definidas separadamente, guiadas por profiling e pelos requisitos do rendering.
+- O bridge usa o snapshot completo e, portanto, renderiza de novo quando qualquer parte muda; as props `scene`, `camera` e `layers` mantêm a referência quando não mudam, então nada é reaplicado sem mudança real. Isso é aceitável enquanto o estado lógico muda só em eventos discretos. Leituras mais granulares serão definidas guiadas por profiling.
 
 ## 17.5 Experience → Rendering State Ownership
 
@@ -1134,9 +1162,20 @@ Valores intermediários não são adicionados ao Engine apenas para animar frame
 - **Seleção — DECLARATIVE.** O SelectionController é a fonte da verdade da seleção semântica. A UI DOM e o rendering poderão reagir declarativamente a `selectedNodeId`; eventos 3D futuros poderão produzir comandos para o SelectionController. Hover não pertence ao Engine.
 - **Câmera — HYBRID.** O CameraController representa a **pose lógica alvo**, não a posição física da câmera em cada frame. O rendering é responsável pela interpolação, pela posição e orientação instantâneas, pelo progresso e pela aplicação na `PerspectiveCamera` do Three. O CameraController não é escrito a cada frame.
 
-### Câmera: fronteira de observação
+### Câmera: Camera Adapter (implementado)
 
-O rendering receberá uma interface estreita para observar mudanças do alvo lógico da câmera, sem receber o `ExperienceRuntime` completo e sem depender de `src/app`. A forma concreta dessa interface será definida no milestone do Camera Adapter.
+A fronteira de observação é o próprio `CameraState`, entregue de forma declarativa:
+
+```text
+CameraController ─► ExperienceSnapshot.camera ─► ExperienceRenderingBridge (app)
+   ─► ExperienceCanvas (prop camera) ─► CameraAdapter (rendering) ─► PerspectiveCamera do Canvas
+```
+
+- `CameraAdapter` (`src/rendering/camera/camera-adapter.tsx`) lê a câmera do Canvas com `useThree` e, num efeito de layout com dependências `[câmera do Canvas, camera]`, chama `applyCameraState`: posição, `lookAt(target)` com o `up` da câmera e campo de visão. A projeção só é recalculada quando o fov muda; aspect ratio, `near` e `far` ficam com o Canvas.
+- Como a identidade do `CameraState` é semântica (§11.6), o efeito roda na montagem e a cada mudança de valor, nunca por frame, e não escreve nada de volta no Engine. O efeito de layout aplica a pose antes do próximo frame.
+- O Canvas não tem posição, rotação nem fov próprios: não há valores técnicos que possam divergir do CameraController. O valor inicial vem do preset da cena.
+- Por que uma prop, e não uma subscription dedicada: o alvo lógico muda só em eventos discretos e já atravessa a ponte junto com cena e layers. Uma interface de observação separada seria infraestrutura sem necessidade medida. Se a câmera passar a ter estado de alta frequência, ele pertence ao rendering, não ao Engine.
+- Não implementados nesta etapa: interpolação, animações, OrbitControls, scroll, transições entre escalas e fit-to-object.
 
 Já decidido sobre a câmera:
 
@@ -1215,15 +1254,15 @@ O progresso de transição pertence ao rendering: fade, progresso de explode, pr
                    somente alvo lógico
                             │
                             ▼
-                  fronteira estreita de
-                observação (futura; interface
-                   concreta não escolhida)
+              CameraState pela ponte da aplicação
+                  (prop declarativa, §17.4)
                             │
                             ▼
                       Camera Adapter
                         rendering
                             │
-                     refs / useFrame
+            efeito de layout por mudança de estado
+         (interpolação futura: refs / useFrame no rendering)
                             │
                             ▼
                        Three Camera
@@ -1233,7 +1272,7 @@ O progresso de transição pertence ao rendering: fade, progresso de explode, pr
 ### Lacunas registradas
 
 - **SceneRegistry (resolvida).** `createApplicationExperience` devolve a composição `{ runtime, scenes }`, e a aplicação lê as cenas com `useExperienceScenes()` (§17.2). É a mesma instância usada pelo Engine, já somente leitura (congelada, sem métodos de mutação), sem registry global, sem cópia e sem nova interface. O rendering continua sem acesso a ela, e o SceneManager não consulta o BiologicalGraph. A derivação da cena ativa ainda não foi feita.
-- **Gap A — Asset Registry.** Ainda não existe a resolução `assetId → recurso visual carregável`.
+- **Gap A — Asset Registry (resolvida para o primeiro asset).** O catálogo de assets (§21) resolve `assetId → AssetDescriptor`, é instanciado na composição da aplicação e validado contra as cenas; o rendering carrega o recurso (GLB). Cache próprio, preload, LOD e compressão continuam fora.
 - **Gap B — layer → conteúdo visual (resolvida).** Cada entrada de `SceneDefinition.assets` declara opcionalmente a VisualLayer da cena a que pertence (§19); o SceneRegistry valida que a layer existe.
 - **Gap C — autoridade duplicada (resolvida).** `BiologicalNode.model` foi removido; a SceneDefinition é a única autoridade da composição visual.
 
@@ -1254,15 +1293,47 @@ O progresso de transição pertence ao rendering: fade, progresso de explode, pr
 - O SceneManager não será dono da navegação nem do grafo científico.
 - A aplicação lê o SceneRegistry pela composição da aplicação (`useExperienceScenes`), na mesma instância usada pelo Engine; o `ExperienceRuntime` não expõe cenas.
 - A SceneDefinition é a autoridade da composição visual da cena e do pertencimento de assets a layers; o BiologicalNode não referencia representação visual.
+- Camera Adapter: o `CameraState` atravessa a ponte como prop e é aplicado por efeito de layout, sem atualização por frame.
+- No runtime, trocas de cena passam só pelo ExperienceController (§11.4).
+- Opacidade de layers transparentes, ciclo de vida, falha e descarte de assets pertencem ao rendering (§17.6).
 
 **Em aberto**
 
-- interface exata do Camera Adapter;
 - semântica de consolidação da órbita manual;
 - autoridade sobre a câmera no Guided × Explore;
 - semântica do scroll;
-- contrato do Asset Registry;
+- preload, cache próprio e extensões do descritor (LOD, variantes, compressão);
 - mapeamento objeto interativo → BiologicalNode.
+
+## 17.6 Visual Layers e ciclo de vida de assets
+
+### Transparência
+
+- A política pertence ao rendering (`src/rendering/layers/layer-transparency.ts`): uma layer transparente mostra seus materiais com `TRANSPARENT_LAYER_OPACITY = 0.3` da opacidade original, com `transparent = true` e sem `depthWrite`, para não ocultar o que estiver atrás. Sem transparência, a aparência é exatamente a original, o que torna a operação reversível; materiais já translúcidos mantêm a proporção da sua opacidade.
+- Visibilidade e transparência são independentes. Uma layer oculta e transparente não é desenhada; quando volta a ser visível, já aparece transparente.
+- A recompilação do material (`needsUpdate`) só é pedida quando `transparent` muda.
+
+### Propriedade dos recursos
+
+O `useLoader` do R3F guarda em cache, por URL e durante toda a sessão, o resultado do `GLTFLoader` (cena, geometrias, materiais) e também as falhas. O mesmo objeto é devolvido a todas as montagens da mesma URL, e um `Object3D` só pode ter um pai. Por isso:
+
+| Recurso | Dono | Descarte |
+| --- | --- | --- |
+| GLTF carregado: cena original, geometrias, materiais originais, texturas | cache do `useLoader` | nenhum nesta etapa (vive a sessão); nunca é alterado |
+| Clone do grafo de cena de cada montagem | `AssetModel` (`createAssetInstance`) | coletado com a montagem; geometrias compartilhadas com o cache |
+| Clones dos materiais de cada montagem | `AssetModel` | `material.dispose()` ao desmontar (`disposeAssetInstance`) |
+
+- As transformações de material acontecem só nos clones da montagem (`asset-instance.ts`). Duas montagens do mesmo asset são independentes, e o GLB original nunca é alterado. Malhas que compartilhavam um material compartilham o mesmo clone: as 254 regiões do primeiro asset tinham um único material.
+- O R3F nunca descarta objetos montados com `<primitive>`, então o descarte dos clones é explícito. `material.dispose()` só libera recursos de GPU: se um efeito rodar de novo em Strict Mode, o material é recompilado no próximo uso.
+
+### Carregamento e falhas
+
+- **Carregando:** o `Suspense` de cada asset não desenha nada, e o fallback informa o Canvas. O Canvas mostra "Carregando modelo 3D…" numa região `role="status"` do DOM, sobre o Canvas.
+- **Falha** (recurso inexistente, rede, GLB inválido): cada asset tem um error boundary (`AssetBoundary`) dentro do Canvas. Só aquele asset deixa de ser desenhado; o Canvas, o contexto WebGL, a cena e os demais assets continuam. O DOM mostra "Não foi possível carregar o modelo 3D." e o botão "Tentar novamente".
+- **Recuperação:** a nova tentativa remove do cache do `useLoader` as URLs que falharam (`useLoader.clear`, pois o cache guarda o erro) e remonta os boundaries (`key` = tentativa), que carregam de novo.
+- O estado de carregamento (`AssetLoadState`: em carregamento e falhas) é estado transitório do rendering, mantido no `ExperienceCanvas` por um reducer puro, e não entra no Engine.
+- O R3F registra erros capturados por boundaries com `reportError`. O console mostra a falha como erro, embora ela tenha sido contida.
+- Fora de escopo: cache próprio, preload, filas, retry automático, CDN, streaming, Draco, Meshopt, KTX2 e LOD.
 
 ---
 
@@ -1283,13 +1354,14 @@ Isso não significa quatro Canvas diferentes.
 
 Todos utilizarão o mesmo renderer.
 
-O primeiro SceneManager (`src/rendering/scenes/scene-manager.tsx`) é apenas estrutural e fica dentro do Canvas persistente, ao lado do `RenderingProbe` técnico:
+O SceneManager (`src/rendering/scenes/scene-manager.tsx`) monta a composição visual da cena ativa dentro do Canvas persistente:
 
-- Recebe `scene: SceneDefinition | undefined` e `layers: LayerControllerState` (§17.4). Não recebe runtime, SceneRegistry, BiologicalGraph, NavigationController nem a composição da aplicação, e não consulta `src/app`.
-- Sem cena, não monta nada; o Canvas continua montado. Não há fallback visual, nem cena anterior mantida, nem estado de carregamento.
-- Com cena, monta um grupo identificado por `scene.nodeId` (a key do elemento raiz faz a subárvore ser remontada quando a cena muda) contendo os `LayerGroups`, que recebem o estado lógico atual das layers.
-- Ainda não interpreta `camera`, `assets` nem `capabilities` da cena e não cria conteúdo visual: a cena técnica de `human` continua sem nenhum objeto visível.
-- Limitação conhecida: o uso direto de `runtime.navigation` pode mudar `currentNode` sem aplicar as layers da nova cena, então a cena e o `LayerControllerState` podem ficar dessincronizados. As mudanças pelo ExperienceController (`enter`, `back`, `returnToBreadcrumb`) mantêm os dois coerentes. O SceneManager é consumidor declarativo e não corrige essa dessincronização.
+- Recebe `scene: SceneDefinition | undefined`, `layers: LayerControllerState`, o catálogo de assets (§17.4) e o acompanhamento de carregamento do Canvas (§17.6). Não recebe runtime, SceneRegistry, BiologicalGraph, NavigationController nem a composição da aplicação, e não consulta `src/app`.
+- Sem cena, não monta nada; o Canvas continua montado. Não há fallback visual nem cena anterior mantida.
+- Com cena, monta um grupo identificado por `scene.nodeId` (a key do elemento raiz faz a subárvore ser remontada quando a cena muda). Resolve cada `SceneAsset` no catálogo (`resolveSceneAssets`, na ordem da cena; um asset ausente lança erro, pois a composição já o teria rejeitado), monta os assets sem layer diretamente no grupo da cena, sempre opacos, e entrega os demais aos `LayerGroups`, que os montam no grupo da sua layer.
+- Carregar, interpretar a transparência e conter falhas é responsabilidade do `AssetModel` (`src/rendering/assets/asset-model.tsx`), não do SceneManager, que também não aplica visibilidade.
+- Não interpreta `camera` nem `capabilities` da cena: a câmera chega ao Canvas pelo estado lógico (§17.5).
+- A dessincronização entre cena e layers por navegação direta foi eliminada na origem: o runtime não expõe mais operações que troquem a cena fora do ExperienceController (§11.4). O SceneManager continua consumidor declarativo e não corrige estados recebidos.
 
 ---
 
@@ -1338,7 +1410,7 @@ Assim, comportamento e conteúdo ficam desacoplados.
 - `VisualLayer` é um agrupamento lógico de visibilidade dentro da cena; o LayerController mantém o estado de runtime dessas layers e desconhece assets.
 - O SceneRegistry garante que cada `assetId` aparece uma única vez por cena (duas entradas iguais são inválidas mesmo em layers diferentes) e que todo `layerId` declarado existe em `layers`; os problemas são reportados, na ordem da cena, junto com os demais pelo `SceneRegistryValidationError`.
 
-Autoridades: identidade científica → BiologicalNode / BiologicalGraph; composição da cena e pertencimento a layers → SceneDefinition; estado de runtime das layers → LayerController. Ainda futuros: catálogo de assets (resolução de `assetId`), loader, cache, LOD, preload e mapeamento de objetos para BiologicalNode.
+Autoridades: identidade científica → BiologicalNode / BiologicalGraph; composição da cena e pertencimento a layers → SceneDefinition; estado de runtime das layers → LayerController. A descrição técnica de cada recurso pertence ao catálogo de assets (§21), e o carregamento ao rendering. Ainda futuros: cache próprio, LOD, preload e mapeamento de objetos para BiologicalNode.
 
 Há no máximo uma cena por nó, e toda cena aponta para um nó existente. Um nó pode existir sem cena: o grafo pode conter conhecimento que ainda não possui experiência visual.
 
@@ -1379,7 +1451,7 @@ Ainda não fazem parte do contrato, até existirem assets e decisões visuais qu
     └── proteins
 ```
 
-A árvore acima ilustra apenas a organização de arquivos. Ela não define identidade: um `assetId` é uma identidade visual lógica, independente do id de um BiologicalNode e de uma layer, e uma mesma estrutura pode ter várias representações. A organização definitiva dos arquivos e o catálogo de assets ainda não foram definidos.
+A árvore acima ilustra apenas a organização de arquivos. Ela não define identidade: um `assetId` é uma identidade visual lógica, independente do id de um BiologicalNode e de uma layer, e uma mesma estrutura pode ter várias representações. A organização definitiva dos arquivos ainda não foi definida; a localização de cada recurso é declarada no catálogo de assets (§21), não derivada de ids. Os arquivos servidos ficam em `public/assets/models/`, com versão no nome (ex.: `anatomy/human/human-body-surface.v2.glb`); proveniência e licença de cada um ficam em `docs/ASSETS.md`. Só arquivos com licença confirmada são versionados; cópias locais sem autorização de distribuição ficam no `.gitignore` e fora do catálogo.
 
 Formatos preferenciais:
 
@@ -1414,10 +1486,38 @@ BiologicalNode ◄── SceneDefinition (nodeId)
                         ▼
                    Asset ID (identidade lógica)
                         ▼
-                   catálogo de assets (futuro) → arquivo (ex.: brain.glb)
+                   catálogo de assets → AssetDescriptor → arquivo (ex.: brain.glb)
 ```
 
 O BiologicalNode não conhece seus assets, e o asset não conhece o BiologicalNode. Essa separação permite trocar o modelo 3D sem alterar o conteúdo científico.
+
+O catálogo de assets (`src/assets/registry/asset-catalog.ts`) é somente leitura e tem uma única responsabilidade: `assetId → AssetDescriptor`.
+
+```ts
+interface AssetDescriptor extends AssetReference {
+  source: string // localização do recurso
+  format: "glb"  // como o rendering deve interpretá-lo
+}
+```
+
+- O `AssetDescriptor` é a descrição estática do recurso, sem tipos de Three.js/R3F. O `source` é declarado explicitamente; nunca é derivado de `assetId` ou de ids biológicos.
+- O catálogo valida IDs únicos e formatos conhecidos (`AssetCatalogValidationError`), copia e congela as descrições e devolve sempre a mesma referência armazenada. Não tem operações de mutação.
+- Não é loader, cache, hook React, estado de runtime, gerenciador de preload nem o SceneRegistry.
+- A camada `assets` depende apenas de tipos compartilhados (`src/types`); não conhece biology, content, experience, rendering nem app, e o Experience Engine não a importa.
+
+Responsabilidades: SceneDefinition → composição visual da cena; catálogo de assets → identidade e descrição técnica dos recursos; rendering → carregamento e representação; SceneManager → montagem da composição da cena ativa; LayerController → estado de visibilidade em runtime.
+
+### Asset atual: `human-body-surface` (v2)
+
+- Superfície externa do corpo humano inteiro: "3D Reference Organ for Skin, Male v1.4" do Human Reference Atlas (HuBMAP), derivada do Visible Human Male, licenciada sob CC BY 4.0. Proveniência, preparação reprodutível (`scripts/assets/prepare-human-body-surface.mjs`), hashes, atribuição e comparação de fontes estão em `docs/ASSETS.md`.
+- GLB estático com 1 malha, 414.594 vértices, 829.184 triângulos, material neutro opaco de face única, sem texturas, animação ou extensões; 19,9 MB. A geometria é a do arquivo oficial, byte a byte; só o material foi trocado.
+- Transformação nativa preservada: +Y para cima, frente voltada para +Z, origem no centro do corpo, altura 1,824 SU, largura 1,043 SU (braços abduzidos), profundidade 0,326 SU. O grafo do HRA declara essas dimensões em milímetros (× 1000). Nenhuma normalização de escala, rotação ou posição é aplicada, o que preserva o alinhamento futuro com outros órgãos de referência do HRA.
+- Composição: o catálogo da aplicação (`src/app/experience-config.ts`) declara `human-body-surface → /assets/models/anatomy/human/human-body-surface.v2.glb (glb)`; a cena `human` declara a VisualLayer `surface` e o `SceneAsset { assetId: "human-body-surface", layerId: "surface" }`. As identidades continuam independentes: nó `human`, asset `human-body-surface`, layer `surface`, arquivo `human-body-surface.v2.glb`.
+- Câmera da cena calibrada pelo asset, sem fit automático: alvo no centro, de frente, a 3 SU, fov 50. O corpo ocupa ~69% da altura do viewport e cabe com margem em 390 × 844 (`src/app/human-scene-camera.test.ts`, com o arquivo real carregado pelo `GLTFLoader`).
+- Carregamento, transparência, falha e descarte: §17.6.
+- O asset anterior (v1, Z-Anatomy) saiu do catálogo; o arquivo existe só como cópia local ignorada pelo Git, com licença parcialmente confirmada (`docs/ASSETS.md`).
+
+Em aberto: exibição da atribuição na interface antes de publicar a aplicação; composição dos posicionamentos do HRA ao adicionar o segundo sistema; normalização de escala para Scene Units entre escalas; mapeamento de meshes para BiologicalNode; otimização do tamanho e da contagem de triângulos (ver §26).
 
 ---
 
@@ -1596,6 +1696,25 @@ Body
 simultaneamente sem necessidade.
 
 Carregar apenas o necessário para a experiência atual e preparar antecipadamente a próxima transição quando apropriado.
+
+### Baseline medida (2026-12-07)
+
+Primeira referência para os próximos milestones de performance. Não é meta. Medida com Chrome 158 headless, WebGL por SwiftShader (software) e servidor local, então tempos de rede e de GPU não representam dispositivos reais.
+
+| Item | Valor medido |
+| --- | --- |
+| GLB `human-body-surface.v2.glb` | 19.902.280 bytes; 11,67 MB transferidos com a compressão do servidor (dev e `next start`) |
+| Geometria por frame | 1 draw call, 829.184 triângulos, 414.594 vértices |
+| Buffers de geometria | 19,9 MB de vértices e índices (chunk BIN), enviados uma vez à GPU |
+| Download do GLB em localhost | 538 a 610 ms (Resource Timing), em desenvolvimento e produção |
+| Contextos WebGL | 1, sem perda de contexto, ao trocar câmera, layers, reentrar na cena e falhar/recuperar asset |
+| Heap JS após carregar (produção) | 63 MB em desktop, 70 MB em mobile emulado (`performance.memory`) |
+| Canvas mobile 390 × 844 @3x | 780 × 1688 (DPR limitado a 2 pelo R3F) |
+| Scroll horizontal | nenhum em 1440 × 900 e 390 × 844 |
+
+Não medido, por limitação do ambiente: FPS e tempo de frame em GPU real, memória de GPU, tempo de carregamento em rede móvel real.
+
+Riscos registrados: o asset tem 19,9 MB e ~830 mil triângulos, e o `frameloop` padrão do R3F redesenha continuamente mesmo com a cena parada. Simplificação, compressão de malha, `frameloop="demand"` e cache HTTP imutável para arquivos versionados (hoje `Cache-Control: public, max-age=0`) são candidatos para o próximo milestone, a decidir com medição em dispositivos reais.
 
 ---
 

@@ -14,6 +14,7 @@ import type { CameraPreset, SceneDefinition } from "@/experience/scenes/scene-de
 import { createSceneRegistry } from "@/experience/scenes/scene-registry";
 import { SelectionController } from "@/experience/selection/selection-controller";
 import { createExperience, type ExperienceRuntime } from "./create-experience";
+import { createExperienceChangeNotifier } from "./experience-change-notifier";
 import { ExperienceController, SceneNotAvailableError } from "./experience-controller";
 import { getExperienceSnapshot } from "./experience-snapshot";
 
@@ -95,12 +96,8 @@ describe("ExperienceRuntime.subscribe", () => {
 });
 
 describe("notifications from direct controller operations", () => {
-  it("navigation: notifies on change, not on no-op", () => {
+  it("navigation: notifies a mode change, not a repeated mode", () => {
     const runtime = createAtA();
-    expect(notificationsOf(runtime, () => runtime.navigation.navigate("b"))).toBe(1);
-    expect(notificationsOf(runtime, () => runtime.navigation.navigate("b"))).toBe(0);
-    expect(notificationsOf(runtime, () => runtime.navigation.back())).toBe(1);
-    expect(notificationsOf(runtime, () => runtime.navigation.back())).toBe(0);
     expect(notificationsOf(runtime, () => runtime.navigation.setMode("explore"))).toBe(1);
     expect(notificationsOf(runtime, () => runtime.navigation.setMode("explore"))).toBe(0);
   });
@@ -123,7 +120,7 @@ describe("notifications from direct controller operations", () => {
     expect(notificationsOf(runtime, () => runtime.camera.reset())).toBe(1);
   });
 
-  it("layers: notifies on visibility, transparency, isolation and applyLayers, not on no-ops", () => {
+  it("layers: notifies on visibility, transparency and isolation, not on no-ops", () => {
     const runtime = createAtA();
     expect(notificationsOf(runtime, () => runtime.layers.clearIsolation())).toBe(0);
     expect(notificationsOf(runtime, () => runtime.layers.reset())).toBe(0);
@@ -134,10 +131,60 @@ describe("notifications from direct controller operations", () => {
     expect(notificationsOf(runtime, () => runtime.layers.isolate("inner"))).toBe(0);
     expect(notificationsOf(runtime, () => runtime.layers.clearIsolation())).toBe(1);
     expect(notificationsOf(runtime, () => runtime.layers.reset())).toBe(1);
-    // applyLayers sempre cria um novo estado, mesmo equivalente.
-    expect(
-      notificationsOf(runtime, () => runtime.layers.applyLayers([{ id: "outer", label: "outer" }])),
-    ).toBe(1);
+  });
+});
+
+describe("notifications of applyLayers and applyPreset, observed directly", () => {
+  // O runtime não expõe essas operações (só o ExperienceController as usa); a
+  // semântica do notifier para elas é verificada observando os controllers.
+  it("notifies applyLayers always, since it creates a new configuration even when equivalent", () => {
+    const layers = new LayerController([{ id: "outer", label: "outer" }]);
+    const notifier = createExperienceChangeNotifier([layers]);
+    const observedLayers = notifier.observe(layers);
+    let count = 0;
+    notifier.subscribe(() => {
+      count += 1;
+    });
+
+    observedLayers.applyLayers([{ id: "outer", label: "outer" }]);
+    expect(count).toBe(1);
+  });
+
+  it("does not notify applyPreset that only changes the reset base, but keeps the new reset", () => {
+    const camera = new CameraController({ position: [0, 0, 10], target: [0, 0, 0] });
+    const notifier = createExperienceChangeNotifier([camera]);
+    const observedCamera = notifier.observe(camera);
+    let count = 0;
+    notifier.subscribe(() => {
+      count += 1;
+    });
+    const preset = { position: [4, 4, 4], target: [0, 0, 0], fieldOfView: 50 } as const;
+    observedCamera.setPosition([4, 4, 4]);
+    count = 0;
+
+    observedCamera.applyPreset(preset);
+    expect(count).toBe(0);
+
+    observedCamera.setPosition([7, 7, 7]);
+    observedCamera.reset();
+    expect(count).toBe(2);
+    expect(camera.getState().position).toEqual([4, 4, 4]);
+  });
+
+  it("notifies applyPreset that moves the camera, and not a repeated one", () => {
+    const camera = new CameraController({ position: [0, 0, 10], target: [0, 0, 0] });
+    const notifier = createExperienceChangeNotifier([camera]);
+    const observedCamera = notifier.observe(camera);
+    let count = 0;
+    notifier.subscribe(() => {
+      count += 1;
+    });
+    const preset = { position: [4, 4, 4], target: [0, 0, 0] } as const;
+
+    observedCamera.applyPreset(preset);
+    expect(count).toBe(1);
+    observedCamera.applyPreset(preset);
+    expect(count).toBe(1);
   });
 });
 
@@ -163,25 +210,6 @@ describe("camera notifications follow semantic state identity", () => {
     runtime.camera.setPosition([1, 1, 1]);
     expect(notificationsOf(runtime, () => runtime.camera.reset())).toBe(1);
     expect(notificationsOf(runtime, () => runtime.camera.reset())).toBe(0);
-  });
-
-  it("does not notify applyPreset that only changes the reset base, but keeps the new reset", () => {
-    const runtime = createAtA();
-    const preset = { position: [4, 4, 4], target: [0, 0, 0], fieldOfView: 50 } as const;
-    runtime.camera.setPosition([4, 4, 4]);
-
-    expect(notificationsOf(runtime, () => runtime.camera.applyPreset(preset))).toBe(0);
-
-    runtime.camera.setPosition([7, 7, 7]);
-    expect(notificationsOf(runtime, () => runtime.camera.reset())).toBe(1);
-    expect(runtime.camera.getState().position).toEqual([4, 4, 4]);
-  });
-
-  it("notifies applyPreset that moves the camera, and not a repeated one", () => {
-    const runtime = createAtA();
-    const preset = { position: [4, 4, 4], target: [0, 0, 0] } as const;
-    expect(notificationsOf(runtime, () => runtime.camera.applyPreset(preset))).toBe(1);
-    expect(notificationsOf(runtime, () => runtime.camera.applyPreset(preset))).toBe(0);
   });
 
   it("keeps the camera state while the aggregated snapshot is always new", () => {
@@ -232,7 +260,7 @@ describe("notifications from coordinated operations", () => {
     const failures: [() => void, new (...args: never[]) => Error][] = [
       [() => runtime.experience.enter("d"), SceneNotAvailableError],
       [() => runtime.experience.returnToBreadcrumb(5), InvalidBreadcrumbIndexError],
-      [() => runtime.navigation.navigate("missing"), UnknownBiologicalNodeError],
+      [() => runtime.selection.select("missing"), UnknownBiologicalNodeError],
       [() => runtime.layers.setVisibility("missing", false), UnknownVisualLayerError],
     ];
     for (const [action, errorType] of failures) {
@@ -415,13 +443,46 @@ describe("change notifier boundaries", () => {
     expect([...source.matchAll(/(?:from|import)\s*["']([^"']+)["']/g)]).toEqual([]);
   });
 
-  it("keeps the runtime objects recognizable as the original controllers", () => {
+  it("keeps observed objects recognizable as the original instances", () => {
+    const navigation = new NavigationController(graph, { defaultNodeId: "a" });
+    const observedNavigation = createExperienceChangeNotifier([navigation]).observe(navigation);
+    expect(observedNavigation).toBeInstanceOf(NavigationController);
+
     const runtime = createAtA();
     expect(runtime.experience).toBeInstanceOf(ExperienceController);
-    expect(runtime.navigation).toBeInstanceOf(NavigationController);
     expect(runtime.selection).toBeInstanceOf(SelectionController);
-    expect(runtime.camera).toBeInstanceOf(CameraController);
-    expect(runtime.layers).toBeInstanceOf(LayerController);
     expect(Object.isFrozen(runtime)).toBe(true);
+  });
+
+  it("exposes navigation, camera and layers as frozen views of the permitted operations", () => {
+    const runtime = createAtA();
+    expect(Object.keys(runtime.navigation).sort()).toEqual([
+      "canGoBack",
+      "getBreadcrumbs",
+      "getCurrentRelations",
+      "getState",
+      "setMode",
+    ]);
+    expect(Object.keys(runtime.camera).sort()).toEqual([
+      "getState",
+      "reset",
+      "setFieldOfView",
+      "setPosition",
+      "setTarget",
+    ]);
+    expect(Object.keys(runtime.layers).sort()).toEqual([
+      "clearIsolation",
+      "getState",
+      "isolate",
+      "reset",
+      "setTransparent",
+      "setVisibility",
+    ]);
+    for (const view of [runtime.navigation, runtime.camera, runtime.layers]) {
+      expect(Object.isFrozen(view)).toBe(true);
+      expect(view).not.toBeInstanceOf(NavigationController);
+      expect(view).not.toBeInstanceOf(CameraController);
+      expect(view).not.toBeInstanceOf(LayerController);
+    }
   });
 });

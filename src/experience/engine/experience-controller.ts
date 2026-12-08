@@ -37,9 +37,13 @@ export interface ExperienceControllerDependencies {
  * entrada, por `back` ou por retorno a um breadcrumb.
  *
  * Não possui estado próprio nem histórico: o NavigationController é a única
- * fonte do percurso, e os controllers seguem utilizáveis diretamente (o
- * percurso pode conter nós sem cena). A construção não altera nenhum deles.
- * Mudanças são lógicas e imediatas: transições visuais ainda não existem.
+ * fonte do percurso. No ExperienceRuntime, é o único caminho para trocar de
+ * cena: o runtime não expõe as operações dos controllers que trocam o nó, o
+ * preset ou a configuração de layers, então o nó atual sempre tem cena. Fora
+ * do runtime, os controllers seguem utilizáveis diretamente (o percurso pode
+ * conter nós sem cena), e por isso destinos sem cena continuam tratados. A
+ * construção não altera nenhum deles. Mudanças são lógicas e imediatas:
+ * transições visuais ainda não existem.
  *
  * Toda mudança de cena resolve o destino e sua SceneDefinition antes de
  * alterar qualquer controller, e então navega, limpa a seleção, aplica o

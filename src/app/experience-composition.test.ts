@@ -1,16 +1,26 @@
+import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createElement, type ReactNode } from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { createAssetCatalog, type AssetCatalog } from "@/assets/registry/asset-catalog";
+import { createBiologicalGraph } from "@/biology/graph/biological-graph";
 import { mvpBiologicalNodes } from "@/content/nodes/mvp-nodes";
 import { DEFAULT_FIELD_OF_VIEW } from "@/experience/camera/camera-controller";
 import type { ExperienceRuntime } from "@/experience/engine/create-experience";
 import { SceneNotAvailableError } from "@/experience/engine/experience-controller";
-import type { SceneRegistry } from "@/experience/scenes/scene-registry";
-import { createApplicationExperience, INITIAL_NODE_ID } from "./experience-config";
+import type { SceneDefinition } from "@/experience/scenes/scene-definition";
+import { createSceneRegistry, type SceneRegistry } from "@/experience/scenes/scene-registry";
+import {
+  assertSceneAssetsInCatalog,
+  createApplicationExperience,
+  INITIAL_NODE_ID,
+  SceneAssetCatalogError,
+} from "./experience-config";
 import {
   ExperienceRuntimeProvider,
+  useExperienceAssets,
   useExperienceRuntime,
   useExperienceScenes,
 } from "./experience-runtime-provider";
@@ -46,13 +56,13 @@ const withProvider = (children: ReactNode) =>
   createElement(ExperienceRuntimeProvider, null, children);
 
 describe("createApplicationExperience", () => {
-  it("returns a frozen composition with only the runtime and the scenes", () => {
+  it("returns a frozen composition with only the runtime, the scenes and the assets", () => {
     const composition = createApplicationExperience();
-    expect(Object.keys(composition).sort()).toEqual(["runtime", "scenes"]);
+    expect(Object.keys(composition).sort()).toEqual(["assets", "runtime", "scenes"]);
     expect(Object.isFrozen(composition)).toBe(true);
   });
 
-  it("starts at the initial node with empty history, selection and layers", () => {
+  it("starts at the initial node with empty history and selection and the surface layer visible", () => {
     const { runtime } = createApplicationExperience();
 
     expect(INITIAL_NODE_ID).toBe("human");
@@ -63,11 +73,11 @@ describe("createApplicationExperience", () => {
     });
     expect(runtime.selection.getState()).toEqual({});
     expect(runtime.camera.getState()).toEqual({
-      position: [0, 0, 5],
+      position: [0, 0, 3],
       target: [0, 0, 0],
       fieldOfView: DEFAULT_FIELD_OF_VIEW,
     });
-    expect(runtime.layers.getState()).toEqual({ layers: [] });
+    expect(runtime.layers.getState()).toEqual({ layers: [{ layerId: "surface", visible: true, transparent: false }] });
   });
 
   it("creates an independent runtime on every call", () => {
@@ -77,6 +87,7 @@ describe("createApplicationExperience", () => {
     expect(second).not.toBe(first);
     expect(second.runtime).not.toBe(first.runtime);
     expect(second.scenes).not.toBe(first.scenes);
+    expect(second.assets).not.toBe(first.assets);
     first.runtime.selection.select("brain");
     expect(second.runtime.selection.getState()).toEqual({});
   });
@@ -86,9 +97,8 @@ describe("createApplicationExperience", () => {
     const scene = scenes.getScene(INITIAL_NODE_ID);
 
     expect(scene?.nodeId).toBe("human");
-    // Bootstrap técnico: sem assets nem layers.
-    expect(scene?.assets).toEqual([]);
-    expect(scene?.layers).toEqual([]);
+    expect(scene?.assets).toEqual([{ assetId: "human-body-surface", layerId: "surface" }]);
+    expect(scene?.layers).toEqual([{ id: "surface", label: "Superfície" }]);
     expect(scenes.getScene(INITIAL_NODE_ID)).toBe(scene);
     expect(Object.isFrozen(scene)).toBe(true);
     expect(scenes.scenes.filter((candidate) => candidate.nodeId === "human")).toEqual([scene]);
@@ -105,6 +115,110 @@ describe("createApplicationExperience", () => {
     expect(runtime.layers.getState().layers.map((layer) => layer.layerId)).toEqual(
       scene?.layers.map((layer) => layer.id),
     );
+  });
+});
+
+describe("application asset catalog", () => {
+  const PUBLIC = fileURLToPath(new URL("../../public", import.meta.url));
+
+  it("describes the human body surface as the only asset", () => {
+    const { assets } = createApplicationExperience();
+
+    expect(assets.assets.map((asset) => asset.assetId)).toEqual(["human-body-surface"]);
+    expect(assets.getAsset("human-body-surface")).toEqual({
+      assetId: "human-body-surface",
+      source: "/assets/models/anatomy/human/human-body-surface.v2.glb",
+      format: "glb",
+    });
+    expect(Object.isFrozen(assets)).toBe(true);
+  });
+
+  it("keeps node, asset, layer and file identities distinct", () => {
+    const { scenes, assets } = createApplicationExperience();
+    const [entry] = scenes.getScene("human")?.assets ?? [];
+    const descriptor = assets.getAsset(entry?.assetId ?? "");
+
+    expect(new Set(["human", entry?.assetId, entry?.layerId, descriptor?.source]).size).toBe(4);
+    expect(descriptor?.source.endsWith("/human-body-surface.v2.glb")).toBe(true);
+  });
+
+  it("points every source at a GLB file served from public/", () => {
+    for (const { source } of createApplicationExperience().assets.assets) {
+      expect(source, source).toMatch(/^\/assets\/.+\.glb$/);
+      const header = readFileSync(`${PUBLIC}${source}`).subarray(0, 4).toString("latin1");
+      expect(header, source).toBe("glTF");
+    }
+  });
+
+  it("documents every served file in docs/ASSETS.md with its current SHA-256", () => {
+    const docs = readFileSync(fileURLToPath(new URL("../../docs/ASSETS.md", import.meta.url)), "utf8");
+    for (const { source } of createApplicationExperience().assets.assets) {
+      const hash = createHash("sha256").update(readFileSync(`${PUBLIC}${source}`)).digest("hex");
+      expect(docs, source).toContain(`public${source}`);
+      expect(docs, source).toContain(hash);
+    }
+  });
+
+  it("serves only files that are versioned, never the local-only development assets", () => {
+    const ignored = readFileSync(fileURLToPath(new URL("../../.gitignore", import.meta.url)), "utf8");
+    for (const { source } of createApplicationExperience().assets.assets) {
+      expect(ignored, source).not.toContain(source.split("/").at(-1));
+    }
+  });
+
+  it("resolves every asset of every application scene", () => {
+    const { scenes, assets } = createApplicationExperience();
+    for (const scene of scenes.scenes) {
+      for (const { assetId } of scene.assets) {
+        expect(assets.getAsset(assetId), `${scene.nodeId}/${assetId}`).toBeDefined();
+      }
+    }
+  });
+});
+
+describe("assertSceneAssetsInCatalog", () => {
+  const graph = createBiologicalGraph(mvpBiologicalNodes);
+  const scene = (nodeId: string, assetIds: readonly string[]): SceneDefinition => ({
+    nodeId,
+    assets: assetIds.map((assetId) => ({ assetId })),
+    camera: { position: [0, 0, 5], target: [0, 0, 0] },
+    layers: [],
+    capabilities: [],
+  });
+  const catalog: AssetCatalog = createAssetCatalog([
+    { assetId: "known", source: "/fixtures/known.glb", format: "glb" },
+  ]);
+
+  it("accepts scenes whose assets are all in the catalog, and scenes without assets", () => {
+    const scenes = createSceneRegistry([scene("human", ["known"]), scene("brain", [])], graph);
+    expect(() => assertSceneAssetsInCatalog(scenes, catalog)).not.toThrow();
+  });
+
+  it("rejects a scene asset without a descriptor, reporting every missing entry", () => {
+    const scenes = createSceneRegistry(
+      [scene("human", ["known", "missing"]), scene("brain", ["other"])],
+      graph,
+    );
+
+    let error: unknown;
+    try {
+      assertSceneAssetsInCatalog(scenes, catalog);
+    } catch (caught) {
+      error = caught;
+    }
+    expect(error).toBeInstanceOf(SceneAssetCatalogError);
+    expect((error as SceneAssetCatalogError).missing).toEqual([
+      { nodeId: "human", assetId: "missing" },
+      { nodeId: "brain", assetId: "other" },
+    ]);
+  });
+
+  it("runs in the application composition, not in the SceneRegistry", () => {
+    const body = read("app/experience-config.ts").split("export function createApplicationExperience")[1];
+    expect(body).toMatch(/assertSceneAssetsInCatalog\(scenes, assets\);\n\s*const runtime = createExperience/);
+    for (const file of sourceFiles("experience")) {
+      expect(importsOf(file).filter((s) => s.startsWith("@/assets")), file).toEqual([]);
+    }
   });
 });
 
@@ -125,7 +239,8 @@ describe("createApplicationExperience scene authority", () => {
     expect(body?.match(/createSceneRegistry\(/g)).toHaveLength(1);
     expect(body).toMatch(/const scenes = createSceneRegistry\(/);
     expect(body).toMatch(/createExperience\(\{ graph, scenes, initialNodeId: INITIAL_NODE_ID \}\)/);
-    expect(body).toMatch(/return Object\.freeze\(\{ runtime, scenes \}\);/);
+    expect(body).toMatch(/const assets = createAssetCatalog\(/);
+    expect(body).toMatch(/return Object\.freeze\(\{ runtime, scenes, assets \}\);/);
   });
 });
 
@@ -204,6 +319,31 @@ describe("useExperienceScenes", () => {
   });
 });
 
+describe("useExperienceAssets", () => {
+  it("provides the catalog of the same composition to every descendant", () => {
+    const received: AssetCatalog[] = [];
+    function Consumer() {
+      received.push(useExperienceAssets());
+      return null;
+    }
+    renderToString(withProvider([createElement(Consumer, { key: 1 }), createElement(Consumer, { key: 2 })]));
+
+    expect(received).toHaveLength(2);
+    expect(received[1]).toBe(received[0]);
+    expect(received[0]?.getAsset("human-body-surface")?.format).toBe("glb");
+  });
+
+  it("throws a clear error outside the Provider", () => {
+    function Orphan() {
+      useExperienceAssets();
+      return null;
+    }
+    expect(() => renderToString(createElement(Orphan))).toThrow(
+      "useExperienceAssets must be used within an ExperienceRuntimeProvider.",
+    );
+  });
+});
+
 describe("client composition boundaries", () => {
   it("places the Provider in the app composition layer", () => {
     expect(sourceFiles("app")).toContain("app/experience-runtime-provider.tsx");
@@ -238,6 +378,7 @@ describe("client composition boundaries", () => {
     const file = "app/experience-runtime-provider.tsx";
     expect(importsOf(file).sort()).toEqual([
       "./experience-config",
+      "@/assets/registry/asset-catalog",
       "@/experience/engine/create-experience",
       "@/experience/scenes/scene-registry",
       "react",

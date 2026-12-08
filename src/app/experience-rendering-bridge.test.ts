@@ -19,10 +19,10 @@ vi.mock("@/rendering/canvas/experience-canvas", () => ({
   },
 }));
 
-// A composição real, opcionalmente levada a um nó por navegação direta, o
-// caminho real pelo qual `currentNode` pode ficar sem cena.
+// A composição real, opcionalmente preparada antes da renderização, ou
+// substituída para simular estados que a composição não produz.
 const composition = vi.hoisted(() => ({
-  navigateTo: undefined as string | undefined,
+  prepare: undefined as ((experience: ApplicationExperience) => ApplicationExperience | void) | undefined,
   last: undefined as ApplicationExperience | undefined,
 }));
 vi.mock("./experience-config", async (importOriginal) => {
@@ -30,10 +30,8 @@ vi.mock("./experience-config", async (importOriginal) => {
   return {
     ...actual,
     createApplicationExperience: () => {
-      const experience = actual.createApplicationExperience();
-      if (composition.navigateTo !== undefined) {
-        experience.runtime.navigation.navigate(composition.navigateTo);
-      }
+      const created = actual.createApplicationExperience();
+      const experience = composition.prepare?.(created) ?? created;
       composition.last = experience;
       return experience;
     },
@@ -48,40 +46,70 @@ function renderBridge(): ExperienceCanvasProps | undefined {
 
 beforeEach(() => {
   received.length = 0;
-  composition.navigateTo = undefined;
+  composition.prepare = undefined;
   composition.last = undefined;
 });
 
 describe("ExperienceRenderingBridge", () => {
-  it("passes the active scene and the layers, exactly as the registry and the snapshot hold them", () => {
+  it("passes the active scene, the camera, the layers and the catalog, exactly as the composition holds them", () => {
     const props = renderBridge();
     const experience = composition.last!;
 
-    expect(Object.keys(props ?? {}).sort()).toEqual(["layers", "scene"]);
+    expect(Object.keys(props ?? {}).sort()).toEqual(["assets", "camera", "layers", "scene"]);
     expect(props?.scene?.nodeId).toBe("human");
     // A mesma referência do registry: sem cópia, view nem memoização.
     expect(props?.scene).toBe(experience.scenes.getScene("human"));
     expect(Object.isFrozen(props?.scene)).toBe(true);
-    // O estado imutável do LayerController, não uma cópia.
+    // O estado imutável dos controllers, não cópias.
+    expect(props?.camera).toBe(experience.runtime.camera.getState());
     expect(props?.layers).toBe(experience.runtime.layers.getState());
-    expect(props?.layers).toEqual({ layers: [] });
+    expect(props?.layers).toEqual({ layers: [{ layerId: "surface", visible: true, transparent: false }] });
+    // O catálogo da composição, na mesma instância.
+    expect(props?.assets).toBe(experience.assets);
   });
 
-  it("passes an undefined scene, without throwing, when the current node has no scene", () => {
-    composition.navigateTo = "brain";
+  it("passes the logical camera of the scene, and its later state after direct changes", () => {
+    const initial = renderBridge();
+    expect(initial?.camera).toEqual({ position: [0, 0, 3], target: [0, 0, 0], fieldOfView: 50 });
+    expect(initial?.camera.position).toEqual(composition.last?.scenes.getScene("human")?.camera.position);
+
+    received.length = 0;
+    composition.prepare = ({ runtime }) => {
+      runtime.camera.setTarget([0, 0.5, 0]);
+      runtime.layers.setTransparent("surface", true);
+    };
+    const changed = renderBridge();
+    expect(changed?.camera.target).toEqual([0, 0.5, 0]);
+    expect(changed?.camera).toBe(composition.last?.runtime.camera.getState());
+    expect(changed?.layers.layers[0]?.transparent).toBe(true);
+  });
+
+  it("always has a scene for the current node of the application composition", () => {
+    composition.prepare = ({ runtime }) => {
+      runtime.experience.enter("human");
+      // Um nó sem cena é recusado sem mudar nada; o runtime não navega por fora.
+      expect(() => runtime.experience.enter("brain")).toThrow(SceneNotAvailableError);
+    };
+    const props = renderBridge();
+    expect(composition.last?.runtime.navigation.getState().currentNode).toBe("human");
+    expect(props?.scene).toBe(composition.last?.scenes.getScene("human"));
+  });
+
+  it("passes an undefined scene, without throwing or correcting, when a registry lacks the current node", () => {
+    // Estado que a composição da aplicação não produz: um registry sem a cena
+    // do nó atual. A ponte não falha nem inventa uma cena.
+    composition.prepare = (experience) => ({
+      ...experience,
+      scenes: Object.freeze({ scenes: [], getScene: () => undefined }),
+    });
 
     let props: ExperienceCanvasProps | undefined;
     expect(() => {
       props = renderBridge();
     }).not.toThrow();
-    const experience = composition.last!;
-
-    expect(experience.runtime.navigation.getState().currentNode).toBe("brain");
-    expect(experience.scenes.getScene("brain")).toBeUndefined();
-    expect(() => experience.runtime.experience.enter("brain")).toThrow(SceneNotAvailableError);
     expect("scene" in (props ?? {})).toBe(true);
     expect(props?.scene).toBeUndefined();
-    expect(props?.layers).toBe(experience.runtime.layers.getState());
+    expect(props?.layers).toBe(composition.last?.runtime.layers.getState());
   });
 
   it("requires the ExperienceRuntimeProvider", () => {
@@ -99,16 +127,19 @@ describe("rendering bridge structure", () => {
 
   it("lives in the application layer and derives the active scene directly", () => {
     expect(source).toMatch(/^"use client";/);
-    expect(source).toMatch(/const \{ navigation, layers \} = useExperienceSnapshot\(\);/);
+    expect(source).toMatch(/const \{ navigation, camera, layers \} = useExperienceSnapshot\(\);/);
     expect(source).toMatch(
       /const scene = useExperienceScenes\(\)\.getScene\(navigation\.currentNode\);/,
     );
-    expect(source).toMatch(/return <ExperienceCanvas scene=\{scene\} layers=\{layers\} \/>;/);
+    expect(source).toMatch(/const assets = useExperienceAssets\(\);/);
+    expect(source).toMatch(
+      /return <ExperienceCanvas scene=\{scene\} camera=\{camera\} layers=\{layers\} assets=\{assets\} \/>;/,
+    );
   });
 
-  it("does not connect camera or selection, nor keep state, memoize or synchronize", () => {
+  it("does not connect selection, nor keep state, memoize, synchronize or write back", () => {
     expect(source).not.toMatch(
-      /\b(camera|selection|useState|useEffect|useReducer|useMemo|useCallback|useFrame|window)\b/,
+      /\b(selection|useState|useEffect|useReducer|useMemo|useCallback|useFrame|window|setPosition|setTarget|applyPreset)\b/,
     );
   });
 });

@@ -81,14 +81,13 @@ describe("createExperienceSnapshotReader", () => {
   });
 
   it.each([
-    ["navigation", (r: ReturnType<typeof createNeutralRuntime>) => r.navigation.navigate("b")],
+    ["navigation", (r: ReturnType<typeof createNeutralRuntime>) => r.experience.enter("b")],
     ["selection", (r: ReturnType<typeof createNeutralRuntime>) => r.selection.select("b")],
     ["camera", (r: ReturnType<typeof createNeutralRuntime>) => r.camera.setPosition([1, 2, 3])],
     ["layers", (r: ReturnType<typeof createNeutralRuntime>) => r.layers.setVisibility("outer", false)],
     [
-      "layers (applyLayers, always a new configuration)",
-      (r: ReturnType<typeof createNeutralRuntime>) =>
-        r.layers.applyLayers([{ id: "outer", label: "outer" }]),
+      "layers (scene re-entry, always a new configuration)",
+      (r: ReturnType<typeof createNeutralRuntime>) => r.experience.enter("a"),
     ],
   ])("invalidates when %s changes", (_, change) => {
     const runtime = createNeutralRuntime();
@@ -101,7 +100,7 @@ describe("createExperienceSnapshotReader", () => {
   });
 
   it.each([
-    ["navigation", (r: ReturnType<typeof createNeutralRuntime>) => r.navigation.navigate("a")],
+    ["navigation", (r: ReturnType<typeof createNeutralRuntime>) => r.experience.back()],
     ["selection", (r: ReturnType<typeof createNeutralRuntime>) => r.selection.clearSelection()],
     ["camera", (r: ReturnType<typeof createNeutralRuntime>) => r.camera.setPosition([0, 0, 10])],
     ["layers", (r: ReturnType<typeof createNeutralRuntime>) => r.layers.setVisibility("outer", true)],
@@ -170,8 +169,8 @@ describe("useExperienceSnapshot", () => {
     expect(received[0]).toEqual({
       navigation: { currentNode: "human", history: [], mode: "guided" },
       selection: {},
-      camera: { position: [0, 0, 5], target: [0, 0, 0], fieldOfView: DEFAULT_FIELD_OF_VIEW },
-      layers: { layers: [] },
+      camera: { position: [0, 0, 3], target: [0, 0, 0], fieldOfView: DEFAULT_FIELD_OF_VIEW },
+      layers: { layers: [{ layerId: "surface", visible: true, transparent: false }] },
     });
   });
 

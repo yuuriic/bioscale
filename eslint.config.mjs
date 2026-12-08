@@ -151,10 +151,12 @@ export default defineConfig([
       ),
     },
   },
+  // Assets descrevem recursos; carregá-los com Three.js/R3F pertence ao rendering.
   {
     files: ["src/assets/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-imports": restrict(
+        frameworkGroup,
         layersGroup(...UPPER_LAYERS, "biology", "content"),
       ),
     },

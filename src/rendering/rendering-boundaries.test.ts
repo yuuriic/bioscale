@@ -69,12 +69,13 @@ describe("rendering layer boundaries", () => {
     }
   });
 
-  it("depends on the Experience Engine only through the layer state and scene definition types", () => {
+  it("depends on the Experience Engine only through the camera, layer and scene state types", () => {
     const productionFiles = sourceFiles("rendering").filter((file) => !file.endsWith(".test.ts"));
     const engineImports = productionFiles.flatMap((file) =>
       importsOf(file).filter((s) => s.startsWith("@/experience") || s.startsWith("@/biology")),
     );
     expect([...new Set(engineImports)].sort()).toEqual([
+      "@/experience/camera/camera-state",
       "@/experience/layers/layer-state",
       "@/experience/scenes/scene-definition",
     ]);
@@ -86,40 +87,127 @@ describe("rendering layer boundaries", () => {
     }
   });
 
-  it("receives only the active scene and the layers, keeping the camera technical", () => {
+  it("receives only the active scene, the logical camera, the layers and the catalog", () => {
     const canvas = read("rendering/canvas/experience-canvas.tsx");
     const props = canvas.match(/export interface ExperienceCanvasProps \{([^}]*)\}/)?.[1] ?? "";
-    expect([...props.matchAll(/readonly (\w+):/g)].map((m) => m[1])).toEqual(["scene", "layers"]);
+    expect([...props.matchAll(/readonly (\w+):/g)].map((m) => m[1])).toEqual([
+      "scene",
+      "camera",
+      "layers",
+      "assets",
+    ]);
     expect(props).toMatch(/readonly scene: SceneDefinition \| undefined;/);
+    expect(props).toMatch(/readonly camera: CameraState;/);
     expect(props).toMatch(/readonly layers: LayerControllerState;/);
-    expect(canvas).toMatch(/camera=\{\{ position: \[2\.5, 2, 3\.5\], fov: 50 \}\}/);
+    expect(props).toMatch(/readonly assets: AssetCatalog;/);
     for (const file of sourceFiles("rendering").filter((f) => !f.endsWith(".test.ts"))) {
       expect(read(file), file).not.toMatch(
-        /\b(useFrame|navigation|selection|currentNode|selectedNodeId|CameraState|lookAt|ExperienceSnapshot|ExperienceRuntime)\b/,
+        /\b(useFrame|navigation|selection|currentNode|selectedNodeId|ExperienceSnapshot|ExperienceRuntime)\b/,
       );
     }
   });
 
-  it("mounts the probe and the SceneManager inside the Canvas, leaving layer groups to the SceneManager", () => {
+  it("keeps no camera values of its own: the Camera Adapter applies the logical camera", () => {
+    const canvas = read("rendering/canvas/experience-canvas.tsx");
+    // Sem posição, rotação ou fov técnicos que possam divergir do CameraController.
+    expect(canvas).toMatch(/<Canvas>/);
+    expect(canvas).not.toMatch(/\bcamera=\{\{|\bfov\b|\bposition: \[/);
+    expect(canvas.match(/<Canvas>([\s\S]*)<\/Canvas>/)?.[1]).toMatch(
+      /^\s*<CameraAdapter camera=\{camera\} \/>/,
+    );
+
+    const productionFiles = sourceFiles("rendering").filter((f) => !f.endsWith(".test.ts"));
+    const using = (pattern: RegExp) => productionFiles.filter((file) => pattern.test(read(file)));
+    expect(using(/\buseThree\b/)).toEqual(["rendering/camera/camera-adapter.tsx"]);
+    expect(using(/\blookAt\b|\bupdateProjectionMatrix\b/)).toEqual([
+      "rendering/camera/apply-camera-state.ts",
+    ]);
+    expect(using(/\bCameraState\b/).sort()).toEqual([
+      "rendering/camera/apply-camera-state.ts",
+      "rendering/camera/camera-adapter.tsx",
+      "rendering/canvas/experience-canvas.tsx",
+    ]);
+  });
+
+  it("mounts the camera adapter, technical lights and the SceneManager inside the Canvas, leaving layer groups to the SceneManager", () => {
     const canvas = read("rendering/canvas/experience-canvas.tsx");
     const inside = canvas.match(/<Canvas[^>]*>([\s\S]*)<\/Canvas>/)?.[1] ?? "";
-    expect(inside).toMatch(/<RenderingProbe \/>/);
-    expect(inside).toMatch(/<SceneManager scene=\{scene\} layers=\{layers\} \/>/);
+    expect(inside).toMatch(
+      /<SceneManager scene=\{scene\} layers=\{layers\} assets=\{assets\} loading=\{loading\} \/>/,
+    );
+    expect(inside).toMatch(/<ambientLight\b[\s\S]*<directionalLight\b/);
+    expect(inside).not.toMatch(/<mesh\b|<AssetModel\b|<AssetLoadStatus\b/);
     expect(canvas).not.toMatch(/<LayerGroups\b/);
-    expect(read("rendering/scenes/scene-manager.tsx")).toMatch(/<LayerGroups layers=\{layers\} \/>/);
+    expect(read("rendering/scenes/scene-manager.tsx")).toMatch(
+      /<LayerGroups layers=\{layers\} assets=\{resolved\} loading=\{loading\} \/>/,
+    );
   });
 
-  it("keeps the SceneManager structural: no camera, assets, capabilities or invented content", () => {
+  it("presents the asset loading state in the DOM, outside the WebGL scene", () => {
+    const canvas = read("rendering/canvas/experience-canvas.tsx");
+    expect(canvas).toMatch(/<\/Canvas>\s*<AssetLoadStatus state=\{loadState\} onRetry=\{retry\} \/>/);
+    expect(canvas).toMatch(/useReducer\(reduceAssetLoadState, INITIAL_ASSET_LOAD_STATE\)/);
+  });
+
+  it("mutates materials only in the per-mount asset instance, never on the loaded cache", () => {
+    const productionFiles = sourceFiles("rendering").filter((f) => !f.endsWith(".test.ts"));
+    const mutating = productionFiles.filter((file) =>
+      /\.(material|opacity|depthWrite|transparent|needsUpdate)\s*=(?!=)/.test(read(file)),
+    );
+    expect(mutating).toEqual(["rendering/assets/asset-instance.ts"]);
+    expect(read("rendering/assets/asset-model.tsx")).toMatch(
+      /const instance = useMemo\(\(\) => createAssetInstance\(gltf\.scene\), \[gltf\]\);/,
+    );
+    expect(read("rendering/assets/asset-model.tsx")).toMatch(/<primitive object=\{instance\.root\} \/>/);
+    expect(read("rendering/assets/asset-model.tsx")).not.toMatch(/object=\{gltf\.scene\}/);
+  });
+
+  it("has no rendering probe left: the human body surface replaced it", () => {
+    expect(sourceFiles("rendering").filter((file) => /probe|debug/i.test(file))).toEqual([]);
+    for (const file of sourceFiles("").filter((f) => !f.endsWith(".test.ts"))) {
+      expect(read(file), file).not.toMatch(/\bRenderingProbe\b/);
+    }
+  });
+
+  it("keeps the SceneManager a composer: no camera, capabilities, loading, visibility or invented content", () => {
     const manager = read("rendering/scenes/scene-manager.tsx");
     expect(manager).not.toMatch(
-      /\b(useThree|useFrame|useLoader|Suspense|mesh|Material|Geometry|lookAt|scene\.camera|scene\.assets|scene\.capabilities)\b/,
+      /\b(useThree|useFrame|useLoader|Suspense|mesh|Material|Geometry|lookAt|scene\.camera|scene\.capabilities|GLTFLoader)\b/,
     );
-    expect(manager).not.toMatch(/RenderingProbe/);
+    expect(manager).not.toMatch(/\bvisible=/);
   });
 
-  it("keeps the rendering probe free of the engine, animation and asset loading", () => {
-    const file = "rendering/debug/rendering-probe.tsx";
-    expect(importsOf(file)).toEqual([]);
-    expect(read(file)).not.toMatch(/\buseFrame\b|Loader\b|useLoader\b|\.(glb|gltf|png|jpe?g)\b/);
+  it("loads assets in a single place, with the stack's GLTFLoader, Suspense and an error boundary, keeping native transforms", () => {
+    const loaders = sourceFiles("")
+      .filter((file) => !file.endsWith(".test.ts"))
+      .filter((file) => /\buseLoader\b|\bGLTFLoader\b/.test(read(file)));
+    expect(loaders).toEqual(["rendering/assets/asset-model.tsx"]);
+
+    const file = "rendering/assets/asset-model.tsx";
+    expect(importsOf(file)).toEqual([
+      "@react-three/fiber",
+      "react",
+      "three/examples/jsm/loaders/GLTFLoader.js",
+      "@/assets/registry/asset-catalog",
+      "./asset-boundary",
+      "./asset-instance",
+      "./asset-load-state",
+    ]);
+    expect(read(file)).toMatch(
+      /<AssetBoundary key=\{loading\.attempt\}[^>]*>\s*<Suspense fallback=\{<AssetPending /,
+    );
+    expect(read(file)).not.toMatch(/\b(position|rotation|scale|visible)=\{|\b(useFrame|useThree)\b/);
+  });
+
+  it("adds no cache, preload, queue or retry machinery of its own", () => {
+    for (const file of sourceFiles("rendering").filter((f) => !f.endsWith(".test.ts"))) {
+      expect(read(file), file).not.toMatch(
+        /\b(useLoader\.preload|DefaultLoadingManager|LoadingManager|setTimeout|setInterval|new Map\(\)\s*;?\s*\/\/\s*cache|DRACOLoader|MeshoptDecoder|KTX2Loader)\b/,
+      );
+    }
+    const clears = sourceFiles("rendering")
+      .filter((f) => !f.endsWith(".test.ts"))
+      .filter((file) => /useLoader\.clear\(/.test(read(file)));
+    expect(clears).toEqual(["rendering/assets/asset-model.tsx"]);
   });
 });

@@ -1,59 +1,255 @@
 import { isValidElement, type ReactElement } from "react";
 import { describe, expect, it } from "vitest";
+import { createAssetCatalog, type AssetDescriptor } from "@/assets/registry/asset-catalog";
 import type { LayerControllerState } from "@/experience/layers/layer-state";
 import type { SceneDefinition } from "@/experience/scenes/scene-definition";
+import { AssetBoundary } from "@/rendering/assets/asset-boundary";
+import type { AssetLoadEvent, AssetLoading } from "@/rendering/assets/asset-load-state";
+import { AssetModel } from "@/rendering/assets/asset-model";
 import { LayerGroups } from "@/rendering/layers/layer-groups";
+import { resolveSceneAssets, type ResolvedSceneAsset } from "./resolve-scene-assets";
 import { SceneManager } from "./scene-manager";
 
-// Sem WebGL: o SceneManager é uma função pura de props, e o elemento que ele
-// devolve é inspecionado diretamente. Cena e layers neutras.
+// Sem WebGL: SceneManager e LayerGroups são funções puras de props, e os
+// elementos que devolvem são inspecionados diretamente. O AssetModel não é
+// executado, então nada é carregado. Cena, layers e assets neutros.
+const descriptor = (assetId: string): AssetDescriptor => ({
+  assetId,
+  source: `/fixtures/${assetId}.glb`,
+  format: "glb",
+});
+const catalog = createAssetCatalog([descriptor("skin"), descriptor("bones"), descriptor("base")]);
+
+const reported: AssetLoadEvent[] = [];
+const loading: AssetLoading = { attempt: 0, report: (event) => reported.push(event) };
+
 const scene: SceneDefinition = {
   nodeId: "a",
-  assets: [],
+  assets: [
+    { assetId: "skin", layerId: "outer" },
+    { assetId: "base" },
+    { assetId: "bones", layerId: "inner" },
+  ],
   camera: { position: [0, 0, 10], target: [0, 0, 0] },
-  layers: [{ id: "outer", label: "outer" }],
+  layers: [
+    { id: "outer", label: "outer" },
+    { id: "inner", label: "inner" },
+  ],
   capabilities: [],
 };
 const layers: LayerControllerState = Object.freeze({
-  layers: [{ layerId: "outer", visible: true, transparent: false }],
+  layers: [
+    { layerId: "outer", visible: true, transparent: false },
+    { layerId: "inner", visible: true, transparent: false },
+  ],
+});
+
+type Element = ReactElement<{
+  name?: string;
+  visible?: boolean;
+  descriptor?: AssetDescriptor;
+  transparent?: boolean;
+  loading?: AssetLoading;
+  layers?: LayerControllerState;
+  assets?: readonly ResolvedSceneAsset[];
+  children?: unknown;
+}>;
+
+const childrenOf = (element: Element): Element[] =>
+  ([] as unknown[]).concat(element.props.children).flat().filter(isValidElement) as Element[];
+
+function renderGroups(state: LayerControllerState, assets = resolveSceneAssets(scene, catalog)) {
+  return childrenOf(LayerGroups({ layers: state, assets, loading }) as Element);
+}
+
+describe("resolveSceneAssets", () => {
+  it("resolves every scene asset to the catalog's descriptor, in scene order, with its layer", () => {
+    expect(resolveSceneAssets(scene, catalog)).toEqual([
+      { descriptor: catalog.getAsset("skin"), layerId: "outer" },
+      { descriptor: catalog.getAsset("base"), layerId: undefined },
+      { descriptor: catalog.getAsset("bones"), layerId: "inner" },
+    ]);
+    expect(resolveSceneAssets(scene, catalog)[0]?.descriptor).toBe(catalog.getAsset("skin"));
+  });
+
+  it("fails loudly for an asset missing from the catalog", () => {
+    const invalid = { ...scene, assets: [{ assetId: "missing" }] };
+    expect(() => resolveSceneAssets(invalid, catalog)).toThrow(
+      'Asset "missing" of scene "a" is not in the asset catalog.',
+    );
+  });
 });
 
 describe("SceneManager", () => {
   it("mounts nothing when there is no registered scene", () => {
-    expect(SceneManager({ scene: undefined, layers })).toBeNull();
+    expect(SceneManager({ scene: undefined, layers, assets: catalog, loading })).toBeNull();
   });
 
-  it("mounts a scene group identified by the node, containing the layer groups", () => {
-    const element = SceneManager({ scene, layers }) as ReactElement<{
-      name: string;
-      children: ReactElement<{ layers: LayerControllerState }>;
-    }>;
+  it("mounts a scene group identified by the node, with base content and the layer groups", () => {
+    const element = SceneManager({ scene, layers, assets: catalog, loading }) as Element;
 
     expect(isValidElement(element)).toBe(true);
     expect(element.type).toBe("group");
     expect(element.key).toBe("a");
     expect(element.props.name).toBe("scene:a");
 
-    const child = element.props.children;
-    expect(child.type).toBe(LayerGroups);
-    expect(child.props.layers).toBe(layers);
+    const [base, groups, ...rest] = childrenOf(element);
+    expect(rest).toEqual([]);
+    // Conteúdo base: fora das layers, montado diretamente no grupo da cena, nunca transparente.
+    expect(base?.type).toBe(AssetModel);
+    expect(base?.key).toBe("base");
+    expect(base?.props.descriptor).toBe(catalog.getAsset("base"));
+    expect(base?.props.transparent).toBe(false);
+    expect(base?.props.loading).toBe(loading);
+
+    expect(groups?.type).toBe(LayerGroups);
+    expect(groups?.props.layers).toBe(layers);
+    expect(groups?.props.assets).toEqual(resolveSceneAssets(scene, catalog));
+    expect(groups?.props.loading).toBe(loading);
   });
 
   it("changes the scene identity when the node changes", () => {
-    const other = SceneManager({ scene: { ...scene, nodeId: "b" }, layers }) as ReactElement;
+    const other = SceneManager({
+      scene: { ...scene, nodeId: "b" },
+      layers,
+      assets: catalog,
+      loading,
+    }) as Element;
     expect(other.key).toBe("b");
   });
 
-  it("does not interpret camera, assets or capabilities", () => {
+  it("does not interpret camera or capabilities", () => {
     const withExtras = SceneManager({
       scene: {
         ...scene,
         camera: { position: [9, 9, 9], target: [1, 1, 1], fieldOfView: 20 },
-        assets: [{ assetId: "asset-a" }],
         capabilities: ["rotate", "explode"],
       },
       layers,
+      assets: catalog,
+      loading,
     });
-    expect(withExtras).toEqual(SceneManager({ scene, layers }));
+    expect(withExtras).toEqual(SceneManager({ scene, layers, assets: catalog, loading }));
+  });
+
+  it("keeps base content opaque even when every layer is transparent", () => {
+    const transparentLayers: LayerControllerState = {
+      layers: layers.layers.map((layer) => ({ ...layer, transparent: true })),
+    };
+    const [base] = childrenOf(
+      SceneManager({ scene, layers: transparentLayers, assets: catalog, loading }) as Element,
+    );
+    expect(base?.props.transparent).toBe(false);
+  });
+
+  it("mounts only the layer groups when the scene has no assets", () => {
+    const [groups, ...rest] = childrenOf(
+      SceneManager({ scene: { ...scene, assets: [] }, layers, assets: catalog, loading }) as Element,
+    );
+    expect(rest).toEqual([]);
+    expect(groups?.type).toBe(LayerGroups);
+    expect(groups?.props.assets).toEqual([]);
+  });
+
+  it("renders the layers it receives, without correcting a configuration from another scene", () => {
+    // Estado de layers que não é o da cena: o SceneManager não inventa nem
+    // remove grupos; monta os da configuração recebida (a coerência é do Engine).
+    const foreign: LayerControllerState = {
+      layers: [{ layerId: "core", visible: true, transparent: false }],
+    };
+    const [, groups] = childrenOf(
+      SceneManager({ scene, layers: foreign, assets: catalog, loading }) as Element,
+    );
+    expect(groups?.props.layers).toBe(foreign);
+  });
+});
+
+describe("LayerGroups", () => {
+  it("mounts each asset inside the group of its layer, and base content in none", () => {
+    const groups = renderGroups(layers);
+
+    expect(groups.map((group) => group.props.name)).toEqual(["outer", "inner"]);
+    const contents = groups.map((group) => childrenOf(group));
+    expect(contents.map((models) => models.map((model) => model.key))).toEqual([["skin"], ["bones"]]);
+    expect(contents[0]?.[0]?.type).toBe(AssetModel);
+    expect(contents[0]?.[0]?.props.descriptor).toBe(catalog.getAsset("skin"));
+    expect(contents[0]?.[0]?.props.loading).toBe(loading);
+  });
+
+  it("applies the layer visibility to the group that contains the asset", () => {
+    const visibility = (state: LayerControllerState) =>
+      renderGroups(state).map((group) => [group.props.name, group.props.visible]);
+
+    expect(visibility(layers)).toEqual([["outer", true], ["inner", true]]);
+    expect(
+      visibility({
+        layers: [
+          { layerId: "outer", visible: false, transparent: false },
+          { layerId: "inner", visible: true, transparent: false },
+        ],
+      }),
+    ).toEqual([["outer", false], ["inner", true]]);
+    expect(visibility({ ...layers, isolatedLayerId: "inner" })).toEqual([
+      ["outer", false],
+      ["inner", true],
+    ]);
+  });
+
+  it("keeps the asset mounted while its layer is hidden, so visibility does not reload it", () => {
+    const hidden = renderGroups({
+      layers: [
+        { layerId: "outer", visible: false, transparent: false },
+        { layerId: "inner", visible: true, transparent: false },
+      ],
+    });
+    expect(childrenOf(hidden[0]!).map((model) => model.key)).toEqual(["skin"]);
+  });
+
+  it("passes each layer's logical transparency to its assets, independently of visibility", () => {
+    const transparency = (state: LayerControllerState) =>
+      renderGroups(state).map((group) => childrenOf(group).map((model) => model.props.transparent));
+
+    expect(transparency(layers)).toEqual([[false], [false]]);
+    expect(
+      transparency({
+        layers: [
+          { layerId: "outer", visible: false, transparent: true },
+          { layerId: "inner", visible: true, transparent: false },
+        ],
+        isolatedLayerId: "inner",
+      }),
+    ).toEqual([[true], [false]]);
+  });
+});
+
+describe("AssetModel", () => {
+  type BoundaryElement = ReactElement<{
+    descriptor: AssetDescriptor;
+    report: AssetLoading["report"];
+    children: ReactElement<{
+      fallback: ReactElement<{ assetId: string; report: AssetLoading["report"] }>;
+      children: ReactElement<{ source: string; transparent: boolean }>;
+    }>;
+  }>;
+
+  it("contains failures in a per-asset boundary keyed by the attempt, around a Suspense", () => {
+    const element = AssetModel({
+      descriptor: descriptor("skin"),
+      transparent: true,
+      loading: { ...loading, attempt: 3 },
+    }) as BoundaryElement;
+
+    expect(element.type).toBe(AssetBoundary);
+    expect(element.key).toBe("3");
+    expect(element.props.descriptor).toEqual(descriptor("skin"));
+    expect(element.props.report).toBe(loading.report);
+
+    const suspense = element.props.children;
+    // O fallback não desenha nada; apenas informa o carregamento deste asset.
+    expect(suspense.props.fallback.props).toEqual({ assetId: "skin", report: loading.report });
+    expect(suspense.props.children.props).toEqual({
+      source: "/fixtures/skin.glb",
+      transparent: true,
+    });
   });
 });

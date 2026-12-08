@@ -19,10 +19,13 @@ as seções 5, 34 e 35.
 | `src/experience/scenes` | `SceneDefinition` e `SceneRegistry`; coordenação futura da cena ativa. |
 | `src/biology/graph` | Contratos, validação estrutural e consulta do grafo científico. |
 | `src/biology/anatomy`, `histology`, `cellular`, `molecular` | Regras específicas dos quatro domínios, quando necessárias. |
-| `src/assets/registry` | Metadados que resolverão identificadores de assets em recursos visuais. |
-| `src/assets/loaders` | Carregamento futuro dos recursos visuais. |
-| `src/rendering/canvas` | Canvas React Three Fiber persistente (`ExperienceCanvas`). |
-| `src/rendering/debug` | Objetos técnicos temporários de validação (`RenderingProbe`). |
+| `src/assets/registry` | Catálogo somente leitura de assets (`asset-catalog.ts`): `assetId → AssetDescriptor`. |
+| `src/assets/loaders` | Reservado; o carregamento dos recursos é feito pelo rendering (`src/rendering/assets`). |
+| `src/rendering/canvas` | Canvas React Three Fiber persistente (`ExperienceCanvas`) e o estado de carregamento no DOM. |
+| `src/rendering/camera` | Camera Adapter: aplica o `CameraState` lógico à câmera do Canvas. |
+| `src/rendering/assets` | Carregamento, instância própria, transparência, falha e descarte de um `AssetDescriptor` (`AssetModel`, GLB). |
+| `public/assets/models` | Arquivos de modelo servidos pela aplicação; proveniência em `docs/ASSETS.md`. Cópias locais sem autorização de distribuição ficam no `.gitignore`. |
+| `scripts/assets` | Preparação reprodutível de assets a partir das fontes oficiais (Node, sem dependências). |
 | `src/content/nodes` | Instâncias de `BiologicalNode` (dataset), organizadas por domínio, e a composição do MVP. |
 | `src/content/references` | Instâncias de `ScientificReference` usadas pelo dataset. |
 | `src/store` | Estado da aplicação, separado do conhecimento científico. |
@@ -46,10 +49,11 @@ Os controladores implementados são o `NavigationController`
 `SelectionController` (`src/experience/selection`) e o `LayerController`
 (`src/experience/layers`), coordenados pelo `ExperienceController`
 (`src/experience/engine`).
-As cenas existem apenas como contrato declarativo (`src/experience/scenes`),
-sem cenas concretas do MVP. Não foram implementados os demais controladores,
-SceneManager, estado global, cenas 3D, animações ou modelos; o rendering contém
-apenas o Canvas persistente e um probe técnico. As fixtures dos testes de `biology/graph` são
+As cenas são contratos declarativos (`src/experience/scenes`); a única cena
+concreta é `human`, declarada na composição da aplicação (`src/app/experience-config.ts`).
+Não foram implementados os demais controladores,
+estado global nem animações; o único modelo é a superfície do corpo humano,
+na cena `human`. As fixtures dos testes de `biology/graph` são
 estruturais e não constituem conteúdo educacional.
 
 ## Dataset científico inicial
@@ -146,40 +150,71 @@ controllers.
 
 ```text
 src/rendering/
-├── canvas/experience-canvas.tsx   Canvas R3F persistente, único Client Component; recebe cena ativa e layers por props
-├── debug/rendering-probe.tsx      cubo técnico temporário, sem conteúdo científico
-├── layers/layer-groups.tsx        um grupo de cena por VisualLayer, com visibilidade derivada
-├── layers/layer-visibility.ts     regra pura de visibilidade (visível e isolamento)
+├── assets/asset-model.tsx           carrega um AssetDescriptor GLB (GLTFLoader + useLoader, Suspense, AssetBoundary)
+├── assets/asset-boundary.tsx        error boundary por asset: falha contida, informada ao Canvas
+├── assets/asset-instance.ts         clone por montagem (grafo e materiais), transparência e descarte
+├── assets/asset-load-state.ts       estado de carregamento/falha (reducer puro) e contrato com o Canvas
+├── assets/asset-instance.test.ts    clonagem, transparência, restauração, independência e descarte
+├── assets/asset-lifecycle.test.ts   reducer, boundary, GLB inválido e mensagem de status
+├── camera/apply-camera-state.ts     CameraState → PerspectiveCamera (posição, lookAt, fov)
+├── camera/camera-adapter.tsx        aplica a câmera lógica por efeito de layout, nunca por frame
+├── camera/camera-adapter.test.ts    aplicação na câmera do Three e estrutura do adapter
+├── canvas/experience-canvas.tsx     Canvas R3F persistente; cena, câmera, layers e catálogo por props; estado de carregamento
+├── canvas/asset-load-status.tsx     carregamento, falha e "Tentar novamente" no DOM (role="status")
+├── layers/layer-groups.tsx          um grupo de cena por VisualLayer, com visibilidade derivada e transparência repassada aos assets
+├── layers/layer-transparency.ts     política de opacidade das layers transparentes (rendering)
+├── layers/layer-visibility.ts       regra pura de visibilidade (visível e isolamento)
 ├── layers/layer-visibility.test.ts
-├── scenes/scene-manager.tsx       grupo da cena ativa (por nodeId) com os LayerGroups; nada sem cena
-├── scenes/scene-manager.test.ts
-└── rendering-boundaries.test.ts   fronteiras estruturais da camada
+├── scenes/resolve-scene-assets.ts   SceneAsset → AssetDescriptor, na ordem da cena
+├── scenes/scene-manager.tsx         grupo da cena ativa (por nodeId) com assets base e LayerGroups; nada sem cena
+├── scenes/scene-manager.test.ts     resolução, montagem por layer, visibilidade, transparência e AssetModel
+└── rendering-boundaries.test.ts     fronteiras estruturais da camada
 ```
 
 `ExperienceCanvas` é montado uma única vez pela `ExperienceRenderingBridge`
-(`src/app`), que o layout monta (ARCHITECTURE.md §17.1 e §17.4). A câmera é
-técnica; o rendering recebe apenas a cena ativa e o estado de layers. As dependências de rendering são `three` e `@react-three/fiber`
-(`@types/three` em desenvolvimento, pois `three` não publica tipos próprios).
+(`src/app`), que o layout monta (ARCHITECTURE.md §17.1 e §17.4). O rendering
+recebe a cena ativa, a câmera lógica, o estado de layers e o catálogo de assets;
+a câmera do Canvas é a câmera lógica aplicada pelo Camera Adapter (§17.5).
+Carregamento, falha, transparência e descarte estão em §17.6. As dependências de
+rendering são `three` e `@react-three/fiber` (`@types/three` em desenvolvimento,
+pois `three` não publica tipos próprios).
 
 ## Composição da aplicação
 
 ```text
 src/app/
-├── experience-config.ts              bootstrap técnico: cena mínima de `human` e createApplicationExperience
-├── experience-runtime-provider.tsx   Client Component: Context interno com ApplicationExperience (runtime + scenes); useExperienceRuntime e useExperienceScenes
+├── experience-config.ts              catálogo e cenas da aplicação, validação cruzada e createApplicationExperience
+├── experience-runtime-provider.tsx   Client Component: Context interno com ApplicationExperience (runtime + scenes + assets); useExperienceRuntime, useExperienceScenes e useExperienceAssets
 ├── experience-snapshot-reader.ts     estabiliza a identidade do snapshot para o React, sem React
 ├── use-experience-snapshot.ts        useExperienceSnapshot: leitura reativa via useSyncExternalStore
-├── experience-rendering-bridge.tsx   Client Component: deriva a cena ativa e injeta cena e layers no ExperienceCanvas
-├── experience-composition.test.ts    Provider, hook e fronteiras da composição
+├── experience-rendering-bridge.tsx   Client Component: deriva a cena ativa e injeta cena, câmera, layers e catálogo no ExperienceCanvas
+├── experience-composition.test.ts    Provider, hook, catálogo (hash documentado) e fronteiras da composição
 ├── experience-snapshot-bridge.test.ts reader, hook, SSR e estrutura da ponte
-└── experience-rendering-bridge.test.ts props injetadas no Canvas e estrutura da ponte
+├── experience-rendering-bridge.test.ts props injetadas no Canvas e estrutura da ponte
+└── human-scene-camera.test.ts        asset real no GLTFLoader e calibração da câmera da cena human
 ```
 
 `layout.tsx` continua Server Component e monta o `ExperienceRuntimeProvider`
 envolvendo o `ExperienceCanvas` e a interface (ARCHITECTURE.md §17.2). Componentes
 descendentes leem o snapshot com `useExperienceSnapshot` (§17.3). A
 `ExperienceRenderingBridge` é o primeiro consumidor e passa ao Canvas somente
-as layers (§17.4); o Canvas não consome o runtime nem o snapshot.
+a cena ativa, a câmera, as layers e o catálogo (§17.4); o Canvas não consome o runtime nem o snapshot.
+
+O `ExperienceRuntime` expõe navegação, câmera e layers apenas com as operações
+que não trocam a cena; trocar de cena é `runtime.experience.enter`, `back` ou
+`returnToBreadcrumb` (ARCHITECTURE.md §11.4).
+
+## Assets
+
+```text
+scripts/assets/prepare-human-body-surface.mjs   GLB oficial do HRA → human-body-surface.v2.glb (só o material muda)
+public/assets/models/anatomy/human/
+└── human-body-surface.v2.glb                   versionado; CC BY 4.0 (docs/ASSETS.md)
+```
+
+`human-body-surface.v1.glb` (Z-Anatomy, licença parcialmente confirmada) pode
+existir apenas como cópia local: está no `.gitignore` e fora do catálogo. Um
+clone limpo compila, testa e executa sem ele.
 
 ## Dependências e verificação
 
