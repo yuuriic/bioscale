@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type {
   CreditView,
   LayerGroupView,
@@ -61,7 +61,13 @@ export function ExplorationPanel({
     <aside className={styles.panel} aria-label="Exploração">
       <NavigationSection navigation={navigation} actions={actions} />
       {structure ? <StructureSection structure={structure} actions={actions} /> : null}
-      {layers.layers.length > 0 ? <LayersSection layers={layers} actions={actions} /> : null}
+      {layers.layers.length > 0 ? (
+        <LayersSection
+          layers={layers}
+          selectedNodeId={structure?.selected ? structure.nodeId : undefined}
+          actions={actions}
+        />
+      ) : null}
       <CameraSection hints={hints} canMakeTransparent={layers.canMakeTransparent} actions={actions} />
       <CreditsSection credits={credits} />
     </aside>
@@ -218,7 +224,15 @@ function StructureSection({
   );
 }
 
-function LayersSection({ layers, actions }: { readonly layers: LayersView; readonly actions: ExplorationActions }) {
+function LayersSection({
+  layers,
+  selectedNodeId,
+  actions,
+}: {
+  readonly layers: LayersView;
+  readonly selectedNodeId: string | undefined;
+  readonly actions: ExplorationActions;
+}) {
   const { groups } = layers;
   return (
     <details className={styles.section} open>
@@ -226,7 +240,7 @@ function LayersSection({ layers, actions }: { readonly layers: LayersView; reado
       {groups === undefined ? (
         <ul className={styles.layers}>
           {layers.layers.map((layer) => (
-            <LayerRow key={layer.id} layer={layer} layers={layers} actions={actions} />
+            <LayerRow key={layer.id} layer={layer} layers={layers} selectedNodeId={selectedNodeId} actions={actions} />
           ))}
         </ul>
       ) : (
@@ -251,7 +265,13 @@ function LayersSection({ layers, actions }: { readonly layers: LayersView; reado
                   <summary>Camadas de {group.label.toLocaleLowerCase("pt-BR")} ({group.total})</summary>
                   <ul className={styles.layers}>
                     {group.layers.map((layer) => (
-                      <LayerRow key={layer.id} layer={layer} layers={layers} actions={actions} />
+                      <LayerRow
+                        key={layer.id}
+                        layer={layer}
+                        layers={layers}
+                        selectedNodeId={selectedNodeId}
+                        actions={actions}
+                      />
                     ))}
                   </ul>
                 </details>
@@ -270,10 +290,12 @@ function LayersSection({ layers, actions }: { readonly layers: LayersView; reado
 function LayerRow({
   layer,
   layers,
+  selectedNodeId,
   actions,
 }: {
   readonly layer: LayerView;
   readonly layers: LayersView;
+  readonly selectedNodeId: string | undefined;
   readonly actions: ExplorationActions;
 }) {
   return (
@@ -313,23 +335,42 @@ function LayerRow({
         </button>
       ) : null}
       {layer.structures && layer.structures.length > 0 ? (
-        <LayerStructureList label={layer.label} structures={layer.structures} onConsult={actions.onConsult} />
+        <LayerStructureList
+          label={layer.label}
+          structures={layer.structures}
+          selectedNodeId={selectedNodeId}
+          onConsult={actions.onConsult}
+        />
       ) : null}
     </li>
   );
 }
 
-function LayerStructureList({ label, structures, onConsult }: {
+/**
+ * Lista de estruturas de uma layer. Exibe a estrutura selecionada quando ela
+ * está na lista: com a lista fechada, as setas do teclado partem da opção
+ * exibida, e um valor fixo devolveria cada seta ao início.
+ */
+function LayerStructureList({ label, structures, selectedNodeId, onConsult }: {
   readonly label: string;
   readonly structures: NonNullable<LayerView["structures"]>;
+  readonly selectedNodeId: string | undefined;
   readonly onConsult: ExplorationActions["onConsult"];
 }) {
   const [open, setOpen] = useState(false);
+  const select = useRef<HTMLSelectElement>(null);
+  const shown = structures.find(({ nodeId }) => nodeId === selectedNodeId);
+  // Selecionar troca o conteúdo acima da lista e desloca o painel; o controle em foco continua à vista.
+  useEffect(() => {
+    if (select.current !== null && select.current === document.activeElement) {
+      select.current.scrollIntoView({ block: "nearest" });
+    }
+  }, [selectedNodeId]);
   return (
     <details className={styles.details} onToggle={(event) => setOpen(event.currentTarget.open)}>
       <summary>Selecionar estrutura ({structures.length})</summary>
       {open ? (
-        <select className={styles.structureSelect} aria-label={`Selecionar estrutura em ${label}`} value=""
+        <select ref={select} className={styles.structureSelect} aria-label={`Selecionar estrutura em ${label}`} value={shown?.nodeId ?? ""}
           onChange={(event) => {
             const { value } = event.currentTarget;
             if (value !== "") onConsult(value);

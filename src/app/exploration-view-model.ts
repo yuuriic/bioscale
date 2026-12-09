@@ -137,13 +137,19 @@ export function describeLayers(
   };
 }
 
+/**
+ * Estruturas de cada layer, uma vez cada: vários objetos podem representar o
+ * mesmo nó (anel e núcleo de um disco), e a lista identifica a opção pelo nó.
+ */
 export function describeLayerStructures(graph: BiologicalGraph, scene: SceneDefinition | undefined) {
   if (scene?.layerGroups === undefined) return undefined;
   const byLayer = new Map<string, { nodeId: string; name: string }[]>();
   for (const { layerId, objects } of scene.assets) {
     if (layerId === undefined || objects === undefined) continue;
     const entries = byLayer.get(layerId) ?? [];
-    entries.push(...objects.map(({ nodeId }) => ({ nodeId, name: nameOf(graph, nodeId) })));
+    for (const { nodeId } of objects) {
+      if (!entries.some((entry) => entry.nodeId === nodeId)) entries.push({ nodeId, name: nameOf(graph, nodeId) });
+    }
     byLayer.set(layerId, entries);
   }
   for (const entries of byLayer.values()) entries.sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));

@@ -191,7 +191,8 @@ summary.heading {
 .structureSelect {
   max-width: 100%;
   color: inherit;
-  background: #1b2532;
+  background: #ffffff;
   border: 1px solid currentColor;
   padding: 0.4rem;
+  scroll-margin-block: 8px;
 }
