@@ -251,8 +251,8 @@ que não trocam a cena; trocar de cena é `runtime.experience.enter`, `back` ou
 ## Assets
 
 ```text
-scripts/assets/hra-assets.mjs        manifesto: fonte oficial, hashes, objeto principal, UBERON, política de material
-scripts/assets/prepare-hra-asset.mjs GLB oficial do HRA → arquivo servido, com verificação de referencial e dimensões
+scripts/assets/hra-assets.mjs        manifesto HRA com hashes, nomes e termos UBERON por objeto
+scripts/assets/prepare-hra-asset.mjs verifica referencial, dimensões e crosswalk; inspeção sem escrita ou exportação GLB
 scripts/assets/prepare-human-surface-variant.mjs superfície v2 → v3, simplificação sem quantização
 scripts/assets/generate-nervous-tissue-schematic.mjs → três GLBs ilustrativos de tecido
 scripts/assets/prepare-neuromorpho-neuron.mjs SWC de NMO_32021 → GLB com soma, dendritos e axônio
@@ -271,6 +271,11 @@ O encéfalo do HRA não está no repositório (licenciamento bloqueado,
 `human-body-surface.v1.glb` (Z-Anatomy, licença parcialmente confirmada) pode
 existir apenas como cópia local: está no `.gitignore` e fora do catálogo. Um
 clone limpo compila, testa e executa sem ele.
+
+O inventário HRA v2.5 e os critérios de incorporação ficam em
+[`docs/anatomy/`](./anatomy/FOUNDATION.md). O produto usa seu AssetCatalog para
+resolver somente os modelos publicados. A pelve tem entrada no manifesto de
+preparação e é usada numa prova local separada.
 
 ## Dependências e verificação
 

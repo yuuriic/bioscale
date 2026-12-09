@@ -30,6 +30,13 @@ catálogo aparece aqui com o SHA-256 atual, título e DOI iguais aos créditos
 exibidos na interface, nome versionado com cache HTTP imutável, e que nenhum
 arquivo ignorado pelo Git é servido.
 
+O [inventário do Bloco 07A](./anatomy/FOUNDATION.md) registra fontes elegíveis,
+licenças e referenciais da próxima expansão. A pelve masculina HRA v1.3 foi
+validada como prova local com a mesma matriz da pele. Ela tem manifesto de
+preparação, hashes e IDs verificados. O catálogo e as URLs públicas acima
+continuam no conjunto de assets do produto. Os agregados HRA com objetos
+Allen permanecem bloqueados com o encéfalo.
+
 **Nomes imutáveis.** O conteúdo de um arquivo servido nunca muda sob o mesmo
 nome: `/assets/models/**` é servido com
 `Cache-Control: public, max-age=31536000, immutable` (`next.config.ts`).
@@ -149,7 +156,7 @@ aplicá-la de forma explícita.
 ## Preparação reprodutível dos assets do HRA
 
 ```text
-node scripts/assets/prepare-hra-asset.mjs <assetId> <source.glb> <graph.json> <crosswalk.csv>
+node scripts/assets/prepare-hra-asset.mjs <assetId> <source.glb> <graph.json> <crosswalk.csv> [--check | --output <novo.glb>]
 ```
 
 `scripts/assets/hra-assets.mjs` é o manifesto: objeto digital, título, DOI,

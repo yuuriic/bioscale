@@ -51,4 +51,26 @@ export const HRA_ASSETS = {
     material: "original",
     outputSha256: "b8a2c2a288a8f7af84d5b93900b3c506a7996aa28518e9fb8a3ab9b6db6e6827",
   },
+  "human-pelvis-reference": {
+    // Candidata da prova local do 07A. Sem saída pública por padrão.
+    digitalObject: "ref-organ/pelvis-male/v1.3",
+    title: "3D Reference Organ for Pelvis, Male v1.3",
+    doi: "https://doi.org/10.48539/HBM384.SBWX.873",
+    sourceUrl: `${CDN}/ref-organ/pelvis-male/v1.3/assets/3d-vh-m-pelvis.glb`,
+    sourceFile: "3d-vh-m-pelvis.glb",
+    sourceSha256: "5bfd2c34b62a7224796d50002bcdf9ded60ea11485a118351dfd1f19c6853e77",
+    graphSha256: "2810afff91ef975da80efe4720649371740b9c4488116bc34e701e6fba0c8e29",
+    crosswalkSha256: "05f1523a4c750a2121b37f352bbeeeddbe86ffbd071ec5daedc54fdbcaf0ee2b",
+    primaryObject: "VH_M_pelvis",
+    uberon: "UBERON:0001270",
+    additionalObjects: {
+      VH_M_sacrum: "UBERON:0003690",
+      VH_M_coccyx: "UBERON:0001350",
+      VH_M_pubis: "UBERON:0001275",
+      VH_M_ilium: "UBERON:0001273",
+      VH_M_ischium: "UBERON:0001274",
+    },
+    material: "original",
+    outputSha256: "5bfd2c34b62a7224796d50002bcdf9ded60ea11485a118351dfd1f19c6853e77",
+  },
 };

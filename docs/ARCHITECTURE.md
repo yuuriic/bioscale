@@ -1714,6 +1714,16 @@ Em aberto: fonte licenciável para o encéfalo e escolha do sexo do modelo de re
 
 ---
 
+### Fundação para a expansão anatômica (Bloco 07A)
+
+A próxima composição do corpo prioriza conjuntos HRA do mesmo referencial
+masculino, com licença por objeto, placements verificados e nomes estáveis no
+crosswalk. A prova local da pelve v1.3 usou o Canvas, a seleção por ancestral
+semântico e as layers existentes. O isolamento continua por layer. Grades de
+particionamento, seleção e cache para conjuntos maiores dependem de perfil
+medido antes de alterar os contratos. O inventário de pesquisa é separado do
+AssetCatalog. [Fundação anatômica](./anatomy/FOUNDATION.md) · [ADR 0010](./adr/0010-fundacao-expansao-anatomica.md)
+
 # 22. Scientific Content Layer
 
 Conteúdo educacional deverá permanecer separado dos componentes React.

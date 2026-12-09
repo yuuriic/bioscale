@@ -1,14 +1,14 @@
 // Prepara um asset do Human Reference Atlas listado em `hra-assets.mjs`.
 // Reprodutível, determinístico e sem dependências:
 //
-//   node scripts/assets/prepare-hra-asset.mjs <assetId> <source.glb> <graph.json> <crosswalk.csv>
+//   node scripts/assets/prepare-hra-asset.mjs <assetId> <source.glb> <graph.json> <crosswalk.csv> [--check | --output <novo.glb>]
 //
 // Os três arquivos de entrada vêm do objeto digital oficial
 // (https://cdn.humanatlas.io/digital-objects/<digitalObject>/): o GLB em
 // `assets/`, `graph.json` e `assets/crosswalk.csv`. O script:
 //   1. confere o SHA-256 do GLB com o manifesto;
 //   2. valida a estrutura GLB 2.0 e a ausência de transformações de nó;
-//   3. confere no crosswalk oficial o termo UBERON do objeto principal;
+//   3. confere os objetos declarados e os termos UBERON no crosswalk;
 //   4. calcula, com a convenção oficial do HRA, a transformação objeto → corpo
 //      de referência e exige que seja a do referencial comum (docs/ASSETS.md);
 //   5. confere as dimensões declaradas pelo HRA com os limites do arquivo;
@@ -16,7 +16,7 @@
 //      um byte; `neutral-opaque` troca só o material, no chunk JSON);
 //   7. grava a saída e confere o SHA-256 esperado.
 import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import {
   HRA_ASSETS,
   HRA_REFERENCE_BODY,
@@ -46,13 +46,14 @@ const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 // --- GLB ------------------------------------------------------------------
 
 function parseGlb(bytes) {
-  if (bytes.toString("latin1", 0, 4) !== "glTF" || bytes.readUInt32LE(4) !== 2) {
+  if (bytes.length < 28 || bytes.toString("latin1", 0, 4) !== "glTF" || bytes.readUInt32LE(4) !== 2) {
     fail("source is not a GLB 2.0 file.");
   }
   if (bytes.readUInt32LE(8) !== bytes.length) fail("GLB length header does not match the file size.");
   const jsonLength = bytes.readUInt32LE(12);
   if (bytes.readUInt32LE(16) !== CHUNK_JSON) fail("first chunk is not JSON.");
   const binStart = 20 + jsonLength;
+  if (binStart + 8 > bytes.length) fail("missing BIN chunk.");
   if (bytes.readUInt32LE(binStart + 4) !== CHUNK_BIN) fail("second chunk is not BIN.");
   const binChunk = bytes.subarray(binStart);
   if (binStart + 8 + binChunk.readUInt32LE(0) !== bytes.length) fail("unexpected data after the BIN chunk.");
@@ -78,6 +79,20 @@ function geometry(gltf) {
     }
   }
   return { nodes: gltf.nodes.length, meshes: gltf.meshes.length, materials: gltf.materials?.length ?? 0, vertices, triangles, min, max };
+}
+
+function hasDrawableDescendant(nodes, start) {
+  const pending = [start];
+  const visited = new Set();
+  while (pending.length > 0) {
+    const index = pending.pop();
+    const node = nodes[index];
+    if (node === undefined || visited.has(index)) continue;
+    if (node.mesh !== undefined) return true;
+    visited.add(index);
+    pending.push(...(node.children ?? []));
+  }
+  return false;
 }
 
 // --- Posicionamentos do HRA (convenção do hra-api) --------------------------
@@ -142,30 +157,50 @@ function sameMatrix(a, b, tolerance = 1e-9) {
 
 // --- Execução ---------------------------------------------------------------
 
-const [assetId, sourcePath, graphPath, crosswalkPath] = process.argv.slice(2);
-const entry = HRA_ASSETS[assetId];
-if (entry === undefined || crosswalkPath === undefined) {
-  fail(`usage: node scripts/assets/prepare-hra-asset.mjs <${Object.keys(HRA_ASSETS).join("|")}> <source.glb> <graph.json> <crosswalk.csv>`);
+const [assetId, sourcePath, graphPath, crosswalkPath, ...options] = process.argv.slice(2);
+const entry = Object.hasOwn(HRA_ASSETS, assetId) ? HRA_ASSETS[assetId] : undefined;
+const check = options.length === 1 && options[0] === "--check";
+const explicitOutput = options.length === 2 && options[0] === "--output" ? options[1] : undefined;
+if (entry === undefined || crosswalkPath === undefined || (options.length > 0 && !check && !explicitOutput)) {
+  fail(`usage: node scripts/assets/prepare-hra-asset.mjs <${Object.keys(HRA_ASSETS).join("|")}> <source.glb> <graph.json> <crosswalk.csv> [--check | --output <new.glb>]`);
+}
+const outputPath = explicitOutput ?? entry.output;
+if (!check && outputPath === undefined) {
+  fail("this candidate has no published output; use --check or --output <new.glb>.");
 }
 
 const source = readFileSync(sourcePath);
 if (sha256(source) !== entry.sourceSha256) fail(`source SHA-256 does not match the manifest (${entry.sourceSha256}).`);
+const graphBytes = readFileSync(graphPath);
+const crosswalkBytes = readFileSync(crosswalkPath);
+const graphHash = sha256(graphBytes);
+const crosswalkHash = sha256(crosswalkBytes);
+if (entry.graphSha256 !== undefined && graphHash !== entry.graphSha256) fail("graph SHA-256 does not match the manifest.");
+if (entry.crosswalkSha256 !== undefined && crosswalkHash !== entry.crosswalkSha256) fail("crosswalk SHA-256 does not match the manifest.");
+
 const { gltf, binChunk } = parseGlb(source);
 
 if (gltf.extensionsRequired?.length) fail(`required extensions are not supported: ${gltf.extensionsRequired.join(", ")}.`);
 const transformed = gltf.nodes.filter((n) => n.matrix || n.translation || n.rotation || n.scale);
 if (transformed.length > 0) fail(`nodes with local transforms are not supported: ${transformed.map((n) => n.name).join(", ")}.`);
-if (!gltf.nodes.some((n) => n.name === entry.primaryObject)) fail(`primary object ${entry.primaryObject} not found.`);
-
-// Crosswalk oficial: objeto principal → termo UBERON.
-const crosswalk = readFileSync(crosswalkPath, "utf8").trim().split(/\r?\n/).slice(1).map((line) => line.split(","));
-const row = crosswalk.find(([name]) => name === entry.primaryObject);
-if (row?.[1] !== entry.uberon) fail(`crosswalk maps ${entry.primaryObject} to ${row?.[1]}, expected ${entry.uberon}.`);
+// Crosswalk oficial: os objetos nomeados precisam ser unívocos e desenháveis.
+const crosswalk = crosswalkBytes.toString("utf8").trim().split(/\r?\n/).slice(1).map((line) => line.split(",", 2));
+const objectMappings = { [entry.primaryObject]: entry.uberon, ...entry.additionalObjects };
+for (const [name, identifier] of Object.entries(objectMappings)) {
+  const matches = gltf.nodes.flatMap((node, index) => node.name === name ? [index] : []);
+  if (matches.length !== 1 || !hasDrawableDescendant(gltf.nodes, matches[0])) {
+    fail(`expected one drawable object or group named ${name}.`);
+  }
+  const rows = crosswalk.filter(([objectName]) => objectName === name);
+  if (rows.length !== 1 || rows[0][1] !== identifier) {
+    fail(`crosswalk must map ${name} uniquely to ${identifier}.`);
+  }
+}
 const crosswalkNames = new Set(crosswalk.map(([name]) => name));
 const unmapped = gltf.nodes.map((n) => n.name).filter((name) => !crosswalkNames.has(name));
 
 // Posicionamento oficial do objeto no corpo de referência.
-const graph = JSON.parse(readFileSync(graphPath, "utf8"));
+const graph = JSON.parse(graphBytes.toString("utf8"));
 const primary = graph.data.find((e) => String(e.id).endsWith("#primary"));
 if (primary === undefined) fail("graph.json has no #primary spatial entity.");
 if (primary.object_reference?.file_name !== entry.sourceFile) fail(`graph.json describes ${primary.object_reference?.file_name}.`);
@@ -175,7 +210,10 @@ if (global === undefined) fail(`no placement of the entity in ${HRA_REFERENCE_BO
 const local = primary.object_reference.placement;
 const objectToBody = applyPlacement(applyPlacement(identity(), global), local);
 const reference = applyPlacement(identity(), {
-  x_translation: 0, y_translation: 0, z_translation: 0, translation_unit: "meter",
+  x_translation: HRA_REFERENCE_OBJECT_TRANSFORM.translationMeters[0],
+  y_translation: HRA_REFERENCE_OBJECT_TRANSFORM.translationMeters[1],
+  z_translation: HRA_REFERENCE_OBJECT_TRANSFORM.translationMeters[2],
+  translation_unit: "meter",
   x_rotation: HRA_REFERENCE_OBJECT_TRANSFORM.rotationDegrees[0],
   y_rotation: HRA_REFERENCE_OBJECT_TRANSFORM.rotationDegrees[1],
   z_rotation: HRA_REFERENCE_OBJECT_TRANSFORM.rotationDegrees[2],
@@ -190,7 +228,9 @@ const stats = geometry(gltf);
 const declared = [primary.x_dimension, primary.y_dimension, primary.z_dimension];
 const factor = UNIT_TO_METERS[primary.dimension_unit];
 const measured = stats.max.map((max, axis) => max - stats.min[axis]);
-if (declared.some((value, axis) => Math.abs(value * factor - measured[axis]) > 1e-6)) {
+if (factor === undefined || declared.some((value, axis) =>
+  !Number.isFinite(value) || !Number.isFinite(measured[axis]) || Math.abs(value * factor - measured[axis]) > 1e-6
+)) {
   fail(`declared dimensions ${declared} ${primary.dimension_unit} do not match the file bounds ${measured} m.`);
 }
 
@@ -224,12 +264,18 @@ if (entry.material === "original") {
 }
 
 if (sha256(output) !== entry.outputSha256) fail(`output SHA-256 ${sha256(output)} differs from the manifest (${entry.outputSha256}).`);
-writeFileSync(entry.output, output);
+if (!check) {
+  if (existsSync(outputPath)) {
+    if (sha256(readFileSync(outputPath)) !== entry.outputSha256) fail(`refusing to overwrite different bytes at ${outputPath}.`);
+  } else {
+    writeFileSync(outputPath, output, { flag: "wx" });
+  }
+}
 
 const round = (values) => values.map((v) => +v.toFixed(4));
 console.log(JSON.stringify({
   assetId,
-  output: entry.output,
+  output: check ? null : outputPath,
   source: { file: entry.sourceFile, version: entry.digitalObject, doi: entry.doi, sha256: sha256(source), bytes: source.length },
   outputSha256: sha256(output),
   outputBytes: output.length,
@@ -237,5 +283,6 @@ console.log(JSON.stringify({
   material: entry.material,
   geometry: { ...stats, min: round(stats.min), max: round(stats.max), size: round(measured) },
   frame: { reference: HRA_REFERENCE_BODY, objectToBodyMatchesReference: true, transformToSkinFrame: "identity" },
-  crosswalk: { primary: `${entry.primaryObject} → ${entry.uberon}`, rows: crosswalk.length, nodesWithoutCrosswalkRow: unmapped },
+  metadata: { graphSha256: graphHash, crosswalkSha256: crosswalkHash },
+  crosswalk: { primary: `${entry.primaryObject} → ${entry.uberon}`, objects: objectMappings, rows: crosswalk.length, nodesWithoutCrosswalkRow: unmapped },
 }, null, 1));
