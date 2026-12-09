@@ -1,6 +1,9 @@
+import { useState } from "react";
 import type {
   CreditView,
+  LayerGroupView,
   LayersView,
+  LayerView,
   NavigationView,
   StructureView,
 } from "./exploration-views";
@@ -16,6 +19,12 @@ export interface ExplorationActions {
   readonly onSetVisibility: (layerId: string, visible: boolean) => void;
   readonly onSetTransparent: (layerId: string, transparent: boolean) => void;
   readonly onIsolate: (layerId: string | undefined) => void;
+  /** Operações coletivas de um grupo de layers (sistema ou região). */
+  readonly onShowGroup: (groupId: string, includeOptional?: boolean) => void;
+  readonly onHideGroup: (groupId: string) => void;
+  readonly onSetGroupTransparent: (groupId: string, transparent: boolean) => void;
+  readonly onResetGroup: (groupId: string) => void;
+  readonly onIsolateGroup: (groupId: string | undefined) => void;
   readonly onResetLayers: () => void;
   readonly onResetCamera: () => void;
 }
@@ -207,50 +216,206 @@ function StructureSection({
 }
 
 function LayersSection({ layers, actions }: { readonly layers: LayersView; readonly actions: ExplorationActions }) {
+  const { groups } = layers;
   return (
     <details className={styles.section} open>
       <summary className={styles.heading}>Camadas</summary>
-      <ul className={styles.layers}>
-        {layers.layers.map((layer) => (
-          <li key={layer.id}>
-            <span className={styles.layerName}>{layer.label}</span>
-            <label>
-              <input
-                type="checkbox"
-                checked={layer.visible}
-                onChange={(event) => actions.onSetVisibility(layer.id, event.target.checked)}
-              />{" "}
-              Visível
-            </label>
-            {layers.canMakeTransparent ? (
-              <label>
-                <input
-                  type="checkbox"
-                  checked={layer.transparent}
-                  onChange={(event) => actions.onSetTransparent(layer.id, event.target.checked)}
-                />{" "}
-                Transparente
-              </label>
-            ) : null}
-            {layers.canIsolate ? (
-              <button
-                type="button"
-                className={styles.button}
-                // Isolar uma layer oculta não a mostra (ARCHITECTURE.md §17.4): só esconderia as demais.
-                disabled={!layer.visible && !layer.isolated}
-                aria-pressed={layer.isolated}
-                onClick={() => actions.onIsolate(layer.isolated ? undefined : layer.id)}
-              >
-                {layer.isolated ? "Mostrar todas" : "Isolar"}
-              </button>
-            ) : null}
-          </li>
-        ))}
-      </ul>
+      {groups === undefined ? (
+        <ul className={styles.layers}>
+          {layers.layers.map((layer) => (
+            <LayerRow key={layer.id} layer={layer} layers={layers} actions={actions} />
+          ))}
+        </ul>
+      ) : (
+        <>
+          <h3 className={styles.subheading}>Sistemas</h3>
+          {layers.isolatedGroupId !== undefined || layers.isolatedLayerId !== undefined ? (
+            <p className={styles.meta}>O isolamento mostra apenas a região, o sistema ou a camada escolhida.</p>
+          ) : null}
+          <ul className={styles.groups}>
+            {groups.systems.map((group) => (
+              <li key={group.id}>
+                <GroupControls group={group} layers={layers} actions={actions} />
+              </li>
+            ))}
+          </ul>
+          <h3 className={styles.subheading}>Regiões</h3>
+          <ul className={styles.groups}>
+            {groups.regions.map((group) => (
+              <li key={group.id}>
+                <GroupControls group={group} layers={layers} actions={actions} />
+                <details className={styles.details}>
+                  <summary>Camadas de {group.label.toLocaleLowerCase("pt-BR")} ({group.total})</summary>
+                  <ul className={styles.layers}>
+                    {group.layers.map((layer) => (
+                      <LayerRow key={layer.id} layer={layer} layers={layers} actions={actions} />
+                    ))}
+                  </ul>
+                </details>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       <button type="button" className={styles.button} onClick={actions.onResetLayers}>
         Restaurar camadas
       </button>
     </details>
+  );
+}
+
+function LayerRow({
+  layer,
+  layers,
+  actions,
+}: {
+  readonly layer: LayerView;
+  readonly layers: LayersView;
+  readonly actions: ExplorationActions;
+}) {
+  return (
+    <li>
+      <span className={styles.layerName}>{layer.label}</span>
+      <label>
+        <input
+          type="checkbox"
+          checked={layer.visible}
+          aria-label={layers.groups ? `Visibilidade de ${layer.label}` : undefined}
+          onChange={(event) => actions.onSetVisibility(layer.id, event.target.checked)}
+        />{" "}
+        Visível
+      </label>
+      {layers.canMakeTransparent ? (
+        <label>
+          <input
+            type="checkbox"
+            checked={layer.transparent}
+            aria-label={layers.groups ? `Transparência de ${layer.label}` : undefined}
+            onChange={(event) => actions.onSetTransparent(layer.id, event.target.checked)}
+          />{" "}
+          Transparente
+        </label>
+      ) : null}
+      {layers.canIsolate ? (
+        <button
+          type="button"
+          className={styles.button}
+          // Isolar uma layer oculta não a mostra (ARCHITECTURE.md §17.4): só esconderia as demais.
+          disabled={!layer.visible && !layer.isolated}
+          aria-pressed={layer.isolated}
+          aria-label={layers.groups ? `${layer.isolated ? "Sair do isolamento de" : "Isolar"} ${layer.label}` : undefined}
+          onClick={() => actions.onIsolate(layer.isolated ? undefined : layer.id)}
+        >
+          {layer.isolated ? "Mostrar todas" : "Isolar"}
+        </button>
+      ) : null}
+      {layer.structures && layer.structures.length > 0 ? (
+        <LayerStructureList label={layer.label} structures={layer.structures} onConsult={actions.onConsult} />
+      ) : null}
+    </li>
+  );
+}
+
+function LayerStructureList({ label, structures, onConsult }: {
+  readonly label: string;
+  readonly structures: NonNullable<LayerView["structures"]>;
+  readonly onConsult: ExplorationActions["onConsult"];
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <details className={styles.details} onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <summary>Selecionar estrutura ({structures.length})</summary>
+      {open ? (
+        <select className={styles.structureSelect} aria-label={`Selecionar estrutura em ${label}`} value=""
+          onChange={(event) => {
+            const { value } = event.currentTarget;
+            if (value !== "") onConsult(value);
+          }}>
+          <option value="" disabled>Escolha uma estrutura</option>
+          {structures.map(({ nodeId, name }) => <option key={nodeId} value={nodeId}>{name}</option>)}
+        </select>
+      ) : null}
+    </details>
+  );
+}
+
+/**
+ * Controles coletivos de um grupo (Bloco 07B.3). Cada botão diz no nome
+ * acessível a que grupo se aplica; o estado agregado aparece em texto
+ * ("3 de 5 camadas visíveis") e em `aria-pressed` ("mixed" quando parcial).
+ */
+function GroupControls({
+  group,
+  layers,
+  actions,
+}: {
+  readonly group: LayerGroupView;
+  readonly layers: LayersView;
+  readonly actions: ExplorationActions;
+}) {
+  const labelId = `layer-group-${group.id}`;
+  return (
+    <div role="group" aria-labelledby={labelId} className={styles.group}>
+      <span id={labelId} className={styles.layerName}>
+        {group.label}
+      </span>
+      <span className={styles.meta}>
+        {group.visibleCount} de {group.total} {group.total === 1 ? "camada visível" : "camadas visíveis"}
+      </span>
+      <div className={styles.actions}>
+        <button
+          type="button"
+          className={styles.button}
+          disabled={!group.canShow}
+          aria-label={`Mostrar camadas padrão de ${group.label}`}
+          onClick={() => actions.onShowGroup(group.id)}
+        >
+          Mostrar
+        </button>
+        {group.canIncludeOptional ? (
+          <button type="button" className={styles.button} aria-label={`Mostrar todas as camadas de ${group.label}`}
+            onClick={() => actions.onShowGroup(group.id, true)}>
+            Mostrar todas as camadas
+          </button>
+        ) : null}
+        <button
+          type="button"
+          className={styles.button}
+          disabled={!group.canHide}
+          aria-label={`Ocultar ${group.label}`}
+          onClick={() => actions.onHideGroup(group.id)}
+        >
+          Ocultar
+        </button>
+        {layers.canMakeTransparent ? (
+          <button
+            type="button"
+            className={styles.button}
+            aria-pressed={group.transparent}
+            aria-label={`Transparência de ${group.label}`}
+            onClick={() => actions.onSetGroupTransparent(group.id, group.transparent !== true)}
+          >
+            Transparente
+          </button>
+        ) : null}
+        {layers.canIsolate ? (
+          <button
+            type="button"
+            className={styles.button}
+            disabled={!group.canIsolate}
+            aria-pressed={group.isolated}
+            aria-label={group.isolated ? `Mostrar todas (sair do isolamento de ${group.label})` : `Isolar ${group.label}`}
+            onClick={() => actions.onIsolateGroup(group.isolated ? undefined : group.id)}
+          >
+            {group.isolated ? "Mostrar todas" : "Isolar"}
+          </button>
+        ) : null}
+        <button type="button" className={styles.button} aria-label={`Restaurar ${group.label}`}
+          disabled={!group.canRestore} onClick={() => actions.onResetGroup(group.id)}>
+          Restaurar
+        </button>
+      </div>
+    </div>
   );
 }
 

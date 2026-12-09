@@ -44,6 +44,21 @@ export interface VisualLayer {
 }
 
 /**
+ * Agrupamento de apresentação e de operações coletivas sobre layers da cena
+ * (Bloco 07B.3): um sistema (ex.: esquelético) ou uma região anatômica. Não é
+ * identidade científica nem cria estado próprio: as operações coletivas
+ * alteram as layers do grupo no LayerController, de uma vez. Dentro de um
+ * mesmo `kind`, cada layer pertence a no máximo um grupo.
+ */
+export interface LayerGroup {
+  readonly id: string;
+  readonly label: string;
+  readonly kind: "system" | "region";
+  /** Layers da cena que compõem o grupo, na ordem de apresentação. */
+  readonly layerIds: readonly string[];
+}
+
+/**
  * Objeto nomeado dentro de um recurso que, nesta cena, representa um
  * BiologicalNode e pode ser selecionado (ARCHITECTURE.md §19). O nome é o do
  * nó no arquivo, como publicado pela fonte; não é identidade científica nem
@@ -134,6 +149,8 @@ export interface SceneDefinition {
   readonly camera: CameraPreset;
   /** Camadas oferecidas; vazio quando a cena não possui camadas. */
   readonly layers: readonly VisualLayer[];
+  /** Grupos de layers por sistema e por região; ausente nas cenas sem agrupamento. */
+  readonly layerGroups?: readonly LayerGroup[];
   readonly capabilities: readonly SceneCapability[];
   /** Obrigatória: toda cena declara se está em escala ou é esquemática. */
   readonly representation: SceneRepresentation;

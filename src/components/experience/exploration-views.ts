@@ -29,14 +29,41 @@ export interface LayerView {
   readonly visible: boolean;
   readonly transparent: boolean;
   readonly isolated: boolean;
+  readonly structures?: readonly { readonly nodeId: string; readonly name: string }[];
+}
+
+/**
+ * Grupo de layers (sistema ou região, Bloco 07B.3) com o estado agregado das
+ * suas layers. `transparent` é "mixed" quando só parte delas está transparente.
+ */
+export interface LayerGroupView {
+  readonly id: string;
+  readonly label: string;
+  readonly kind: "system" | "region";
+  readonly layers: readonly LayerView[];
+  readonly visibleCount: number;
+  readonly total: number;
+  readonly transparent: boolean | "mixed";
+  readonly isolated: boolean;
+  /** Mostrar tornaria visível alguma layer padrão do grupo. */
+  readonly canShow: boolean;
+  readonly canIncludeOptional: boolean;
+  readonly canRestore: boolean;
+  /** Há alguma layer do grupo visível. */
+  readonly canHide: boolean;
+  /** Isolar só faz sentido com alguma layer visível (ou para desfazer o isolamento). */
+  readonly canIsolate: boolean;
 }
 
 export interface LayersView {
   readonly layers: readonly LayerView[];
+  /** Grupos da cena; ausente nas cenas sem agrupamento. */
+  readonly groups?: { readonly systems: readonly LayerGroupView[]; readonly regions: readonly LayerGroupView[] } | undefined;
   /** Capabilities da cena que habilitam os controles correspondentes. */
   readonly canIsolate: boolean;
   readonly canMakeTransparent: boolean;
   readonly isolatedLayerId: string | undefined;
+  readonly isolatedGroupId?: string;
 }
 
 /**

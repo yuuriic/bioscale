@@ -94,6 +94,36 @@ function node(id: string, name: string, educationalContent: EducationalContent, 
 const hasParts = (source: string, targets: readonly string[]): BiologicalRelation[] =>
   targets.map((target) => ({ source, target, type: "has_part" }));
 
+/**
+ * Ligações músculo–osso sustentadas por fonte (OpenStax 11.5 e 11.6, conferidas em 2026-12-09): o texto nomeia
+ * o osso em que o músculo se origina, o osso a que o grupo se prende pelo tendão comum ou o osso que o tendão
+ * conecta. São `connected_to`, não origem e inserção completas; nenhuma vem da proximidade geométrica.
+ */
+const BONE_LINKS: Readonly<Record<string, { readonly bones: readonly string[]; readonly lateral: boolean }>> = {
+  deltoid: { bones: ["clavicle", "scapula"], lateral: true },
+  supraspinatus: { bones: ["scapula", "humerus"], lateral: true },
+  "infraspinatus-muscle": { bones: ["scapula", "humerus"], lateral: true },
+  subscapularis: { bones: ["scapula", "humerus"], lateral: true },
+  "teres-minor": { bones: ["scapula", "humerus"], lateral: true },
+  "triceps-brachii": { bones: ["scapula", "humerus"], lateral: true },
+  brachialis: { bones: ["humerus"], lateral: true },
+  brachioradialis: { bones: ["humerus"], lateral: true },
+  "gluteus-maximus": { bones: ["ilium", "sacrum", "coccyx"], lateral: false },
+  "gluteus-medius": { bones: ["ilium"], lateral: false },
+  sartorius: { bones: ["tibia"], lateral: true },
+  gastrocnemius: { bones: ["femur"], lateral: true },
+  soleus: { bones: ["tibia", "fibula"], lateral: true },
+  "tibialis-anterior": { bones: ["tibia"], lateral: true },
+  "quadriceps-femoris": { bones: ["patella"], lateral: true },
+  "calcaneal-tendon": { bones: ["calcaneus"], lateral: true },
+};
+export function boneLinksOf(nodeId: string): BiologicalRelation[] {
+  const match = /^(left|right)-(.+)$/.exec(nodeId);
+  const link = match ? BONE_LINKS[match[2]!] : undefined;
+  if (!match || !link) return [];
+  return link.bones.map((bone) => ({ source: nodeId, target: link.lateral ? `${match[1]}-${bone}` : bone, type: "connected_to" }));
+}
+
 const parentOf = new Map<string, string>(atlasMuscles.flatMap(([id, , , , , , parent]) => (parent === null ? [] : [[id, parent] as const])));
 const childrenOf = (parent: string) => atlasMuscles.filter(([, , , , , , p]) => p === parent).map(([id]) => id);
 
@@ -111,7 +141,7 @@ const structureNodes: BiologicalNode[] = atlasMuscles.map(([id, name, , layer, t
   ];
   return {
     ...node(id, name, content(KIND_SUMMARY[kind], [...new Set([...region.sources, ...(extra ? [extra.source] : []), bodyParts])], characteristics),
-      hasParts(id, childrenOf(id))),
+      [...hasParts(id, childrenOf(id)), ...boneLinksOf(id)]),
     externalIds: [{ scheme: "FMA", id: term, source: bodyParts }],
   };
 });
@@ -123,7 +153,7 @@ const parentNodes: BiologicalNode[] = atlasMuscleParents.map(([id, name, layer])
     "Músculo esquelético que o atlas BodyParts3D representa pelas suas cabeças ou porções; selecione uma delas para consultá-la.",
     [...region.sources, bodyParts],
     [region.role, ...(extra ? [extra.text] : []), "O índice da distribuição não traz o músculo inteiro como conceito, por isso este nó não tem identificador FMA."],
-  ), hasParts(id, childrenOf(id)));
+  ), [...hasParts(id, childrenOf(id)), ...boneLinksOf(id)]);
 });
 
 const topLevel = (layers: readonly string[]) => [

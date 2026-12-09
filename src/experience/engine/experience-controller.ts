@@ -127,6 +127,6 @@ export class ExperienceController {
   #enterScene(scene: SceneDefinition): void {
     this.#selection.clearSelection();
     this.#camera.applyPreset(scene.camera);
-    this.#layers.applyLayers(scene.layers);
+    this.#layers.applyLayers(scene.layers, scene.layerGroups ?? []);
   }
 }

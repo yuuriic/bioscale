@@ -7,13 +7,15 @@ import { isScaleRange, type Scale, type ScaleDimension } from "@/biology/graph/s
 import type {
   BreadcrumbView,
   CreditView,
+  LayerGroupView,
   LayersView,
+  LayerView,
   NavigationView,
   StructureView,
 } from "@/components/experience/exploration-views";
 import type { LayerControllerState } from "@/experience/layers/layer-state";
 import type { NavigationState } from "@/experience/navigation/navigation-state";
-import type { SceneDefinition } from "@/experience/scenes/scene-definition";
+import type { LayerGroup, SceneDefinition } from "@/experience/scenes/scene-definition";
 import type { SceneRegistry } from "@/experience/scenes/scene-registry";
 import type { SceneTransition } from "@/experience/transitions/scene-transition";
 
@@ -102,19 +104,83 @@ export function describeNavigation(graph: BiologicalGraph, navigation: Navigatio
 export function describeLayers(
   scene: SceneDefinition | undefined,
   state: LayerControllerState,
+  structuresByLayer?: ReadonlyMap<string, NonNullable<LayerView["structures"]>>,
 ): LayersView {
   const labels = new Map(scene?.layers.map((layer) => [layer.id, layer.label]));
+  const layers: LayerView[] = state.layers.map(({ layerId, visible, transparent }) => ({
+    id: layerId,
+    label: labels.get(layerId) ?? layerId,
+    visible,
+    transparent,
+    isolated: state.isolatedLayerId === layerId,
+    ...(structuresByLayer === undefined || !visible ||
+      (state.isolatedGroup !== undefined && !state.isolatedGroup.layerIds.includes(layerId)) ||
+      (state.isolatedLayerId !== undefined && state.isolatedLayerId !== layerId)
+      ? {} : { structures: structuresByLayer.get(layerId) ?? [] }),
+  }));
+  const groups = scene?.layerGroups;
   return {
-    layers: state.layers.map(({ layerId, visible, transparent }) => ({
-      id: layerId,
-      label: labels.get(layerId) ?? layerId,
-      visible,
-      transparent,
-      isolated: state.isolatedLayerId === layerId,
-    })),
+    layers,
+    ...(groups === undefined || groups.length === 0
+      ? {}
+      : {
+          groups: {
+            systems: groups.filter(({ kind }) => kind === "system").map((group) => describeLayerGroup(group, scene!, state, layers)),
+            regions: groups.filter(({ kind }) => kind === "region").map((group) => describeLayerGroup(group, scene!, state, layers)),
+          },
+        }),
     canIsolate: scene?.capabilities.includes("isolate") ?? false,
     canMakeTransparent: scene?.capabilities.includes("transparent") ?? false,
     isolatedLayerId: state.isolatedLayerId,
+    ...(state.isolatedGroup === undefined ? {} : { isolatedGroupId: state.isolatedGroup.id }),
+  };
+}
+
+export function describeLayerStructures(graph: BiologicalGraph, scene: SceneDefinition | undefined) {
+  if (scene?.layerGroups === undefined) return undefined;
+  const byLayer = new Map<string, { nodeId: string; name: string }[]>();
+  for (const { layerId, objects } of scene.assets) {
+    if (layerId === undefined || objects === undefined) continue;
+    const entries = byLayer.get(layerId) ?? [];
+    entries.push(...objects.map(({ nodeId }) => ({ nodeId, name: nameOf(graph, nodeId) })));
+    byLayer.set(layerId, entries);
+  }
+  for (const entries of byLayer.values()) entries.sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+  return byLayer;
+}
+
+/**
+ * Estado agregado de um grupo. "Mostrar" segue a regra do LayerController
+ * (`showGroup`): só as layers visíveis por padrão, ou todas quando o grupo só
+ * tem layers inicialmente ocultas.
+ */
+function describeLayerGroup(
+  group: LayerGroup,
+  scene: SceneDefinition,
+  state: LayerControllerState,
+  layers: readonly LayerView[],
+): LayerGroupView {
+  const members = group.layerIds.map((id) => layers.find((layer) => layer.id === id)!);
+  const hiddenByDefault = new Set(scene.layers.filter(({ initiallyHidden }) => initiallyHidden).map(({ id }) => id));
+  const defaults = members.filter(({ id }) => !hiddenByDefault.has(id));
+  const showable = defaults.length > 0 ? defaults : members;
+  const visibleCount = members.filter(({ visible }) => visible).length;
+  const transparentCount = members.filter(({ transparent }) => transparent).length;
+  const isolated = state.isolatedGroup?.id === group.id;
+  return {
+    id: group.id,
+    label: group.label,
+    kind: group.kind,
+    layers: members,
+    visibleCount,
+    total: members.length,
+    transparent: transparentCount === 0 ? false : transparentCount === members.length ? true : "mixed",
+    isolated,
+    canShow: showable.some(({ visible }) => !visible),
+    canIncludeOptional: defaults.length > 0 && members.some(({ id, visible }) => !visible && hiddenByDefault.has(id)),
+    canRestore: members.some(({ id, visible, transparent }) => transparent || visible === hiddenByDefault.has(id)),
+    canHide: visibleCount > 0,
+    canIsolate: isolated || visibleCount > 0,
   };
 }
 
@@ -134,12 +200,18 @@ export function describeDirectDestination(
 
 /**
  * Modelos anatômicos com cena própria e o referencial de cada um. O corpo vem do HRA (Visible Human Male);
- * os atlas esquelético e muscular, do mesmo modelo de corpo inteiro do BodyParts3D (ADR 0011 e 0012).
+ * os atlas esquelético e muscular e a composição dos dois, do mesmo modelo de corpo inteiro do BodyParts3D
+ * (ADR 0011, 0012 e 0013).
  */
-const ANATOMICAL_MODELS: Readonly<Record<string, { readonly reference: "hra" | "bodyparts3d"; readonly label: string }>> = {
+const ANATOMICAL_MODELS: Readonly<Record<string, {
+  readonly reference: "hra" | "bodyparts3d";
+  readonly label: string;
+  readonly article?: "a";
+}>> = {
   human: { reference: "hra", label: "corpo humano" },
   "skeletal-system": { reference: "bodyparts3d", label: "atlas esquelético" },
   "muscular-system": { reference: "bodyparts3d", label: "atlas muscular" },
+  "musculoskeletal-system": { reference: "bodyparts3d", label: "composição musculoesquelética", article: "a" },
 };
 
 /**
@@ -163,7 +235,7 @@ export function describeAnatomicalDestinations(
       nodeId,
       label: model.reference !== current.reference
         ? `${nodeId === "human" ? "Ir ao" : "Explorar"} ${model.label} (outro modelo anatômico)`
-        : `Ver o ${model.label} (mesmo modelo BodyParts3D)`,
+        : `Ver ${model.article ?? "o"} ${model.label} (mesmo modelo BodyParts3D)`,
     }));
 }
 

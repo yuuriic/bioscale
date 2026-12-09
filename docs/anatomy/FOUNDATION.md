@@ -103,9 +103,40 @@ São contados **326 músculos**: 295 com malha própria e 31 representados só p
 
 **Mesmo referencial que o atlas esquelético.** Os ossos baixados do arquivo IS-A e do PART-OF têm vértices e faces idênticos. Os OBJ diferem só em dois comentários, o ID de representação e a lógica de montagem.
 
-## Preparação do Bloco 07B.3 (composição musculoesquelética)
+## Composição musculoesquelética (Bloco 07B.3)
 
-Este bloco não publica a composição. Esta seção reúne o que já foi verificado para o 07B.3.
+A composição está disponível em `/explore/musculoskeletal-system`. Reutiliza
+24 GLBs, com duas partições de controles. São dois sistemas e oito regiões
+de apresentação: cabeça e pescoço, tórax e abdome, dorso e coluna, ombros e
+membros superiores (exceto mãos), mãos, pelve e quadril, coxas e pernas, pés.
+As métricas experimentais abaixo pertencem ao 07B.2. [ADR 0013](../adr/0013-composicao-musculoesqueletica.md)
+
+A conferência do 07B.3 comparou os 13 OBJ esqueléticos presentes nas duas
+aquisições locais. Linhas de vértices e faces coincidiram nos 13. Os comandos
+de exportação preservam o posicionamento e a lateralidade. Na escápula direita,
+a projeção sobre a normal anterior do plano escapular separou subescapular
+(+9,5 mm) de infraespinal (−11,3 mm). Esses valores descrevem os centróides do
+modelo de referência.
+
+| Região combinada | Coerência e limites da composição |
+| --- | --- |
+| Cabeça e pescoço | Crânio e mandíbula enquadram as estruturas visíveis. Hioide, ossículos, masseter e temporal estão ausentes. |
+| Tórax e abdome | Costelas, esterno e músculos torácicos podem ser comparados com e sem transparência. Intercostais são sob demanda e parte da parede abdominal está ausente. |
+| Dorso e coluna | As vértebras e as três camadas musculares do dorso compartilham o eixo do tronco. O latíssimo e o multífido estão ausentes. |
+| Ombros, braços e antebraços | Posição do manguito conferida no plano escapular. Ossos do braço e antebraço são uma única camada; profundidade do antebraço depende da classificação FMA. |
+| Mãos e pés | Os pequenos alvos podem exigir zoom em tela estreita. O seletor textual por camada permite consultar mãos e pés por nome. Alguns grupos vêm agregados pela fonte. |
+| Pelve e quadril | Os glúteos se organizam em torno dos ossos do quadril e do sacro. O cóccix está ausente do atlas independente. |
+| Coxas e pernas | A posição relativa do quadríceps, gastrocnêmio, tíbia e fêmur segue a referência. O tendão do calcâneo mantém identificação própria. |
+
+Na RTX 3050 Laptop a composição inicial solicitou 20 GLBs, transferiu
+31.835.191 B e desenhou 500 primitivas. A revelação das quatro camadas
+opcionais elevou o total a 52.063.377 B transferidos e 596 primitivas.
+Os 24 arquivos somam 69.710.184 B em disco. Esse orçamento foi medido
+no Chrome 158 com WebGL 2 e ANGLE/D3D11. A sessão de memória sem o
+instrumentador 3D preservou os buffers da baseline após o aquecimento,
+com crescimento residual de 1,40 MB no heap V8 em 120 trocas de rota.
+A comparação de snapshots associou parte do crescimento a código compilado
+e às entradas de Performance e histórico do navegador.
 
 **Compatibilidade (fato verificado).** Ossos e músculos vêm do mesmo modelo de corpo inteiro e do mesmo referencial. Sete ossos têm vértices e faces idênticos nos arquivos IS-A e PART-OF.
 

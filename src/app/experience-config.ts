@@ -25,6 +25,7 @@ import {
   skeletalAtlasScene,
 } from "./skeletal-scenes";
 import { muscleAtlasAssets, muscularAtlasScene } from "./muscular-scenes";
+import { musculoskeletalScene } from "./musculoskeletal-scenes";
 
 /** Nó padrão para a raiz e para rotas sem uma cena inicial. */
 export const INITIAL_NODE_ID = "human";
@@ -639,6 +640,7 @@ const APPLICATION_SCENES: readonly SceneDefinition[] = [
   },
   skeletalAtlasScene,
   muscularAtlasScene,
+  musculoskeletalScene,
 ];
 
 /** Ponto sobre a medula, na meia altura (centroide medido; anatomical-scenes.test.ts). */

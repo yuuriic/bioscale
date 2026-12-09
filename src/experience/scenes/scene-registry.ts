@@ -42,7 +42,15 @@ export type SceneRegistryIssue =
       readonly capability: SceneCapability;
     }
   | { readonly code: "invalid_camera"; readonly nodeId: string }
-  | { readonly code: "invalid_representation"; readonly nodeId: string };
+  | { readonly code: "invalid_representation"; readonly nodeId: string }
+  | { readonly code: "duplicate_layer_group"; readonly nodeId: string; readonly groupId: string }
+  | { readonly code: "invalid_layer_group"; readonly nodeId: string; readonly groupId: string }
+  | {
+      readonly code: "overlapping_layer_groups";
+      readonly nodeId: string;
+      readonly kind: "system" | "region";
+      readonly layerId: string;
+    };
 
 export class SceneRegistryValidationError extends Error {
   readonly issues: readonly SceneRegistryIssue[];
@@ -127,6 +135,27 @@ export function validateSceneDefinitions(
     }
     if (!isValidRepresentation(scene.representation)) {
       issues.push({ code: "invalid_representation", nodeId });
+    }
+    const groups = scene.layerGroups ?? [];
+    for (const groupId of duplicates(groups.map((group) => group.id))) {
+      issues.push({ code: "duplicate_layer_group", nodeId, groupId });
+    }
+    for (const group of groups) {
+      const valid =
+        group.id.trim() !== "" && group.label.trim() !== "" &&
+        (group.kind === "system" || group.kind === "region") &&
+        group.layerIds.length > 0 &&
+        group.layerIds.every((layerId) => layerIds.has(layerId)) &&
+        duplicates(group.layerIds).length === 0;
+      if (!valid) {
+        issues.push({ code: "invalid_layer_group", nodeId, groupId: group.id });
+      }
+    }
+    for (const kind of ["system", "region"] as const) {
+      const members = groups.filter((group) => group.kind === kind).flatMap((group) => group.layerIds);
+      for (const layerId of duplicates(members)) {
+        issues.push({ code: "overlapping_layer_groups", nodeId, kind, layerId });
+      }
     }
   }
 
@@ -248,6 +277,13 @@ function freezeScene(scene: SceneDefinition): SceneDefinition {
       Object.freeze({ id, label, ...(initiallyHidden === undefined ? {} : { initiallyHidden }) }),
     )),
     capabilities: Object.freeze([...scene.capabilities]),
+    ...(scene.layerGroups === undefined
+      ? {}
+      : {
+          layerGroups: Object.freeze(scene.layerGroups.map(({ id, label, kind, layerIds }) =>
+            Object.freeze({ id, label, kind, layerIds: Object.freeze([...layerIds]) }),
+          )),
+        }),
     // Uma declaração ausente ou malformada chega à validação como está.
     representation:
       scene.representation === undefined || !isValidRepresentation(scene.representation)

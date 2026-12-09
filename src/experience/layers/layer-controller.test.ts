@@ -461,10 +461,15 @@ describe("LayerController.applyLayers", () => {
       "clearIsolation",
       "constructor",
       "getState",
+      "hideGroup",
       "isolate",
+      "isolateGroup",
       "reset",
+      "resetGroup",
+      "setGroupTransparent",
       "setTransparent",
       "setVisibility",
+      "showGroup",
     ]);
   });
 });

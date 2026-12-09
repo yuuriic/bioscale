@@ -18,6 +18,7 @@ import {
   describeDirectDestination,
   describeRepresentation,
   describeLayers,
+  describeLayerStructures,
   describeNavigation,
   describeStructure,
 } from "./exploration-view-model";
@@ -44,7 +45,8 @@ export function ExplorationInterface() {
   const graph = useBiologicalGraph();
   const assets = useExperienceAssets();
   const transitions = useSceneTransitions();
-  const scene = scenes.getScene(navigation.currentNode);
+  const currentNodeId = navigation.currentNode;
+  const scene = scenes.getScene(currentNodeId);
   const capabilities = scene?.capabilities ?? [];
 
   const actions = useMemo<ExplorationActions>(
@@ -62,12 +64,22 @@ export function ExplorationInterface() {
       onSetTransparent: (layerId, transparent) => runtime.layers.setTransparent(layerId, transparent),
       onIsolate: (layerId) =>
         layerId === undefined ? runtime.layers.clearIsolation() : runtime.layers.isolate(layerId),
+      onShowGroup: (groupId, includeOptional) => runtime.layers.showGroup(groupId, includeOptional),
+      onHideGroup: (groupId) => runtime.layers.hideGroup(groupId),
+      onSetGroupTransparent: (groupId, transparent) => runtime.layers.setGroupTransparent(groupId, transparent),
+      onResetGroup: (groupId) => runtime.layers.resetGroup(groupId),
+      onIsolateGroup: (groupId) =>
+        groupId === undefined ? runtime.layers.clearIsolation() : runtime.layers.isolateGroup(groupId),
       onResetLayers: () => runtime.layers.reset(),
       onResetCamera: () => runtime.camera.reset(),
     }),
     [runtime, scenes],
   );
   const credits = useMemo(() => describeCredits(assets), [assets]);
+  const structuresByLayer = useMemo(
+    () => describeLayerStructures(graph, scenes.getScene(currentNodeId)),
+    [graph, scenes, currentNodeId],
+  );
 
   // Em Guided Mode, a experiência conduz e a interface é a da jornada (ADR 0006).
   if (navigation.mode === "guided") {
@@ -91,7 +103,7 @@ export function ExplorationInterface() {
         navigation.currentNode,
         selection.selectedNodeId !== undefined,
       )}
-      layers={describeLayers(scene, layers)}
+      layers={describeLayers(scene, layers, structuresByLayer)}
       hints={{
         select: capabilities.includes("select"),
         rotate: capabilities.includes("rotate"),

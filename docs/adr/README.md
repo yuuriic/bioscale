@@ -18,3 +18,4 @@ registra o contexto, a decisão e as alternativas de uma escolha específica.
 | [0010](./0010-fundacao-expansao-anatomica.md) | Integração incremental da anatomia por referencial | aceita |
 | [0011](./0011-exploracao-esqueletica-duas-referencias.md) | Exploração esquelética com duas referências anatômicas, sem sobreposição | aceita |
 | [0012](./0012-atlas-muscular-bodyparts3d.md) | Atlas muscular no mesmo modelo do atlas esquelético, com contagem e profundidade pelo FMA | aceita |
+| [0013](./0013-composicao-musculoesqueletica.md) | Composição integrada dos atlas BodyParts3D | aceita |

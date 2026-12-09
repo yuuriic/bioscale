@@ -169,3 +169,29 @@ summary.heading {
 .credit {
   overflow-wrap: anywhere;
 }
+
+/* Grupos de camadas por sistema e região (Bloco 07B.3). */
+.groups {
+  margin: 4px 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.groups > li {
+  padding: 6px 0;
+  border-bottom: 1px solid #eef1f4;
+}
+
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+.structureSelect {
+  max-width: 100%;
+  color: inherit;
+  background: #1b2532;
+  border: 1px solid currentColor;
+  padding: 0.4rem;
+}

@@ -167,8 +167,12 @@ TypeScript puro, sem imports. O hook da aplicação o consome com
 `applyLayers`, que recomeça do estado inicial. Layers declaradas com
 `initiallyHidden` começam ocultas, e `reset` volta a esse estado; o rendering só
 monta os assets delas enquanto estão visíveis (Bloco 07B.1). Depende apenas do
-tipo `VisualLayer`; não conhece SceneRegistry, capabilities nem os demais
-controllers.
+contrato declarativo `VisualLayer` e dos grupos opcionais `LayerGroup`.
+As operações coletivas nessa configuração alteram um snapshot por ação.
+`src/app/musculoskeletal-scenes.ts` associa as 24 camadas de origem aos
+dois sistemas e às oito regiões da rota `/explore/musculoskeletal-system`.
+O seletor textual por camada reaproveita os nomes do grafo e o controlador de
+seleção. O LayerController permanece independente de componentes e rendering.
 
 ## Rendering
 

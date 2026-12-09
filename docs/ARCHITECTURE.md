@@ -1742,7 +1742,6 @@ AssetCatalog. [Fundação anatômica](./anatomy/FOUNDATION.md) · [ADR 0010](./a
 - **Atlas.** Cena `muscular-system`, só em exploração: 398 estruturas do BodyParts3D 4.0 (326 músculos contados; cabeças, porções, conjuntos e tendões não contam como músculos), em 15 GLBs e 15 layers. É o mesmo modelo de corpo inteiro e o mesmo referencial do atlas esquelético, verificado pelos vértices idênticos dos ossos nos dois arquivos da distribuição. Uma malha por conceito FMA mais específico; cabeças e porções são partes do músculo no grafo. Câmera de frente a 2,4 SU do alvo, na meia altura (0,732 SU).
 - **Profundidade.** Antebraço (superficiais × profundos) e dorso (extrínsecos; pós-vertebrais superficiais e intermediários; profundos) seguem a classificação do FMA, em layers próprias. Revelar as estruturas profundas usa a visibilidade, a transparência e o isolamento existentes. Não há segundo estado de camadas.
 - **Carga sob demanda.** Cabeça, dorso profundo, parede torácica e antebraço profundo são `initiallyHidden` (§17.6): a carga inicial transfere 23,5 MB (11 GLBs) em vez de 43,8 MB.
-- **Sem composição musculoesquelética publicada** (Bloco 07B.3). A medição em ambiente de validação está em `docs/anatomy/FOUNDATION.md`.
 - **Custo medido** (produção, RTX 3050 física, 1440 × 900):
 
   | Atlas | Draws | Triângulos | Quadros/s | CPU de `gl.render` p95 |
@@ -1752,6 +1751,18 @@ AssetCatalog. [Fundação anatômica](./anatomy/FOUNDATION.md) · [ADR 0010](./a
   | muscular, todas as layers | 398 | 2,41 mi | 122 | 2,2 ms |
 
   O raycast de picking tem mediana de 1,6 a 2,5 ms. Não há quadros em repouso. [ADR 0012](./adr/0012-atlas-muscular-bodyparts3d.md)
+
+### Composição musculoesquelética (Bloco 07B.3)
+
+A rota `/explore/musculoskeletal-system` reúne os dois atlas BodyParts3D no
+mesmo referencial e reutiliza seus 24 descritores. As três jornadas mantêm o
+percurso anterior. Os grupos opcionais de `SceneDefinition` organizam
+operações coletivas por sistema e região. O LayerController possui a
+visibilidade, a transparência e o isolamento em um único snapshot, e o
+renderer deriva dele a visibilidade efetiva. A seleção 3D segue a primeira
+superfície opaca. O seletor textual oferece consulta às estruturas de uma
+camada exibida. A troca de composição usa o Experience Engine e comunica
+quando o referencial muda para HRA. [ADR 0013](./adr/0013-composicao-musculoesqueletica.md)
 
 # 22. Scientific Content Layer
 

@@ -87,7 +87,7 @@ describe("ExplorationInterface markup", () => {
         credits: [],
         actions: {
           onBack: noop, onReturnTo: noop, onExplore: noop, onConsult: noop, onClearSelection: noop,
-          onSetVisibility: noop, onSetTransparent: noop, onIsolate: noop, onResetLayers: noop, onResetCamera: noop,
+          onSetVisibility: noop, onSetTransparent: noop, onIsolate: noop, onShowGroup: noop, onHideGroup: noop, onSetGroupTransparent: noop, onResetGroup: noop, onIsolateGroup: noop, onResetLayers: noop, onResetCamera: noop,
         },
       }),
     );

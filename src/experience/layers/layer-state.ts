@@ -15,10 +15,13 @@ export interface LayerState {
  * declarada pela cena.
  *
  * `isolatedLayerId` é uma intenção temporária de mostrar/destacar só essa
- * layer. É ortogonal aos estados individuais: não os altera, e limpá-lo
- * devolve a experiência aos mesmos estados de antes.
+ * layer; `isolatedGroup`, a de mostrar só as layers de um grupo (sistema ou
+ * região, Bloco 07B.3). No máximo um dos dois existe. São ortogonais aos
+ * estados individuais: não os alteram, e limpá-los devolve a experiência aos
+ * mesmos estados de antes.
  */
 export interface LayerControllerState {
   readonly layers: readonly LayerState[];
   readonly isolatedLayerId?: string;
+  readonly isolatedGroup?: { readonly id: string; readonly layerIds: readonly string[] };
 }

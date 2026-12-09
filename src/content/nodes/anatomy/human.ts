@@ -16,5 +16,6 @@ export const human: BiologicalNode = {
     { source: "human", target: "nervous-system", type: "has_part" },
     { source: "human", target: "skeletal-system", type: "has_part" },
     { source: "human", target: "muscular-system", type: "has_part" },
+    { source: "human", target: "musculoskeletal-system", type: "has_part" },
   ],
 };

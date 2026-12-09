@@ -31,7 +31,7 @@ export function LayerGroups({ layers, definitions = [], assets, loading, selecti
         <group
           key={layer.layerId}
           name={layer.layerId}
-          visible={isLayerRendered(layer, layers.isolatedLayerId)}
+          visible={isLayerRendered(layer, layers)}
         >
           {(!onDemand.has(layer.layerId) || layer.visible) && assets
             .filter((asset) => asset.layerId === layer.layerId)

@@ -120,12 +120,13 @@ describe("describeDirectDestination", () => {
 });
 
 describe("describeAnatomicalDestinations", () => {
-  const ANATOMICAL = ["human", "skeletal-system", "muscular-system"];
+  const ANATOMICAL = ["human", "skeletal-system", "muscular-system", "musculoskeletal-system"];
 
-  it("links the HRA body to both BodyParts3D atlases through declared has_part relations, announcing the model change", () => {
+  it("links the HRA body to the three BodyParts3D compositions, announcing the model change", () => {
     expect(describeAnatomicalDestinations(graph, scenes, "human")).toEqual([
       { nodeId: "skeletal-system", label: "Explorar atlas esquelético (outro modelo anatômico)" },
       { nodeId: "muscular-system", label: "Explorar atlas muscular (outro modelo anatômico)" },
+      { nodeId: "musculoskeletal-system", label: "Explorar composição musculoesquelética (outro modelo anatômico)" },
     ]);
   });
 
@@ -133,10 +134,17 @@ describe("describeAnatomicalDestinations", () => {
     expect(describeAnatomicalDestinations(graph, scenes, "skeletal-system")).toEqual([
       { nodeId: "human", label: "Ir ao corpo humano (outro modelo anatômico)" },
       { nodeId: "muscular-system", label: "Ver o atlas muscular (mesmo modelo BodyParts3D)" },
+      { nodeId: "musculoskeletal-system", label: "Ver a composição musculoesquelética (mesmo modelo BodyParts3D)" },
     ]);
     expect(describeAnatomicalDestinations(graph, scenes, "muscular-system")).toEqual([
       { nodeId: "human", label: "Ir ao corpo humano (outro modelo anatômico)" },
       { nodeId: "skeletal-system", label: "Ver o atlas esquelético (mesmo modelo BodyParts3D)" },
+      { nodeId: "musculoskeletal-system", label: "Ver a composição musculoesquelética (mesmo modelo BodyParts3D)" },
+    ]);
+    expect(describeAnatomicalDestinations(graph, scenes, "musculoskeletal-system")).toEqual([
+      { nodeId: "human", label: "Ir ao corpo humano (outro modelo anatômico)" },
+      { nodeId: "skeletal-system", label: "Ver o atlas esquelético (mesmo modelo BodyParts3D)" },
+      { nodeId: "muscular-system", label: "Ver o atlas muscular (mesmo modelo BodyParts3D)" },
     ]);
   });
 

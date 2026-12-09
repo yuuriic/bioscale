@@ -472,13 +472,19 @@ describe("change notifier boundaries", () => {
       "setPositionAndTarget",
       "setTarget",
     ]);
+    // Bloco 07B.3: operações de grupo (sistema/região), atômicas.
     expect(Object.keys(runtime.layers).sort()).toEqual([
       "clearIsolation",
       "getState",
+      "hideGroup",
       "isolate",
+      "isolateGroup",
       "reset",
+      "resetGroup",
+      "setGroupTransparent",
       "setTransparent",
       "setVisibility",
+      "showGroup",
     ]);
     for (const view of [runtime.navigation, runtime.camera, runtime.layers]) {
       expect(Object.isFrozen(view)).toBe(true);

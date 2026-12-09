@@ -92,6 +92,8 @@ const MUSCULAR = [
   ...atlasMuscleParents.map(([id]) => id),
 ];
 const ATLAS = [...SKELETAL, ...MUSCULAR];
+// Bloco 07B.3: nó científico da composição (UBERON:0002204).
+const MUSCULOSKELETAL = ["musculoskeletal-system"];
 
 // Relações que descem um nível de organização biológica.
 const STRUCTURAL_RELATIONS: readonly BiologicalRelationType[] = [
@@ -105,7 +107,7 @@ const graph = createBiologicalGraph(mvpBiologicalNodes);
 
 describe("MVP biological dataset", () => {
   it("contains exactly the legacy scientific dataset and the declared skeletal and muscular coverage", () => {
-    expect([...ids].sort()).toEqual([...MVP_JOURNEY, ...BRANCHES, ...SUBCELLULAR, ...MOLECULAR, ...SKELETAL, ...MUSCULAR].sort());
+    expect([...ids].sort()).toEqual([...MVP_JOURNEY, ...BRANCHES, ...SUBCELLULAR, ...MOLECULAR, ...SKELETAL, ...MUSCULAR, ...MUSCULOSKELETAL].sort());
   });
 
   it("has unique ids", () => {
@@ -114,7 +116,7 @@ describe("MVP biological dataset", () => {
 
   it("is accepted by the BiologicalGraph without validation issues", () => {
     expect(validateBiologicalNodes(mvpBiologicalNodes)).toEqual([]);
-    expect(graph.nodes).toHaveLength(MVP_JOURNEY.length + BRANCHES.length + SUBCELLULAR.length + MOLECULAR.length + SKELETAL.length + MUSCULAR.length);
+    expect(graph.nodes).toHaveLength(MVP_JOURNEY.length + BRANCHES.length + SUBCELLULAR.length + MOLECULAR.length + SKELETAL.length + MUSCULAR.length + MUSCULOSKELETAL.length);
   });
 
   it("only declares relations to nodes that exist in the graph", () => {
@@ -374,6 +376,8 @@ describe("external identifiers", () => {
     chromosome: "GO:0005694",
     // Bloco 06B: consultado pela API do OLS4 em 2026-12-08.
     nucleosome: "GO:0000786",
+    // Bloco 07B.3: consultado no OLS4 em 2026-12-09.
+    "musculoskeletal-system": "UBERON:0002204",
   };
 
   it("maps exactly the verified structures to their ontology terms", () => {

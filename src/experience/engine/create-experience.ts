@@ -49,6 +49,11 @@ const RUNTIME_LAYER_OPERATIONS = [
   "isolate",
   "clearIsolation",
   "reset",
+  "showGroup",
+  "hideGroup",
+  "setGroupTransparent",
+  "resetGroup",
+  "isolateGroup",
 ] as const satisfies readonly (keyof LayerController)[];
 
 /** Navegação no runtime: leitura e modo. Mudar de nó é `experience.enter/back/returnToBreadcrumb`. */
@@ -119,7 +124,7 @@ export function createExperience({
   const navigation = new NavigationController(graph, { defaultNodeId: initialNodeId });
   const selection = new SelectionController(graph);
   const camera = new CameraController(scene.camera);
-  const layers = new LayerController(scene.layers);
+  const layers = new LayerController(scene.layers, scene.layerGroups ?? []);
   const experience = new ExperienceController({ navigation, selection, camera, layers, scenes });
   const notifier = createExperienceChangeNotifier([navigation, selection, camera, layers]);
 

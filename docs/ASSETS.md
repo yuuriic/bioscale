@@ -634,6 +634,12 @@ nula na fonte.
 
 ## Atlas muscular BodyParts3D 4.0 (Bloco 07B.2)
 
+A composição musculoesquelética (07B.3) reutiliza estes 15 GLBs e os nove GLBs
+esqueléticos, com versões, hashes, bindings e CC BY 4.0 preservados. As
+malhas dos 24 arquivos continuam com a segmentação original da
+preparação dos atlas. A cena não inclui arquivos da referência HRA.
+[Proveniência DBCLS](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html)
+
 ### Fonte, licença e referencial (fatos documentados, lidos em 2026-12-09)
 
 Mesma base, licença e atribuição do atlas esquelético (seção seguinte): BodyParts3D, DBCLS, release 4.0, CC BY 4.0, termo atual conferido de novo em 2026-12-09 ("The license for this database is specified in the Creative Commons Attribution 4.0 International", página atualizada em 2025-02-27). Os músculos vêm do arquivo IS-A `isa_BP3D_4.0_obj_99.zip` (142.717.267 B), e os ossos do atlas esquelético, do arquivo PART-OF.

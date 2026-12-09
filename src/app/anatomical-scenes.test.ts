@@ -178,7 +178,9 @@ describe("selectable objects declared by the scenes", () => {
     const hra = declared.filter(({ assetId }) => HRA_EXPANSION_ASSETS.includes(assetId));
     const atlas = declared.filter(({ sceneId }) => sceneId === "skeletal-system");
     const muscles = declared.filter(({ sceneId }) => sceneId === "muscular-system");
-    expect(declared.filter((binding) => !hra.includes(binding) && !atlas.includes(binding) && !muscles.includes(binding))
+    const integrated = declared.filter(({ sceneId }) => sceneId === "musculoskeletal-system");
+    expect(declared.filter((binding) => !hra.includes(binding) && !atlas.includes(binding) &&
+      !muscles.includes(binding) && !integrated.includes(binding))
       .map(({ sceneId, name, nodeId }) => [sceneId, name, nodeId])).toEqual([
       ["human", "VH_M_spinal_cord", "spinal-cord"],
       ["spinal-cord", "VH_M_spinal_cord", "spinal-cord"],
@@ -231,6 +233,10 @@ describe("selectable objects declared by the scenes", () => {
     expect(muscles.map(({ assetId, name, nodeId }) => [assetId, name, nodeId]).sort()).toEqual(
       muscleManifest.structures.map(({ region, objectName, nodeId }) => [`bp3d-muscles-${region}`, objectName, nodeId]).sort(),
     );
+    expect(integrated.map(({ assetId, name, nodeId }) => [assetId, name, nodeId])).toEqual(
+      [...atlas, ...muscles].map(({ assetId, name, nodeId }) => [assetId, name, nodeId]),
+    );
+    expect(new Set(integrated.map(({ nodeId }) => nodeId)).size).toBe(596);
   });
 
   it("names objects that exist exactly once in the loaded file", () => {
@@ -299,6 +305,10 @@ describe("scene camera calibration", () => {
     "skeletal-system": atlasManifest.regions.map(({ id }) => `bp3d-${id}`),
     // Todas as camadas, inclusive as inicialmente ocultas: a câmera enquadra o atlas inteiro.
     "muscular-system": muscleManifest.regions.map(({ id }) => `bp3d-muscles-${id}`),
+    "musculoskeletal-system": [
+      ...atlasManifest.regions.map(({ id }) => `bp3d-${id}`),
+      ...muscleManifest.regions.map(({ id }) => `bp3d-muscles-${id}`),
+    ],
   };
   /**
    * Ocupação vertical mínima. O esquema do tecido é largo demais para ocupar
@@ -316,6 +326,7 @@ describe("scene camera calibration", () => {
     nucleosome: 0.45,
     "skeletal-system": 0.5,
     "muscular-system": 0.5,
+    "musculoskeletal-system": 0.5,
   };
 
   for (const [sceneId, assetIds] of Object.entries(framedAssets)) {

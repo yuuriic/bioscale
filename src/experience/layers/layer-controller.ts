@@ -1,5 +1,15 @@
-import type { VisualLayer } from "@/experience/scenes/scene-definition";
+import type { LayerGroup, VisualLayer } from "@/experience/scenes/scene-definition";
 import type { LayerControllerState, LayerState } from "./layer-state";
+
+export class UnknownLayerGroupError extends Error {
+  readonly groupId: string;
+
+  constructor(groupId: string) {
+    super(`Layer group "${groupId}" does not exist in this layer configuration.`);
+    this.name = "UnknownLayerGroupError";
+    this.groupId = groupId;
+  }
+}
 
 export class UnknownVisualLayerError extends Error {
   readonly layerId: string;
@@ -37,6 +47,19 @@ export class DuplicateVisualLayerError extends Error {
  *
  * Controla uma configuração por vez: a da construção ou a última recebida
  * por `applyLayers`. `reset` volta ao estado inicial da configuração atual.
+ *
+ * Grupos (Bloco 07B.3): a configuração pode trazer `LayerGroup`s (sistema ou
+ * região). As operações de grupo alteram todas as layers do grupo numa única
+ * mudança de estado (uma notificação no runtime):
+ * - `showGroup`: torna visíveis as layers do grupo que são visíveis por
+ *   padrão; as inicialmente ocultas (carregadas sob demanda) continuam como
+ *   estão, exceto quando o grupo só tem layers inicialmente ocultas ou a
+ *   chamada pede explicitamente todas as layers;
+ * - `hideGroup`: oculta todas as layers do grupo;
+ * - `setGroupTransparent`: aplica a transparência a todas as layers do grupo;
+ * - `resetGroup`: restaura a visibilidade e a opacidade iniciais do grupo;
+ * - `isolateGroup`: isola o grupo (substitui o isolamento de uma layer);
+ *   como no isolamento de uma layer, não altera visibilidade nem transparência.
  * Não valida SceneCapability: se a cena permite transparência ou isolamento
  * é política da coordenação da experiência.
  */
@@ -44,8 +67,8 @@ export class LayerController {
   #configuration: LayerConfiguration;
   #state: LayerControllerState;
 
-  constructor(layers: readonly VisualLayer[]) {
-    this.#configuration = createConfiguration(layers);
+  constructor(layers: readonly VisualLayer[], groups: readonly LayerGroup[] = []) {
+    this.#configuration = createConfiguration(layers, groups);
     this.#state = this.#configuration.initial;
   }
 
@@ -61,8 +84,8 @@ export class LayerController {
    * um novo estado, inclusive quando observavelmente igual ao atual.
    * IDs repetidos lançam `DuplicateVisualLayerError` sem alterar nada.
    */
-  applyLayers(layers: readonly VisualLayer[]): void {
-    const configuration = createConfiguration(layers);
+  applyLayers(layers: readonly VisualLayer[], groups: readonly LayerGroup[] = []): void {
+    const configuration = createConfiguration(layers, groups);
     this.#configuration = configuration;
     this.#state = configuration.initial;
   }
@@ -76,18 +99,54 @@ export class LayerController {
   }
 
   isolate(layerId: string): void {
-    this.#indexOf(layerId);
-    if (this.#state.isolatedLayerId === layerId) {
+    const layer = this.#state.layers[this.#indexOf(layerId)]!;
+    if (this.#state.isolatedLayerId === layerId || (this.#configuration.groupsById.size > 0 && !layer.visible)) {
       return;
     }
     this.#state = Object.freeze({ layers: this.#state.layers, isolatedLayerId: layerId });
   }
 
   clearIsolation(): void {
-    if (this.#state.isolatedLayerId === undefined) {
+    if (this.#state.isolatedLayerId === undefined && this.#state.isolatedGroup === undefined) {
       return;
     }
     this.#state = Object.freeze({ layers: this.#state.layers });
+  }
+
+  showGroup(groupId: string, includeOptional = false): void {
+    const group = this.#group(groupId);
+    const defaults = group.layerIds.filter((id) => this.#configuration.initial.layers[this.#indexOf(id)]!.visible);
+    this.#updateLayers(!includeOptional && defaults.length > 0 ? defaults : group.layerIds, "visible", true);
+  }
+
+  hideGroup(groupId: string): void {
+    this.#updateLayers(this.#group(groupId).layerIds, "visible", false);
+  }
+
+  setGroupTransparent(groupId: string, transparent: boolean): void {
+    this.#updateLayers(this.#group(groupId).layerIds, "transparent", transparent);
+  }
+
+  resetGroup(groupId: string): void {
+    const members = new Set(this.#group(groupId).layerIds);
+    const { layers } = this.#state;
+    const nextLayers = layers.map((layer, i) => {
+      const initial = this.#configuration.initial.layers[i]!;
+      return members.has(layer.layerId) && (layer.visible !== initial.visible || layer.transparent) ? initial : layer;
+    });
+    if (nextLayers.some((layer, i) => layer !== layers[i])) this.#commitLayers(nextLayers);
+  }
+
+  isolateGroup(groupId: string): void {
+    const group = this.#group(groupId);
+    if (this.#state.isolatedGroup?.id === groupId ||
+        !group.layerIds.some((id) => this.#state.layers[this.#indexOf(id)]!.visible)) {
+      return;
+    }
+    this.#state = Object.freeze({
+      layers: this.#state.layers,
+      isolatedGroup: Object.freeze({ id: group.id, layerIds: group.layerIds }),
+    });
   }
 
   /**
@@ -95,10 +154,11 @@ export class LayerController {
    * exceto as layers declaradas como inicialmente ocultas.
    */
   reset(): void {
-    const { layers, isolatedLayerId } = this.#state;
+    const { layers, isolatedLayerId, isolatedGroup } = this.#state;
     const initial = this.#configuration.initial.layers;
     const isInitial =
       isolatedLayerId === undefined &&
+      isolatedGroup === undefined &&
       layers.every((layer, index) => layer.visible === initial[index]!.visible && !layer.transparent);
     if (!isInitial) {
       this.#state = this.#configuration.initial;
@@ -106,19 +166,39 @@ export class LayerController {
   }
 
   #updateLayer(layerId: string, key: "visible" | "transparent", value: boolean): void {
-    const index = this.#indexOf(layerId);
-    const { layers, isolatedLayerId } = this.#state;
-    const current = layers[index]!;
-    if (current[key] === value) {
+    this.#updateLayers([layerId], key, value);
+  }
+
+  /** Altera várias layers numa única mudança de estado; IDs desconhecidos falham antes de qualquer mudança. */
+  #updateLayers(layerIds: readonly string[], key: "visible" | "transparent", value: boolean): void {
+    const indices = new Set(layerIds.map((id) => this.#indexOf(id)));
+    const { layers } = this.#state;
+    if ([...indices].every((index) => layers[index]![key] === value)) {
       return;
     }
-    const updated: LayerState = Object.freeze({ ...current, [key]: value });
-    const nextLayers = Object.freeze(layers.map((layer, i) => (i === index ? updated : layer)));
-    this.#state = Object.freeze(
-      isolatedLayerId === undefined
-        ? { layers: nextLayers }
-        : { layers: nextLayers, isolatedLayerId },
-    );
+    this.#commitLayers(layers.map((layer, i) =>
+      indices.has(i) && layer[key] !== value ? Object.freeze({ ...layer, [key]: value }) : layer,
+    ));
+  }
+
+  #commitLayers(layers: LayerState[]): void {
+    const { isolatedLayerId, isolatedGroup } = this.#state;
+    const keepLayer = isolatedLayerId !== undefined && (this.#configuration.groupsById.size === 0 ||
+      layers[this.#indexOf(isolatedLayerId)]!.visible);
+    const keepGroup = isolatedGroup?.layerIds.some((id) => layers[this.#indexOf(id)]!.visible);
+    this.#state = Object.freeze({
+      layers: Object.freeze(layers),
+      ...(keepLayer ? { isolatedLayerId } : {}),
+      ...(keepGroup ? { isolatedGroup } : {}),
+    });
+  }
+
+  #group(groupId: string): LayerGroup {
+    const group = this.#configuration.groupsById.get(groupId);
+    if (group === undefined) {
+      throw new UnknownLayerGroupError(groupId);
+    }
+    return group;
   }
 
   #indexOf(layerId: string): number {
@@ -132,11 +212,12 @@ export class LayerController {
 
 interface LayerConfiguration {
   readonly indexById: ReadonlyMap<string, number>;
+  readonly groupsById: ReadonlyMap<string, LayerGroup>;
   readonly initial: LayerControllerState;
 }
 
 /** Valida e copia uma configuração, sem efeitos: falha antes de qualquer troca. */
-function createConfiguration(layers: readonly VisualLayer[]): LayerConfiguration {
+function createConfiguration(layers: readonly VisualLayer[], groups: readonly LayerGroup[]): LayerConfiguration {
   const indexById = new Map<string, number>();
   layers.forEach(({ id }, index) => {
     if (indexById.has(id)) {
@@ -151,5 +232,14 @@ function createConfiguration(layers: readonly VisualLayer[]): LayerConfiguration
       ),
     ),
   });
-  return { indexById, initial };
+  const groupsById = new Map<string, LayerGroup>();
+  for (const group of groups) {
+    for (const layerId of group.layerIds) {
+      if (!indexById.has(layerId)) {
+        throw new UnknownVisualLayerError(layerId);
+      }
+    }
+    groupsById.set(group.id, Object.freeze({ ...group, layerIds: Object.freeze([...group.layerIds]) }));
+  }
+  return { indexById, groupsById, initial };
 }
