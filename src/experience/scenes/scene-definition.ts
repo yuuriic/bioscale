@@ -39,6 +39,8 @@ export interface VisualLayer {
   readonly id: string;
   /** Rótulo de exibição, no idioma único atual (português). */
   readonly label: string;
+  /** Camada que começa oculta e cujos assets são montados quando solicitados. */
+  readonly initiallyHidden?: boolean;
 }
 
 /**

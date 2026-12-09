@@ -90,11 +90,16 @@ export class LayerController {
     this.#state = Object.freeze({ layers: this.#state.layers });
   }
 
-  /** Volta ao estado inicial da configuração: visíveis, opacas, sem isolamento. */
+  /**
+   * Volta ao estado inicial da configuração: opacas, sem isolamento e visíveis,
+   * exceto as layers declaradas como inicialmente ocultas.
+   */
   reset(): void {
     const { layers, isolatedLayerId } = this.#state;
+    const initial = this.#configuration.initial.layers;
     const isInitial =
-      isolatedLayerId === undefined && layers.every((layer) => layer.visible && !layer.transparent);
+      isolatedLayerId === undefined &&
+      layers.every((layer, index) => layer.visible === initial[index]!.visible && !layer.transparent);
     if (!isInitial) {
       this.#state = this.#configuration.initial;
     }
@@ -141,7 +146,9 @@ function createConfiguration(layers: readonly VisualLayer[]): LayerConfiguration
   });
   const initial: LayerControllerState = Object.freeze({
     layers: Object.freeze(
-      layers.map(({ id }) => Object.freeze({ layerId: id, visible: true, transparent: false })),
+      layers.map(({ id, initiallyHidden }) =>
+        Object.freeze({ layerId: id, visible: initiallyHidden !== true, transparent: false }),
+      ),
     ),
   });
   return { indexById, initial };

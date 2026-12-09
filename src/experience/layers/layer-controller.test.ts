@@ -225,6 +225,27 @@ describe("LayerController reset", () => {
     expectNoOp(controller, () => controller.reset());
   });
 
+  it("restores layers declared as initially hidden to hidden, and is a no-op once back there", () => {
+    const controller = new LayerController([...LAYERS, { id: "on-demand", label: "Sob demanda", initiallyHidden: true }]);
+    const initial = controller.getState();
+    expect(initial.layers.map(({ layerId, visible }) => [layerId, visible])).toEqual([
+      ["outer", true],
+      ["middle", true],
+      ["inner", true],
+      ["on-demand", false],
+    ]);
+    expectNoOp(controller, () => controller.reset());
+
+    controller.setVisibility("on-demand", true);
+    controller.setTransparent("outer", true);
+    controller.reset();
+    expect(controller.getState()).toBe(initial);
+
+    controller.setVisibility("on-demand", true);
+    controller.setVisibility("on-demand", false);
+    expectNoOp(controller, () => controller.reset());
+  });
+
   it("keeps the same layer configuration", () => {
     const controller = new LayerController(LAYERS);
     controller.setVisibility("inner", false);

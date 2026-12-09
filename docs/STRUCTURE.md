@@ -28,7 +28,7 @@ as seções 5, 34 e 35.
 | `src/rendering/selection` | Picking anatômico (marcas nas montagens, política de seleção, oclusão) e política visual do destaque. |
 | `src/rendering/assets` | Carregamento, instância própria, transparência, destaque, falha e descarte de um `AssetDescriptor` (`AssetModel`, GLB). |
 | `public/assets/models` | Arquivos de modelo servidos pela aplicação, com nome versionado e cache HTTP imutável; proveniência em `docs/ASSETS.md`. Cópias locais sem autorização de distribuição ficam no `.gitignore`. |
-| `scripts/assets` | Preparação dos assets HRA, simplificação versionada da pele, geração dos esquemas do tecido e intracelulares (corpo celular, núcleo, cromatina e cromossomo), conversão SWC e preparação das estruturas moleculares do PDB (mmCIF). |
+| `scripts/assets` | Preparação dos assets HRA, simplificação versionada da pele, geração dos esquemas do tecido e intracelulares (corpo celular, núcleo, cromatina e cromossomo), conversão SWC, preparação das estruturas moleculares do PDB (mmCIF) e conversão do atlas esquelético BodyParts3D (OBJ → GLB por região). |
 | `src/content/nodes` | Instâncias de `BiologicalNode` (dataset), organizadas por domínio, e a composição do MVP. |
 | `src/content/references` | Instâncias de `ScientificReference` usadas pelo dataset, inclusive os termos UBERON (`uberon.ts`), CL e GO (`ontology-terms.ts`) o Neuroscience Online (`neuroscience-online.ts`) e literatura revisada com DOI (`literature.ts`). |
 | `src/store` | Estado da aplicação, separado do conhecimento científico. |
@@ -54,7 +54,7 @@ Os controladores implementados são o `NavigationController`
 (`src/experience/engine`).
 As cenas concretas, declaradas em `src/app/experience-config.ts`, são
 `human`, `spinal-cord`, `nervous-tissue`, `neuron`, `neuronal-cell-body`,
-`nucleus`, `chromatin`, `chromosome`, `nucleosome` e `dna`. A composição declara também os pares de transição e as três
+`nucleus`, `chromatin`, `chromosome`, `nucleosome`, `dna` e `skeletal-system` (atlas BodyParts3D, só em exploração, declarado em `src/app/skeletal-scenes.ts`). A composição declara também os pares de transição e as três
 jornadas guiadas: `do-corpo-ao-neuronio` → `do-neuronio-ao-nucleo` (ligadas por
 `continuation`) e `do-corpo-ao-dna` (percurso completo), com etapas
 compartilhadas declaradas uma vez. Os cabeçalhos consultam
@@ -64,21 +64,23 @@ As fixtures de `biology/graph` são estruturais.
 
 ## Dataset científico inicial
 
-`src/content/nodes` contém 29 nós (ARCHITECTURE.md §29):
+`src/content/nodes` contém 268 nós: os 29 da jornada multiescala (ARCHITECTURE.md §29)
 `human`, `nervous-system`, `central-nervous-system`, `brain`, `spinal-cord`,
 `nervous-tissue`, `neuron`, `neuroglia`, `neuronal-cell-body`, `dendrite`,
 `axon`, `plasma-membrane`, `mitochondrion`, `rough-endoplasmic-reticulum`,
 `golgi-apparatus`, `nucleus`, `nuclear-envelope`, `nuclear-pore-complex`,
 `nucleolus`, `chromatin`, `chromosome`, `dna`, `nucleosome`, `histone-h2a`,
 `histone-h2b`, `histone-h3`, `histone-h4`, `sugar-phosphate-backbone` e
-`nucleobase`, em subdiretórios por domínio. `mvp-nodes.ts` os compõe explicitamente em
+`nucleobase`, e 239 nós esqueléticos do Bloco 07B.1 (`anatomy/skeletal.ts`: sistema esquelético, esqueletos axial e apendicular, 9 regiões do atlas, 198 ossos de `anatomy/atlas-bones.ts`, cóccix, ílio, púbis e ísquio do HRA, 2 joelhos, discos intervertebrais e 22 discos de `anatomy/hra-discs.ts`), em subdiretórios por domínio. `mvp-nodes.ts` os compõe explicitamente em
 `mvpBiologicalNodes`, pronto para `createBiologicalGraph`. A ordem da jornada
 pertence à experiência, não ao dataset.
 
 - Os identificadores externos UBERON, Cell Ontology e Gene Ontology foram
   conferidos no OLS4 do EMBL-EBI. Cada termo aponta para a respectiva fonte.
-  As histonas e as partes do DNA não têm termo externo: os esquemas aceitos
-  são só UBERON, CL e GO.
+  As histonas e as partes do DNA não têm termo externo. O Bloco 07B.1 aceitou
+  também FMA (`FMA:<inteiro>`): os ossos do atlas recebem o termo do índice
+  BodyParts3D, e as estruturas HRA o do crosswalk oficial; a fonte de cada
+  termo é o conjunto que o atribui (manifesto `docs/anatomy/bodyparts3d-skeleton.v1.json`).
 
 - `brain` é o encéfalo inteiro, não o cerebrum ("cérebro").
 - Todo texto científico está em `educationalContent`, com referências verificadas
@@ -162,7 +164,9 @@ TypeScript puro, sem imports. O hook da aplicação o consome com
 `src/experience/layers` contém o `LayerControllerState` e o `LayerController`
 (ARCHITECTURE.md §13): visibilidade, transparência lógica e isolamento das
 `VisualLayer` de uma configuração, recebida no construtor e substituível por
-`applyLayers`, que recomeça do estado inicial. Depende apenas do
+`applyLayers`, que recomeça do estado inicial. Layers declaradas com
+`initiallyHidden` começam ocultas, e `reset` volta a esse estado; o rendering só
+monta os assets delas enquanto estão visíveis (Bloco 07B.1). Depende apenas do
 tipo `VisualLayer`; não conhece SceneRegistry, capabilities nem os demais
 controllers.
 
@@ -216,6 +220,7 @@ distribuído com o `three`.
 ```text
 src/app/
 ├── experience-config.ts              catálogo (com créditos) e cenas da aplicação, validação cruzada e createApplicationExperience
+├── skeletal-scenes.ts                layers HRA esqueléticas do corpo, assets e cena do atlas BodyParts3D
 ├── experience-routes.ts              contratos de URL do App Router e fragmentos de etapa
 ├── explore-route.tsx                 sincronização de URL de Explore com o Engine
 ├── guided-journey.tsx                 narrativa, âncoras, créditos e IntersectionObserver
@@ -259,10 +264,18 @@ scripts/assets/prepare-neuromorpho-neuron.mjs SWC de NMO_32021 → GLB com soma,
 scripts/assets/mmcif.mjs             leitor mínimo de mmCIF (loops, pares, aspas, campos ;)
 scripts/assets/molecular-assets.mjs  manifesto: arquivos versionados do wwPDB, hashes, cadeias, pares, saídas
 scripts/assets/prepare-molecular-structure.mjs mmCIF de 1KX5/355D → GLBs do nucleossomo e do DNA
+scripts/assets/prepare-bodyparts3d-skeleton.mjs 200 OBJ do BodyParts3D 4.0 → 9 GLBs regionais (--check, --report)
+docs/anatomy/bodyparts3d-skeleton.v1.json manifesto do atlas: fonte, regiões, ossos, termos FMA, elementos e SHA-256
 public/assets/models/anatomy/human/
 ├── human-body-surface.v2.glb        CC BY 4.0; preservado como entrada da simplificação
 ├── human-body-surface.v3.glb        CC BY 4.0; malha simplificada em uso
-└── human-spinal-cord.v1.glb         versionado; CC BY 4.0; arquivo oficial sem modificação
+├── human-spinal-cord.v1.glb         versionado; CC BY 4.0; arquivo oficial sem modificação
+├── human-pelvis-hra.v1.glb          CC BY 4.0; arquivo oficial; layer inicialmente oculta
+├── human-left-knee-hra.v1.glb       CC BY 4.0; arquivo oficial; layer inicialmente oculta
+├── human-right-knee-hra.v1.glb      CC BY 4.0; arquivo oficial; layer inicialmente oculta
+└── human-intervertebral-disks-hra.v1.glb CC BY 4.0; normais do disco T9 corrigidas; sob demanda
+public/assets/models/anatomy/skeleton/
+└── bp3d-<região>.v1.glb (9)         CC BY 4.0 (BodyParts3D 4.0, DBCLS); atlas esquelético, 198 ossos
 ```
 
 O encéfalo do HRA não está no repositório (licenciamento bloqueado,
@@ -274,8 +287,8 @@ clone limpo compila, testa e executa sem ele.
 
 O inventário HRA v2.5 e os critérios de incorporação ficam em
 [`docs/anatomy/`](./anatomy/FOUNDATION.md). O produto usa seu AssetCatalog para
-resolver somente os modelos publicados. A pelve tem entrada no manifesto de
-preparação e é usada numa prova local separada.
+resolver somente os modelos publicados. A pelve, prova local do 07A, foi
+publicada no 07B.1 com os mesmos bytes, junto com os joelhos e os discos.
 
 ## Dependências e verificação
 

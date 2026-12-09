@@ -12,5 +12,8 @@ export const human: BiologicalNode = {
     sources: [openStaxAnatomyStructuralOrganization],
     reviewStatus: "pending_review",
   },
-  relations: [{ source: "human", target: "nervous-system", type: "has_part" }],
+  relations: [
+    { source: "human", target: "nervous-system", type: "has_part" },
+    { source: "human", target: "skeletal-system", type: "has_part" },
+  ],
 };

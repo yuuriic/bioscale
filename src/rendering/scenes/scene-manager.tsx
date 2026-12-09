@@ -51,7 +51,7 @@ export function SceneManager({ scene, layers, assets, loading, selection }: Scen
             selection={selection}
           />
         ))}
-      <LayerGroups layers={layers} assets={resolved} loading={loading} selection={selection} />
+      <LayerGroups layers={layers} definitions={scene.layers} assets={resolved} loading={loading} selection={selection} />
     </group>
   );
 }

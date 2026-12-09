@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { createBiologicalGraph } from "@/biology/graph/biological-graph";
 import {
@@ -11,7 +13,17 @@ import {
   type ScientificReference,
 } from "@/biology/graph/scientific-reference";
 import { validateBiologicalNodes } from "@/biology/graph/validate-biological-nodes";
+import { hraDiscs } from "./anatomy/hra-discs";
 import { mvpBiologicalNodes } from "./mvp-nodes";
+
+// Manifesto de proveniência do atlas (docs/anatomy), lido como dado de teste.
+interface AtlasManifest {
+  readonly regions: readonly { readonly id: string }[];
+  readonly bones: readonly { readonly nodeId: string; readonly objectName: string; readonly region: string; readonly fma: string }[];
+}
+const atlasManifest = JSON.parse(
+  readFileSync(fileURLToPath(new URL("../../../docs/anatomy/bodyparts3d-skeleton.v1.json", import.meta.url)), "utf8"),
+) as AtlasManifest;
 
 // Jornada educacional do MVP (ARCHITECTURE.md §29).
 const MVP_JOURNEY = [
@@ -56,6 +68,14 @@ const MOLECULAR = [
   "nucleobase",
 ] as const;
 
+const SKELETAL = [
+  "skeletal-system", "axial-skeleton", "appendicular-skeleton",
+  ...atlasManifest.regions.map(({ id }) => id),
+  ...atlasManifest.bones.map(({ nodeId }) => nodeId),
+  "coccyx", "ilium", "pubis", "ischium", "left-knee", "right-knee", "intervertebral-disks",
+  ...hraDiscs.map(([nodeId]) => nodeId),
+];
+
 // Relações que descem um nível de organização biológica.
 const STRUCTURAL_RELATIONS: readonly BiologicalRelationType[] = [
   "contains",
@@ -67,8 +87,8 @@ const ids = mvpBiologicalNodes.map((node) => node.id);
 const graph = createBiologicalGraph(mvpBiologicalNodes);
 
 describe("MVP biological dataset", () => {
-  it("contains exactly the structures of the MVP journey, its branches, the subcellular and the molecular structures", () => {
-    expect([...ids].sort()).toEqual([...MVP_JOURNEY, ...BRANCHES, ...SUBCELLULAR, ...MOLECULAR].sort());
+  it("contains exactly the legacy scientific dataset and the declared skeletal coverage", () => {
+    expect([...ids].sort()).toEqual([...MVP_JOURNEY, ...BRANCHES, ...SUBCELLULAR, ...MOLECULAR, ...SKELETAL].sort());
   });
 
   it("has unique ids", () => {
@@ -77,7 +97,7 @@ describe("MVP biological dataset", () => {
 
   it("is accepted by the BiologicalGraph without validation issues", () => {
     expect(validateBiologicalNodes(mvpBiologicalNodes)).toEqual([]);
-    expect(graph.nodes).toHaveLength(MVP_JOURNEY.length + BRANCHES.length + SUBCELLULAR.length + MOLECULAR.length);
+    expect(graph.nodes).toHaveLength(MVP_JOURNEY.length + BRANCHES.length + SUBCELLULAR.length + MOLECULAR.length + SKELETAL.length);
   });
 
   it("only declares relations to nodes that exist in the graph", () => {
@@ -296,9 +316,13 @@ describe("spinal cord identity", () => {
   });
 
   it("is not confused with the vertebral column, the vertebral canal or the spinal nerves", () => {
-    for (const other of ["vertebral-column", "vertebral-canal", "spinal-nerve", "spine"]) {
+    for (const other of ["vertebral-column", "vertebral-canal", "spinal-nerve"]) {
       expect(ids).not.toContain(other);
     }
+    const spine = graph.getNode("spine");
+    expect(spine?.name).toBe("Coluna vertebral");
+    expect(spine?.id).not.toBe(spinalCord?.id);
+    expect(graph.getOutgoingRelations("spine").map(({ target }) => target)).not.toContain("spinal-cord");
   });
 
   it("declares no scale, since no verified source sustains one yet", () => {
@@ -336,18 +360,28 @@ describe("external identifiers", () => {
   };
 
   it("maps exactly the verified structures to their ontology terms", () => {
-    const declared = Object.fromEntries(
-      mvpBiologicalNodes.flatMap((node) => (node.externalIds ?? []).map((x) => [node.id, x.id])),
-    );
-    expect(declared).toEqual(VERIFIED_TERMS);
+    const legacyTerms = mvpBiologicalNodes.filter(({ id }) => !SKELETAL.includes(id))
+      .flatMap(({ id, externalIds }) => (externalIds ?? []).map((term) => [id, term.id]));
+    expect(Object.fromEntries(legacyTerms)).toEqual(VERIFIED_TERMS);
+    expect(legacyTerms).toHaveLength(Object.keys(VERIFIED_TERMS).length);
+    for (const { nodeId, fma } of atlasManifest.bones) {
+      expect(graph.getNode(nodeId)?.externalIds?.map(({ id }) => id), nodeId).toContain(fma);
+    }
   });
 
   it("records a traceable, dated source for every external identifier", () => {
     for (const node of mvpBiologicalNodes) {
       for (const identifier of node.externalIds ?? []) {
         expect(identifier.id.startsWith(`${identifier.scheme}:`), node.id).toBe(true);
-        expect(identifier.source.url?.startsWith("https://www.ebi.ac.uk/ols4/"), node.id).toBe(true);
-        expect(identifier.source.url, node.id).toContain(identifier.id.replace(":", "_"));
+        if (SKELETAL.includes(node.id)) {
+          expect([
+            "https://humanatlas.io/3d-reference-library",
+            "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html",
+          ]).toContain(identifier.source.url);
+        } else {
+          expect(identifier.source.url?.startsWith("https://www.ebi.ac.uk/ols4/"), node.id).toBe(true);
+          expect(identifier.source.url, node.id).toContain(identifier.id.replace(":", "_"));
+        }
         expect(isIsoCalendarDate(identifier.source.accessedOn ?? ""), node.id).toBe(true);
       }
     }

@@ -176,6 +176,8 @@ describe("useExperienceSnapshot", () => {
         layers: [
           { layerId: "surface", visible: true, transparent: false },
           { layerId: "central-nervous-system", visible: true, transparent: false },
+          { layerId: "skeletal-hra", visible: false, transparent: false },
+          { layerId: "intervertebral-disks-hra", visible: false, transparent: false },
         ],
       },
     });

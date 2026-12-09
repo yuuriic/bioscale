@@ -244,7 +244,9 @@ function freezeScene(scene: SceneDefinition): SceneDefinition {
       target: freezeVec3(target),
       ...(fieldOfView === undefined ? {} : { fieldOfView }),
     }),
-    layers: Object.freeze(scene.layers.map(({ id, label }) => Object.freeze({ id, label }))),
+    layers: Object.freeze(scene.layers.map(({ id, label, initiallyHidden }) =>
+      Object.freeze({ id, label, ...(initiallyHidden === undefined ? {} : { initiallyHidden }) }),
+    )),
     capabilities: Object.freeze([...scene.capabilities]),
     // Uma declaração ausente ou malformada chega à validação como está.
     representation:

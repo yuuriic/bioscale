@@ -91,6 +91,8 @@ describe("ExplorationInterface flows", () => {
     expect(runtime.layers.getState().layers.map((layer) => layer.layerId)).toEqual([
       "surface",
       "central-nervous-system",
+      "skeletal-hra",
+      "intervertebral-disks-hra",
     ]);
     expect(runtime.camera.getState()).toMatchObject({ position: [0, 0, 3], target: [0, 0, 0] });
 
@@ -196,13 +198,16 @@ describe("ExplorationInterface flows", () => {
       layers: [
         { layerId: "surface", visible: true, transparent: true },
         { layerId: "central-nervous-system", visible: false, transparent: false },
+        { layerId: "skeletal-hra", visible: false, transparent: false },
+        { layerId: "intervertebral-disks-hra", visible: false, transparent: false },
       ],
       isolatedLayerId: "surface",
     });
     props.actions.onIsolate(undefined);
     expect(runtime.layers.getState().isolatedLayerId).toBeUndefined();
     props.actions.onResetLayers();
-    expect(runtime.layers.getState().layers.every((layer) => layer.visible && !layer.transparent)).toBe(true);
+    expect(runtime.layers.getState().layers.filter(({ visible }) => visible).map(({ layerId }) => layerId)).toEqual(["surface", "central-nervous-system"]);
+    expect(runtime.layers.getState().layers.every(({ transparent }) => !transparent)).toBe(true);
 
     runtime.camera.setPositionAndTarget([1, 1, 1], [0, 0.5, 0]);
     props.actions.onResetCamera();

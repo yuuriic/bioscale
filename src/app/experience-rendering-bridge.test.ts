@@ -76,6 +76,8 @@ describe("ExperienceRenderingBridge", () => {
     expect(props?.layers.layers.map((layer) => layer.layerId)).toEqual([
       "surface",
       "central-nervous-system",
+      "skeletal-hra",
+      "intervertebral-disks-hra",
     ]);
     // O catálogo da composição, na mesma instância.
     expect(props?.assets).toBe(experience.assets);

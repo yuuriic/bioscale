@@ -3,7 +3,7 @@
 //
 // Entrada:
 //   meshes:    [{ name, positions: Float32Array, normals: Float32Array,
-//                 indices: Uint32Array, material: number }]
+//                 indices: Uint16Array | Uint32Array, material: number }]
 //   materials: [{ name, color: [r, g, b], roughness, metallic }]
 //   nodes:     [{ name, mesh?: number, children?: number[] }]  (índices)
 //   scene:     índices dos nós raiz
@@ -12,6 +12,7 @@
 const ARRAY_BUFFER = 34962;
 const ELEMENT_ARRAY_BUFFER = 34963;
 const FLOAT = 5126;
+const UNSIGNED_SHORT = 5123;
 const UNSIGNED_INT = 5125;
 
 const align4 = (n) => (n + 3) & ~3;
@@ -52,7 +53,8 @@ export function writeGlb({ meshes, materials, nodes, scene, asset }) {
     const position = accessors.length - 1;
     accessors.push({ bufferView: addView(mesh.normals, ARRAY_BUFFER), componentType: FLOAT, count: vertexCount, type: "VEC3" });
     const normal = accessors.length - 1;
-    accessors.push({ bufferView: addView(mesh.indices, ELEMENT_ARRAY_BUFFER), componentType: UNSIGNED_INT, count: mesh.indices.length, type: "SCALAR" });
+    const componentType = mesh.indices instanceof Uint16Array ? UNSIGNED_SHORT : UNSIGNED_INT;
+    accessors.push({ bufferView: addView(mesh.indices, ELEMENT_ARRAY_BUFFER), componentType, count: mesh.indices.length, type: "SCALAR" });
     const indices = accessors.length - 1;
     return { name: mesh.name, primitives: [{ attributes: { POSITION: position, NORMAL: normal }, indices, material: mesh.material }] };
   });

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createApplicationExperience } from "./experience-config";
 import {
+  describeAnatomicalDestination,
   describeCredits,
   describeDirectDestination,
   describeLayers,
@@ -110,6 +111,31 @@ describe("describeDirectDestination", () => {
     expect(describeDirectDestination(graph, transitions, "nucleosome")).toBeUndefined();
     expect(describeDirectDestination(graph, transitions, "dna")).toBeUndefined();
   });
+
+  it("never turns the change of anatomical model into a spatial approach", () => {
+    // Corpo HRA e atlas BodyParts3D: indivíduos e referenciais diferentes, sem registro entre eles.
+    expect(describeDirectDestination(graph, transitions, "skeletal-system")).toBeUndefined();
+    expect(transitions.some(({ from, to }) => [from, to].includes("skeletal-system"))).toBe(false);
+  });
+});
+
+describe("describeAnatomicalDestination", () => {
+  it("links the HRA body and the skeletal atlas through the declared has_part relation, announcing the model change", () => {
+    expect(describeAnatomicalDestination(graph, scenes, "human")).toEqual({
+      nodeId: "skeletal-system",
+      label: "Explorar atlas esquelético (outro modelo anatômico)",
+    });
+    expect(describeAnatomicalDestination(graph, scenes, "skeletal-system")).toEqual({
+      nodeId: "human",
+      label: "Ir ao corpo humano (outro modelo anatômico)",
+    });
+  });
+
+  it("offers nothing in the other scenes", () => {
+    for (const { nodeId } of scenes.scenes.filter(({ nodeId }) => nodeId !== "human" && nodeId !== "skeletal-system")) {
+      expect(describeAnatomicalDestination(graph, scenes, nodeId), nodeId).toBeUndefined();
+    }
+  });
 });
 
 describe("describeScale", () => {
@@ -154,6 +180,8 @@ describe("describeLayers", () => {
           transparent: false,
           isolated: true,
         },
+        { id: "skeletal-hra", label: "Pelve e joelhos HRA (amostra)", visible: false, transparent: false, isolated: false },
+        { id: "intervertebral-disks-hra", label: "Discos intervertebrais HRA", visible: false, transparent: false, isolated: false },
       ],
       canIsolate: true,
       canMakeTransparent: true,
@@ -196,11 +224,26 @@ describe("describeCredits", () => {
       "X-Ray Structure of the Nucleosome Core Particle, NCP147, at 1.9 A Resolution (PDB 1KX5, revisão 1.3): histonas",
       "The B-DNA dodecamer at high resolution (PDB 355D, revisão 1.3): fita A",
       "The B-DNA dodecamer at high resolution (PDB 355D, revisão 1.3): fita B",
+      "3D Reference Organ for Pelvis, Male v1.3",
+      "3D Reference Organ for Knee, Male, Left v1.2",
+      "3D Reference Organ for Knee, Male, Right v1.2",
+      "3D reference organ for intervertebral discs, Male v1.0",
+      "BodyParts3D 4.0 — Crânio",
+      "BodyParts3D 4.0 — Coluna vertebral",
+      "BodyParts3D 4.0 — Caixa torácica",
+      "BodyParts3D 4.0 — Cintura escapular",
+      "BodyParts3D 4.0 — Pelve óssea",
+      "BodyParts3D 4.0 — Braços e antebraços",
+      "BodyParts3D 4.0 — Mãos",
+      "BodyParts3D 4.0 — Coxas e pernas",
+      "BodyParts3D 4.0 — Pés",
     ]);
     const thirdParty = credits.filter((credit) => credit.origin === "third-party");
     expect(thirdParty.slice(0, 2).every((credit) => credit.creators === "Kristen Browne, Heidi Schlehlein")).toBe(true);
     // Modelos do HRA e reconstrução: CC BY 4.0; estruturas do arquivo PDB (Bloco 06B): CC0 1.0.
-    expect(thirdParty.map((credit) => credit.license?.label)).toEqual([...Array(3).fill("CC BY 4.0"), ...Array(4).fill("CC0 1.0")]);
+    expect(thirdParty.map((credit) => credit.license?.label)).toEqual([
+      ...Array(3).fill("CC BY 4.0"), ...Array(4).fill("CC0 1.0"), ...Array(13).fill("CC BY 4.0"),
+    ]);
     expect(credits.filter((credit) => credit.origin === "bioscale").every((credit) => credit.license === undefined)).toBe(true);
   });
 });

@@ -22,13 +22,24 @@ import {
 } from "@/rendering/assets/asset-instance";
 import { applyCameraState } from "@/rendering/camera/apply-camera-state";
 import { isOccludedOnRay, resolvePick } from "@/rendering/selection/resolve-pick";
+import { hraDiscNuclei, hraDiscs } from "@/content/nodes/anatomy/hra-discs";
 import { createApplicationExperience } from "./experience-config";
+
+// Manifesto de proveniência do atlas (docs/anatomy), lido como dado de teste.
+interface AtlasManifest {
+  readonly regions: readonly { readonly id: string }[];
+  readonly bones: readonly { readonly nodeId: string; readonly objectName: string; readonly region: string; readonly fma: string }[];
+}
+const atlasManifest = JSON.parse(
+  readFileSync(fileURLToPath(new URL("../../docs/anatomy/bodyparts3d-skeleton.v1.json", import.meta.url)), "utf8"),
+) as AtlasManifest;
 
 // Os assets reais das cenas, carregados pelo GLTFLoader do Three.js em Node
 // (sem WebGL). Liga a composição espacial, os objetos selecionáveis e a
 // calibração das câmeras aos arquivos publicados, sem fit automático.
 const PUBLIC = fileURLToPath(new URL("../../public", import.meta.url));
 const { scenes, assets, graph } = createApplicationExperience();
+const HRA_EXPANSION_ASSETS = ["human-pelvis-reference", "human-left-knee", "human-right-knee", "human-intervertebral-disks"];
 
 /** Viewports de referência (ARCHITECTURE.md §27): desktop e celular. */
 const VIEWPORTS = [
@@ -157,7 +168,10 @@ describe("selectable objects declared by the scenes", () => {
   );
 
   it("declares the selectable objects of every scene", () => {
-    expect(declared.map(({ sceneId, name, nodeId }) => [sceneId, name, nodeId])).toEqual([
+    const hra = declared.filter(({ assetId }) => HRA_EXPANSION_ASSETS.includes(assetId));
+    const atlas = declared.filter(({ sceneId }) => sceneId === "skeletal-system");
+    expect(declared.filter((binding) => !hra.includes(binding) && !atlas.includes(binding))
+      .map(({ sceneId, name, nodeId }) => [sceneId, name, nodeId])).toEqual([
       ["human", "VH_M_spinal_cord", "spinal-cord"],
       ["spinal-cord", "VH_M_spinal_cord", "spinal-cord"],
       ["nervous-tissue", "neurons", "neuron"],
@@ -189,6 +203,23 @@ describe("selectable objects declared by the scenes", () => {
       ["dna", "strand_b_backbone", "sugar-phosphate-backbone"],
       ["dna", "strand_b_bases", "nucleobase"],
     ]);
+    expect(hra.filter(({ assetId }) => assetId === "human-pelvis-reference").map(({ nodeId }) => nodeId)).toEqual([
+      "bony-pelvis", "sacrum", "coccyx", "ilium", "pubis", "ischium",
+    ]);
+    for (const side of ["left", "right"]) {
+      expect(hra.filter(({ assetId }) => assetId === `human-${side}-knee`).map(({ nodeId }) => nodeId)).toEqual(
+        ["knee", "femur", "tibia", "fibula", "patella"].map((part) => `${side}-${part}`),
+      );
+    }
+    expect(hra.filter(({ assetId }) => assetId === "human-intervertebral-disks").map(({ name, nodeId }) => [name, nodeId]))
+      .toEqual([
+        ["VH_M_intervertebral_disk", "intervertebral-disks"],
+        ...hraDiscs.map(([nodeId, , name]) => [name, nodeId]),
+        ...hraDiscNuclei,
+      ]);
+    expect(atlas.map(({ assetId, name, nodeId }) => [assetId, name, nodeId]).sort()).toEqual(
+      atlasManifest.bones.map(({ region, objectName, nodeId }) => [`bp3d-${region}`, objectName, nodeId]).sort(),
+    );
   });
 
   it("names objects that exist exactly once in the loaded file", () => {
@@ -206,9 +237,24 @@ describe("selectable objects declared by the scenes", () => {
   it("maps each object to the node whose ontology term the object's source gives it", () => {
     // Objetos moleculares: a correspondência vem das cadeias do depósito PDB
     // (testada em "molecular structures (Block 06B)"), não de uma ontologia.
+    const skeletalTerms = Object.fromEntries([
+      ...atlasManifest.bones.map(({ objectName, fma }) => [objectName, fma]),
+      ...hraDiscs.map(([, , name, term]) => [name, term]),
+      ["VH_M_intervertebral_disk", "UBERON:0001066"],
+      ["VH_M_pelvis", "UBERON:0001270"], ["VH_M_sacrum", "UBERON:0003690"], ["VH_M_coccyx", "UBERON:0001350"],
+      ["VH_M_ilium", "UBERON:0001273"], ["VH_M_pubis", "UBERON:0001275"], ["VH_M_ischium", "UBERON:0001274"],
+      ["VH_M_knee_L", "FMA:24978"], ["VH_M_knee_R", "FMA:24977"],
+      ["VH_M_femur_L", "FMA:24475"], ["VH_M_femur_R", "FMA:24474"],
+      ["VH_M_tibia_L", "FMA:24478"], ["VH_M_tibia_R", "FMA:24477"],
+      ["VH_M_fibula_L", "FMA:24481"], ["VH_M_fibula_R", "FMA:24480"],
+      ["VH_M_patella_L", "FMA:24487"], ["VH_M_patella_R", "FMA:24486"],
+    ]);
     for (const { name, nodeId } of declared.filter(({ sceneId }) => sceneId !== "nucleosome" && sceneId !== "dna")) {
       const terms = graph.getNode(nodeId)?.externalIds?.map((x) => x.id) ?? [];
-      expect(terms, `${name} → ${nodeId}`).toContain(OBJECT_TERMS[name]);
+      const disc = hraDiscNuclei.find(([mesh]) => mesh === name);
+      const term = disc ? hraDiscs.find(([id]) => id === disc[1])?.[3] : OBJECT_TERMS[name] ?? skeletalTerms[name];
+      expect(term, name).toBeDefined();
+      expect(terms, `${name} → ${nodeId}`).toContain(term);
     }
   });
 
@@ -238,6 +284,7 @@ describe("scene camera calibration", () => {
     chromosome: ["condensed-chromosome"],
     nucleosome: ["nucleosome-1kx5-dna", "nucleosome-1kx5-histones"],
     dna: ["dna-355d-strand-a", "dna-355d-strand-b"],
+    "skeletal-system": atlasManifest.regions.map(({ id }) => `bp3d-${id}`),
   };
   /**
    * Ocupação vertical mínima. O esquema do tecido é largo demais para ocupar
@@ -253,6 +300,7 @@ describe("scene camera calibration", () => {
     // As caudas das histonas alargam a caixa do nucleossomo: em retrato, a
     // largura limita a altura ocupada.
     nucleosome: 0.45,
+    "skeletal-system": 0.5,
   };
 
   for (const [sceneId, assetIds] of Object.entries(framedAssets)) {
@@ -298,7 +346,9 @@ describe("anatomical picking with the real assets", () => {
   function humanScene() {
     const human = scenes.getScene("human")!;
     const scene = new Scene();
-    const instances = human.assets.map(({ assetId, objects }) => {
+    const instances = human.assets.filter(({ layerId }) =>
+      !human.layers.find(({ id }) => id === layerId)?.initiallyHidden,
+    ).map(({ assetId, objects }) => {
       const instance = createAssetInstance(loaded.get(assetId)!.scene, objects);
       setAssetInteractive(instance, (objects ?? []).length > 0);
       const layer = new Group();

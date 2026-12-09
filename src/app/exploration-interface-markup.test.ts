@@ -30,11 +30,13 @@ describe("ExplorationInterface markup", () => {
   });
 
   it("offers labelled controls for every layer of the scene", () => {
-    for (const label of ["Superfície", "Sistema nervoso central (medula espinal)"]) {
+    for (const label of ["Superfície", "Sistema nervoso central (medula espinal)", "Pelve e joelhos HRA (amostra)", "Discos intervertebrais HRA"]) {
       expect(text).toContain(label);
     }
-    expect(markup.match(/<input type="checkbox"/g)).toHaveLength(4);
-    expect(markup.match(/aria-pressed="false"[^>]*>Isolar</g)).toHaveLength(2);
+    expect(markup.match(/<input type="checkbox"/g)).toHaveLength(8);
+    expect(markup.match(/aria-pressed="false"[^>]*>Isolar</g)).toHaveLength(4);
+    // As camadas esqueléticas do HRA começam ocultas: isolá-las não mostraria nada.
+    expect(markup.match(/disabled=""[^>]*aria-pressed="false"[^>]*>Isolar</g)).toHaveLength(2);
     expect(text).toContain("Restaurar camadas");
   });
 
@@ -43,12 +45,13 @@ describe("ExplorationInterface markup", () => {
     // as novas descidas levam ao corpo celular e ao núcleo.
     expect(markup).toMatch(/<button type="button"[^>]*>Ver mais de perto: <!-- -->Medula espinal<\/button>/);
     expect(text).not.toContain("Ir à cena da");
+    expect(markup).toMatch(/<button type="button"[^>]*>Explorar atlas esquelético \(outro modelo anatômico\)<\/button>/);
   });
 
   it("explains the camera interaction and offers to restore the view", () => {
     expect(text).toContain("Arraste para girar");
     expect(text).toContain("clique ou toque numa estrutura para selecioná-la");
-    expect(text).toContain("Torne a superfície transparente para selecionar estruturas internas");
+    expect(text).toContain("Torne uma camada transparente para selecionar as estruturas que ficam atrás dela");
     expect(text).toContain("Restaurar visualização");
   });
 
@@ -58,7 +61,7 @@ describe("ExplorationInterface markup", () => {
     expect(text).toContain("3D Reference Organ for Spinal Cord, Male v1.1");
     expect(markup).toContain('href="https://doi.org/10.48539/HBM953.DCMN.563"');
     expect(markup).toContain('href="https://doi.org/10.48539/HBM575.VDJW.494"');
-    expect(markup.match(/href="https:\/\/creativecommons\.org\/licenses\/by\/4\.0\/"/g)).toHaveLength(3);
+    expect(markup.match(/href="https:\/\/creativecommons\.org\/licenses\/by\/4\.0\/"/g)).toHaveLength(16);
     expect(markup).toContain('href="https://doi.org/10.1523/JNEUROSCI.4768-13.2014"');
     expect(text).toContain("NeuroMorpho.Org (RRID:SCR_002145)");
     // 3 esquemas do tecido nervoso, 9 intracelulares (Bloco 05) e 2 de cromatina e cromossomo (Bloco 06A).
@@ -69,7 +72,7 @@ describe("ExplorationInterface markup", () => {
     expect(text).toContain("Kristen Browne, Heidi Schlehlein");
     expect(text).toContain("Modificações do BioScale: Material de visualização substituído");
     expect(text).toContain("Arquivo original, sem modificações do BioScale.");
-    expect(text.match(/Courtesy of the U\.S\. National Library of Medicine/g)).toHaveLength(2);
+    expect(text.match(/Courtesy of the U\.S\. National Library of Medicine/g)).toHaveLength(6);
   });
 
   it("suggests the transparent surface only in scenes that can make a layer transparent", () => {
@@ -88,7 +91,7 @@ describe("ExplorationInterface markup", () => {
       }),
     );
     expect(spinalCordScene).toContain("clique ou toque numa estrutura para selecioná-la");
-    expect(spinalCordScene).not.toContain("Torne a superfície transparente");
+    expect(spinalCordScene).not.toContain("Torne uma camada transparente");
   });
 
   it("opens external links safely", () => {

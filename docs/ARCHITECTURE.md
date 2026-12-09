@@ -349,7 +349,7 @@ interface BiologicalNode {
 
 O nó representa identidade, classificação e relações.
 
-`externalIds` associa o nó a termos de UBERON, Cell Ontology (CL) e Gene Ontology (GO). Cada identificador tem formato validado (prefixo do esquema e sete dígitos) e uma `ScientificReference` com data de acesso e referência ao OLS4 do EMBL-EBI. Um nó não repete esquema+id, e dois nós não compartilham o mesmo termo (`validate-biological-nodes.ts`). As identidades são distintas e não se derivam umas das outras:
+`externalIds` associa o nó a termos de UBERON, Cell Ontology (CL), Gene Ontology (GO) e, desde o Bloco 07B.1, Foundational Model of Anatomy (FMA). Cada identificador tem formato validado (prefixo do esquema e sete dígitos; FMA, prefixo e inteiro positivo) e uma `ScientificReference` com data de acesso: o OLS4 do EMBL-EBI para os termos conferidos nele, ou o conjunto que atribui o termo ao objeto (índice BodyParts3D, crosswalk do HRA) para os nós esqueléticos. Um nó não repete esquema+id, e dois nós não compartilham o mesmo termo (`validate-biological-nodes.ts`). As identidades são distintas e não se derivam umas das outras:
 
 ```text
 BiologicalNodeId  "spinal-cord"        identidade do BioScale (grafo, URLs, cenas)
@@ -1376,6 +1376,10 @@ O `useLoader` do R3F guarda em cache, por URL e durante toda a sessão, o result
 - O R3F registra erros capturados por boundaries com `reportError`. O console mostra a falha como erro, embora ela tenha sido contida.
 - Fora de escopo: cache próprio, preload, filas, retry automático, CDN, streaming, Draco, Meshopt, KTX2 e LOD.
 
+### Layers inicialmente ocultas (Bloco 07B.1)
+
+`VisualLayer.initiallyHidden` declara uma layer que começa oculta. O `LayerController` a inicia com `visible: false`, e `reset` volta a esse estado. `LayerGroups` recebe as definições da cena e só monta os assets dessa layer enquanto ela está visível: a cena não baixa nem desenha o asset até ser pedido. Ocultar a layer de novo desmonta as montagens (materiais clonados descartados); o GLB continua no cache do `useLoader` por URL e volta sem nova transferência. As demais layers mantêm o comportamento anterior: seguem montadas quando ocultas. O carregamento sob demanda usa o mesmo estado de carregamento e de falha da cena.
+
 ## 17.7 Seleção anatômica: picking e destaque
 
 Fluxo implementado (Bloco 02):
@@ -1407,7 +1411,7 @@ ExperienceSnapshot.selection → ponte → selectedNodeId → setAssetHighlight
 3. o primeiro objeto visível e opaco decide: seleciona o nó do objeto declarado, ou nada se o objeto não tem nó;
 4. antes de selecionar, `isOccludedOnRay` verifica se uma montagem visível, opaca e não interativa (a superfície opaca) está à frente no mesmo raio. É o único raycast contra essas montagens, uma vez por clique e só quando há candidato.
 
-Consequências: com a superfície opaca, clicar sobre a medula não seleciona nada; com a superfície transparente, seleciona a medula. A interface orienta: "Torne a superfície transparente para selecionar estruturas internas" (só em cenas com layers que podem ficar transparentes).
+Consequências: com a superfície opaca, clicar sobre a medula não seleciona nada; com a superfície transparente, seleciona a medula. A interface orienta: "Torne uma camada transparente para selecionar as estruturas que ficam atrás dela" (só em cenas com layers que podem ficar transparentes; o texto não cita a superfície porque o atlas esquelético, Bloco 07B.1, não tem superfície).
 
 **Clique × arraste.** O R3F informa `event.delta` (pixels entre pressionar e soltar). Acima de `CLICK_TOLERANCE_PX = 5`, o gesto é dos controles de câmera e não seleciona. Clique ou toque fora de qualquer objeto interativo (`onPointerMissed`, delta ≤ 2) limpa a seleção. Toque gera os mesmos eventos de ponteiro; não há hover.
 
@@ -1431,6 +1435,8 @@ Limites conhecidos: a medula tem ~2 cm de largura e ocupa ~6 px na câmera inici
 
 - **Navegação só pelo ExperienceController.** Estruturas sem cena (sistema nervoso central, encéfalo) são exibidas com "Representação visual ainda não disponível para esta estrutura." e sem botão de explorar; nunca lançam erro.
 - **Descida direta e estruturas sem cena própria (Bloco 05).** A seção de navegação oferece "Ver mais de perto: <estrutura>" para a primeira transição declarada que parte da cena atual (§15), no lugar do caso especial corpo → medula; o rótulo não depende de gênero gramatical. Uma estrutura desenhada como objeto da cena atual, mas sem cena própria (ex.: cromatina na cena do núcleo), aparece como `represented`: "Esta estrutura aparece nesta cena, mas ainda não tem cena própria para explorar.", sem ação de exploração.
+- **Troca de modelo anatômico (Bloco 07B.1).** Entre o corpo HRA e o atlas BodyParts3D não há `SceneTransition`: são indivíduos e referenciais diferentes. A navegação oferece um atalho (`describeAnatomicalDestination`, derivado da relação declarada `human has_part skeletal-system`) com rótulos que anunciam a troca: "Explorar atlas esquelético (outro modelo anatômico)" e "Ir ao corpo humano (outro modelo anatômico)". A entrada usa `experience.enter`, com breadcrumbs, histórico e movimento reduzido como nas demais trocas. [ADR 0011](./adr/0011-exploracao-esqueletica-duas-referencias.md)
+- **Isolar uma layer oculta.** O botão Isolar fica desabilitado numa layer oculta que não está isolada: isolá-la só esconderia as demais (§17.4).
 - **Acessibilidade (§28).** O conteúdo científico existe no DOM: região `aside` rotulada, seções com títulos, `aria-live="polite"` na estrutura, controles nativos (botões, checkboxes, `details`) operáveis por teclado. Validado com Enter no botão Explorar.
 - **Layout.** Painel de 360 px à direita no desktop; folha inferior rolável (até 42% da altura) em telas de até 640 px. É interface mínima, não o design final.
 - **Créditos** vêm do `AssetDescriptor.credit` (§21), validado pelo catálogo (URLs https, sem campos vazios) e conferido contra `docs/ASSETS.md` por teste.
@@ -1723,6 +1729,13 @@ semântico e as layers existentes. O isolamento continua por layer. Grades de
 particionamento, seleção e cache para conjuntos maiores dependem de perfil
 medido antes de alterar os contratos. O inventário de pesquisa é separado do
 AssetCatalog. [Fundação anatômica](./anatomy/FOUNDATION.md) · [ADR 0010](./adr/0010-fundacao-expansao-anatomica.md)
+
+### Exploração esquelética (Bloco 07B.1)
+
+- **Corpo humano.** A cena `human` ganhou as layers "Pelve e joelhos HRA (amostra)" (pelve v1.3, joelhos v1.2) e "Discos intervertebrais HRA" (v1.0), inicialmente ocultas (§17.6). Mesmo referencial da pele e da medula (identidade verificada pelo script do HRA). Objetos selecionáveis pelo crosswalk oficial: pelve, sacro, cóccix, ílio, púbis e ísquio; joelho, fêmur, tíbia, fíbula e patela de cada lado; os 22 discos, com o núcleo pulposo selecionando o próprio disco. Com a pele opaca, o picking não as alcança; com a pele transparente, sim. As jornadas declaram essas layers ocultas nos passos do corpo.
+- **Atlas.** Cena `skeletal-system`, só em exploração: 198 ossos do BodyParts3D 4.0 em nove GLBs regionais e nove layers (crânio, coluna, caixa torácica, cintura escapular, pelve óssea, braços e antebraços, mãos, coxas e pernas, pés). Uma malha por osso, todas selecionáveis; câmera de frente a 2,5 SU, alvo na meia altura (0,783 SU). Faltam o cóccix, o hioide e os ossículos da audição.
+- **Sem sobreposição.** As duas referências nunca são compostas na mesma cena (ADR 0010, critério 3; [ADR 0011](./adr/0011-exploracao-esqueletica-duas-referencias.md)).
+- **Custo medido** (produção, RTX 3050 física, 1440 × 900): corpo como antes, 31 draw calls; com pelve e joelhos, 85; com os discos, 128 (780 mil triângulos); atlas, 198 draw calls, 511 mil triângulos, 198 materiais e 1 programa; 0 quadros em repouso em todos os casos. Proveniência, hashes e transferências em `docs/ASSETS.md`.
 
 # 22. Scientific Content Layer
 

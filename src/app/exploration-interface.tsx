@@ -13,6 +13,7 @@ import {
   useSceneTransitions,
 } from "./experience-runtime-provider";
 import {
+  describeAnatomicalDestination,
   describeCredits,
   describeDirectDestination,
   describeRepresentation,
@@ -81,6 +82,7 @@ export function ExplorationInterface() {
         representation: describeRepresentation(scene),
         // Descida declarada pelas transições (ex.: corpo → medula, neurônio → corpo celular).
         directDestination: describeDirectDestination(graph, transitions, navigation.currentNode),
+        relatedDestination: describeAnatomicalDestination(graph, scenes, navigation.currentNode),
       }}
       structure={describeStructure(
         graph,

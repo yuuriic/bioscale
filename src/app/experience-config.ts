@@ -17,6 +17,13 @@ import {
   type GuidedExperienceRegistry,
 } from "@/experience/guided/guided-experience";
 import { createSceneTransitions, type SceneTransition } from "@/experience/transitions/scene-transition";
+import {
+  atlasAssets,
+  HRA_SKELETAL_ASSETS,
+  HRA_SKELETAL_LAYERS,
+  hraSkeletalComposition,
+  skeletalAtlasScene,
+} from "./skeletal-scenes";
 
 /** Nó padrão para a raiz e para rotas sem uma cena inicial. */
 export const INITIAL_NODE_ID = "human";
@@ -333,6 +340,16 @@ const APPLICATION_ASSETS: readonly AssetDescriptor[] = [
     format: "glb",
     credit: dnaDodecamerCredit("fita B"),
   },
+  ...HRA_SKELETAL_ASSETS.map(({ assetId, file, title, doi }): AssetDescriptor => ({
+    assetId, source: `/assets/models/anatomy/human/${file}`, format: "glb",
+    credit: {
+      origin: "third-party", title, creators: HRA_CREATORS, publisher: HRA_PUBLISHER,
+      source: { label: `doi:${doi}`, url: `https://doi.org/${doi}` }, license: CC_BY_4,
+      modifications: assetId === "human-intervertebral-disks" ? ["Seis normais nulas do disco T9 corrigidas; posições, conectividade e nomes preservados."] : [],
+      notices: [NLM_NOTICE],
+    },
+  })),
+  ...atlasAssets,
 ];
 
 /** Modelos de referência do HRA: coordenadas em metros (1 SU = 1 m, docs/ASSETS.md). */
@@ -400,14 +417,19 @@ const APPLICATION_SCENES: readonly SceneDefinition[] = [
         layerId: "central-nervous-system",
         objects: [SPINAL_CORD_OBJECT],
       },
+      ...hraSkeletalComposition,
     ],
     camera: { position: [0, 0, 3], target: [0, 0, 0] },
     layers: [
       { id: "surface", label: "Superfície" },
       { id: "central-nervous-system", label: "Sistema nervoso central (medula espinal)" },
+      ...HRA_SKELETAL_LAYERS,
     ],
     capabilities: ["rotate", "zoom", "select", "isolate", "transparent"],
-    representation: HRA_REFERENCE_MODEL,
+    representation: {
+      ...HRA_REFERENCE_MODEL,
+      origin: `${HRA_REFERENCE_MODEL.origin}. Pelve, joelhos e discos são amostras deste referencial. O atlas esquelético tem outra referência`,
+    },
   },
   {
     nodeId: "spinal-cord",
@@ -613,6 +635,7 @@ const APPLICATION_SCENES: readonly SceneDefinition[] = [
       note: "É um fragmento de 12 pares de bases, pouco mais de uma volta da hélice: não é o DNA do nucleossomo, e esta conformação não vale para todo DNA. A leve curvatura vem do contato entre moléculas no cristal. O esqueleto é desenhado por bastões das ligações, com esferas nos fósforos; as bases, por placas dos anéis: as purinas (adenina em vermelho, guanina em verde) têm dois anéis, e as pirimidinas (timina em amarelo, citosina em roxo), um. As ligações de hidrogênio entre bases pareadas não são desenhadas; o espaço entre elas é real. Água, íons e espermina do cristal foram omitidos.",
     },
   },
+  skeletalAtlasScene,
 ];
 
 /** Ponto sobre a medula, na meia altura (centroide medido; anatomical-scenes.test.ts). */
@@ -671,6 +694,7 @@ const STEP_HUMAN: GuidedStep = {
   title: "O corpo humano",
   lead: "Comece pelo organismo inteiro. Role a página para descer, uma escala por vez.",
   sceneNodeId: "human",
+  layers: HRA_SKELETAL_LAYERS.map(({ id }) => ({ layerId: id, visible: false })),
 };
 const STEP_CORD_IN_BODY: GuidedStep = {
   id: "medula-no-corpo",
@@ -679,7 +703,10 @@ const STEP_CORD_IN_BODY: GuidedStep = {
   sceneNodeId: "human",
   subjectNodeId: "spinal-cord",
   camera: { position: [0.9, 0.62, -1.15], target: [-0.003, 0.517, -0.042], fieldOfView: 40 },
-  layers: [{ layerId: "surface", transparent: true }],
+  layers: [
+    { layerId: "surface", transparent: true },
+    ...HRA_SKELETAL_LAYERS.map(({ id }) => ({ layerId: id, visible: false })),
+  ],
   highlight: "spinal-cord",
 };
 const STEP_CORD: GuidedStep = {

@@ -132,6 +132,28 @@ export function describeDirectDestination(
   return transition === undefined ? undefined : { nodeId: transition.to, name: nameOf(graph, transition.to) };
 }
 
+/** Atalhos entre referências anatômicas que compartilham uma relação científica. */
+export function describeAnatomicalDestination(
+  graph: BiologicalGraph,
+  scenes: SceneRegistry,
+  currentNodeId: string,
+): NavigationView["relatedDestination"] {
+  const human = "human";
+  const skeleton = "skeletal-system";
+  if (currentNodeId !== human && currentNodeId !== skeleton) return undefined;
+  const relation = graph.getOutgoingRelations(human).find(({ type, target }) => type === "has_part" && target === skeleton);
+  if (relation === undefined) return undefined;
+  const nodeId = currentNodeId === human ? relation.target : relation.source;
+  if (scenes.getScene(nodeId) === undefined) return undefined;
+  // Os dois modelos vêm de indivíduos e referenciais diferentes: o rótulo avisa a troca.
+  return {
+    nodeId,
+    label: currentNodeId === human
+      ? "Explorar atlas esquelético (outro modelo anatômico)"
+      : "Ir ao corpo humano (outro modelo anatômico)",
+  };
+}
+
 /**
  * Estrutura exibida no painel: a selecionada, ou a da cena atual. As relações
  * são as declaradas no grafo, de saída e de entrada, lidas sem inferir

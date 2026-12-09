@@ -66,7 +66,7 @@ function NavigationSection({
   readonly navigation: NavigationView;
   readonly actions: ExplorationActions;
 }) {
-  const { directDestination } = navigation;
+  const { directDestination, relatedDestination } = navigation;
   return (
     <section className={styles.section} aria-labelledby="exploration-location">
       <h2 id="exploration-location" className={styles.heading}>
@@ -95,6 +95,11 @@ function NavigationSection({
         {directDestination ? (
           <button type="button" className={styles.button} onClick={() => actions.onExplore(directDestination.nodeId)}>
             Ver mais de perto: {directDestination.name}
+          </button>
+        ) : null}
+        {relatedDestination ? (
+          <button type="button" className={styles.button} onClick={() => actions.onExplore(relatedDestination.nodeId)}>
+            {relatedDestination.label}
           </button>
         ) : null}
       </div>
@@ -226,6 +231,8 @@ function LayersSection({ layers, actions }: { readonly layers: LayersView; reado
               <button
                 type="button"
                 className={styles.button}
+                // Isolar uma layer oculta não a mostra (ARCHITECTURE.md §17.4): só esconderia as demais.
+                disabled={!layer.visible && !layer.isolated}
                 aria-pressed={layer.isolated}
                 onClick={() => actions.onIsolate(layer.isolated ? undefined : layer.id)}
               >
@@ -265,7 +272,7 @@ function CameraSection({
       </h2>
       {instructions.length > 0 ? <p className={styles.meta}>{capitalize(instructions.join("; "))}.</p> : null}
       {hints.select && canMakeTransparent ? (
-        <p className={styles.meta}>Torne a superfície transparente para selecionar estruturas internas.</p>
+        <p className={styles.meta}>Torne uma camada transparente para selecionar as estruturas que ficam atrás dela.</p>
       ) : null}
       <button type="button" className={styles.button} onClick={actions.onResetCamera}>
         Restaurar visualização

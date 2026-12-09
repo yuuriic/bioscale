@@ -8,7 +8,7 @@
 // `assets/`, `graph.json` e `assets/crosswalk.csv`. O script:
 //   1. confere o SHA-256 do GLB com o manifesto;
 //   2. valida a estrutura GLB 2.0 e a ausência de transformações de nó;
-//   3. confere os objetos declarados e os termos UBERON no crosswalk;
+//   3. confere os objetos declarados e os termos de ontologia no crosswalk;
 //   4. calcula, com a convenção oficial do HRA, a transformação objeto → corpo
 //      de referência e exige que seja a do referencial comum (docs/ASSETS.md);
 //   5. confere as dimensões declaradas pelo HRA com os limites do arquivo;
@@ -93,6 +93,29 @@ function hasDrawableDescendant(nodes, start) {
     pending.push(...(node.children ?? []));
   }
   return false;
+}
+
+// O exportador do HRA deixou seis normais nulas no disco T9. Os vértices
+// válidos mais próximos estão a até 0,5 µm, medidos no arquivo de origem.
+// Preserva posições, conectividade, nomes, cores e demais atributos.
+function repairDiskNormals(source, gltf, binChunk) {
+  const node = gltf.nodes.find(({ name }) => name === "VH_M_intervertebral_disk_of_ninth_thoracic_vertebra");
+  const primitive = gltf.meshes[node?.mesh]?.primitives[0];
+  const normal = gltf.accessors[primitive?.attributes.NORMAL];
+  const view = gltf.bufferViews[normal?.bufferView];
+  if (normal?.componentType !== 5126 || normal.type !== "VEC3" || normal.sparse || view?.buffer !== 0 ||
+      (view.byteStride ?? 12) !== 12) fail("unexpected T9 normal layout.");
+  const start = source.length - binChunk.length + 8 + (view.byteOffset ?? 0) + (normal.byteOffset ?? 0);
+  const fixes = [[20408, 20407], [20410, 20407], [20412, 20414], [20413, 20414], [20684, 20373], [20685, 20373]];
+  const repaired = Buffer.from(source);
+  for (const [vertex, neighbor] of fixes) {
+    const target = start + vertex * 12;
+    const donor = start + neighbor * 12;
+    if (vertex >= normal.count || neighbor >= normal.count ||
+        [0, 4, 8].some((axis) => source.readFloatLE(target + axis) !== 0)) fail("unexpected T9 vertex normal.");
+    source.copy(repaired, target, donor, donor + 12);
+  }
+  return repaired;
 }
 
 // --- Posicionamentos do HRA (convenção do hra-api) --------------------------
@@ -185,7 +208,8 @@ const transformed = gltf.nodes.filter((n) => n.matrix || n.translation || n.rota
 if (transformed.length > 0) fail(`nodes with local transforms are not supported: ${transformed.map((n) => n.name).join(", ")}.`);
 // Crosswalk oficial: os objetos nomeados precisam ser unívocos e desenháveis.
 const crosswalk = crosswalkBytes.toString("utf8").trim().split(/\r?\n/).slice(1).map((line) => line.split(",", 2));
-const objectMappings = { [entry.primaryObject]: entry.uberon, ...entry.additionalObjects };
+const ontologyId = entry.ontologyId ?? entry.uberon;
+const objectMappings = { [entry.primaryObject]: ontologyId, ...entry.additionalObjects };
 for (const [name, identifier] of Object.entries(objectMappings)) {
   const matches = gltf.nodes.flatMap((node, index) => node.name === name ? [index] : []);
   if (matches.length !== 1 || !hasDrawableDescendant(gltf.nodes, matches[0])) {
@@ -204,7 +228,7 @@ const graph = JSON.parse(graphBytes.toString("utf8"));
 const primary = graph.data.find((e) => String(e.id).endsWith("#primary"));
 if (primary === undefined) fail("graph.json has no #primary spatial entity.");
 if (primary.object_reference?.file_name !== entry.sourceFile) fail(`graph.json describes ${primary.object_reference?.file_name}.`);
-if (primary.representation_of !== entry.uberon) fail(`graph.json entity represents ${primary.representation_of}.`);
+if (primary.representation_of !== ontologyId) fail(`graph.json entity represents ${primary.representation_of}.`);
 const global = (primary.placements ?? []).find((p) => p.target === HRA_REFERENCE_BODY);
 if (global === undefined) fail(`no placement of the entity in ${HRA_REFERENCE_BODY}.`);
 const local = primary.object_reference.placement;
@@ -237,7 +261,7 @@ if (factor === undefined || declared.some((value, axis) =>
 // Política de material.
 let output;
 if (entry.material === "original") {
-  output = source;
+  output = entry.repair === "disk-t9-normals" ? repairDiskNormals(source, gltf, binChunk) : source;
 } else if (entry.material === "neutral-opaque") {
   if (gltf.materials?.length !== 1 || gltf.textures !== undefined || gltf.images !== undefined) {
     fail("neutral-opaque expects exactly one material and no textures.");
@@ -284,5 +308,5 @@ console.log(JSON.stringify({
   geometry: { ...stats, min: round(stats.min), max: round(stats.max), size: round(measured) },
   frame: { reference: HRA_REFERENCE_BODY, objectToBodyMatchesReference: true, transformToSkinFrame: "identity" },
   metadata: { graphSha256: graphHash, crosswalkSha256: crosswalkHash },
-  crosswalk: { primary: `${entry.primaryObject} → ${entry.uberon}`, objects: objectMappings, rows: crosswalk.length, nodesWithoutCrosswalkRow: unmapped },
+  crosswalk: { primary: `${entry.primaryObject} → ${ontologyId}`, objects: objectMappings, rows: crosswalk.length, nodesWithoutCrosswalkRow: unmapped },
 }, null, 1));

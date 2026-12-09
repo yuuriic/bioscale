@@ -22,6 +22,9 @@ fora do texto da licença) e **questão em aberto**.
 | `interphase-chromatin`, `condensed-chromosome` | `interphase-chromatin.schematic.v1.glb`, `condensed-chromosome.schematic.v1.glb` | gerador original BioScale | obra original; licença ainda não definida pelo proprietário | esquemas da cromatina em intérfase e do cromossomo condensado, fora de escala, em uso |
 | `nucleosome-1kx5-dna`, `nucleosome-1kx5-histones` | `nucleosome-1kx5-dna.v1.glb`, `nucleosome-1kx5-histones.v1.glb` | wwPDB, entrada 1KX5 (revisão 1.3) | dados CC0 1.0; atribuição aos autores do depósito | estrutura experimental do nucleossomo, geometria derivada, em uso |
 | `dna-355d-strand-a`, `dna-355d-strand-b` | `dna-355d-strand-a.v1.glb`, `dna-355d-strand-b.v1.glb` | wwPDB, entrada 355D (revisão 1.3) | dados CC0 1.0; atribuição aos autores do depósito | estrutura experimental de DNA B, geometria derivada, em uso |
+| `human-pelvis-reference`, `human-left-knee`, `human-right-knee` | `human-pelvis-hra.v1.glb`, `human-left-knee-hra.v1.glb`, `human-right-knee-hra.v1.glb` | HRA, Pelvis, Male v1.3; Knee, Male, Left e Right v1.2 | CC BY 4.0 | arquivos oficiais, sem modificação; layer inicialmente oculta da cena `human`, em uso |
+| `human-intervertebral-disks` | `human-intervertebral-disks-hra.v1.glb` | HRA, intervertebral discs, Male v1.0 | CC BY 4.0 | seis normais nulas corrigidas; carregado sob demanda na cena `human`, em uso |
+| `bp3d-*` (9) | nove GLBs `bp3d-*.v1.glb` | BodyParts3D 4.0 (DBCLS), 200 elementos OBJ | CC BY 4.0 | atlas esquelético independente (198 ossos), cena `skeletal-system`, em uso |
 | (bloqueado) encéfalo | — | HRA, Brain, Male v1.4 (dados do Allen Institute) | CC BY 4.0 declarada, com base não documentada | **não baixado para o repositório**, fora do catálogo; decisão do proprietário |
 | (histórico) | `human-body-surface.v1.glb` | Z-Anatomy | CC BY-SA 4.0, com pendências | somente local: ignorado pelo Git, fora do catálogo |
 
@@ -31,10 +34,10 @@ exibidos na interface, nome versionado com cache HTTP imutável, e que nenhum
 arquivo ignorado pelo Git é servido.
 
 O [inventário do Bloco 07A](./anatomy/FOUNDATION.md) registra fontes elegíveis,
-licenças e referenciais da próxima expansão. A pelve masculina HRA v1.3 foi
-validada como prova local com a mesma matriz da pele. Ela tem manifesto de
-preparação, hashes e IDs verificados. O catálogo e as URLs públicas acima
-continuam no conjunto de assets do produto. Os agregados HRA com objetos
+licenças e referenciais da expansão. A pelve masculina HRA v1.3, prova local do
+07A, foi publicada no Bloco 07B.1 com os mesmos bytes, junto com os joelhos e
+os discos masculinos e com o atlas BodyParts3D (seções "Esqueleto HRA no corpo
+humano" e "Atlas esquelético BodyParts3D 4.0"). Os agregados HRA com objetos
 Allen permanecem bloqueados com o encéfalo.
 
 **Nomes imutáveis.** O conteúdo de um arquivo servido nunca muda sob o mesmo
@@ -44,6 +47,19 @@ Qualquer alteração de bytes exige um novo nome (`.v2`, `.v3`…) e uma nova
 entrada neste documento.
 
 ---
+
+## Inventário dos arquivos (Bloco 07B.1, 2026-12-09)
+
+| Universo | Quantidade | Composição |
+| --- | ---: | --- |
+| Arquivos `.glb` em `public/assets/models` numa cópia de trabalho de desenvolvimento | 36 | 35 versionados + `human-body-surface.v1.glb`, local, ignorado pelo Git e fora do catálogo |
+| GLBs versionados | 35 | 22 do Bloco 06C + 4 HRA esqueléticos + 9 do atlas BodyParts3D |
+| Assets ativos no catálogo | 34 | todos usados por alguma cena; nenhum órfão |
+| Entradas de asset nas cenas | 35 | `human-spinal-cord` é compartilhado pelas cenas `human` e `spinal-cord` |
+| Assets carregados por cena | — | human 2 (+4 sob demanda, ao mostrar as layers esqueléticas), skeletal-system 9; demais cenas como no 06C |
+
+Os 35 arquivos versionados têm o SHA-256 documentado neste arquivo e conferido
+em 2026-12-09. Um clone limpo tem 35 GLBs.
 
 ## Inventário dos arquivos (Bloco 06C, 2026-12-08)
 
@@ -160,23 +176,26 @@ node scripts/assets/prepare-hra-asset.mjs <assetId> <source.glb> <graph.json> <c
 ```
 
 `scripts/assets/hra-assets.mjs` é o manifesto: objeto digital, título, DOI,
-URL e SHA-256 da fonte, objeto principal, termo UBERON, política de material e
-SHA-256 esperado da saída. Os três arquivos de entrada vêm do objeto digital
+URL e SHA-256 da fonte, SHA-256 do `graph.json` e do crosswalk, objeto
+principal, termo de ontologia (UBERON ou FMA), objetos adicionais com seus
+termos, política de material, reparo declarado e SHA-256 esperado da saída. Os três arquivos de entrada vêm do objeto digital
 oficial (`https://cdn.humanatlas.io/digital-objects/<objeto>/`: o GLB e o
 `crosswalk.csv` em `assets/`, e o `graph.json`). O script, sem dependências:
 
 1. confere o SHA-256 da fonte;
 2. valida a estrutura GLB 2.0 e a ausência de transformações de nó;
-3. confere no crosswalk oficial o termo UBERON do objeto principal;
+3. confere no crosswalk oficial o termo do objeto principal e dos objetos adicionais, cada um com nó único e malhas desenháveis;
 4. calcula a transformação objeto → corpo (seção anterior) e exige a de referência;
 5. confere as dimensões declaradas no `graph.json` com os limites do arquivo (1e-6 m);
 6. aplica a política de material: `original` copia o arquivo sem mudar um
-   byte; `neutral-opaque` troca só o material, no chunk JSON;
+   byte (exceto o reparo declarado `disk-t9-normals`, que só reescreve seis
+   normais); `neutral-opaque` troca só o material, no chunk JSON;
 7. grava a saída e confere o SHA-256 esperado.
 
 Substitui `prepare-human-body-surface.mjs` (removido), cujo resultado
 reproduz byte a byte. Executado de novo em 2026-12-08 para os dois assets, com
-as saídas idênticas às versionadas. Os arquivos-fonte não são versionados.
+as saídas idênticas às versionadas, e em 2026-12-09 (`--check`) para os quatro
+assets esqueléticos, também idênticos. Os arquivos-fonte não são versionados.
 
 ---
 
@@ -481,6 +500,226 @@ não há `asset.copyright` próprio do BioScale nele.
 - Revisão de licença: mesma base documental da superfície (objeto digital do
   HRA com CC BY 4.0 nos metadados, dados do Visible Human sob os termos da
   NLM); cadeia verificada por hash.
+
+**LICENSE REVIEW: CONFIRMED** (CC BY 4.0)
+
+---
+
+## Esqueleto HRA no corpo humano (Bloco 07B.1)
+
+Quatro objetos digitais do HRA masculino, no mesmo referencial da pele e da
+medula. São amostras do esqueleto: o HRA v2.5 masculino não tem crânio, coluna
+óssea, costelas, cintura escapular, membros superiores, mãos nem pés.
+
+### Fonte (fato documentado)
+
+Metadados oficiais (`metadata.json` de cada objeto digital em
+`https://cdn.humanatlas.io/digital-objects/ref-organ/<objeto>/`), lidos em
+2026-12-08 e conferidos em 2026-12-09. Criadoras: Kristen Browne (ORCID
+0000-0003-4066-7531) e Heidi Schlehlein (ORCID 0000-0002-3333-5646).
+Publicador: HuBMAP. Licença: <https://creativecommons.org/licenses/by/4.0/>.
+Dados do Visible Human Male (NLM).
+
+| assetId | Título nos créditos | Objeto digital | DOI |
+| --- | --- | --- | --- |
+| `human-pelvis-reference` | 3D Reference Organ for Pelvis, Male v1.3 | `ref-organ/pelvis-male/v1.3`, `3d-vh-m-pelvis.glb` | <https://doi.org/10.48539/HBM384.SBWX.873> |
+| `human-left-knee` | 3D Reference Organ for Knee, Male, Left v1.2 | `ref-organ/knee-male-left/v1.2`, `3d-vh-m-knee-l.glb` | <https://doi.org/10.48539/HBM839.JJQF.873> |
+| `human-right-knee` | 3D Reference Organ for Knee, Male, Right v1.2 | `ref-organ/knee-male-right/v1.2`, `3d-vh-m-knee-r.glb` | <https://doi.org/10.48539/HBM984.JRHT.838> |
+| `human-intervertebral-disks` | 3D reference organ for intervertebral discs, Male v1.0 | `ref-organ/intervertebral-disk-male/v1.0`, `3d-vh-m-intervertebral-disk.glb` | <https://doi.org/10.48539/HBM747.XJJX.236> |
+
+### Arquivos
+
+| Arquivo | SHA-256 | Bytes | Transformação |
+| --- | --- | ---: | --- |
+| `public/assets/models/anatomy/human/human-pelvis-hra.v1.glb` | `5bfd2c34b62a7224796d50002bcdf9ded60ea11485a118351dfd1f19c6853e77` | 1.348.340 | nenhuma (SHA da fonte = SHA da saída) |
+| `public/assets/models/anatomy/human/human-left-knee-hra.v1.glb` | `2f15b825da044aafef760ab62aa2e9111f63d674efaa4c3d96ddb04f9b1ef6aa` | 440.020 | nenhuma |
+| `public/assets/models/anatomy/human/human-right-knee-hra.v1.glb` | `668b23ebdd01d8140a5fe32d4092fe53c541ba413f30159c48369653798f5100` | 440.080 | nenhuma |
+| `public/assets/models/anatomy/human/human-intervertebral-disks-hra.v1.glb` | `0888ec6eea5a434345c01920247a5473b8e1c759283e66ee6bcadd009ae6cf74` | 19.567.220 | seis normais corrigidas (abaixo); fonte `f63335f49b3d90a97ab97cfb604fed7c524ea035ade350c9b44955d4c1f58de4` |
+
+Hashes dos insumos de metadados, fixados no manifesto: pelve `graph.json`
+`2810afff…ba0c8e29`, crosswalk `05f1523a…f0ee2b`; joelho esquerdo `07c4407e…3fba6d`
+e `c897d534…46f7ad`; joelho direito `060e0a97…c95a3` e `1386537d…85bbec3`;
+discos `787ab807…9753ec` e `d82764d3…abe084` (valores completos em
+`scripts/assets/hra-assets.mjs`).
+
+### Características (medidas no arquivo)
+
+| Asset | Estrutura | Geometria | Dimensões (SU = m) | Khronos 2.0.0-dev.3.10 |
+| --- | --- | --- | --- | --- |
+| pelve | 24 nós, 14 malhas, 1 material | 37.151 vértices, 73.862 triângulos | 0,2835 × 0,2185 × 0,1728 | 0 erros, 0 avisos, 2 hints `BUFFER_VIEW_TARGET_MISSING` |
+| joelho esquerdo | 22 nós, 20 malhas, 3 materiais | 11.840 vértices, 22.892 triângulos | 0,1734 × 0,8875 × 0,1646 | 0 erros, 0 avisos, 2 hints |
+| joelho direito | 22 nós, 20 malhas, 3 materiais | 11.840 vértices, 22.892 triângulos | 0,1734 × 0,8875 × 0,1646 | 0 erros, 0 avisos, 2 hints |
+| discos | 51 nós, 43 malhas, 43 materiais | 542.051 vértices, 271.146 triângulos | 0,0650 × 0,5415 × 0,0905 | 0 erros, 0 avisos, 3 hints |
+
+Os hints vêm dos arquivos oficiais. Nenhum nó tem transformação, e o script
+confirmou a identidade da matriz objeto → corpo e as dimensões do `graph.json`
+(seção "Referencial espacial compartilhado").
+
+- O "joelho" do HRA traz o fêmur (0,480 m), a tíbia (0,410 m), a fíbula e a
+  patela inteiros, o menisco, a cartilagem articular e marcos de superfície
+  (côndilos, entese dos cruzados e epicôndilos). Seis marcos não têm linha no
+  crosswalk e herdam a seleção do fêmur.
+- Os discos são 22 níveis (C2–C7, T1–T12, L1–L4; sem L5) e 21 núcleos
+  pulposos. O nó `VH_M_intervertebral_joint` não tem linha no crosswalk.
+
+### Crosswalk e objetos selecionáveis (fato documentado)
+
+| Asset | Objeto → nó | Termos (crosswalk oficial) |
+| --- | --- | --- |
+| pelve | `VH_M_pelvis` → `bony-pelvis`; sacro, cóccix, ílio, púbis e ísquio → nós homônimos | UBERON 0001270, 0003690, 0001350, 0001273, 0001275, 0001274 |
+| joelhos | `VH_M_knee_L/R` → `left-knee`/`right-knee`; fêmur, tíbia, fíbula e patela de cada lado → nós dos ossos do atlas | FMA 24978/24977; fêmur 24475/24474, tíbia 24478/24477, fíbula 24481/24480, patela 24487/24486 |
+| discos | `VH_M_intervertebral_disk` → `intervertebral-disks`; cada disco → `disc-<nível>`; cada núcleo pulposo → o disco do mesmo nível | UBERON 0001066; C2–C7 UBERON 0007265 e 0007260–0007264; T1–T12 e L1–L4 FMA (`src/content/nodes/anatomy/hra-discs.ts`, 22 de 22 conferidos no crosswalk em 2026-12-09) |
+
+Ílio, púbis e ísquio do HRA juntam os dois lados e as partes compacta e
+esponjosa; a seleção usa o grupo bilateral. Os lados não viram nós próprios.
+
+### Correção do arquivo dos discos
+
+O exportador deixou seis normais nulas (0, 0, 0) na malha
+`VH_M_intervertebral_disk_of_ninth_thoracic_vertebra` (vértices 20408, 20410,
+20412, 20413, 20684 e 20685). O manifesto declara o reparo `disk-t9-normals`,
+que copia a normal do vértice válido mais próximo (a até 0,5 µm, medido na
+fonte). Posições, índices, nomes, materiais, cores e demais bytes ficam iguais.
+O script exige o layout esperado e falha se qualquer uma dessas normais não for
+nula na fonte.
+
+### Uso na aplicação
+
+- Cena `human`, layers inicialmente ocultas "Pelve e joelhos HRA (amostra)" e
+  "Discos intervertebrais HRA": os assets só são baixados quando a layer é
+  mostrada (ARCHITECTURE.md §17.6).
+- Simplificação dos discos avaliada e não adotada: com o `gltfpack` 1.3, de
+  542 mil para 99 mil vértices (266 mil na variante precisa), desvio máximo
+  de 2,43 mm e RMS de 0,08 mm (ADR 0011).
+- Transferência medida em produção (Next.js, compressão HTTP): pelve 1.142.088 B,
+  joelhos 362.129 e 360.784 B, discos 9.467.388 B; 0 B com cache.
+
+### Atribuição
+
+> Pelve, joelhos e discos intervertebrais (`human-pelvis-hra.v1.glb`,
+> `human-left-knee-hra.v1.glb`, `human-right-knee-hra.v1.glb`,
+> `human-intervertebral-disks-hra.v1.glb`): "3D Reference Organ for Pelvis,
+> Male v1.3", "3D Reference Organ for Knee, Male, Left v1.2", "3D Reference
+> Organ for Knee, Male, Right v1.2" e "3D reference organ for intervertebral
+> discs, Male v1.0", Kristen Browne e Heidi Schlehlein, Human Reference Atlas
+> 3D Reference Object Library (HuBMAP), licenciados sob CC BY 4.0. Dados do
+> Visible Human Project: Courtesy of the U.S. National Library of Medicine.
+> Modificação do BioScale só no arquivo dos discos: seis normais nulas do
+> disco T9 corrigidas.
+
+### Revisões
+
+- Revisão científica: **não realizada** (ARCHITECTURE.md §23).
+- Revisão de licença: metadados oficiais com CC BY 4.0, mesma base documental
+  da pele e da medula; cadeia verificada por hash.
+
+**LICENSE REVIEW: CONFIRMED** (CC BY 4.0)
+
+---
+
+## Atlas esquelético BodyParts3D 4.0 (Bloco 07B.1)
+
+### Fonte (fatos documentados, lidos em 2026-12-09)
+
+| Campo | Valor |
+| --- | --- |
+| Base | BodyParts3D, Database Center for Life Science (DBCLS), LSDB Archive; DOI da base <https://doi.org/10.18908/lsdba.nbdc00837-000> |
+| Criador | Kousaku Okubo (DBCLS) |
+| Versão | 3D data Release 4.0 (nota de versão de 2013-05-16; histórico do site: atualização em 2013-06-19) |
+| Distribuição | `partof_BP3D_4.0_obj_99.zip` (PART-OF, redução de polígonos de 99%), em <https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html> |
+| Licença | "The license for this database is specified in the Creative Commons Attribution 4.0 International" (<https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html>, atualizada em 2025-02-27): redistribuição e obras derivadas livres, com atribuição |
+| Atribuição pedida | "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International" |
+| Artigo | Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. *Nucleic Acids Res.* 2009;37(Database issue):D782–D785. <https://doi.org/10.1093/nar/gkn613> (Crossref) |
+| Modelo | "a three-dimensional whole-body model for an adult human male"; as páginas oficiais não nomeiam o modelo de origem |
+| Aviso da fonte | a nota da versão 4.0 avisa que os dados podem incluir conceitos ainda sem modelo 3D e erros que impedem o uso como modelo de anatomia normal |
+
+Só a distribuição atual, sob CC BY 4.0, foi usada; espelhos e edições
+históricas CC BY-SA 2.1 Japan ficaram de fora.
+
+### Seleção e pipeline
+
+O índice `partof_element_parts.txt` liga cada conceito FMA aos elementos
+(arquivos `FJ*.obj`) que o compõem. Foram escolhidos 198 conceitos de ossos e
+200 elementos: cada osso é um único elemento, exceto o esterno (três). Nenhum
+elemento é usado duas vezes, e nenhum composto é desenhado junto com seus
+elementos. Os OBJ foram extraídos do ZIP oficial por faixas HTTP, com CRC do ZIP
+e SHA-256 de cada elemento registrados em
+`docs/anatomy/bodyparts3d-skeleton.v1.json`, junto com os índices (SHA-256),
+o termo FMA, o nome e a região de cada osso.
+
+```text
+node scripts/assets/prepare-bodyparts3d-skeleton.mjs <pasta com os FJ*.obj> [--check | --report]
+```
+
+O script, sem dependências: confere o SHA-256 de cada elemento; lê vértices e
+triângulos; converte eixos e unidade com `[X, Z, −Y] / 1000` (OBJ com +Z
+superior e +Y posterior, em mm, para +Y superior, +Z anterior, em m; a unidade
+não é declarada em texto pela fonte e foi confirmada pelas dimensões: 1,706 m
+do pé ao vértice do crânio); preserva a ordem dos triângulos; recalcula as
+normais por área; aplica um material neutro ("Osso · cor ilustrativa"); grava
+um GLB por região, com um nó e uma malha por osso, nomeada `FMA_<id>`; e confere
+o SHA-256 esperado. `--check` regera em memória e compara com os arquivos
+versionados (9 de 9 idênticos em 2026-12-09). Translação zero: o atlas fica no
+referencial próprio do BodyParts3D, sem registro com o corpo HRA.
+
+### Arquivos
+
+| Arquivo | SHA-256 | Bytes | Ossos | Vértices | Triângulos |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `public/assets/models/anatomy/skeleton/bp3d-skull.v1.glb` | `5e6d40c7302820b18d79ae74f50d095433443c8e3224fa3e13c9aee36c074b6f` | 2.590.480 | 22 | 75.521 | 127.094 |
+| `public/assets/models/anatomy/skeleton/bp3d-spine.v1.glb` | `cd406b7324a9b5bbda75bed4e76bf4f909b80b4421be959ff96dd8f4ae2321c5` | 1.241.628 | 24 | 35.996 | 60.164 |
+| `public/assets/models/anatomy/skeleton/bp3d-thorax.v1.glb` | `c862b41b5fa686eee4051b973cfc23882570cec953230c4617625809e084a747` | 3.289.420 | 25 | 91.615 | 178.876 |
+| `public/assets/models/anatomy/skeleton/bp3d-shoulder-girdle.v1.glb` | `eb0c699c187a05e3955d21953a144d588b12be2f80f7dbae0c6d6e9d4a654dd5` | 1.023.724 | 4 | 28.371 | 56.600 |
+| `public/assets/models/anatomy/skeleton/bp3d-bony-pelvis.v1.glb` | `96453fbd21d9e9406508dd986ba2f9576b724e6ce1fda11fabbf422e457406da` | 278.292 | 3 | 7.832 | 14.628 |
+| `public/assets/models/anatomy/skeleton/bp3d-upper-limb-bones.v1.glb` | `f54ec8fcf95cf2da7a30e5dd4b73a4d9034fbf85d11dcf691500487c3ec354ce` | 213.468 | 6 | 6.058 | 10.590 |
+| `public/assets/models/anatomy/skeleton/bp3d-hand-bones.v1.glb` | `a1472665b0c71c724c3830a47c6c9347ee2db4438e153234acfc1afc371fa363` | 452.268 | 54 | 12.331 | 19.948 |
+| `public/assets/models/anatomy/skeleton/bp3d-lower-limb-bones.v1.glb` | `ec18edcbf8ffb640efa0d0dd6c7569905b1fd68b385bee2116dc77f3e3c0d173` | 236.248 | 8 | 6.462 | 12.544 |
+| `public/assets/models/anatomy/skeleton/bp3d-foot-bones.v1.glb` | `1c6db3e595700cda42a7a38681d4c9ae818e601174aa25c124f126bab87d373b` | 654.800 | 52 | 18.218 | 30.328 |
+| **Total** | | **9.980.328** | **198** | **282.404** | **510.772** |
+
+Khronos glTF-Validator 2.0.0-dev.3.10: 0 erros, avisos, infos e hints nos nove
+arquivos. Transferência em produção (compressão HTTP): 8.292.579 B a frio; 0 B
+com cache.
+
+### Cobertura
+
+| Região (layer) | Ossos |
+| --- | --- |
+| Crânio | 22: frontal, occipital, esfenoide, etmoide, vômer, mandíbula; parietais, temporais, maxilas, zigomáticos, nasais, lacrimais, palatinos e conchas nasais inferiores (pares) |
+| Coluna vertebral | 24 vértebras: C1–C7, T1–T12, L1–L5 |
+| Caixa torácica | 24 costelas e o esterno (manúbrio, corpo e processo xifoide como uma estrutura) |
+| Cintura escapular | clavículas e escápulas |
+| Pelve óssea | ossos do quadril esquerdo e direito e o sacro |
+| Braços e antebraços | úmeros, rádios e ulnas |
+| Mãos | 54: carpo (8), metacarpo (5) e falanges (14) de cada lado |
+| Coxas e pernas | fêmures, patelas, tíbias e fíbulas |
+| Pés | 52: tarso (7), metatarso (5) e falanges (14) de cada lado |
+
+**Ausentes:** cóccix, hioide e os seis ossículos da audição (198 + 8 = 206).
+Cartilagens, ligamentos, cápsulas articulares e discos não fazem parte do atlas
+nem da contagem óssea. As articulações aparecem só como a relação espacial
+entre ossos vizinhos.
+
+### Atribuição
+
+> Atlas esquelético (`bp3d-*.v1.glb`): BodyParts3D, © The Database Center for
+> Life Science licensed under CC Attribution 4.0 International. Títulos nos
+> créditos: "BodyParts3D 4.0 — Crânio", "BodyParts3D 4.0 — Coluna vertebral",
+> "BodyParts3D 4.0 — Caixa torácica", "BodyParts3D 4.0 — Cintura escapular",
+> "BodyParts3D 4.0 — Pelve óssea", "BodyParts3D 4.0 — Braços e antebraços",
+> "BodyParts3D 4.0 — Mãos", "BodyParts3D 4.0 — Coxas e pernas" e
+> "BodyParts3D 4.0 — Pés". Modificações do BioScale: OBJ convertido em GLB
+> com transformação dos eixos, milímetros para metros, normais recalculadas,
+> material neutro e agrupamento por osso e região.
+
+O GLB grava o aviso em `asset.copyright`.
+
+### Revisões
+
+- Revisão científica: **não realizada** (ARCHITECTURE.md §23); a fonte avisa
+  que os dados podem conter erros.
+- Revisão de licença: termo atual da distribuição oficial lido na fonte;
+  elementos verificados por hash.
 
 **LICENSE REVIEW: CONFIRMED** (CC BY 4.0)
 

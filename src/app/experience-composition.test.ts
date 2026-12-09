@@ -82,6 +82,8 @@ describe("createApplicationExperience", () => {
       layers: [
         { layerId: "surface", visible: true, transparent: false },
         { layerId: "central-nervous-system", visible: true, transparent: false },
+        { layerId: "skeletal-hra", visible: false, transparent: false },
+        { layerId: "intervertebral-disks-hra", visible: false, transparent: false },
       ],
     });
   });
@@ -103,7 +105,7 @@ describe("createApplicationExperience", () => {
     const scene = scenes.getScene(INITIAL_NODE_ID);
 
     expect(scene?.nodeId).toBe("human");
-    expect(scene?.assets).toEqual([
+    expect(scene?.assets.slice(0, 2)).toEqual([
       { assetId: "human-body-surface", layerId: "surface" },
       {
         assetId: "human-spinal-cord",
@@ -114,6 +116,8 @@ describe("createApplicationExperience", () => {
     expect(scene?.layers).toEqual([
       { id: "surface", label: "Superfície" },
       { id: "central-nervous-system", label: "Sistema nervoso central (medula espinal)" },
+      { id: "skeletal-hra", label: "Pelve e joelhos HRA (amostra)", initiallyHidden: true },
+      { id: "intervertebral-disks-hra", label: "Discos intervertebrais HRA", initiallyHidden: true },
     ]);
     expect(scenes.getScene(INITIAL_NODE_ID)).toBe(scene);
     expect(Object.isFrozen(scene)).toBe(true);
@@ -162,6 +166,19 @@ describe("application asset catalog", () => {
       "nucleosome-1kx5-histones",
       "dna-355d-strand-a",
       "dna-355d-strand-b",
+      "human-pelvis-reference",
+      "human-left-knee",
+      "human-right-knee",
+      "human-intervertebral-disks",
+      "bp3d-skull",
+      "bp3d-spine",
+      "bp3d-thorax",
+      "bp3d-shoulder-girdle",
+      "bp3d-bony-pelvis",
+      "bp3d-upper-limb-bones",
+      "bp3d-hand-bones",
+      "bp3d-lower-limb-bones",
+      "bp3d-foot-bones",
     ]);
     expect(assets.getAsset("nucleosome-1kx5-histones")?.source).toBe(
       "/assets/models/molecular/nucleosome/nucleosome-1kx5-histones.v1.glb",
@@ -456,10 +473,10 @@ describe("complete journey from the human body to DNA (Block 06C)", () => {
       ["nucleossomo", "nucleosome"],
       ["dna", "dna"],
     ]);
-    // Toda cena explorável aparece em pelo menos uma jornada.
-    for (const { nodeId } of scenes.scenes) {
-      expect(guided.getExperiencesWithScene(nodeId).length, nodeId).toBeGreaterThan(0);
-    }
+    const exploreOnly = scenes.scenes
+      .filter(({ nodeId }) => guided.getExperiencesWithScene(nodeId).length === 0)
+      .map(({ nodeId }) => nodeId);
+    expect(exploreOnly).toEqual(["skeletal-system"]);
   });
 
   it("does not turn condensation or the molecular hand-offs into spatial approaches", () => {

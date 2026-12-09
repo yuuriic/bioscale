@@ -304,12 +304,19 @@ describe("external identifiers", () => {
   );
 
   it("rejects an unknown scheme", () => {
-    const unknown = { scheme: "FMA", id: "FMA:7647", source } as unknown as ReturnType<typeof uberon>;
+    const unknown = { scheme: "XYZ", id: "XYZ:7647", source } as unknown as ReturnType<typeof uberon>;
     expect(validateBiologicalNodes([node({ id: "a", externalIds: [unknown] })])).toContainEqual({
       code: "invalid_external_identifier",
       nodeId: "a",
-      id: "FMA:7647",
+      id: "XYZ:7647",
     });
+  });
+
+  it("accepts FMA numeric CURIEs and rejects geometric identifiers in their place", () => {
+    const term = { scheme: "FMA" as const, id: "FMA:24475", source };
+    expect(validateBiologicalNodes([node({ id: "a", externalIds: [term] })])).toEqual([]);
+    expect(validateBiologicalNodes([node({ id: "a", externalIds: [{ ...term, id: "FMA_24475" }] })]))
+      .toContainEqual({ code: "invalid_external_identifier", nodeId: "a", id: "FMA_24475" });
   });
 
   it("rejects a term repeated on a node and a term shared by two nodes", () => {

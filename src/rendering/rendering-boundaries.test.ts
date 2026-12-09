@@ -180,7 +180,7 @@ describe("rendering layer boundaries", () => {
     expect(inside).not.toMatch(/<mesh\b|<AssetModel\b|<AssetLoadStatus\b/);
     expect(canvas).not.toMatch(/<LayerGroups\b/);
     expect(read("rendering/scenes/scene-manager.tsx")).toMatch(
-      /<LayerGroups layers=\{layers\} assets=\{resolved\} loading=\{loading\} selection=\{selection\} \/>/,
+      /<LayerGroups layers=\{layers\} definitions=\{scene\.layers\} assets=\{resolved\} loading=\{loading\} selection=\{selection\} \/>/,
     );
   });
 

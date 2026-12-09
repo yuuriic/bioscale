@@ -16,3 +16,4 @@ registra o contexto, a decisão e as alternativas de uma escolha específica.
 | [0008](./0008-estruturas-moleculares-experimentais.md) | Estruturas moleculares experimentais (PDB) para o nucleossomo e o DNA | aceita |
 | [0009](./0009-jornada-completa-e-cabecalhos.md) | Jornada completa do corpo ao DNA e cabeçalhos por jornada | aceita |
 | [0010](./0010-fundacao-expansao-anatomica.md) | Integração incremental da anatomia por referencial | aceita |
+| [0011](./0011-exploracao-esqueletica-duas-referencias.md) | Exploração esquelética com duas referências anatômicas, sem sobreposição | aceita |

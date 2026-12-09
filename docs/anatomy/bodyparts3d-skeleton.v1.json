@@ -1,0 +1,3530 @@
+{
+  "source": {
+    "provider": "Database Center for Life Science",
+    "url": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "terms": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html",
+    "version": "4.0",
+    "reference": "modelo de corpo inteiro de homem adulto (a distribuição não nomeia o modelo de origem)",
+    "release": "4.0 (nota de versão: 2013-05-16; histórico do site: dados 3D atualizados em 2013-06-19)",
+    "caveat": "A nota da versão 4.0 avisa que os dados podem incluir conceitos ainda sem modelo 3D e erros que impedem o uso como modelo de anatomia normal.",
+    "databaseDoi": "10.18908/lsdba.nbdc00837-000",
+    "acquiredOn": "2026-12-09",
+    "unit": "mm (inferida das dimensões: vértice do crânio a 1,636 m após /1000; a distribuição não declara a unidade)",
+    "archives": [
+      {
+        "id": "partof",
+        "url": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/partof_BP3D_4.0_obj_99.zip",
+        "indices": [
+          {
+            "url": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/partof_parts_list_e.txt",
+            "sha256": "9224080557053e6f1322f1e13ab27f0ecde0db19bb3b505f0631afad230eeebd"
+          },
+          {
+            "url": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/partof_element_parts.txt",
+            "sha256": "3f5f6df1028eb122b30de77c711597b6bb8e5541658e5985859fd228adbf88ea"
+          }
+        ]
+      },
+      {
+        "id": "isa",
+        "url": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/isa_BP3D_4.0_obj_99.zip",
+        "indices": [
+          {
+            "url": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/isa_parts_list_e.txt",
+            "sha256": "ab7796deedd49205e77f3609a1cb8c53e2bbee14ecb5c9a6ca05227469780513"
+          },
+          {
+            "url": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/isa_element_parts.txt",
+            "sha256": "a3de74423f943b0d724ae8f59b3a817f87c423a544f8db98113b1980817cbeaf"
+          }
+        ]
+      }
+    ]
+  },
+  "processing": {
+    "coordinateMapping": "[X,Z,-Y] / 1000",
+    "unit": "m",
+    "translation": [
+      0,
+      0,
+      0
+    ],
+    "faceMode": "preserve triangle indices and winding",
+    "normals": "area-weighted recomputed from OBJ faces",
+    "optimizer": "none beyond 99% reduction supplied by DBCLS",
+    "tool": "BioScale prepare-bodyparts3d-skeleton.mjs v1, Node.js 24"
+  },
+  "regions": [
+    {
+      "id": "skull",
+      "label": "Crânio",
+      "file": "bp3d-skull.v1.glb",
+      "sha256": "5e6d40c7302820b18d79ae74f50d095433443c8e3224fa3e13c9aee36c074b6f",
+      "bytes": 2590480,
+      "bones": 22,
+      "vertices": 75521,
+      "triangles": 127094
+    },
+    {
+      "id": "spine",
+      "label": "Coluna vertebral",
+      "file": "bp3d-spine.v1.glb",
+      "sha256": "cd406b7324a9b5bbda75bed4e76bf4f909b80b4421be959ff96dd8f4ae2321c5",
+      "bytes": 1241628,
+      "bones": 24,
+      "vertices": 35996,
+      "triangles": 60164
+    },
+    {
+      "id": "thorax",
+      "label": "Caixa torácica",
+      "file": "bp3d-thorax.v1.glb",
+      "sha256": "c862b41b5fa686eee4051b973cfc23882570cec953230c4617625809e084a747",
+      "bytes": 3289420,
+      "bones": 25,
+      "vertices": 91615,
+      "triangles": 178876
+    },
+    {
+      "id": "shoulder-girdle",
+      "label": "Cintura escapular",
+      "file": "bp3d-shoulder-girdle.v1.glb",
+      "sha256": "eb0c699c187a05e3955d21953a144d588b12be2f80f7dbae0c6d6e9d4a654dd5",
+      "bytes": 1023724,
+      "bones": 4,
+      "vertices": 28371,
+      "triangles": 56600
+    },
+    {
+      "id": "bony-pelvis",
+      "label": "Pelve óssea",
+      "file": "bp3d-bony-pelvis.v1.glb",
+      "sha256": "96453fbd21d9e9406508dd986ba2f9576b724e6ce1fda11fabbf422e457406da",
+      "bytes": 278292,
+      "bones": 3,
+      "vertices": 7832,
+      "triangles": 14628
+    },
+    {
+      "id": "upper-limb-bones",
+      "label": "Braços e antebraços",
+      "file": "bp3d-upper-limb-bones.v1.glb",
+      "sha256": "f54ec8fcf95cf2da7a30e5dd4b73a4d9034fbf85d11dcf691500487c3ec354ce",
+      "bytes": 213468,
+      "bones": 6,
+      "vertices": 6058,
+      "triangles": 10590
+    },
+    {
+      "id": "hand-bones",
+      "label": "Mãos",
+      "file": "bp3d-hand-bones.v1.glb",
+      "sha256": "a1472665b0c71c724c3830a47c6c9347ee2db4438e153234acfc1afc371fa363",
+      "bytes": 452268,
+      "bones": 54,
+      "vertices": 12331,
+      "triangles": 19948
+    },
+    {
+      "id": "lower-limb-bones",
+      "label": "Coxas e pernas",
+      "file": "bp3d-lower-limb-bones.v1.glb",
+      "sha256": "ec18edcbf8ffb640efa0d0dd6c7569905b1fd68b385bee2116dc77f3e3c0d173",
+      "bytes": 236248,
+      "bones": 8,
+      "vertices": 6462,
+      "triangles": 12544
+    },
+    {
+      "id": "foot-bones",
+      "label": "Pés",
+      "file": "bp3d-foot-bones.v1.glb",
+      "sha256": "1c6db3e595700cda42a7a38681d4c9ae818e601174aa25c124f126bab87d373b",
+      "bytes": 654800,
+      "bones": 52,
+      "vertices": 18218,
+      "triangles": 30328
+    }
+  ],
+  "bones": [
+    {
+      "region": "bony-pelvis",
+      "name": "Osso do quadril esquerdo",
+      "nodeId": "left-hip-bone",
+      "fma": "FMA:16587",
+      "en": "left hip bone",
+      "representation": "BP10067",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3288",
+          "name": "FJ3288.obj",
+          "sha256": "0b5a6bc68f1c8fb6b94fdba46bc238fead2b24032feaadc2e893d3e9841b2a14"
+        }
+      ],
+      "objectName": "FMA_16587"
+    },
+    {
+      "region": "bony-pelvis",
+      "name": "Osso do quadril direito",
+      "nodeId": "right-hip-bone",
+      "fma": "FMA:16586",
+      "en": "right hip bone",
+      "representation": "BP9949",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3152",
+          "name": "FJ3152.obj",
+          "sha256": "f794579e39a33fce1edc0e6e0389bdb01865d211c36245a9634bedf68f8cd3a8"
+        }
+      ],
+      "objectName": "FMA_16586"
+    },
+    {
+      "region": "bony-pelvis",
+      "name": "Sacro",
+      "nodeId": "sacrum",
+      "fma": "FMA:16202",
+      "en": "sacrum",
+      "representation": "BP10178",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3393",
+          "name": "FJ3393.obj",
+          "sha256": "e8324651ff5aa9b6bc66cb3c32636fea95f615c3b8b9b7220bdd5294c3527c7c"
+        }
+      ],
+      "objectName": "FMA_16202"
+    },
+    {
+      "region": "foot-bones",
+      "name": "Falange distal do hálux (pé esquerdo)",
+      "nodeId": "left-big-toe-distal-phalanx",
+      "fma": "FMA:32651",
+      "en": "distal phalanx of left big toe",
+      "representation": "BP10216",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3182",
+          "name": "FJ3182.obj",
+          "sha256": "6dcadc05b942c4d3fa8a831ffe7cdc8586f7bfd47cced99a19eebb931aa0d13a"
+        }
+      ],
+      "objectName": "FMA_32651"
+    },
+    {
+      "region": "foot-bones",
+      "name": "Falange proximal do hálux (pé esquerdo)",
+      "nodeId": "left-big-toe-proximal-phalanx",
+      "fma": "FMA:43254",
+      "en": "proximal phalanx of left big toe",
+      "representation": "BP9891",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3329",
+          "name": "FJ3329.obj",
+          "sha256": "7a7a7d93a9013c30180bd232c16ca0f8c5b8089f246cf680b4350e5bdf4cab77"
+        }
+      ],
+      "objectName": "FMA_43254"
+    },
+    {
+      "region": "foot-bones",
+      "name": "Calcâneo esquerdo",
+      "nodeId": "left-calcaneus",
+      "fma": "FMA:24498",
+      "en": "left calcaneus",
+      "representation": "BP9825",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3256",
+          "name": "FJ3256.obj",
+          "sha256": "e7af4b4a62147c054af037ce89eb22abdcaf42fc10a11c9d4b3ab9316513605e"
+        }
+      ],
+      "objectName": "FMA_24498"
+    },
+    {
+      "region": "foot-bones",
+      "name": "Cuboide esquerdo",
+      "nodeId": "left-cuboid-bone",
+      "fma": "FMA:24529",
+      "en": "left cuboid bone",
+      "representation": "BP9828",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3258",
+          "name": "FJ3258.obj",
+          "sha256": "da2fe1332f9f972eb24b52366769eae21b6bd76d7903293fafe584b03657ebfe"
+        }
+      ],
+      "objectName": "FMA_24529"
+    },
+    {
+      "region": "foot-bones",
+      "name": "Falange distal do 4º dedo (pé esquerdo)",
+      "nodeId": "left-fourth-toe-distal-phalanx",
+      "fma": "FMA:32657",
+      "en": "distal phalanx of left fourth toe",
+      "representation": "BP9974",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3181",
+          "name": "FJ3181.obj",
+          "sha256": "c60ef430c7a09edbb74d0f76da43828e095f5258338fe3a81429292dd9d90511"
+        }
+      ],
+      "objectName": "FMA_32657"
+    },
+    {
+      "region": "foot-bones",
+      "name": "Falange média do 4º dedo (pé esquerdo)",
+      "nodeId": "left-fourth-toe-middle-phalanx",
+      "fma": "FMA:32647",
+      "en": "middle phalanx of left fourth toe",
+      "representation": "BP10091",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3295",
+          "name": "FJ3295.obj",
+          "sha256": "b2b1ca6ca8ba55c9b2d91c4404c74ab25ce8352208db787f158fd25483e3bf7c"
+        }
+      ],
+      "objectName": "FMA_32647"
+    },
+    {
+      "region": "foot-bones",
+      "name": "Falange proximal do 4º dedo (pé esquerdo)",
+      "nodeId": "left-fourth-toe-proximal-phalanx",
+      "fma": "FMA:32639",
+      "en": "proximal phalanx of left fourth toe",
+      "representation": "BP9715",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3312",
+          "name": "FJ3312.obj",
+          "sha256": "a94dcdf7cea49dde72fa233809093155014513d68aeaddc1f6dc1f71de498a12"
+        }
+      ],
+      "objectName": "FMA_32639"
+    },
+    {
+      "region": "foot-bones",
+      "name": "Cuneiforme intermédio esquerdo",
+      "nodeId": "left-intermediate-cuneiform-bone",
+      "fma": "FMA:24524",
+      "en": "left intermediate cuneiform bone",
+      "representation": "BP9820",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3264",
+          "name": "FJ3264.obj",
+          "sha256": "845048c052f7ea62486b0dd9f290d3165736a8b0326f82c04f7bca297b9bac94"
+        }
+      ],
+      "objectName": "FMA_24524"
+    },
+    {
+      "region": "foot-bones",
+      "name": "Cuneiforme lateral esquerdo",
+      "nodeId": "left-lateral-cuneiform-bone",
+      "fma": "FMA:24526",
+      "en": "left lateral cuneiform bone",
+      "representation": "BP9717",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3267",
+          "name": "FJ3267.obj",
+          "sha256": "fde1d16ec40eea66dd27603717add5b9f97d0f6f15f2c4f0a6af42174aa1828b"
+        }
+      ],
+      "objectName": "FMA_24526"
+    },
+    {
+      "region": "foot-bones",
+      "name": "Falange distal do 5º dedo (pé esquerdo)",
+      "nodeId": "left-little-toe-distal-phalanx",
+      "fma": "FMA:32659",
+      "en": "distal phalanx of left little toe",
+      "representation": "BP9986",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3185",
+          "name": "FJ3185.obj",
+          "sha256": "e87e4c193d1754e38df671efff226d6bc7c060e58a8c526a084b6a8b03b86baa"
+        }
+      ],
+      "objectName": "FMA_32659"
+    },
+    {
+      "region": "foot-bones",
+      "name": "Falange média do 5º dedo (pé esquerdo)",
+      "nodeId": "left-little-toe-middle-phalanx",
+      "fma": "FMA:230988",
+      "en": "middle phalanx of left little toe",
+      "representation": "BP10111",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3298",
+          "name": "FJ3298.obj",
+          "sha256": "9c2cdb91e36b9cd3722abd2ff956d9563b63581f7dd17855764f08c2baf67bbe"
+        }
+      ],
+      "objectName": "FMA_230988"
+    },
+    {
+      "region": "foot-bones",
+      "name": "Falange proximal do 5º dedo (pé esquerdo)",
+      "nodeId": "left-little-toe-proximal-phalanx",
+      "fma": "FMA:32641",
+      "en": "proximal phalanx of left little toe",
+      "representation": "BP9863",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3315",
+          "name": "FJ3315.obj",
+          "sha256": "65ef1ea89ec2f3d8969d1579f45c154e3814c63ddd449f22709f11905e812833"
+        }
+      ],
+      "objectName": "FMA_32641"
+    },
+    {
+      "region": "foot-bones",
+      "name": "Cuneiforme medial esquerdo",
+      "nodeId": "left-medial-cuneiform-bone",
+      "fma": "FMA:24522",
+      "en": "left medial cuneiform bone",
+      "representation": "BP9959",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3271",
+          "name": "FJ3271.obj",
+          "sha256": "11acfb334315a01e7570caf418bac9932df279173830a1fc691b979a23568a92"
+        }
+      ],
+      "objectName": "FMA_24522"
+    },
+    {
+      "region": "foot-bones",
+      "name": "1º metatarsiano esquerdo",
+      "nodeId": "left-metatarsal1",
+      "fma": "FMA:24508",
+      "en": "left first metatarsal bone",
+      "representation": "BP9649",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3241",
+          "name": "FJ3241.obj",
+          "sha256": "7823870cfeaf327ba6da09a00866045436c056b33a85a9b07ec75b476dc3f59d"
+        }
+      ],
+      "objectName": "FMA_24508"
+    },
+    {
+      "region": "foot-bones",
+      "name": "2º metatarsiano esquerdo",
+      "nodeId": "left-metatarsal2",
+      "fma": "FMA:24510",
+      "en": "left second metatarsal bone",
+      "representation": "BP10052",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3244",
+          "name": "FJ3244.obj",
+          "sha256": "b02d41a7dc47b8bd2707009e4cf09dbee62adeadce3b6acbccdd06b68d3f5d79"
+        }
+      ],
+      "objectName": "FMA_24510"
+    },
+    {
+      "region": "foot-bones",
+      "name": "3º metatarsiano esquerdo",
+      "nodeId": "left-metatarsal3",
+      "fma": "FMA:24512",
+      "en": "left third metatarsal bone",
+      "representation": "BP10076",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3247",
+          "name": "FJ3247.obj",
+          "sha256": "ebb4225f4f63164a9f3ad0ca5aae0cd0457da75003ab1e23596262ca78411118"
+        }
+      ],
+      "objectName": "FMA_24512"
+    },
+    {
+      "region": "foot-bones",
+      "name": "4º metatarsiano esquerdo",
+      "nodeId": "left-metatarsal4",
+      "fma": "FMA:24514",
+      "en": "left fourth metatarsal bone",
+      "representation": "BP9814",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3250",
+          "name": "FJ3250.obj",
+          "sha256": "c919e6c4b0357897e44a9fad5beebb4f87a75817a6cda74c9199ace41288953d"
+        }
+      ],
+      "objectName": "FMA_24514"
+    },
+    {
+      "region": "foot-bones",
+      "name": "5º metatarsiano esquerdo",
+      "nodeId": "left-metatarsal5",
+      "fma": "FMA:24516",
+      "en": "left fifth metatarsal bone",
+      "representation": "BP10214",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3253",
+          "name": "FJ3253.obj",
+          "sha256": "27eabfb1c19d859a4d91fdf35e66842779b6fabb50dfe0574e2837bee782424d"
+        }
+      ],
+      "objectName": "FMA_24516"
+    },
+    {
+      "region": "foot-bones",
+      "name": "Navicular esquerdo",
+      "nodeId": "left-navicular",
+      "fma": "FMA:24501",
+      "en": "navicular bone of left foot",
+      "representation": "BP9866",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3307",
+          "name": "FJ3307.obj",
+          "sha256": "f856627719aeef5315c2b79e1cf181f2cbc48eec22e878c41db4d1b1bf097ea5"
+        }
+      ],
+      "objectName": "FMA_24501"
+    },
+    {
+      "region": "foot-bones",
+      "name": "Falange distal do 2º dedo (pé esquerdo)",
+      "nodeId": "left-second-toe-distal-phalanx",
+      "fma": "FMA:32653",
+      "en": "distal phalanx of left second toe",
+      "representation": "BP9622",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3179",
+          "name": "FJ3179.obj",
+          "sha256": "6f6dd93bd0a2e4de53e94322d94d0722c3b006fd6f9b28925879222fa15b8fa0"
+        }
+      ],
+      "objectName": "FMA_32653"
+    },
+    {
+      "region": "foot-bones",
+      "name": "Falange média do 2º dedo (pé esquerdo)",
+      "nodeId": "left-second-toe-middle-phalanx",
+      "fma": "FMA:32643",
+      "en": "middle phalanx of left second toe",
+      "representation": "BP9398",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3293",
+          "name": "FJ3293.obj",
+          "sha256": "6df97501f83071a6d64fa1e263ead05c5bf1660ccb3b15d0421cb9f98ff51b1f"
+        }
+      ],
+      "objectName": "FMA_32643"
+    },
+    {
+      "region": "foot-bones",
+      "name": "Falange proximal do 2º dedo (pé esquerdo)",
+      "nodeId": "left-second-toe-proximal-phalanx",
+      "fma": "FMA:32635",
+      "en": "proximal phalanx of left second toe",
+      "representation": "BP10137",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3328",
+          "name": "FJ3328.obj",
+          "sha256": "d540896af6bf65121101e790d6eb6f6c02db360e855aa1593babde375ce9a7a6"
+        }
+      ],
+      "objectName": "FMA_32635"
+    },
+    {
+      "region": "foot-bones",
+      "name": "Tálus esquerdo",
+      "nodeId": "left-talus",
+      "fma": "FMA:24483",
+      "en": "left talus",
+      "representation": "BP10186",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3280",
+          "name": "FJ3280.obj",
+          "sha256": "d327128575f75f4fb62cd55df46785a8f12d7bd70a93badfaed55dc961eddaa3"
+        }
+      ],
+      "objectName": "FMA_24483"
+    },
+    {
+      "region": "foot-bones",
+      "name": "Falange distal do 3º dedo (pé esquerdo)",
+      "nodeId": "left-third-toe-distal-phalanx",
+      "fma": "FMA:32655",
+      "en": "distal phalanx of left third toe",
+      "representation": "BP9503",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3180",
+          "name": "FJ3180.obj",
+          "sha256": "9780ead3d91537353d1f132e136d482af1cc16b6d646a29055249e1a731c3d82"
+        }
+      ],
+      "objectName": "FMA_32655"
+    },
+    {
+      "region": "foot-bones",
+      "name": "Falange média do 3º dedo (pé esquerdo)",
+      "nodeId": "left-third-toe-middle-phalanx",
+      "fma": "FMA:32645",
+      "en": "middle phalanx of left third toe",
+      "representation": "BP9292",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3294",
+          "name": "FJ3294.obj",
+          "sha256": "9a4fa502c538c1bda2aa5902abcb1fd34ee57c64079cd93c4b8b12c113a157dd"
+        }
+      ],
+      "objectName": "FMA_32645"
+    },
+    {
+      "region": "foot-bones",
+      "name": "Falange proximal do 3º dedo (pé esquerdo)",
+      "nodeId": "left-third-toe-proximal-phalanx",
+      "fma": "FMA:32637",
+      "en": "proximal phalanx of left third toe",
+      "representation": "BP10004",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3311",
+          "name": "FJ3311.obj",
+          "sha256": "95649a90d3507f7a051a381e310973fcbcc829def6aae23711903a40e10dff26"
+        }
+      ],
+      "objectName": "FMA_32637"
+    },
+    {
+      "region": "foot-bones",
+      "name": "Falange distal do hálux (pé direito)",
+      "nodeId": "right-big-toe-distal-phalanx",
+      "fma": "FMA:32650",
+      "en": "distal phalanx of right big toe",
+      "representation": "BP10230",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3192",
+          "name": "FJ3192.obj",
+          "sha256": "f03f888b7d0564a788af3cbe82f810a871b5d5aecbefd181d27e2b376c46647c"
+        }
+      ],
+      "objectName": "FMA_32650"
+    },
+    {
+      "region": "foot-bones",
+      "name": "Falange proximal do hálux (pé direito)",
+      "nodeId": "right-big-toe-proximal-phalanx",
+      "fma": "FMA:43253",
+      "en": "proximal phalanx of right big toe",
+      "representation": "BP9970",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3310",
+          "name": "FJ3310.obj",
+          "sha256": "b31f2aa7db23e8d2bf7383de04a7e25440b04e69ea9ade260a2207a8300a747c"
+        }
+      ],
+      "objectName": "FMA_43253"
+    },
+    {
+      "region": "foot-bones",
+      "name": "Calcâneo direito",
+      "nodeId": "right-calcaneus",
+      "fma": "FMA:24497",
+      "en": "right calcaneus",
+      "representation": "BP10113",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3360",
+          "name": "FJ3360.obj",
+          "sha256": "d135198e3078a01a4ed40430f5f27f074787b8d48b1a4e9a26ed185aee0a995e"
+        }
+      ],
+      "objectName": "FMA_24497"
+    },
+    {
+      "region": "foot-bones",
+      "name": "Cuboide direito",
+      "nodeId": "right-cuboid-bone",
+      "fma": "FMA:24528",
+      "en": "right cuboid bone",
+      "representation": "BP10031",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3364",
+          "name": "FJ3364.obj",
+          "sha256": "71d926eef8b76b1da9f4ddaac6b4b9e0b037047db0cb0eca764222b4acdebae9"
+        }
+      ],
+      "objectName": "FMA_24528"
+    },
+    {
+      "region": "foot-bones",
+      "name": "Falange distal do 4º dedo (pé direito)",
+      "nodeId": "right-fourth-toe-distal-phalanx",
+      "fma": "FMA:32656",
+      "en": "distal phalanx of right fourth toe",
+      "representation": "BP10218",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3191",
+          "name": "FJ3191.obj",
+          "sha256": "06b44d1cfbfeb77b8ed041ae5e4f92453a1132bec096db4e27b774be72d659ea"
+        }
+      ],
+      "objectName": "FMA_32656"
+    },
+    {
+      "region": "foot-bones",
+      "name": "Falange média do 4º dedo (pé direito)",
+      "nodeId": "right-fourth-toe-middle-phalanx",
+      "fma": "FMA:32646",
+      "en": "middle phalanx of right fourth toe",
+      "representation": "BP9858",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3302",
+          "name": "FJ3302.obj",
+          "sha256": "deef6b1c0a37c6ba40160f71667e4226c5c901c67f244087c521687aa7077e93"
+        }
+      ],
+      "objectName": "FMA_32646"
+    },
+    {
+      "region": "foot-bones",
+      "name": "Falange proximal do 4º dedo (pé direito)",
+      "nodeId": "right-fourth-toe-proximal-phalanx",
+      "fma": "FMA:32638",
+      "en": "proximal phalanx of right fourth toe",
+      "representation": "BP9698",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3321",
+          "name": "FJ3321.obj",
+          "sha256": "e99989c46eaac51b93ee8d2af5207a1e9c70fb4e9622038ba19c5fef9bcfaaee"
+        }
+      ],
+      "objectName": "FMA_32638"
+    },
+    {
+      "region": "foot-bones",
+      "name": "Cuneiforme intermédio direito",
+      "nodeId": "right-intermediate-cuneiform-bone",
+      "fma": "FMA:24523",
+      "en": "right intermediate cuneiform bone",
+      "representation": "BP10153",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3370",
+          "name": "FJ3370.obj",
+          "sha256": "f6ef1e30af78354aab000f11922e75e69d387743893840fef0e211be68a7ebaf"
+        }
+      ],
+      "objectName": "FMA_24523"
+    },
+    {
+      "region": "foot-bones",
+      "name": "Cuneiforme lateral direito",
+      "nodeId": "right-lateral-cuneiform-bone",
+      "fma": "FMA:24525",
+      "en": "right lateral cuneiform bone",
+      "representation": "BP9929",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3373",
+          "name": "FJ3373.obj",
+          "sha256": "c3929051b7164bf15c9b36db66b76e9f246bc21407b7d0f86a97baf8a0bb5d95"
+        }
+      ],
+      "objectName": "FMA_24525"
+    },
+    {
+      "region": "foot-bones",
+      "name": "Falange distal do 5º dedo (pé direito)",
+      "nodeId": "right-little-toe-distal-phalanx",
+      "fma": "FMA:32658",
+      "en": "distal phalanx of right little toe",
+      "representation": "BP9914",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3195",
+          "name": "FJ3195.obj",
+          "sha256": "68726f4e2ff2e340d2c34aa1bc37e75082dbbb00f3f12a0fcd77cca6fa76c47d"
+        }
+      ],
+      "objectName": "FMA_32658"
+    },
+    {
+      "region": "foot-bones",
+      "name": "Falange média do 5º dedo (pé direito)",
+      "nodeId": "right-little-toe-middle-phalanx",
+      "fma": "FMA:230986",
+      "en": "middle phalanx of right little toe",
+      "representation": "BP10212",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3305",
+          "name": "FJ3305.obj",
+          "sha256": "673a73024b8eb3d15ee18c67c50e281cebcd4ecf5df552e166a61502c9c3e427"
+        }
+      ],
+      "objectName": "FMA_230986"
+    },
+    {
+      "region": "foot-bones",
+      "name": "Falange proximal do 5º dedo (pé direito)",
+      "nodeId": "right-little-toe-proximal-phalanx",
+      "fma": "FMA:32640",
+      "en": "proximal phalanx of right little toe",
+      "representation": "BP9762",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3324",
+          "name": "FJ3324.obj",
+          "sha256": "fb9091d8b0fb81317b5099ce7d2125b6ec0bc7288e3e4eaa8ae9ba855f29fcd7"
+        }
+      ],
+      "objectName": "FMA_32640"
+    },
+    {
+      "region": "foot-bones",
+      "name": "Cuneiforme medial direito",
+      "nodeId": "right-medial-cuneiform-bone",
+      "fma": "FMA:24521",
+      "en": "right medial cuneiform bone",
+      "representation": "BP9996",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3377",
+          "name": "FJ3377.obj",
+          "sha256": "ebf030dcef892f1f225240a30d12efa75d5eae8ba5edd17984fbb14b30ff4982"
+        }
+      ],
+      "objectName": "FMA_24521"
+    },
+    {
+      "region": "foot-bones",
+      "name": "1º metatarsiano direito",
+      "nodeId": "right-metatarsal1",
+      "fma": "FMA:24507",
+      "en": "right first metatarsal bone",
+      "representation": "BP9677",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3351",
+          "name": "FJ3351.obj",
+          "sha256": "e5e31ad23bcca215b2be6c504e67e9151b56b520411f1d199376fbde1a0d0ff3"
+        }
+      ],
+      "objectName": "FMA_24507"
+    },
+    {
+      "region": "foot-bones",
+      "name": "2º metatarsiano direito",
+      "nodeId": "right-metatarsal2",
+      "fma": "FMA:24509",
+      "en": "right second metatarsal bone",
+      "representation": "BP9876",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3353",
+          "name": "FJ3353.obj",
+          "sha256": "d0e1b3c0552d34b82612b6f806f34f080e42e5f726c72a1c982d59d44d9a4541"
+        }
+      ],
+      "objectName": "FMA_24509"
+    },
+    {
+      "region": "foot-bones",
+      "name": "3º metatarsiano direito",
+      "nodeId": "right-metatarsal3",
+      "fma": "FMA:24511",
+      "en": "right third metatarsal bone",
+      "representation": "BP9980",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3355",
+          "name": "FJ3355.obj",
+          "sha256": "f34dda6d337cb5fcedbc8eabe45411bebe840ee09db11bc7b1841de88d15efe7"
+        }
+      ],
+      "objectName": "FMA_24511"
+    },
+    {
+      "region": "foot-bones",
+      "name": "4º metatarsiano direito",
+      "nodeId": "right-metatarsal4",
+      "fma": "FMA:24513",
+      "en": "right fourth metatarsal bone",
+      "representation": "BP10160",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3357",
+          "name": "FJ3357.obj",
+          "sha256": "3190678139a0f99a46a561b13ccf90a07a3e82cc6f508d3fa04c5b504a63986f"
+        }
+      ],
+      "objectName": "FMA_24513"
+    },
+    {
+      "region": "foot-bones",
+      "name": "5º metatarsiano direito",
+      "nodeId": "right-metatarsal5",
+      "fma": "FMA:24515",
+      "en": "right fifth metatarsal bone",
+      "representation": "BP9463",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3359",
+          "name": "FJ3359.obj",
+          "sha256": "93e38e54f68c23fbb9176b7f1c0fe1434308af8c8855f9884cec658a092d1156"
+        }
+      ],
+      "objectName": "FMA_24515"
+    },
+    {
+      "region": "foot-bones",
+      "name": "Navicular direito",
+      "nodeId": "right-navicular",
+      "fma": "FMA:24500",
+      "en": "navicular bone of right foot",
+      "representation": "BP10162",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3308",
+          "name": "FJ3308.obj",
+          "sha256": "ddac5e8e2215d89ffb1e9f11548c0f624c11549e91193e286bc048b8168e1186"
+        }
+      ],
+      "objectName": "FMA_24500"
+    },
+    {
+      "region": "foot-bones",
+      "name": "Falange distal do 2º dedo (pé direito)",
+      "nodeId": "right-second-toe-distal-phalanx",
+      "fma": "FMA:32652",
+      "en": "distal phalanx of right second toe",
+      "representation": "BP9786",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3189",
+          "name": "FJ3189.obj",
+          "sha256": "6ed253195f519502523f2d3eb45a470a954ad805557c909c3e484e1f295a4df4"
+        }
+      ],
+      "objectName": "FMA_32652"
+    },
+    {
+      "region": "foot-bones",
+      "name": "Falange média do 2º dedo (pé direito)",
+      "nodeId": "right-second-toe-middle-phalanx",
+      "fma": "FMA:32642",
+      "en": "middle phalanx of right second toe",
+      "representation": "BP9798",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3300",
+          "name": "FJ3300.obj",
+          "sha256": "e014129861589696f0ff34a29d8f54461f3e36aae1476be894561a521505b00a"
+        }
+      ],
+      "objectName": "FMA_32642"
+    },
+    {
+      "region": "foot-bones",
+      "name": "Falange proximal do 2º dedo (pé direito)",
+      "nodeId": "right-second-toe-proximal-phalanx",
+      "fma": "FMA:32634",
+      "en": "proximal phalanx of right second toe",
+      "representation": "BP10191",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3319",
+          "name": "FJ3319.obj",
+          "sha256": "b9dff4b796894fb021f82738412bafee43ced5a4c0138aa89d810bb88a01ad61"
+        }
+      ],
+      "objectName": "FMA_32634"
+    },
+    {
+      "region": "foot-bones",
+      "name": "Tálus direito",
+      "nodeId": "right-talus",
+      "fma": "FMA:24482",
+      "en": "right talus",
+      "representation": "BP9560",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3385",
+          "name": "FJ3385.obj",
+          "sha256": "7e58e1f6f4eb7e8bae18af1ef626b39f014f5d989bb6fb143bdd58990b8505a6"
+        }
+      ],
+      "objectName": "FMA_24482"
+    },
+    {
+      "region": "foot-bones",
+      "name": "Falange distal do 3º dedo (pé direito)",
+      "nodeId": "right-third-toe-distal-phalanx",
+      "fma": "FMA:32654",
+      "en": "distal phalanx of right third toe",
+      "representation": "BP10092",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3190",
+          "name": "FJ3190.obj",
+          "sha256": "a766da1f9afd1596532eaefa4cd6ce6f3924d255b622ba3ff7c5afcbbf334743"
+        }
+      ],
+      "objectName": "FMA_32654"
+    },
+    {
+      "region": "foot-bones",
+      "name": "Falange média do 3º dedo (pé direito)",
+      "nodeId": "right-third-toe-middle-phalanx",
+      "fma": "FMA:32644",
+      "en": "middle phalanx of right third toe",
+      "representation": "BP10119",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3301",
+          "name": "FJ3301.obj",
+          "sha256": "0d98bc6af2a030ee5eb194d6045a068fc4d42dab3b2baf03169d10e08694b07c"
+        }
+      ],
+      "objectName": "FMA_32644"
+    },
+    {
+      "region": "foot-bones",
+      "name": "Falange proximal do 3º dedo (pé direito)",
+      "nodeId": "right-third-toe-proximal-phalanx",
+      "fma": "FMA:32636",
+      "en": "proximal phalanx of right third toe",
+      "representation": "BP9947",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3320",
+          "name": "FJ3320.obj",
+          "sha256": "c7edcae1bcc90831be136002bb2b07cbe509eb896e7cd9b5db62dbe836fccdcb"
+        }
+      ],
+      "objectName": "FMA_32636"
+    },
+    {
+      "region": "hand-bones",
+      "name": "Capitato esquerdo",
+      "nodeId": "left-capitate",
+      "fma": "FMA:24447",
+      "en": "left capitate",
+      "representation": "BP9504",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3257",
+          "name": "FJ3257.obj",
+          "sha256": "fbc48c0dd4b76530086e8fc01ce5e9beb3336f36bff7813858bd2c512fccf25a"
+        }
+      ],
+      "objectName": "FMA_24447"
+    },
+    {
+      "region": "hand-bones",
+      "name": "Hamato esquerdo",
+      "nodeId": "left-hamate",
+      "fma": "FMA:24449",
+      "en": "left hamate",
+      "representation": "BP10034",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3261",
+          "name": "FJ3261.obj",
+          "sha256": "67bd1bff33e6a7556280045c6406cb2f3d5c5a5d97a7aaa8ea5dea6f37c757cd"
+        }
+      ],
+      "objectName": "FMA_24449"
+    },
+    {
+      "region": "hand-bones",
+      "name": "Falange distal do indicador (mão esquerda)",
+      "nodeId": "left-index-finger-distal-phalanx",
+      "fma": "FMA:23953",
+      "en": "distal phalanx of left index finger",
+      "representation": "BP9700",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3183",
+          "name": "FJ3183.obj",
+          "sha256": "a8c5dfb6c5976b88701f64a20976793c54c8dc919d68efa6573eff100ed0b93c"
+        }
+      ],
+      "objectName": "FMA_23953"
+    },
+    {
+      "region": "hand-bones",
+      "name": "Falange média do indicador (mão esquerda)",
+      "nodeId": "left-index-finger-middle-phalanx",
+      "fma": "FMA:23938",
+      "en": "middle phalanx of left index finger",
+      "representation": "BP10126",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3296",
+          "name": "FJ3296.obj",
+          "sha256": "d26b16119d3e7fa4ec9eeea737fbe316e2344c5f9e816febd6139f14cc84c1ef"
+        }
+      ],
+      "objectName": "FMA_23938"
+    },
+    {
+      "region": "hand-bones",
+      "name": "Falange proximal do indicador (mão esquerda)",
+      "nodeId": "left-index-finger-proximal-phalanx",
+      "fma": "FMA:71915",
+      "en": "proximal phalanx of left index finger",
+      "representation": "BP9710",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3313",
+          "name": "FJ3313.obj",
+          "sha256": "fd22ab785a723c7b9b448b3e0f91015bbe3c2ee232b4a1881cb7c05ef2176ccc"
+        }
+      ],
+      "objectName": "FMA_71915"
+    },
+    {
+      "region": "hand-bones",
+      "name": "Falange distal do dedo mínimo (mão esquerda)",
+      "nodeId": "left-little-finger-distal-phalanx",
+      "fma": "FMA:23959",
+      "en": "distal phalanx of left little finger",
+      "representation": "BP9977",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3184",
+          "name": "FJ3184.obj",
+          "sha256": "a61e8d77daddb85de2311e374f8c9a7b04c350c4461935637901d31e16bd335f"
+        }
+      ],
+      "objectName": "FMA_23959"
+    },
+    {
+      "region": "hand-bones",
+      "name": "Falange média do dedo mínimo (mão esquerda)",
+      "nodeId": "left-little-finger-middle-phalanx",
+      "fma": "FMA:23944",
+      "en": "middle phalanx of left little finger",
+      "representation": "BP9865",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3297",
+          "name": "FJ3297.obj",
+          "sha256": "9472c9637dc18df12c3b3c6611065b05b53d3cb2542062f171e9888d4b8d444f"
+        }
+      ],
+      "objectName": "FMA_23944"
+    },
+    {
+      "region": "hand-bones",
+      "name": "Falange proximal do dedo mínimo (mão esquerda)",
+      "nodeId": "left-little-finger-proximal-phalanx",
+      "fma": "FMA:66791",
+      "en": "proximal phalanx of left little finger",
+      "representation": "BP9919",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3314",
+          "name": "FJ3314.obj",
+          "sha256": "2d13a01d317a0efbc4ec7e7e6ab6a8e53fef233080a12474510ee92323314351"
+        }
+      ],
+      "objectName": "FMA_66791"
+    },
+    {
+      "region": "hand-bones",
+      "name": "Semilunar esquerdo",
+      "nodeId": "left-lunate",
+      "fma": "FMA:24438",
+      "en": "left lunate",
+      "representation": "BP9800",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3268",
+          "name": "FJ3268.obj",
+          "sha256": "ce810b4e785c73c6c9ccccac087e538023f012a385300d92a833aace382a4939"
+        }
+      ],
+      "objectName": "FMA_24438"
+    },
+    {
+      "region": "hand-bones",
+      "name": "1º metacarpiano esquerdo",
+      "nodeId": "left-metacarpal1",
+      "fma": "FMA:24465",
+      "en": "left first metacarpal bone",
+      "representation": "BP10035",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3240",
+          "name": "FJ3240.obj",
+          "sha256": "976211f13728906702025db2d611b36b0c4b615550e9cabf2029d671700553e6"
+        }
+      ],
+      "objectName": "FMA_24465"
+    },
+    {
+      "region": "hand-bones",
+      "name": "2º metacarpiano esquerdo",
+      "nodeId": "left-metacarpal2",
+      "fma": "FMA:24467",
+      "en": "left second metacarpal bone",
+      "representation": "BP10048",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3243",
+          "name": "FJ3243.obj",
+          "sha256": "fc3f6888cd3bbbd0451f4f06b9defd1074f27fb43f86b4bbc6774ee7f98d9599"
+        }
+      ],
+      "objectName": "FMA_24467"
+    },
+    {
+      "region": "hand-bones",
+      "name": "3º metacarpiano esquerdo",
+      "nodeId": "left-metacarpal3",
+      "fma": "FMA:24469",
+      "en": "left third metacarpal bone",
+      "representation": "BP10021",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3246",
+          "name": "FJ3246.obj",
+          "sha256": "ca21032b283cbe86d9d932f99d6127d45b4dfa1808f330acb595595c907072e0"
+        }
+      ],
+      "objectName": "FMA_24469"
+    },
+    {
+      "region": "hand-bones",
+      "name": "4º metacarpiano esquerdo",
+      "nodeId": "left-metacarpal4",
+      "fma": "FMA:24471",
+      "en": "left fourth metacarpal bone",
+      "representation": "BP10196",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3249",
+          "name": "FJ3249.obj",
+          "sha256": "24461ed40119d1a6ab04e57ca2d2d75ae4195fe7cf37bbb86ab89af02120643c"
+        }
+      ],
+      "objectName": "FMA_24471"
+    },
+    {
+      "region": "hand-bones",
+      "name": "5º metacarpiano esquerdo",
+      "nodeId": "left-metacarpal5",
+      "fma": "FMA:24473",
+      "en": "left fifth metacarpal bone",
+      "representation": "BP9543",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3252",
+          "name": "FJ3252.obj",
+          "sha256": "7004e2147e5a58c6b4fda4acaebafcc9c95f3d012ccc35c9cc88be38d7be7b88"
+        }
+      ],
+      "objectName": "FMA_24473"
+    },
+    {
+      "region": "hand-bones",
+      "name": "Falange distal do dedo médio (mão esquerda)",
+      "nodeId": "left-middle-finger-distal-phalanx",
+      "fma": "FMA:23955",
+      "en": "distal phalanx of left middle finger",
+      "representation": "BP10012",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3186",
+          "name": "FJ3186.obj",
+          "sha256": "21bfa6105ce9a8683424976d40eede1530dd6c4e074522f10ac424952d664429"
+        }
+      ],
+      "objectName": "FMA_23955"
+    },
+    {
+      "region": "hand-bones",
+      "name": "Falange média do dedo médio (mão esquerda)",
+      "nodeId": "left-middle-finger-middle-phalanx",
+      "fma": "FMA:23940",
+      "en": "middle phalanx of left middle finger",
+      "representation": "BP9779",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3299",
+          "name": "FJ3299.obj",
+          "sha256": "0e7d6f3cfe4677a4fb5cfcda77534cb26c7e08108dcea489ebe0259ab6ec2ad5"
+        }
+      ],
+      "objectName": "FMA_23940"
+    },
+    {
+      "region": "hand-bones",
+      "name": "Falange proximal do dedo médio (mão esquerda)",
+      "nodeId": "left-middle-finger-proximal-phalanx",
+      "fma": "FMA:71908",
+      "en": "proximal phalanx of left middle finger",
+      "representation": "BP10022",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3316",
+          "name": "FJ3316.obj",
+          "sha256": "6e55fd7de86352c7fb3b660f1123275aa08c35ced4cacde51b2db62676373f31"
+        }
+      ],
+      "objectName": "FMA_71908"
+    },
+    {
+      "region": "hand-bones",
+      "name": "Pisiforme esquerdo",
+      "nodeId": "left-pisiform",
+      "fma": "FMA:24442",
+      "en": "left pisiform",
+      "representation": "BP10072",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3276",
+          "name": "FJ3276.obj",
+          "sha256": "a0e9f1b55afa35d084423fdd39dc8c848c2a33679714295970fb7c6ad5c9fa12"
+        }
+      ],
+      "objectName": "FMA_24442"
+    },
+    {
+      "region": "hand-bones",
+      "name": "Falange distal do anelar (mão esquerda)",
+      "nodeId": "left-ring-finger-distal-phalanx",
+      "fma": "FMA:23957",
+      "en": "distal phalanx of left ring finger",
+      "representation": "BP10127",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3187",
+          "name": "FJ3187.obj",
+          "sha256": "dfb15a909890279e9c207f6a590f59c770c7be9088ba532df3d2f85379e87355"
+        }
+      ],
+      "objectName": "FMA_23957"
+    },
+    {
+      "region": "hand-bones",
+      "name": "Falange média do anelar (mão esquerda)",
+      "nodeId": "left-ring-finger-middle-phalanx",
+      "fma": "FMA:23942",
+      "en": "middle phalanx of left ring finger",
+      "representation": "BP9872",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3291",
+          "name": "FJ3291.obj",
+          "sha256": "237b0f5e8f868660286a4e4e84658cfdb349281462ef72401ce2f2cf54653c37"
+        }
+      ],
+      "objectName": "FMA_23942"
+    },
+    {
+      "region": "hand-bones",
+      "name": "Falange proximal do anelar (mão esquerda)",
+      "nodeId": "left-ring-finger-proximal-phalanx",
+      "fma": "FMA:71916",
+      "en": "proximal phalanx of left ring finger",
+      "representation": "BP9493",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3317",
+          "name": "FJ3317.obj",
+          "sha256": "dda9825a679c15eddd3409efa79103d1df9e90b08fbac273df0f2ea4f67b817a"
+        }
+      ],
+      "objectName": "FMA_71916"
+    },
+    {
+      "region": "hand-bones",
+      "name": "Escafoide esquerdo",
+      "nodeId": "left-scaphoid",
+      "fma": "FMA:24436",
+      "en": "left scaphoid",
+      "representation": "BP9627",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3278",
+          "name": "FJ3278.obj",
+          "sha256": "6d180881fd555e51ec7738a582c2cbee76de7a979ddc3e23eeb4db3369c668f1"
+        }
+      ],
+      "objectName": "FMA_24436"
+    },
+    {
+      "region": "hand-bones",
+      "name": "Falange distal do polegar (mão esquerda)",
+      "nodeId": "left-thumb-distal-phalanx",
+      "fma": "FMA:23951",
+      "en": "distal phalanx of left thumb",
+      "representation": "BP10158",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3188",
+          "name": "FJ3188.obj",
+          "sha256": "370a6cb767969952bf01cc00f1b4858e912ac1a7c12a9a30d8492f77cbcde9cd"
+        }
+      ],
+      "objectName": "FMA_23951"
+    },
+    {
+      "region": "hand-bones",
+      "name": "Falange proximal do polegar (mão esquerda)",
+      "nodeId": "left-thumb-proximal-phalanx",
+      "fma": "FMA:65470",
+      "en": "proximal phalanx of left thumb",
+      "representation": "BP9437",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3318",
+          "name": "FJ3318.obj",
+          "sha256": "10d94b4e2d79ec3884e262d392c354c0b2469338ea921d861a13016907e01868"
+        }
+      ],
+      "objectName": "FMA_65470"
+    },
+    {
+      "region": "hand-bones",
+      "name": "Trapézio esquerdo",
+      "nodeId": "left-trapezium",
+      "fma": "FMA:24444",
+      "en": "left trapezium",
+      "representation": "BP10102",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3283",
+          "name": "FJ3283.obj",
+          "sha256": "6863d49ccf44b3c2da5f5c7f2e9fa3d8da55fff4f05bb23f4c336b844b72ee95"
+        }
+      ],
+      "objectName": "FMA_24444"
+    },
+    {
+      "region": "hand-bones",
+      "name": "Trapezoide esquerdo",
+      "nodeId": "left-trapezoid",
+      "fma": "FMA:24445",
+      "en": "left trapezoid",
+      "representation": "BP10228",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3284",
+          "name": "FJ3284.obj",
+          "sha256": "ad53355cd666714f85ba9f05ed5164ee9e5dac05315229dd5ac7cbcd16f6a5c1"
+        }
+      ],
+      "objectName": "FMA_24445"
+    },
+    {
+      "region": "hand-bones",
+      "name": "Piramidal esquerdo",
+      "nodeId": "left-triquetral",
+      "fma": "FMA:24440",
+      "en": "left triquetral",
+      "representation": "BP9859",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3285",
+          "name": "FJ3285.obj",
+          "sha256": "dd38adccd23c6f951b63fe834618449415db497c27f4be39b9c346c1c08ff7ab"
+        }
+      ],
+      "objectName": "FMA_24440"
+    },
+    {
+      "region": "hand-bones",
+      "name": "Capitato direito",
+      "nodeId": "right-capitate",
+      "fma": "FMA:24446",
+      "en": "right capitate",
+      "representation": "BP9824",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3361",
+          "name": "FJ3361.obj",
+          "sha256": "607c50b750b0c50cc86319eb65dd594f518ec8a7afbe7085a9c4c28295cfc124"
+        }
+      ],
+      "objectName": "FMA_24446"
+    },
+    {
+      "region": "hand-bones",
+      "name": "Hamato direito",
+      "nodeId": "right-hamate",
+      "fma": "FMA:24448",
+      "en": "right hamate",
+      "representation": "BP10220",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3367",
+          "name": "FJ3367.obj",
+          "sha256": "850acba6ad92a24c6ae977dfd05fe1b9f1a0f3f9a9c1ccf321862319d6e74c1c"
+        }
+      ],
+      "objectName": "FMA_24448"
+    },
+    {
+      "region": "hand-bones",
+      "name": "Falange distal do indicador (mão direita)",
+      "nodeId": "right-index-finger-distal-phalanx",
+      "fma": "FMA:24460",
+      "en": "distal phalanx of right index finger",
+      "representation": "BP10064",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3193",
+          "name": "FJ3193.obj",
+          "sha256": "fb12107fefce8598669c0e953c8bc375c77e1d41f677d8bd04c50cb5feec85b8"
+        }
+      ],
+      "objectName": "FMA_24460"
+    },
+    {
+      "region": "hand-bones",
+      "name": "Falange média do indicador (mão direita)",
+      "nodeId": "right-index-finger-middle-phalanx",
+      "fma": "FMA:24455",
+      "en": "middle phalanx of right index finger",
+      "representation": "BP9821",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3303",
+          "name": "FJ3303.obj",
+          "sha256": "b6c4010e66f08417189c2c4f249231471da9cc1943561a8aaf093898d40977d0"
+        }
+      ],
+      "objectName": "FMA_24455"
+    },
+    {
+      "region": "hand-bones",
+      "name": "Falange proximal do indicador (mão direita)",
+      "nodeId": "right-index-finger-proximal-phalanx",
+      "fma": "FMA:24451",
+      "en": "proximal phalanx of right index finger",
+      "representation": "BP10051",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3322",
+          "name": "FJ3322.obj",
+          "sha256": "20991fb470c02dda760e9273cdf4c01025c0e9a95908911d0a5265c2cc05498a"
+        }
+      ],
+      "objectName": "FMA_24451"
+    },
+    {
+      "region": "hand-bones",
+      "name": "Falange distal do dedo mínimo (mão direita)",
+      "nodeId": "right-little-finger-distal-phalanx",
+      "fma": "FMA:24463",
+      "en": "distal phalanx of right little finger",
+      "representation": "BP9881",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3194",
+          "name": "FJ3194.obj",
+          "sha256": "b7ce111d94c4bc795dcac6afb61559cadd50a89980b69358dab1d8736243bf2b"
+        }
+      ],
+      "objectName": "FMA_24463"
+    },
+    {
+      "region": "hand-bones",
+      "name": "Falange média do dedo mínimo (mão direita)",
+      "nodeId": "right-little-finger-middle-phalanx",
+      "fma": "FMA:24458",
+      "en": "middle phalanx of right little finger",
+      "representation": "BP9799",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3304",
+          "name": "FJ3304.obj",
+          "sha256": "9d335e838cd568560526ad63a12a0bf1f034fe20f03186d5ebc5dde38a2b1b50"
+        }
+      ],
+      "objectName": "FMA_24458"
+    },
+    {
+      "region": "hand-bones",
+      "name": "Falange proximal do dedo mínimo (mão direita)",
+      "nodeId": "right-little-finger-proximal-phalanx",
+      "fma": "FMA:24454",
+      "en": "proximal phalanx of right little finger",
+      "representation": "BP9612",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3323",
+          "name": "FJ3323.obj",
+          "sha256": "9ba01d87a8a4387ad7298ae99ce960ba3be37d82175522c41e46814792206e66"
+        }
+      ],
+      "objectName": "FMA_24454"
+    },
+    {
+      "region": "hand-bones",
+      "name": "Semilunar direito",
+      "nodeId": "right-lunate",
+      "fma": "FMA:24437",
+      "en": "right lunate",
+      "representation": "BP10233",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3374",
+          "name": "FJ3374.obj",
+          "sha256": "0eeec4a5428a4b013baa7a2c5136504eeb64ff91da197bfc53010b8484cd3320"
+        }
+      ],
+      "objectName": "FMA_24437"
+    },
+    {
+      "region": "hand-bones",
+      "name": "1º metacarpiano direito",
+      "nodeId": "right-metacarpal1",
+      "fma": "FMA:24464",
+      "en": "right first metacarpal bone",
+      "representation": "BP9833",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3350",
+          "name": "FJ3350.obj",
+          "sha256": "1c70e78d1bb7c2343eb74e527d202206101b9347cccc80e84a4db59e947c1ab7"
+        }
+      ],
+      "objectName": "FMA_24464"
+    },
+    {
+      "region": "hand-bones",
+      "name": "2º metacarpiano direito",
+      "nodeId": "right-metacarpal2",
+      "fma": "FMA:24466",
+      "en": "right second metacarpal bone",
+      "representation": "BP9671",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3352",
+          "name": "FJ3352.obj",
+          "sha256": "ff8a7d6b7a0840a527f381d26e7ef417fe2dd35cf0c0857e4e41eabe873ac083"
+        }
+      ],
+      "objectName": "FMA_24466"
+    },
+    {
+      "region": "hand-bones",
+      "name": "3º metacarpiano direito",
+      "nodeId": "right-metacarpal3",
+      "fma": "FMA:24468",
+      "en": "right third metacarpal bone",
+      "representation": "BP9877",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3354",
+          "name": "FJ3354.obj",
+          "sha256": "98a67f4db87899092ee32054874ddca7e24e0e17e09fbd3c6dfbfe3039f8a920"
+        }
+      ],
+      "objectName": "FMA_24468"
+    },
+    {
+      "region": "hand-bones",
+      "name": "4º metacarpiano direito",
+      "nodeId": "right-metacarpal4",
+      "fma": "FMA:24470",
+      "en": "right fourth metacarpal bone",
+      "representation": "BP9775",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3356",
+          "name": "FJ3356.obj",
+          "sha256": "fc0e7b7a761b85e1c3fcd8d0e900d7b643d89adbc2c3ea455fc78d047523e3f1"
+        }
+      ],
+      "objectName": "FMA_24470"
+    },
+    {
+      "region": "hand-bones",
+      "name": "5º metacarpiano direito",
+      "nodeId": "right-metacarpal5",
+      "fma": "FMA:24472",
+      "en": "right fifth metacarpal bone",
+      "representation": "BP10056",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3358",
+          "name": "FJ3358.obj",
+          "sha256": "c1f85468837e5353add2774875cef7ce1e4f120301cd38473aac89b8fce121d4"
+        }
+      ],
+      "objectName": "FMA_24472"
+    },
+    {
+      "region": "hand-bones",
+      "name": "Falange distal do dedo médio (mão direita)",
+      "nodeId": "right-middle-finger-distal-phalanx",
+      "fma": "FMA:24461",
+      "en": "distal phalanx of right middle finger",
+      "representation": "BP9795",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3196",
+          "name": "FJ3196.obj",
+          "sha256": "15631caa8052f84c7eb51156988dca49ea5bfbb1c810d5db0b3a4db878a4e798"
+        }
+      ],
+      "objectName": "FMA_24461"
+    },
+    {
+      "region": "hand-bones",
+      "name": "Falange média do dedo médio (mão direita)",
+      "nodeId": "right-middle-finger-middle-phalanx",
+      "fma": "FMA:24456",
+      "en": "middle phalanx of right middle finger",
+      "representation": "BP10170",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3306",
+          "name": "FJ3306.obj",
+          "sha256": "9205134fea268fed9f150d65b6d79513c02dc045d2c71b3c93d991556e91a001"
+        }
+      ],
+      "objectName": "FMA_24456"
+    },
+    {
+      "region": "hand-bones",
+      "name": "Falange proximal do dedo médio (mão direita)",
+      "nodeId": "right-middle-finger-proximal-phalanx",
+      "fma": "FMA:24452",
+      "en": "proximal phalanx of right middle finger",
+      "representation": "BP10103",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3325",
+          "name": "FJ3325.obj",
+          "sha256": "c0b6440b942fb3dc03f9c5cf1ebaa50f7d1463dd7adb7d07f9d8ebca85d26a58"
+        }
+      ],
+      "objectName": "FMA_24452"
+    },
+    {
+      "region": "hand-bones",
+      "name": "Pisiforme direito",
+      "nodeId": "right-pisiform",
+      "fma": "FMA:24441",
+      "en": "right pisiform",
+      "representation": "BP9957",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3382",
+          "name": "FJ3382.obj",
+          "sha256": "ba8fa4dc189e0a8600821108b0a5e0d2992bd561585a7c2c83c4e5500381d6ac"
+        }
+      ],
+      "objectName": "FMA_24441"
+    },
+    {
+      "region": "hand-bones",
+      "name": "Falange distal do anelar (mão direita)",
+      "nodeId": "right-ring-finger-distal-phalanx",
+      "fma": "FMA:24462",
+      "en": "distal phalanx of right ring finger",
+      "representation": "BP9506",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3197",
+          "name": "FJ3197.obj",
+          "sha256": "efd2a238b182b0f86c3d3500dad8cc7255bd1bec7fc691424489c51dc42edfaa"
+        }
+      ],
+      "objectName": "FMA_24462"
+    },
+    {
+      "region": "hand-bones",
+      "name": "Falange média do anelar (mão direita)",
+      "nodeId": "right-ring-finger-middle-phalanx",
+      "fma": "FMA:24457",
+      "en": "middle phalanx of right ring finger",
+      "representation": "BP9777",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3292",
+          "name": "FJ3292.obj",
+          "sha256": "19c28d7bc45bedeb23fe914a29eef4907312b819e65ad3e4ac785f5d494e2c74"
+        }
+      ],
+      "objectName": "FMA_24457"
+    },
+    {
+      "region": "hand-bones",
+      "name": "Falange proximal do anelar (mão direita)",
+      "nodeId": "right-ring-finger-proximal-phalanx",
+      "fma": "FMA:24453",
+      "en": "proximal phalanx of right ring finger",
+      "representation": "BP9711",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3326",
+          "name": "FJ3326.obj",
+          "sha256": "4843047c0151894176fd0c36360bca5db9216de59763306792b914b573f76e70"
+        }
+      ],
+      "objectName": "FMA_24453"
+    },
+    {
+      "region": "hand-bones",
+      "name": "Escafoide direito",
+      "nodeId": "right-scaphoid",
+      "fma": "FMA:24435",
+      "en": "right scaphoid",
+      "representation": "BP9926",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3383",
+          "name": "FJ3383.obj",
+          "sha256": "46a575519ffbc4293a656dd1f0fb42ce991604df036e55336aa23dec426b3315"
+        }
+      ],
+      "objectName": "FMA_24435"
+    },
+    {
+      "region": "hand-bones",
+      "name": "Falange distal do polegar (mão direita)",
+      "nodeId": "right-thumb-distal-phalanx",
+      "fma": "FMA:24459",
+      "en": "distal phalanx of right thumb",
+      "representation": "BP9772",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3198",
+          "name": "FJ3198.obj",
+          "sha256": "ba71ad9b421cca299522e5506690f3c8ba9cd771871659ea2f189ccaefd64835"
+        }
+      ],
+      "objectName": "FMA_24459"
+    },
+    {
+      "region": "hand-bones",
+      "name": "Falange proximal do polegar (mão direita)",
+      "nodeId": "right-thumb-proximal-phalanx",
+      "fma": "FMA:24450",
+      "en": "proximal phalanx of right thumb",
+      "representation": "BP9557",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3327",
+          "name": "FJ3327.obj",
+          "sha256": "6f15a06f4317f2d62171169452aa7f744e9660053bb1239cafd8c60eca30f441"
+        }
+      ],
+      "objectName": "FMA_24450"
+    },
+    {
+      "region": "hand-bones",
+      "name": "Trapézio direito",
+      "nodeId": "right-trapezium",
+      "fma": "FMA:24443",
+      "en": "right trapezium",
+      "representation": "BP9841",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3388",
+          "name": "FJ3388.obj",
+          "sha256": "30bfe0c91842f22ab7abf110866dacbf04254e8f31b5cc5baf6f43ae948902ff"
+        }
+      ],
+      "objectName": "FMA_24443"
+    },
+    {
+      "region": "hand-bones",
+      "name": "Trapezoide direito",
+      "nodeId": "right-trapezoid",
+      "fma": "FMA:23725",
+      "en": "right trapezoid",
+      "representation": "BP9408",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3389",
+          "name": "FJ3389.obj",
+          "sha256": "60e431a492f3ff48e41cc507b8828a3e907f4183f63ade6cca0c09709179b990"
+        }
+      ],
+      "objectName": "FMA_23725"
+    },
+    {
+      "region": "hand-bones",
+      "name": "Piramidal direito",
+      "nodeId": "right-triquetral",
+      "fma": "FMA:24439",
+      "en": "right triquetral",
+      "representation": "BP9704",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3390",
+          "name": "FJ3390.obj",
+          "sha256": "cad5d75097a367a49e622b908d1f36a8ab53502fbbfe5b1d7a351bd8eec6dbd4"
+        }
+      ],
+      "objectName": "FMA_24439"
+    },
+    {
+      "region": "lower-limb-bones",
+      "name": "Fêmur esquerdo",
+      "nodeId": "left-femur",
+      "fma": "FMA:24475",
+      "en": "left femur",
+      "representation": "BP10115",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3259",
+          "name": "FJ3259.obj",
+          "sha256": "6f2de5269294785a414623bc8c4322edecea52e617a4629da89fece5fb504812"
+        }
+      ],
+      "objectName": "FMA_24475"
+    },
+    {
+      "region": "lower-limb-bones",
+      "name": "Fíbula esquerda",
+      "nodeId": "left-fibula",
+      "fma": "FMA:24481",
+      "en": "left fibula",
+      "representation": "BP9685",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3260",
+          "name": "FJ3260.obj",
+          "sha256": "325d12a116aa36b17e245b96f6987011aefec92134fe9d4e0adffb14bb72bd4c"
+        }
+      ],
+      "objectName": "FMA_24481"
+    },
+    {
+      "region": "lower-limb-bones",
+      "name": "Patela esquerda",
+      "nodeId": "left-patella",
+      "fma": "FMA:24487",
+      "en": "left patella",
+      "representation": "BP9728",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3275",
+          "name": "FJ3275.obj",
+          "sha256": "2f123713e9dd06ae58ac7139c9a64da612f497eae82255b41f4c7942c7d36b47"
+        }
+      ],
+      "objectName": "FMA_24487"
+    },
+    {
+      "region": "lower-limb-bones",
+      "name": "Tíbia esquerda",
+      "nodeId": "left-tibia",
+      "fma": "FMA:24478",
+      "en": "left tibia",
+      "representation": "BP10195",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3282",
+          "name": "FJ3282.obj",
+          "sha256": "1f6793e6185046dc221656797b3da4693ec38da7215d1f08308d35b5ba56f839"
+        }
+      ],
+      "objectName": "FMA_24478"
+    },
+    {
+      "region": "lower-limb-bones",
+      "name": "Fêmur direito",
+      "nodeId": "right-femur",
+      "fma": "FMA:24474",
+      "en": "right femur",
+      "representation": "BP10053",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3365",
+          "name": "FJ3365.obj",
+          "sha256": "78bffb93abf14aecb926ba03413dd35dfdd82c6ae7be1e90c427aa6009e42209"
+        }
+      ],
+      "objectName": "FMA_24474"
+    },
+    {
+      "region": "lower-limb-bones",
+      "name": "Fíbula direita",
+      "nodeId": "right-fibula",
+      "fma": "FMA:24480",
+      "en": "right fibula",
+      "representation": "BP9550",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3366",
+          "name": "FJ3366.obj",
+          "sha256": "e4a146438646731a7467275902d6e8fa8504a5c02102b78245f26389287dc336"
+        }
+      ],
+      "objectName": "FMA_24480"
+    },
+    {
+      "region": "lower-limb-bones",
+      "name": "Patela direita",
+      "nodeId": "right-patella",
+      "fma": "FMA:24486",
+      "en": "right patella",
+      "representation": "BP9739",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3381",
+          "name": "FJ3381.obj",
+          "sha256": "b754c6391b2b08e8fbf1d7342d57a191a852ffdb56742fe649521d990d1fd0fe"
+        }
+      ],
+      "objectName": "FMA_24486"
+    },
+    {
+      "region": "lower-limb-bones",
+      "name": "Tíbia direita",
+      "nodeId": "right-tibia",
+      "fma": "FMA:24477",
+      "en": "right tibia",
+      "representation": "BP9559",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3387",
+          "name": "FJ3387.obj",
+          "sha256": "c940c8c170b2d2f7ce93ffeaebbb557ba30aa194467b5ec60a5dccaa6109b2ba"
+        }
+      ],
+      "objectName": "FMA_24477"
+    },
+    {
+      "region": "shoulder-girdle",
+      "name": "Clavícula esquerda",
+      "nodeId": "left-clavicle",
+      "fma": "FMA:13323",
+      "en": "left clavicle",
+      "representation": "BP10007",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3237",
+          "name": "FJ3237.obj",
+          "sha256": "8e4ced0888a6873e9d8ed326185e8bc77be58a5f7f5360e4f76595b4a5fdd092"
+        }
+      ],
+      "objectName": "FMA_13323"
+    },
+    {
+      "region": "shoulder-girdle",
+      "name": "Escápula esquerda",
+      "nodeId": "left-scapula",
+      "fma": "FMA:13396",
+      "en": "left scapula",
+      "representation": "BP10159",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3279",
+          "name": "FJ3279.obj",
+          "sha256": "2800c4d7461825608f3bf3c46c5d5d622b73c4f8ea3ed57f6d8ab396ec557cf2"
+        }
+      ],
+      "objectName": "FMA_13396"
+    },
+    {
+      "region": "shoulder-girdle",
+      "name": "Clavícula direita",
+      "nodeId": "right-clavicle",
+      "fma": "FMA:13322",
+      "en": "right clavicle",
+      "representation": "BP10225",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3362",
+          "name": "FJ3362.obj",
+          "sha256": "844067f7c8496aae8f4856eea73d60f0d6583019b0119f6cecdcec0ff0ab2e08"
+        }
+      ],
+      "objectName": "FMA_13322"
+    },
+    {
+      "region": "shoulder-girdle",
+      "name": "Escápula direita",
+      "nodeId": "right-scapula",
+      "fma": "FMA:13395",
+      "en": "right scapula",
+      "representation": "BP10144",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3384",
+          "name": "FJ3384.obj",
+          "sha256": "6477f0fe5325e938c9f9cbf2c82403099c3ca4063fe662b3bb5efaf23128f7f3"
+        }
+      ],
+      "objectName": "FMA_13395"
+    },
+    {
+      "region": "skull",
+      "name": "Etmoide",
+      "nodeId": "ethmoid",
+      "fma": "FMA:52740",
+      "en": "ethmoid",
+      "representation": "BP10084",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3199",
+          "name": "FJ3199.obj",
+          "sha256": "ecbb64e348d0021dfd8618a23909f1b36e8731e883f21e25fdb3e7d847e0e18b"
+        }
+      ],
+      "objectName": "FMA_52740"
+    },
+    {
+      "region": "skull",
+      "name": "Osso frontal",
+      "nodeId": "frontal-bone",
+      "fma": "FMA:52734",
+      "en": "frontal bone",
+      "representation": "BP9668",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3200",
+          "name": "FJ3200.obj",
+          "sha256": "4068197ba8b014ad2ea64be2efb84adad5ee075eaa53e04eba51364591b1c4ec"
+        }
+      ],
+      "objectName": "FMA_52734"
+    },
+    {
+      "region": "skull",
+      "name": "Concha nasal inferior esquerda",
+      "nodeId": "left-inferior-nasal-concha",
+      "fma": "FMA:54738",
+      "en": "left inferior nasal concha",
+      "representation": "BP10109",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3263",
+          "name": "FJ3263.obj",
+          "sha256": "76a287285b8b65372887b3d7d933b782779254b0f99305a197dde7f388a2f72e"
+        }
+      ],
+      "objectName": "FMA_54738"
+    },
+    {
+      "region": "skull",
+      "name": "Osso lacrimal esquerdo",
+      "nodeId": "left-lacrimal-bone",
+      "fma": "FMA:53646",
+      "en": "left lacrimal bone",
+      "representation": "BP9614",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3265",
+          "name": "FJ3265.obj",
+          "sha256": "1b956593f8ad7b79945f8dfd4e44e7025cf08878d60afdb9a918c9fe786282ff"
+        }
+      ],
+      "objectName": "FMA_53646"
+    },
+    {
+      "region": "skull",
+      "name": "Maxila esquerda",
+      "nodeId": "left-maxilla",
+      "fma": "FMA:53650",
+      "en": "left maxilla",
+      "representation": "BP10118",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3269",
+          "name": "FJ3269.obj",
+          "sha256": "466ef77760eefcb7355aaa3144478d403130146e57bd121e5d28ddb1f2167dc2"
+        }
+      ],
+      "objectName": "FMA_53650"
+    },
+    {
+      "region": "skull",
+      "name": "Osso nasal esquerdo",
+      "nodeId": "left-nasal-bone",
+      "fma": "FMA:53648",
+      "en": "left nasal bone",
+      "representation": "BP9837",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3272",
+          "name": "FJ3272.obj",
+          "sha256": "d84ffc15c857d684d36def8e1d861fb80fb213161f31b689dcbe593c872bc00f"
+        }
+      ],
+      "objectName": "FMA_53648"
+    },
+    {
+      "region": "skull",
+      "name": "Osso palatino esquerdo",
+      "nodeId": "left-palatine-bone",
+      "fma": "FMA:53656",
+      "en": "left palatine bone",
+      "representation": "BP9484",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3273",
+          "name": "FJ3273.obj",
+          "sha256": "51228c666b1ea6a4edcd12f670939418ece521bf8d77ea8c392528a5b287ba3d"
+        }
+      ],
+      "objectName": "FMA_53656"
+    },
+    {
+      "region": "skull",
+      "name": "Osso parietal esquerdo",
+      "nodeId": "left-parietal-bone",
+      "fma": "FMA:52789",
+      "en": "left parietal bone",
+      "representation": "BP10199",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3274",
+          "name": "FJ3274.obj",
+          "sha256": "41e2ef373760d307b74a0f421d2a8c131577349ad6ce4d9d33fec54079fa1572"
+        }
+      ],
+      "objectName": "FMA_52789"
+    },
+    {
+      "region": "skull",
+      "name": "Osso temporal esquerdo",
+      "nodeId": "left-temporal-bone",
+      "fma": "FMA:52739",
+      "en": "left temporal bone",
+      "representation": "BP9536",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3281",
+          "name": "FJ3281.obj",
+          "sha256": "69a3690b5820a639e4b1cfdd96a3669693f1645cd43a8fdb8967bac6d1ee3048"
+        }
+      ],
+      "objectName": "FMA_52739"
+    },
+    {
+      "region": "skull",
+      "name": "Osso zigomático esquerdo",
+      "nodeId": "left-zygomatic-bone",
+      "fma": "FMA:52893",
+      "en": "left zygomatic bone",
+      "representation": "BP9801",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3287",
+          "name": "FJ3287.obj",
+          "sha256": "7ca7a2901e2637378cd19c7b3a74946043b352841bb5c06a6430ecd2a6fd99d5"
+        }
+      ],
+      "objectName": "FMA_52893"
+    },
+    {
+      "region": "skull",
+      "name": "Mandíbula",
+      "nodeId": "mandible",
+      "fma": "FMA:52748",
+      "en": "mandible",
+      "representation": "BP9617",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3289",
+          "name": "FJ3289.obj",
+          "sha256": "bf661a71bfd97c2c4148e6aaa51ed9376e8812c7b1df9e99188e908415a767df"
+        }
+      ],
+      "objectName": "FMA_52748"
+    },
+    {
+      "region": "skull",
+      "name": "Osso occipital",
+      "nodeId": "occipital-bone",
+      "fma": "FMA:52735",
+      "en": "occipital bone",
+      "representation": "BP10180",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3309",
+          "name": "FJ3309.obj",
+          "sha256": "c3c5f06d322d93dd42794d02fa15307e7c584ddb8c1552250b26c93b9abece1a"
+        }
+      ],
+      "objectName": "FMA_52735"
+    },
+    {
+      "region": "skull",
+      "name": "Concha nasal inferior direita",
+      "nodeId": "right-inferior-nasal-concha",
+      "fma": "FMA:54737",
+      "en": "right inferior nasal concha",
+      "representation": "BP9752",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3369",
+          "name": "FJ3369.obj",
+          "sha256": "883a58c6bf48b9d5516faf7db1551a609bcff6f3a094c67306e489dad73dfe1f"
+        }
+      ],
+      "objectName": "FMA_54737"
+    },
+    {
+      "region": "skull",
+      "name": "Osso lacrimal direito",
+      "nodeId": "right-lacrimal-bone",
+      "fma": "FMA:53645",
+      "en": "right lacrimal bone",
+      "representation": "BP9936",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3371",
+          "name": "FJ3371.obj",
+          "sha256": "1f657d26a87a04ec1aaa005d05cbc1ce8d54a5c1ef43d263d3932d69747436ec"
+        }
+      ],
+      "objectName": "FMA_53645"
+    },
+    {
+      "region": "skull",
+      "name": "Maxila direita",
+      "nodeId": "right-maxilla",
+      "fma": "FMA:53649",
+      "en": "right maxilla",
+      "representation": "BP9705",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3375",
+          "name": "FJ3375.obj",
+          "sha256": "8b0b16be96d672758f4ac9e7d487cb3788b470a1183a2adc82e0c76b9ddca55a"
+        }
+      ],
+      "objectName": "FMA_53649"
+    },
+    {
+      "region": "skull",
+      "name": "Osso nasal direito",
+      "nodeId": "right-nasal-bone",
+      "fma": "FMA:53647",
+      "en": "right nasal bone",
+      "representation": "BP10124",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3378",
+          "name": "FJ3378.obj",
+          "sha256": "079022b3b20c2da22fcf45aa9520a88c57515496bc27889e4f686238b3b01103"
+        }
+      ],
+      "objectName": "FMA_53647"
+    },
+    {
+      "region": "skull",
+      "name": "Osso palatino direito",
+      "nodeId": "right-palatine-bone",
+      "fma": "FMA:53655",
+      "en": "right palatine bone",
+      "representation": "BP9748",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3379",
+          "name": "FJ3379.obj",
+          "sha256": "cecbe1bfd4a742291fe397bd6e61b41621599bc4b8223dc088afdcb4e22463ef"
+        }
+      ],
+      "objectName": "FMA_53655"
+    },
+    {
+      "region": "skull",
+      "name": "Osso parietal direito",
+      "nodeId": "right-parietal-bone",
+      "fma": "FMA:52788",
+      "en": "right parietal bone",
+      "representation": "BP10121",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3380",
+          "name": "FJ3380.obj",
+          "sha256": "a773b0c6b823f1921c1bf76172f1ff8f92bd7ebfa106c2dd5f682ef3a77da319"
+        }
+      ],
+      "objectName": "FMA_52788"
+    },
+    {
+      "region": "skull",
+      "name": "Osso temporal direito",
+      "nodeId": "right-temporal-bone",
+      "fma": "FMA:52738",
+      "en": "right temporal bone",
+      "representation": "BP10032",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3386",
+          "name": "FJ3386.obj",
+          "sha256": "aed014a0012b6b5523f408d8f49dca95fc8ff71b212297f9489ae3b68baeaee2"
+        }
+      ],
+      "objectName": "FMA_52738"
+    },
+    {
+      "region": "skull",
+      "name": "Osso zigomático direito",
+      "nodeId": "right-zygomatic-bone",
+      "fma": "FMA:52892",
+      "en": "right zygomatic bone",
+      "representation": "BP9965",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3392",
+          "name": "FJ3392.obj",
+          "sha256": "931545efb29b073462474b55963f1e665da42ec668cc3363710c2273f60f03b3"
+        }
+      ],
+      "objectName": "FMA_52892"
+    },
+    {
+      "region": "skull",
+      "name": "Esfenoide",
+      "nodeId": "sphenoid-bone",
+      "fma": "FMA:52736",
+      "en": "sphenoid bone",
+      "representation": "BP9806",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3394",
+          "name": "FJ3394.obj",
+          "sha256": "6590871cbbc2e33f3f2d9386216704b4e665d1bfb421c493ffd1b21e7859388b"
+        }
+      ],
+      "objectName": "FMA_52736"
+    },
+    {
+      "region": "skull",
+      "name": "Vômer",
+      "nodeId": "vomer",
+      "fma": "FMA:9710",
+      "en": "vomer",
+      "representation": "BP9960",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3395",
+          "name": "FJ3395.obj",
+          "sha256": "749524ea7c9d44aebb93c50fe2da0e301d08e7612aa25a5ec451a5af2f962d8a"
+        }
+      ],
+      "objectName": "FMA_9710"
+    },
+    {
+      "region": "spine",
+      "name": "Vértebra C1 (atlas)",
+      "nodeId": "vertebra-c1",
+      "fma": "FMA:12519",
+      "en": "atlas",
+      "representation": "BP9997",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3176",
+          "name": "FJ3176.obj",
+          "sha256": "2d88e52b9b39f89028214676f6f1f16df5600296f06cc629e62d4dc01e318f30"
+        }
+      ],
+      "objectName": "FMA_12519"
+    },
+    {
+      "region": "spine",
+      "name": "Vértebra C2 (áxis)",
+      "nodeId": "vertebra-c2",
+      "fma": "FMA:12520",
+      "en": "axis",
+      "representation": "BP9781",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3177",
+          "name": "FJ3177.obj",
+          "sha256": "82886056c60571073f17a29fd671abaeec07c096945dd4e3b88e09046212140e"
+        }
+      ],
+      "objectName": "FMA_12520"
+    },
+    {
+      "region": "spine",
+      "name": "Vértebra C3",
+      "nodeId": "vertebra-c3",
+      "fma": "FMA:12521",
+      "en": "third cervical vertebra",
+      "representation": "BP10151",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3161",
+          "name": "FJ3161.obj",
+          "sha256": "733f3bf9310589398ae0407d212c892d7ba8124d3910271bfd758be74ef211fc"
+        }
+      ],
+      "objectName": "FMA_12521"
+    },
+    {
+      "region": "spine",
+      "name": "Vértebra C4",
+      "nodeId": "vertebra-c4",
+      "fma": "FMA:12522",
+      "en": "fourth cervical vertebra",
+      "representation": "BP9546",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3164",
+          "name": "FJ3164.obj",
+          "sha256": "18abdac3248f960b6e183fc2267ab6c4b7abbc665a7632d4cbebf109e3523c8b"
+        }
+      ],
+      "objectName": "FMA_12522"
+    },
+    {
+      "region": "spine",
+      "name": "Vértebra C5",
+      "nodeId": "vertebra-c5",
+      "fma": "FMA:12523",
+      "en": "fifth cervical vertebra",
+      "representation": "BP10002",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3167",
+          "name": "FJ3167.obj",
+          "sha256": "afdde1be0bb73e1e5278aea1bbf807001c0e2415d19228a5e2ac79196dbe43f3"
+        }
+      ],
+      "objectName": "FMA_12523"
+    },
+    {
+      "region": "spine",
+      "name": "Vértebra C6",
+      "nodeId": "vertebra-c6",
+      "fma": "FMA:12524",
+      "en": "sixth cervical vertebra",
+      "representation": "BP9368",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3170",
+          "name": "FJ3170.obj",
+          "sha256": "199a49ea6c36b01e238341183a3beec7a3a996b4924b87e52afc10704baa28f6"
+        }
+      ],
+      "objectName": "FMA_12524"
+    },
+    {
+      "region": "spine",
+      "name": "Vértebra C7",
+      "nodeId": "vertebra-c7",
+      "fma": "FMA:12525",
+      "en": "seventh cervical vertebra",
+      "representation": "BP9522",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3172",
+          "name": "FJ3172.obj",
+          "sha256": "11e0397f72aa0df05f0b0b27147038e8273843ac08ccdbbd8787b8004874a306"
+        }
+      ],
+      "objectName": "FMA_12525"
+    },
+    {
+      "region": "spine",
+      "name": "Vértebra L1",
+      "nodeId": "vertebra-l1",
+      "fma": "FMA:13072",
+      "en": "first lumbar vertebra",
+      "representation": "BP10066",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3157",
+          "name": "FJ3157.obj",
+          "sha256": "e22399c906e4379caf19e28a41e680903e2d87a756325463fb619ea87edce2bf"
+        }
+      ],
+      "objectName": "FMA_13072"
+    },
+    {
+      "region": "spine",
+      "name": "Vértebra L2",
+      "nodeId": "vertebra-l2",
+      "fma": "FMA:13073",
+      "en": "second lumbar vertebra",
+      "representation": "BP10088",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3159",
+          "name": "FJ3159.obj",
+          "sha256": "79c37c1ddfdafff90e8ff83e5dcd79805aa9988b2470e6ab3c1b850e611ee773"
+        }
+      ],
+      "objectName": "FMA_13073"
+    },
+    {
+      "region": "spine",
+      "name": "Vértebra L3",
+      "nodeId": "vertebra-l3",
+      "fma": "FMA:13074",
+      "en": "third lumbar vertebra",
+      "representation": "BP9675",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3162",
+          "name": "FJ3162.obj",
+          "sha256": "cf950960365c61e858c71aa364df7c4cf487a8379db5510c0f41201b3f346a1e"
+        }
+      ],
+      "objectName": "FMA_13074"
+    },
+    {
+      "region": "spine",
+      "name": "Vértebra L4",
+      "nodeId": "vertebra-l4",
+      "fma": "FMA:13075",
+      "en": "fourth lumbar vertebra",
+      "representation": "BP9632",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3165",
+          "name": "FJ3165.obj",
+          "sha256": "9cb722e6e846a42db09655572eb7012c7fe96636779cd3a51f95817d022e15c4"
+        }
+      ],
+      "objectName": "FMA_13075"
+    },
+    {
+      "region": "spine",
+      "name": "Vértebra L5",
+      "nodeId": "vertebra-l5",
+      "fma": "FMA:13076",
+      "en": "fifth lumbar vertebra",
+      "representation": "BP9697",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3168",
+          "name": "FJ3168.obj",
+          "sha256": "08671799cf52e005aa0d265f9364657efe0e6d3e645ca23575e2120ecb65d3e3"
+        }
+      ],
+      "objectName": "FMA_13076"
+    },
+    {
+      "region": "spine",
+      "name": "Vértebra T1",
+      "nodeId": "vertebra-t1",
+      "fma": "FMA:9165",
+      "en": "first thoracic vertebra",
+      "representation": "BP10080",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3158",
+          "name": "FJ3158.obj",
+          "sha256": "1d7f889a3a58ccfce31c4ed50441b4792f72e0db278a437664377027e9233ddf"
+        }
+      ],
+      "objectName": "FMA_9165"
+    },
+    {
+      "region": "spine",
+      "name": "Vértebra T10",
+      "nodeId": "vertebra-t10",
+      "fma": "FMA:10037",
+      "en": "tenth thoracic vertebra",
+      "representation": "BP9751",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3154",
+          "name": "FJ3154.obj",
+          "sha256": "6d28833b3cdb0cc03d9d8983d7b54e84012bd2c611356ed2806af42aca800675"
+        }
+      ],
+      "objectName": "FMA_10037"
+    },
+    {
+      "region": "spine",
+      "name": "Vértebra T11",
+      "nodeId": "vertebra-t11",
+      "fma": "FMA:10059",
+      "en": "eleventh thoracic vertebra",
+      "representation": "BP9561",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3155",
+          "name": "FJ3155.obj",
+          "sha256": "6e1caa5a95618c1b2df376fa16e13f7f5a817a28b79f4deaf8d8cfcf8b27ef75"
+        }
+      ],
+      "objectName": "FMA_10059"
+    },
+    {
+      "region": "spine",
+      "name": "Vértebra T12",
+      "nodeId": "vertebra-t12",
+      "fma": "FMA:10081",
+      "en": "twelfth thoracic vertebra",
+      "representation": "BP10217",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3156",
+          "name": "FJ3156.obj",
+          "sha256": "b17aebdd70a58c62f5dd54eff2deeaab429b3ef7aa0d9baa2f667789b24e0253"
+        }
+      ],
+      "objectName": "FMA_10081"
+    },
+    {
+      "region": "spine",
+      "name": "Vértebra T2",
+      "nodeId": "vertebra-t2",
+      "fma": "FMA:9187",
+      "en": "second thoracic vertebra",
+      "representation": "BP9790",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3160",
+          "name": "FJ3160.obj",
+          "sha256": "2b63e3c6c6c99c49ffc75b64ddb5c1f7073747b39e8e2eb04f6b47914df49b7a"
+        }
+      ],
+      "objectName": "FMA_9187"
+    },
+    {
+      "region": "spine",
+      "name": "Vértebra T3",
+      "nodeId": "vertebra-t3",
+      "fma": "FMA:9209",
+      "en": "third thoracic vertebra",
+      "representation": "BP9927",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3163",
+          "name": "FJ3163.obj",
+          "sha256": "dce36be4195d7f3f8e58ef02b8feefa2a1694214bc46a2524ca5394ec6c6cd72"
+        }
+      ],
+      "objectName": "FMA_9209"
+    },
+    {
+      "region": "spine",
+      "name": "Vértebra T4",
+      "nodeId": "vertebra-t4",
+      "fma": "FMA:9248",
+      "en": "fourth thoracic vertebra",
+      "representation": "BP10174",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3166",
+          "name": "FJ3166.obj",
+          "sha256": "a120600d586453eeccd030cd431f3b5348a27c35d9c41fa16acf4b23a3c7a161"
+        }
+      ],
+      "objectName": "FMA_9248"
+    },
+    {
+      "region": "spine",
+      "name": "Vértebra T5",
+      "nodeId": "vertebra-t5",
+      "fma": "FMA:9922",
+      "en": "fifth thoracic vertebra",
+      "representation": "BP9883",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3169",
+          "name": "FJ3169.obj",
+          "sha256": "c4c9b16a81d2c6cc7e5dadf6a14068e872bd864c443c91ba44a8cb1077850a89"
+        }
+      ],
+      "objectName": "FMA_9922"
+    },
+    {
+      "region": "spine",
+      "name": "Vértebra T6",
+      "nodeId": "vertebra-t6",
+      "fma": "FMA:9945",
+      "en": "sixth thoracic vertebra",
+      "representation": "BP9703",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3171",
+          "name": "FJ3171.obj",
+          "sha256": "ca815d47d681b6b094f68a7495d2558a1d5f850c3ccbc8873c182189561c53e5"
+        }
+      ],
+      "objectName": "FMA_9945"
+    },
+    {
+      "region": "spine",
+      "name": "Vértebra T7",
+      "nodeId": "vertebra-t7",
+      "fma": "FMA:9968",
+      "en": "seventh thoracic vertebra",
+      "representation": "BP10006",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3173",
+          "name": "FJ3173.obj",
+          "sha256": "6aa00d36bd4431c0e17c56a5ab66ed7a60b76d230d16dd2b74290d695c0c686f"
+        }
+      ],
+      "objectName": "FMA_9968"
+    },
+    {
+      "region": "spine",
+      "name": "Vértebra T8",
+      "nodeId": "vertebra-t8",
+      "fma": "FMA:9991",
+      "en": "eighth thoracic vertebra",
+      "representation": "BP10205",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3174",
+          "name": "FJ3174.obj",
+          "sha256": "e03337c88ea871d78c2da85a0644e57332e1bb3d80f75c1138e76fe0d30596c4"
+        }
+      ],
+      "objectName": "FMA_9991"
+    },
+    {
+      "region": "spine",
+      "name": "Vértebra T9",
+      "nodeId": "vertebra-t9",
+      "fma": "FMA:10014",
+      "en": "ninth thoracic vertebra",
+      "representation": "BP9656",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3175",
+          "name": "FJ3175.obj",
+          "sha256": "0aa9689e2ec0f678b862a3c05bcfcb809031feeaf4ca2632e606632da7d2149f"
+        }
+      ],
+      "objectName": "FMA_10014"
+    },
+    {
+      "region": "thorax",
+      "name": "1ª costela esquerda",
+      "nodeId": "left-rib1",
+      "fma": "FMA:7987",
+      "en": "left first rib",
+      "representation": "BP9978",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3228",
+          "name": "FJ3228.obj",
+          "sha256": "2f2e46734db8d5d69ced21142fc642db6ea35fbf0863b4d26e8c35afd86f31a3"
+        }
+      ],
+      "objectName": "FMA_7987"
+    },
+    {
+      "region": "thorax",
+      "name": "10ª costela esquerda",
+      "nodeId": "left-rib10",
+      "fma": "FMA:8472",
+      "en": "left tenth rib",
+      "representation": "BP10173",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3225",
+          "name": "FJ3225.obj",
+          "sha256": "90ac7d65615a4433620c35d3c52c135f9711bdc3a9aa8449d9725045ab14e661"
+        }
+      ],
+      "objectName": "FMA_8472"
+    },
+    {
+      "region": "thorax",
+      "name": "11ª costela esquerda",
+      "nodeId": "left-rib11",
+      "fma": "FMA:8532",
+      "en": "left eleventh rib",
+      "representation": "BP10142",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3226",
+          "name": "FJ3226.obj",
+          "sha256": "fd6e53e7148164bca476c36ade535d9e889804e7fbb84372847ab02e332c0150"
+        }
+      ],
+      "objectName": "FMA_8532"
+    },
+    {
+      "region": "thorax",
+      "name": "12ª costela esquerda",
+      "nodeId": "left-rib12",
+      "fma": "FMA:8534",
+      "en": "left twelfth rib",
+      "representation": "BP10125",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3227",
+          "name": "FJ3227.obj",
+          "sha256": "952f1268ea7eb884668657371438ee27a45fc91fb87cdbe8fb05cc62ec9fee72"
+        }
+      ],
+      "objectName": "FMA_8534"
+    },
+    {
+      "region": "thorax",
+      "name": "2ª costela esquerda",
+      "nodeId": "left-rib2",
+      "fma": "FMA:8012",
+      "en": "left second rib",
+      "representation": "BP10089",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3229",
+          "name": "FJ3229.obj",
+          "sha256": "ab914c46138154a596b0363089306e7eb29f842bac464c3994709cbf9a8d6ba5"
+        }
+      ],
+      "objectName": "FMA_8012"
+    },
+    {
+      "region": "thorax",
+      "name": "3ª costela esquerda",
+      "nodeId": "left-rib3",
+      "fma": "FMA:8039",
+      "en": "left third rib",
+      "representation": "BP9720",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3230",
+          "name": "FJ3230.obj",
+          "sha256": "37e19f407d2c5b044540cc09906ed0bcfa4cfa1ceedbb50db38427f7837b743b"
+        }
+      ],
+      "objectName": "FMA_8039"
+    },
+    {
+      "region": "thorax",
+      "name": "4ª costela esquerda",
+      "nodeId": "left-rib4",
+      "fma": "FMA:8148",
+      "en": "left fourth rib",
+      "representation": "BP9589",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3231",
+          "name": "FJ3231.obj",
+          "sha256": "90889f3c8057798fb8c8c2d3c2c9ccbcf3cba43c9c53ef5bc0dac59a952891ab"
+        }
+      ],
+      "objectName": "FMA_8148"
+    },
+    {
+      "region": "thorax",
+      "name": "5ª costela esquerda",
+      "nodeId": "left-rib5",
+      "fma": "FMA:8093",
+      "en": "left fifth rib",
+      "representation": "BP9794",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3232",
+          "name": "FJ3232.obj",
+          "sha256": "57116f2ab200ac4fe9b9da16580c270b68fcffc327f58383b2aa406c4fa4f3af"
+        }
+      ],
+      "objectName": "FMA_8093"
+    },
+    {
+      "region": "thorax",
+      "name": "6ª costela esquerda",
+      "nodeId": "left-rib6",
+      "fma": "FMA:8202",
+      "en": "left sixth rib",
+      "representation": "BP10114",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3233",
+          "name": "FJ3233.obj",
+          "sha256": "ab755f5ae0d689decda94882edf8e72482581dc0bbc807f79592a09d10e5a194"
+        }
+      ],
+      "objectName": "FMA_8202"
+    },
+    {
+      "region": "thorax",
+      "name": "7ª costela esquerda",
+      "nodeId": "left-rib7",
+      "fma": "FMA:8256",
+      "en": "left seventh rib",
+      "representation": "BP10209",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3234",
+          "name": "FJ3234.obj",
+          "sha256": "56cdfcc42c1318dbfb409c0ee7f641a638c4bfa0f441cacb46864a8ed88f2458"
+        }
+      ],
+      "objectName": "FMA_8256"
+    },
+    {
+      "region": "thorax",
+      "name": "8ª costela esquerda",
+      "nodeId": "left-rib8",
+      "fma": "FMA:8310",
+      "en": "left eighth rib",
+      "representation": "BP9918",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3235",
+          "name": "FJ3235.obj",
+          "sha256": "bc37985bc753a00c93271599778ebe63810da0df98c64cf9a0e3f2aa7b79b46a"
+        }
+      ],
+      "objectName": "FMA_8310"
+    },
+    {
+      "region": "thorax",
+      "name": "9ª costela esquerda",
+      "nodeId": "left-rib9",
+      "fma": "FMA:8391",
+      "en": "left ninth rib",
+      "representation": "BP9773",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3236",
+          "name": "FJ3236.obj",
+          "sha256": "36615ef706f95b94c43076359ea5270249bdbf2a78f15280c62e7d0ccdaf527d"
+        }
+      ],
+      "objectName": "FMA_8391"
+    },
+    {
+      "region": "thorax",
+      "name": "1ª costela direita",
+      "nodeId": "right-rib1",
+      "fma": "FMA:7857",
+      "en": "right first rib",
+      "representation": "BP9714",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3334",
+          "name": "FJ3334.obj",
+          "sha256": "143d5238af6eafa3b4bf276c11f7b407b3bd7852815773f8f488a949546ea4b3"
+        }
+      ],
+      "objectName": "FMA_7857"
+    },
+    {
+      "region": "thorax",
+      "name": "10ª costela direita",
+      "nodeId": "right-rib10",
+      "fma": "FMA:8445",
+      "en": "right tenth rib",
+      "representation": "BP9749",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3330",
+          "name": "FJ3330.obj",
+          "sha256": "fce950a158bd0b7fb20da094f3f82b93d4cf3ea09b69b0d5eb906f8d6454837f"
+        }
+      ],
+      "objectName": "FMA_8445"
+    },
+    {
+      "region": "thorax",
+      "name": "11ª costela direita",
+      "nodeId": "right-rib11",
+      "fma": "FMA:8531",
+      "en": "right eleventh rib",
+      "representation": "BP10071",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3331",
+          "name": "FJ3331.obj",
+          "sha256": "c7c72552d93b992f4c2043013ca09c429e921cf364e0e70e9e2868078f1d4c1b"
+        }
+      ],
+      "objectName": "FMA_8531"
+    },
+    {
+      "region": "thorax",
+      "name": "12ª costela direita",
+      "nodeId": "right-rib12",
+      "fma": "FMA:8533",
+      "en": "right twelfth rib",
+      "representation": "BP10213",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3332",
+          "name": "FJ3332.obj",
+          "sha256": "0c0d94b5b0b7a5710bf483fa0fbd97d7e462517df23d6b140dd538f76b48e53d"
+        }
+      ],
+      "objectName": "FMA_8533"
+    },
+    {
+      "region": "thorax",
+      "name": "2ª costela direita",
+      "nodeId": "right-rib2",
+      "fma": "FMA:7882",
+      "en": "right second rib",
+      "representation": "BP10229",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3336",
+          "name": "FJ3336.obj",
+          "sha256": "ac7bc22bbb378c68fad3f89f02f5e069b44a40d480682d9fa4442be22474c878"
+        }
+      ],
+      "objectName": "FMA_7882"
+    },
+    {
+      "region": "thorax",
+      "name": "3ª costela direita",
+      "nodeId": "right-rib3",
+      "fma": "FMA:7909",
+      "en": "right third rib",
+      "representation": "BP10077",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3338",
+          "name": "FJ3338.obj",
+          "sha256": "f9d7b45f953e87f13cb2243387a4ad33a04794d829b66f2f07f35d21ac586ecb"
+        }
+      ],
+      "objectName": "FMA_7909"
+    },
+    {
+      "region": "thorax",
+      "name": "4ª costela direita",
+      "nodeId": "right-rib4",
+      "fma": "FMA:7957",
+      "en": "right fourth rib",
+      "representation": "BP10139",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3340",
+          "name": "FJ3340.obj",
+          "sha256": "6c1d0f1983955b6bcf84949c729d55be4f591f74901c921e5cdb72fba579eded"
+        }
+      ],
+      "objectName": "FMA_7957"
+    },
+    {
+      "region": "thorax",
+      "name": "5ª costela direita",
+      "nodeId": "right-rib5",
+      "fma": "FMA:8066",
+      "en": "right fifth rib",
+      "representation": "BP9975",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3342",
+          "name": "FJ3342.obj",
+          "sha256": "4c0d91d213a4dfb51c2af505d25daf731ad79f90073891d66fe47524b1eea716"
+        }
+      ],
+      "objectName": "FMA_8066"
+    },
+    {
+      "region": "thorax",
+      "name": "6ª costela direita",
+      "nodeId": "right-rib6",
+      "fma": "FMA:8175",
+      "en": "right sixth rib",
+      "representation": "BP10033",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3344",
+          "name": "FJ3344.obj",
+          "sha256": "c269e4ae8a166dc8e986df41773e13094e879d8161e9a2c2b8c73b219f24c13b"
+        }
+      ],
+      "objectName": "FMA_8175"
+    },
+    {
+      "region": "thorax",
+      "name": "7ª costela direita",
+      "nodeId": "right-rib7",
+      "fma": "FMA:8229",
+      "en": "right seventh rib",
+      "representation": "BP9669",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3346",
+          "name": "FJ3346.obj",
+          "sha256": "392d2b09e9d4599f743d183f6678b485382e34fcd02aacaa6d970022fa0b9bb4"
+        }
+      ],
+      "objectName": "FMA_8229"
+    },
+    {
+      "region": "thorax",
+      "name": "8ª costela direita",
+      "nodeId": "right-rib8",
+      "fma": "FMA:8283",
+      "en": "right eighth rib",
+      "representation": "BP10133",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3347",
+          "name": "FJ3347.obj",
+          "sha256": "d5ddd665e74931ab9907e5756ef6cd0684cb7848e04404eb4097417e8b811dee"
+        }
+      ],
+      "objectName": "FMA_8283"
+    },
+    {
+      "region": "thorax",
+      "name": "9ª costela direita",
+      "nodeId": "right-rib9",
+      "fma": "FMA:8364",
+      "en": "right ninth rib",
+      "representation": "BP10184",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3348",
+          "name": "FJ3348.obj",
+          "sha256": "ad9d5a8b6b79b5236ab6a26906eb9a6d5148de2c5a1627c963b912065e2e04dd"
+        }
+      ],
+      "objectName": "FMA_8364"
+    },
+    {
+      "region": "thorax",
+      "name": "Esterno",
+      "nodeId": "sternum",
+      "fma": "FMA:7485",
+      "en": "sternum",
+      "representation": "BP9392",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3153",
+          "name": "FJ3153.obj",
+          "sha256": "b3c7d0c4453745b6840bd1103498827cb7c25d84b680bd3b0e6fe6f9541ae739"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ3178",
+          "name": "FJ3178.obj",
+          "sha256": "9754935679f185655106dfcf43f9387f4953eb72dd98ad29ebc37ab582c4bad2"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ3290",
+          "name": "FJ3290.obj",
+          "sha256": "59951a6a2e02cc0b21dc65aa7843bb9507e750cc356c0dac9cd027235fdf56fe"
+        }
+      ],
+      "objectName": "FMA_7485"
+    },
+    {
+      "region": "upper-limb-bones",
+      "name": "Úmero esquerdo",
+      "nodeId": "left-humerus",
+      "fma": "FMA:23131",
+      "en": "left humerus",
+      "representation": "BP10189",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3262",
+          "name": "FJ3262.obj",
+          "sha256": "fb52e1259e2152076dd7ce3796665d1c4d7cf50c27c2b81a445079af31081860"
+        }
+      ],
+      "objectName": "FMA_23131"
+    },
+    {
+      "region": "upper-limb-bones",
+      "name": "Rádio esquerdo",
+      "nodeId": "left-radius",
+      "fma": "FMA:23465",
+      "en": "left radius",
+      "representation": "BP10123",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3277",
+          "name": "FJ3277.obj",
+          "sha256": "9f642dd27dc6eedfa06bfdd726171ad1ddca38f6b5a8f23382437bc77c181e1a"
+        }
+      ],
+      "objectName": "FMA_23465"
+    },
+    {
+      "region": "upper-limb-bones",
+      "name": "Ulna esquerda",
+      "nodeId": "left-ulna",
+      "fma": "FMA:23468",
+      "en": "left ulna",
+      "representation": "BP10130",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3286",
+          "name": "FJ3286.obj",
+          "sha256": "903c88940509a1d151d2d15c6b82d5ef39d17103f1ba9d8888ce8c29df36b037"
+        }
+      ],
+      "objectName": "FMA_23468"
+    },
+    {
+      "region": "upper-limb-bones",
+      "name": "Úmero direito",
+      "nodeId": "right-humerus",
+      "fma": "FMA:23130",
+      "en": "right humerus",
+      "representation": "BP10197",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3368",
+          "name": "FJ3368.obj",
+          "sha256": "c079260bad11b907a5f75ba3f3ba841eb7c1fb56d04a55616bd5beaac6eac2b6"
+        }
+      ],
+      "objectName": "FMA_23130"
+    },
+    {
+      "region": "upper-limb-bones",
+      "name": "Rádio direito",
+      "nodeId": "right-radius",
+      "fma": "FMA:23464",
+      "en": "right radius",
+      "representation": "BP9783",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3349",
+          "name": "FJ3349.obj",
+          "sha256": "7a7f19535693f049be54bf3d42ee885d46b10cd3d483a852dbe1c2821f093ff8"
+        }
+      ],
+      "objectName": "FMA_23464"
+    },
+    {
+      "region": "upper-limb-bones",
+      "name": "Ulna direita",
+      "nodeId": "right-ulna",
+      "fma": "FMA:23467",
+      "en": "right ulna",
+      "representation": "BP9679",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3391",
+          "name": "FJ3391.obj",
+          "sha256": "20c94cc241e3285a665e56c366652b35f80a3888cf8e6b6f3a91fa56541c3a08"
+        }
+      ],
+      "objectName": "FMA_23467"
+    }
+  ]
+}
