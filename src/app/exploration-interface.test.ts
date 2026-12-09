@@ -1,3 +1,4 @@
+import { internalBodyLayers } from "./internal-organs-scenes";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createElement } from "react";
@@ -93,6 +94,7 @@ describe("ExplorationInterface flows", () => {
       "central-nervous-system",
       "skeletal-hra",
       "intervertebral-disks-hra",
+      ...internalBodyLayers.map(({ id }) => id),
     ]);
     expect(runtime.camera.getState()).toMatchObject({ position: [0, 0, 3], target: [0, 0, 0] });
 
@@ -202,6 +204,7 @@ describe("ExplorationInterface flows", () => {
         { layerId: "central-nervous-system", visible: false, transparent: false },
         { layerId: "skeletal-hra", visible: false, transparent: false },
         { layerId: "intervertebral-disks-hra", visible: false, transparent: false },
+        ...internalBodyLayers.map(({ id }) => ({ layerId: id, visible: false, transparent: false })),
       ],
       isolatedLayerId: "surface",
     });

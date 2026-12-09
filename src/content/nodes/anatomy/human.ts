@@ -1,4 +1,5 @@
 import type { BiologicalNode } from "@/biology/graph/biological-node";
+import { internalOrganSystemIds } from "./internal-organs";
 import { openStaxAnatomyStructuralOrganization } from "@/content/references/openstax";
 
 export const human: BiologicalNode = {
@@ -17,5 +18,6 @@ export const human: BiologicalNode = {
     { source: "human", target: "skeletal-system", type: "has_part" },
     { source: "human", target: "muscular-system", type: "has_part" },
     { source: "human", target: "musculoskeletal-system", type: "has_part" },
+    ...internalOrganSystemIds.map((target) => ({ source: "human", target, type: "has_part" as const })),
   ],
 };

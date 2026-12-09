@@ -76,6 +76,12 @@ function NavigationSection({
   readonly actions: ExplorationActions;
 }) {
   const { directDestination, relatedDestinations = [] } = navigation;
+  const destinationButtons = relatedDestinations.map(({ nodeId, label }) => (
+    <button key={nodeId} type="button" className={styles.button} onClick={() => actions.onExplore(nodeId)}>
+      {label}
+    </button>
+  ));
+  const manyDestinations = relatedDestinations.length > 6;
   return (
     <section className={styles.section} aria-labelledby="exploration-location">
       <h2 id="exploration-location" className={styles.heading}>
@@ -106,17 +112,14 @@ function NavigationSection({
             Ver mais de perto: {directDestination.name}
           </button>
         ) : null}
-        {relatedDestinations.map((destination) => (
-          <button
-            key={destination.nodeId}
-            type="button"
-            className={styles.button}
-            onClick={() => actions.onExplore(destination.nodeId)}
-          >
-            {destination.label}
-          </button>
-        ))}
+        {manyDestinations ? null : destinationButtons}
       </div>
+      {manyDestinations ? (
+        <details className={styles.details}>
+          <summary>Explorar sistemas anatômicos</summary>
+          <div className={styles.actions}>{destinationButtons}</div>
+        </details>
+      ) : null}
     </section>
   );
 }

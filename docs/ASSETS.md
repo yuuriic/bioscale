@@ -1415,3 +1415,90 @@ Cobertura, termos e reprodução no [inventário neuroanatômico](anatomy/NEUROA
 ## Reutilização na cena da cabeça
 
 A composição regional usa `bp3d-skull.v1.glb`, `bp3d-muscles-head.v1.glb` e os nove `bp3d-neuro-*.v1.glb` existentes. Atribuição CC BY 4.0 BodyParts3D de cada descriptor e hashes originais preservados. São 63 GLBs sob versionamento, 62 ativos no catálogo e a superfície HRA v2 histórica. Nenhum asset foi adicionado neste bloco. [Cobertura e evidência geométrica](anatomy/NEUROANATOMY.md).
+
+## Órgãos e sistemas internos · Bloco 07D
+
+36 GLBs HRA (17.491.420 bytes) e 17 BodyParts3D (3.139.212 bytes) somam 20.630.632 bytes. O catálogo contém 115 GLBs ativos, mais a superfície HRA v2 histórica ainda versionada. A vista da hipófise e da pineal reutiliza `bp3d-neuro-deep.v1.glb`, do Bloco 07C. Modelos CC BY 4.0. Crédito HRA conforme autores por DOI e aviso Visible Human Project, Courtesy of the U.S. National Library of Medicine. BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. Cores ilustrativas e separação de estruturas. [Distribuição BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html), [licença](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html), [inventário, pipeline e limites](anatomy/INTERNAL-ORGANS.md).
+
+| Objeto HRA | Versão | Alvo | Autores | DOI |
+| --- | --- | --- | --- | --- |
+| heart-male | v1.3 | VHMale | Kristen Browne | <https://doi.org/10.48539/HBM564.WKNG.249> |
+| lung-male | v1.4 | VHMale | Kristen Browne, Heidi Schlehlein | <https://doi.org/10.48539/HBM532.KLZD.394> |
+| trachea-male | v1.1 | VHMale | Kristen Browne, Heidi Schlehlein | <https://doi.org/10.48539/HBM357.VGJC.676> |
+| main-bronchus-male | v1.1 | VHMale | Kristen Browne, Heidi Schlehlein | <https://doi.org/10.48539/HBM373.XHXV.928> |
+| liver-male | v1.2 | VHMale | Kristen Browne, Heidi Schlehlein | <https://doi.org/10.48539/HBM896.WMSL.867> |
+| pancreas-male | v1.3 | VHMale | Kristen Browne, Heidi Schlehlein | <https://doi.org/10.48539/HBM396.QWWJ.639> |
+| small-intestine-male | v1.2 | VHMale | Kristen Browne, Heidi Schlehlein | <https://doi.org/10.48539/HBM789.XTDK.794> |
+| kidney-male-left | v1.3 | VHMale | Kristen Browne, Heidi Schlehlein | <https://doi.org/10.48539/HBM759.JKKF.434> |
+| ureter-male-left | v1.2 | VHMale | Kristen Browne, Heidi Schlehlein | <https://doi.org/10.48539/HBM434.VLQJ.299> |
+| kidney-male-right | v1.3 | VHMale | Kristen Browne, Heidi Schlehlein | <https://doi.org/10.48539/HBM364.QTSC.334> |
+| ureter-male-right | v1.2 | VHMale | Kristen Browne, Heidi Schlehlein | <https://doi.org/10.48539/HBM852.SVFJ.388> |
+| urinary-bladder-male | v1.2 | VHMale | Kristen Browne, Heidi Schlehlein | <https://doi.org/10.48539/HBM722.RMHQ.397> |
+| spleen-male | v1.3 | VHMale | Kristen Browne, Heidi Schlehlein | <https://doi.org/10.48539/HBM437.LMTZ.752> |
+| thymus-male | v1.3 | VHMale | Kristen Browne, Heidi Schlehlein | <https://doi.org/10.48539/HBM923.RZCC.934> |
+| palatine-tonsil-male-left | v1.2 | VHMale | Kristen Browne, Heidi Schlehlein | <https://doi.org/10.48539/HBM366.GHGT.974> |
+| palatine-tonsil-male-right | v1.2 | VHMale | Kristen Browne, Heidi Schlehlein | <https://doi.org/10.48539/HBM867.FQCX.589> |
+| prostate-male | v1.2 | VHMale | Kristen Browne, Heidi Schlehlein | <https://doi.org/10.48539/HBM545.CTNV.442> |
+| ovary-female-left | v1.3 | VHFemale | Kristen Browne, Heidi Schlehlein | <https://doi.org/10.48539/HBM695.KCXS.294> |
+| fallopian-tube-female-left | v1.2 | VHFemale | Kristen Browne, Heidi Schlehlein | <https://doi.org/10.48539/HBM529.KBQT.896> |
+| ovary-female-right | v1.3 | VHFemale | Kristen Browne, Heidi Schlehlein | <https://doi.org/10.48539/HBM277.TVMB.676> |
+| fallopian-tube-female-right | v1.2 | VHFemale | Kristen Browne, Heidi Schlehlein | <https://doi.org/10.48539/HBM952.XJJV.857> |
+| uterus-female | v1.2 | VHFemale | Kristen Browne, Heidi Schlehlein | <https://doi.org/10.48539/HBM627.VTKD.892> |
+| larynx-male | v1.1 | VHMale | Kristen Browne, Heidi Schlehlein | <https://doi.org/10.48539/HBM362.HNZB.247> |
+| mouth-male | v1.0 | VHMale | Heidi Schlehlein | <https://doi.org/10.48539/HBM568.RFGM.978> |
+
+| Arquivo | Atribuição de interface | Bytes | Triângulos | SHA-256 |
+| --- | --- | ---: | ---: | --- |
+| public/assets/models/anatomy/internal-organs/hra-heart-chambers.v1.glb | 3D Reference Organ for Heart, Male v1.3 · Câmaras e septo | 2291988 | 127178 | 8f647fa945938d54bf24c01d3c7e9cd326518d23496a183259067367d6dd166d |
+| public/assets/models/anatomy/internal-organs/hra-heart-valves.v1.glb | 3D Reference Organ for Heart, Male v1.3 · Válvulas cardíacas | 632976 | 34926 | 006d2c1dd2bf147aa000b3236c9ae10fdd1bfc665d8bb6ca559aad8c885a2bc1 |
+| public/assets/models/anatomy/internal-organs/hra-heart-papillary.v1.glb | 3D Reference Organ for Heart, Male v1.3 · Músculos papilares | 41756 | 2015 | 447ce61e3f7b8d359e0a17c3cd30a4333fa702e761aac74cc97c02179e945806 |
+| public/assets/models/anatomy/internal-organs/hra-lung-left.v1.glb | 3D Reference Organ for Lung, Male v1.4 · Pulmão esquerdo | 153224 | 7462 | ebc369a3d6277247a96b3c67f2680fac93518be62338f7627648761e30e247d4 |
+| public/assets/models/anatomy/internal-organs/hra-lung-right.v1.glb | 3D Reference Organ for Lung, Male v1.4 · Pulmão direito | 184900 | 9202 | f7eb12c960a652d592fcb7cb731230ca33b10b1048ba1eeca4bb2be1c7f999e9 |
+| public/assets/models/anatomy/internal-organs/hra-trachea.v1.glb | 3D Reference Organ for Trachea, Male v1.1 · Traqueia | 825092 | 44042 | 3485857a0905a5e621c64f51bdd4b72976485250a93ec88de107d9cbf6589ab8 |
+| public/assets/models/anatomy/internal-organs/hra-main-bronchi.v1.glb | 3D Reference Organ for Main Bronchus, Male v1.1 · Brônquios principais | 284436 | 6023 | 43b71e1f830b8cf12ba7513ed553d572a74503c1f72490d2669c58a94367b5d1 |
+| public/assets/models/anatomy/internal-organs/hra-lobar-bronchi.v1.glb | 3D Reference Organ for Lung, Male v1.4 · Brônquios lobares | 121692 | 6090 | e71b01efc9af9e4ae7bd0b23809ae6f15eb1795c7b80f5da66f13b402473b471 |
+| public/assets/models/anatomy/internal-organs/hra-liver-surface.v1.glb | 3D Reference Organ for Liver, Male v1.2 · Superfície hepática | 517148 | 28578 | 3497762b6ace220349cd910f1cbb75b293b47ff6206edcc1564fe7b9e2e253b8 |
+| public/assets/models/anatomy/internal-organs/hra-liver-lobes.v1.glb | 3D Reference Organ for Liver, Male v1.2 · Segmentação hepática | 326408 | 16813 | daa4c3bdfc8ebd53df5080c904c2b0a05e8a4a8cfce4d13ced0208c429f557d2 |
+| public/assets/models/anatomy/internal-organs/hra-pancreas.v1.glb | 3D Reference Organ for Pancreas, Male v1.3 · Pâncreas | 2109644 | 38930 | 3da81daab299b5447101f4c6bbb97c1fdb241fdd161e3eead5110bedc28ad3ad |
+| public/assets/models/anatomy/internal-organs/hra-small-intestine.v1.glb | 3D Reference Organ for Small Intestine, Male v1.2 · Intestino delgado | 583168 | 31798 | 6f971b912e34fe9906d4e5f8650d464bd116ca2895421ada7257949d5a0ed515 |
+| public/assets/models/anatomy/internal-organs/hra-kidney-left.v1.glb | 3D Reference Organ for Kidney, Male, Left v1.3 · Rim esquerdo | 286452 | 15643 | c0bbdcb21f0ae0b61d0c14a3efb509ee756ea3740e5e17d93413a79d6dbc68ba |
+| public/assets/models/anatomy/internal-organs/hra-kidney-inner-left.v1.glb | 3D Reference Organ for Kidney, Male, Left v1.3 · Interior do rim esquerdo | 1246924 | 68049 | 15bf81554ee262ca6f17148eecf30fd8435b66d0286745ac7bf7fb69aece5ea5 |
+| public/assets/models/anatomy/internal-organs/hra-ureter-left.v1.glb | 3D Reference Organ for Ureter, Male, Left v1.2 · Ureter esquerdo | 233772 | 12860 | 2ee16beb951562cc92919fbdf48da7aaeafe5697022c94e8ab46d61d4e620187 |
+| public/assets/models/anatomy/internal-organs/hra-collecting-left.v1.glb | 3D Reference Organ for Ureter, Male, Left v1.2 · Sistema coletor do rim esquerdo | 343628 | 17758 | eb84e29bea64c895e33e8aca9e5b66d8ff8da66fc09f7e3a308018d022835647 |
+| public/assets/models/anatomy/internal-organs/hra-kidney-right.v1.glb | 3D Reference Organ for Kidney, Male, Right v1.3 · Rim direito | 282464 | 15397 | d79964dcc19ec66447c2081a3c30d023bc2fd8f54ca342f387dbd5491356a731 |
+| public/assets/models/anatomy/internal-organs/hra-kidney-inner-right.v1.glb | 3D Reference Organ for Kidney, Male, Right v1.3 · Interior do rim direito | 1260916 | 68691 | 9fa8b1c5955d841ffac99e863546508ecda8feea854936c91d66049347cd2571 |
+| public/assets/models/anatomy/internal-organs/hra-ureter-right.v1.glb | 3D Reference Organ for Ureter, Male, Right v1.2 · Ureter direito | 190568 | 10462 | 9ea39361024ae20215b2dada8dfea5f5ec4636b2c77a2d4006b158408e389347 |
+| public/assets/models/anatomy/internal-organs/hra-collecting-right.v1.glb | 3D Reference Organ for Ureter, Male, Right v1.2 · Sistema coletor do rim direito | 348636 | 17948 | b7c7dfdd2e7679c9aabf66ca322ae51f986454bdb474bf888276df79fbcd87e0 |
+| public/assets/models/anatomy/internal-organs/hra-bladder.v1.glb | 3D Reference Organ for Urinary Bladder, Male v1.2 · Bexiga urinária | 183364 | 9498 | ce8e221b1c70076d54d99ff11891c18f5c6b5f448496aad77a1d97ae1fdfba5c |
+| public/assets/models/anatomy/internal-organs/hra-bladder-inner.v1.glb | 3D Reference Organ for Urinary Bladder, Male v1.2 · Trígono e óstios vesicais | 15192 | 575 | 45d021a376d477618589c36b578eeac62e4acf9538d1d085236a1bb8ed562283 |
+| public/assets/models/anatomy/internal-organs/hra-spleen.v1.glb | 3D Reference Organ for Spleen, Male v1.3 · Baço | 321748 | 16872 | c71ceba0c56ef94473534961fbee9daa82d35bbee52d2688df7541190c1343e4 |
+| public/assets/models/anatomy/internal-organs/hra-thymus.v1.glb | 3D Reference Organ for Thymus, Male v1.3 · Timo | 51992 | 2730 | 254b1daf92c7113b75c9b985b625a6e5782884788f516347bc23d6db55064544 |
+| public/assets/models/anatomy/internal-organs/hra-tonsil-left.v1.glb | 3D Reference Organ for Palatine Tonsil, Male, Left v1.2 · Tonsila esquerda | 311052 | 17202 | 6e53b4175fde989b018dbaf6c88c023823f0eedd103bd5c7da55f046181fa415 |
+| public/assets/models/anatomy/internal-organs/hra-tonsil-right.v1.glb | 3D Reference Organ for Palatine Tonsil, Male, Right v1.2 · Tonsila direita | 222024 | 12256 | 313a0c7259fcb151ce341191ef1a5fed1307c1204838d5670acc6d794a0b12dd |
+| public/assets/models/anatomy/internal-organs/hra-prostate.v1.glb | 3D Reference Organ for Prostate, Male v1.2 · Próstata e zonas | 297184 | 15805 | ad82e9acde5d19242b40998fd7261abbb664cd71098430ab540dcf5b31e4427c |
+| public/assets/models/anatomy/internal-organs/hra-seminal-tract.v1.glb | 3D Reference Organ for Prostate, Male v1.2 · Vesículas e ducto ejaculatório | 1488928 | 82583 | 6e43a6bdfa930f2d24b8f6f6e5b53c54b8042660bf1b18f288ec0387a0221f1c |
+| public/assets/models/anatomy/internal-organs/hra-ovary-left.v1.glb | 3D Reference Organ for Ovary, Female, Left v1.3 · Ovário esquerdo | 9004 | 424 | ec4afb4e7ff21d198258f62942e89ae2578f865c8c9c1d53d4474664e2d0319d |
+| public/assets/models/anatomy/internal-organs/hra-uterine-tube-left.v1.glb | 3D Reference Organ for Fallopian Tube, Female, Left v1.2 · Tuba uterina esquerda | 336168 | 18281 | ba35a97a589d5f69c83f49edfd3a2a0cb3c608476cc63d250ee3167b80565c2f |
+| public/assets/models/anatomy/internal-organs/hra-ovary-right.v1.glb | 3D Reference Organ for Ovary, Female, Right v1.3 · Ovário direito | 8756 | 410 | 6bfd8259be695f207d976a77a9aeda6c57143a19d0c73b45a634755dd598ceab |
+| public/assets/models/anatomy/internal-organs/hra-uterine-tube-right.v1.glb | 3D Reference Organ for Fallopian Tube, Female, Right v1.2 · Tuba uterina direita | 326948 | 17770 | f1292f4bb016387c18b240a981fe708b8c57f2d65c1341b1b8efd56beb1bf15a |
+| public/assets/models/anatomy/internal-organs/hra-uterus.v1.glb | 3D Reference Organ for Uterus, Female v1.2 · Útero | 225212 | 11914 | 4fec0a6ce769d1a0a923412e0558ac209187b6464725c65f40ee26067f381d58 |
+| public/assets/models/anatomy/internal-organs/hra-uterus-inner.v1.glb | 3D Reference Organ for Uterus, Female v1.2 · Paredes e óstios uterinos | 436932 | 22656 | 9d720c18749a37b5d20e91c0e6cd473ef230e36fa93077793e2b5e9cbde4d530 |
+| public/assets/models/anatomy/internal-organs/hra-larynx.v1.glb | 3D Reference Organ for Larynx, Male v1.1 · Cartilagens da laringe | 248252 | 13238 | 0acbf2cb52e740b05b96b9568c20443420020b68d5aefe90c3eb18c7bbe853eb |
+| public/assets/models/anatomy/internal-organs/hra-salivary-glands.v1.glb | 3D Reference Organ for Mouth, Male v1.0 · Glândulas salivares maiores | 742872 | 39470 | 929337f6b21a200ed15ffc7ae2974b3c3ddb74a5286b6cf5eb42eaee7b3bce54 |
+| public/assets/models/anatomy/internal-organs/bp3d-great-arteries.v1.glb | BodyParts3D 4.0 · Artérias centrais | 333412 | 17618 | 853bb7dc152e2c7dfe3149cfb7b819b0a208cac5bcd75b330a3fa48e0b667ef3 |
+| public/assets/models/anatomy/internal-organs/bp3d-vena-cava.v1.glb | BodyParts3D 4.0 · Veias cavas | 73808 | 3678 | 74844b7d637fdf51f90c277f59e52f13b6ad3f0b4796bea0e7337276eb1c5c4b |
+| public/assets/models/anatomy/internal-organs/bp3d-adrenal-glands.v1.glb | BodyParts3D 4.0 · Glândulas suprarrenais | 115172 | 6290 | ff8a5097816cd1523ed499faf4a202bdfacf1a6dceb376979c8b4eff51be4159 |
+| public/assets/models/anatomy/internal-organs/bp3d-pulmonary-veins.v1.glb | BodyParts3D 4.0 · Veias pulmonares | 50756 | 2598 | b9aac115630d1fa80ff46c42cf2f29835dc0ba1bb268275c392cfe26546631b3 |
+| public/assets/models/anatomy/internal-organs/bp3d-coronary-arteries.v1.glb | BodyParts3D 4.0 · Artérias coronárias | 587968 | 27348 | 64ef505d663a47ff7cbdba0da7d8cc9e2d88c88db6598b615563cc66fece26a0 |
+| public/assets/models/anatomy/internal-organs/bp3d-renal-vessels.v1.glb | BodyParts3D 4.0 · Vasos renais | 370140 | 15038 | 88506e2e647cbdf39fff6ac91be20b4e40ce19cf5b80c0011f47313b85d01d5f |
+| public/assets/models/anatomy/internal-organs/bp3d-regional-arteries.v1.glb | BodyParts3D 4.0 · Ramos arteriais regionais | 105420 | 5172 | 43be5e3a098d0e5d0e4b88e9717ff360c037bc7ae5ab63a64eef4aabd3336500 |
+| public/assets/models/anatomy/internal-organs/bp3d-regional-veins.v1.glb | BodyParts3D 4.0 · Veias regionais | 431676 | 23642 | d906121351bbd733d78374ffa687166885ef4ac0ca6b048f87748d50fd46bbb9 |
+| public/assets/models/anatomy/internal-organs/bp3d-upper-digestive.v1.glb | BodyParts3D 4.0 · Esôfago e estômago | 45868 | 2388 | 91a78a64df21be84de3435b8340c29fc22de0b4a7fb2ae032bb6a19828c2a275 |
+| public/assets/models/anatomy/internal-organs/bp3d-small-intestine.v1.glb | BodyParts3D 4.0 · Duodeno, jejuno e íleo | 300752 | 15770 | f2348b20416003cfa205d1f0b31aa18c17e211da5811c852ab71550847f36409 |
+| public/assets/models/anatomy/internal-organs/bp3d-large-intestine.v1.glb | BodyParts3D 4.0 · Ceco, apêndice, cólon e reto | 294920 | 15218 | e3558700552341d887217224b44f6916e6950333955369096c9fc5f7cbb16dbc |
+| public/assets/models/anatomy/internal-organs/bp3d-biliary.v1.glb | BodyParts3D 4.0 · Vesícula biliar e ductos | 212168 | 8480 | d0f665cc379c746ffb75ebd996772c6bb217162bdfe6c9bcb4c3c0822cae96e9 |
+| public/assets/models/anatomy/internal-organs/bp3d-cranial-endocrine.v1.glb | BodyParts3D 4.0 · Hipófise e glândula pineal | 33940 | 1744 | b81b4982893b123e1225651666a5615d81d5e265d0478859b91adc64d6938a01 |
+| public/assets/models/anatomy/internal-organs/bp3d-testes.v1.glb | BodyParts3D 4.0 · Testículos e epidídimos | 20044 | 736 | b3a80efd49d7d0a3b3f53511ca2d954f45a06a5c09df0595184b673a1d611327 |
+| public/assets/models/anatomy/internal-organs/bp3d-male-accessory.v1.glb | BodyParts3D 4.0 · Próstata e vesículas seminais | 25736 | 1172 | 71c04663a2dfe4387264278340aa7ca0cd22e9d1bc8e57a84779007019a49515 |
+| public/assets/models/anatomy/internal-organs/bp3d-male-ducts.v1.glb | BodyParts3D 4.0 · Ductos deferentes e uretra | 65816 | 2494 | 832d190ed312f0f88799c9bf2b075b7184be7f2250f8d29275b8c19a65b02a14 |
+| public/assets/models/anatomy/internal-organs/bp3d-penile.v1.glb | BodyParts3D 4.0 · Corpos erécteis e glande | 71616 | 3222 | 4a81bc4f10a8517074ab4b75b5e5dd7bb8c4c4764cef36d2a0c6ff91bb3c1a72 |

@@ -1,3 +1,4 @@
+import { internalBodyLayers } from "./internal-organs-scenes";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createElement, Fragment } from "react";
@@ -178,6 +179,7 @@ describe("useExperienceSnapshot", () => {
           { layerId: "central-nervous-system", visible: true, transparent: false },
           { layerId: "skeletal-hra", visible: false, transparent: false },
           { layerId: "intervertebral-disks-hra", visible: false, transparent: false },
+          ...internalBodyLayers.map(({ id }) => ({ layerId: id, visible: false, transparent: false })),
         ],
       },
     });

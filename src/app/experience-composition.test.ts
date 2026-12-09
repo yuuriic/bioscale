@@ -1,3 +1,6 @@
+import { internalOrgansScenes } from "./internal-organs-scenes";
+import { dbclsOrganAssets, hraOrganAssets } from "@/content/nodes/anatomy/internal-organs-data";
+import { internalBodyLayers } from "./internal-organs-scenes";
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -84,6 +87,7 @@ describe("createApplicationExperience", () => {
         { layerId: "central-nervous-system", visible: true, transparent: false },
         { layerId: "skeletal-hra", visible: false, transparent: false },
         { layerId: "intervertebral-disks-hra", visible: false, transparent: false },
+        ...internalBodyLayers.map(({ id }) => ({ layerId: id, visible: false, transparent: false })),
       ],
     });
   });
@@ -118,6 +122,7 @@ describe("createApplicationExperience", () => {
       { id: "central-nervous-system", label: "Sistema nervoso central (medula espinal)" },
       { id: "skeletal-hra", label: "Pelve e joelhos HRA (amostra)", initiallyHidden: true },
       { id: "intervertebral-disks-hra", label: "Discos intervertebrais HRA", initiallyHidden: true },
+      ...internalBodyLayers,
     ]);
     expect(scenes.getScene(INITIAL_NODE_ID)).toBe(scene);
     expect(Object.isFrozen(scene)).toBe(true);
@@ -207,6 +212,7 @@ describe("application asset catalog", () => {
       "bp3d-neuro-orbit-left",
       "bp3d-neuro-orbit-right",
       "bp3d-neuro-orbit-ciliary",
+      ...[...hraOrganAssets, ...dbclsOrganAssets].map(([id]) => id),
     ]);
     expect(assets.getAsset("nucleosome-1kx5-histones")?.source).toBe(
       "/assets/models/molecular/nucleosome/nucleosome-1kx5-histones.v1.glb",
@@ -506,7 +512,8 @@ describe("complete journey from the human body to DNA (Block 06C)", () => {
       .map(({ nodeId }) => nodeId);
     // Atlas anatômicos: só em exploração (Blocos 07B.1 e 07B.2); nenhuma jornada nova.
     expect(exploreOnly).toEqual(["skeletal-system", "muscular-system", "musculoskeletal-system",
-      "central-nervous-system", "brain", "peripheral-nervous-system", "head-neuroanatomy"]);
+      "central-nervous-system", "brain", "peripheral-nervous-system", "head-neuroanatomy",
+      ...internalOrgansScenes.map(({ nodeId }) => nodeId)]);
   });
 
   it("does not turn condensation or the molecular hand-offs into spatial approaches", () => {
@@ -611,12 +618,15 @@ describe("assertSceneAssetsInCatalog", () => {
 
 describe("createApplicationExperience scene authority", () => {
   it("lets the ExperienceController enter exactly the nodes the exposed scenes resolve", () => {
+    const { runtime, scenes } = createApplicationExperience();
     for (const { id } of mvpBiologicalNodes) {
-      const { runtime, scenes } = createApplicationExperience();
       if (scenes.getScene(id) === undefined) {
+        const before = runtime.navigation.getState();
         expect(() => runtime.experience.enter(id), id).toThrow(SceneNotAvailableError);
+        expect(runtime.navigation.getState(), id).toBe(before);
       } else {
         expect(() => runtime.experience.enter(id), id).not.toThrow();
+        expect(runtime.navigation.getState().currentNode, id).toBe(id);
       }
     }
   });

@@ -1,0 +1,2521 @@
+{
+  "version": 1,
+  "source": {
+    "version": "4.0",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "terms": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html",
+    "provider": "Database Center for Life Science",
+    "reference": "BodyParts3D adult human male whole-body model",
+    "unit": "mm",
+    "archives": [
+      {
+        "id": "partof",
+        "url": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/partof_BP3D_4.0_obj_99.zip",
+        "indices": [
+          {
+            "url": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/partof_parts_list_e.txt",
+            "sha256": "9224080557053e6f1322f1e13ab27f0ecde0db19bb3b505f0631afad230eeebd"
+          },
+          {
+            "url": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/partof_element_parts.txt",
+            "sha256": "3f5f6df1028eb122b30de77c711597b6bb8e5541658e5985859fd228adbf88ea"
+          }
+        ]
+      },
+      {
+        "id": "isa",
+        "url": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/isa_BP3D_4.0_obj_99.zip",
+        "indices": [
+          {
+            "url": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/isa_parts_list_e.txt",
+            "sha256": "ab7796deedd49205e77f3609a1cb8c53e2bbee14ecb5c9a6ca05227469780513"
+          },
+          {
+            "url": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/isa_element_parts.txt",
+            "sha256": "a3de74423f943b0d724ae8f59b3a817f87c423a544f8db98113b1980817cbeaf"
+          }
+        ]
+      }
+    ]
+  },
+  "processing": {
+    "coordinateMapping": "[X,Z,-Y] / 1000",
+    "translation": [
+      0,
+      0,
+      0
+    ],
+    "unit": "m",
+    "normalMethod": "area-weighted",
+    "geometry": "original triangles preserved; DBCLS source already reduced 99%",
+    "tool": "prepare-bodyparts3d-skeleton.mjs --manifest; Node.js 24"
+  },
+  "output": {
+    "directory": "public/assets/models/anatomy/internal-organs/",
+    "generator": "BioScale BodyParts3D 4.0 internal organs v1",
+    "copyright": "BodyParts3D, © The Database Center for Life Science, CC BY 4.0. Adaptation: axes, units, normals and illustrative materials.",
+    "materials": [
+      {
+        "name": "Artérias · cor ilustrativa",
+        "color": [
+          0.63,
+          0.32,
+          0.24
+        ],
+        "roughness": 0.78,
+        "metallic": 0
+      },
+      {
+        "name": "Veias · cor ilustrativa",
+        "color": [
+          0.31,
+          0.48,
+          0.57
+        ],
+        "roughness": 0.78,
+        "metallic": 0
+      },
+      {
+        "name": "Suprarrenais · cor ilustrativa",
+        "color": [
+          0.76,
+          0.55,
+          0.22
+        ],
+        "roughness": 0.78,
+        "metallic": 0
+      },
+      {
+        "name": "Esôfago e estômago · cor ilustrativa",
+        "color": [
+          0.7,
+          0.45,
+          0.36
+        ],
+        "roughness": 0.78,
+        "metallic": 0
+      },
+      {
+        "name": "Intestino delgado · cor ilustrativa",
+        "color": [
+          0.74,
+          0.56,
+          0.4
+        ],
+        "roughness": 0.78,
+        "metallic": 0
+      },
+      {
+        "name": "Intestino grosso · cor ilustrativa",
+        "color": [
+          0.58,
+          0.36,
+          0.31
+        ],
+        "roughness": 0.78,
+        "metallic": 0
+      },
+      {
+        "name": "Vias biliares · cor ilustrativa",
+        "color": [
+          0.45,
+          0.55,
+          0.28
+        ],
+        "roughness": 0.78,
+        "metallic": 0
+      },
+      {
+        "name": "Ducto pancreático · cor ilustrativa",
+        "color": [
+          0.82,
+          0.6,
+          0.28
+        ],
+        "roughness": 0.78,
+        "metallic": 0
+      },
+      {
+        "name": "Glândulas cranianas · cor ilustrativa",
+        "color": [
+          0.72,
+          0.45,
+          0.52
+        ],
+        "roughness": 0.78,
+        "metallic": 0
+      },
+      {
+        "name": "Testículos · cor ilustrativa",
+        "color": [
+          0.74,
+          0.56,
+          0.44
+        ],
+        "roughness": 0.78,
+        "metallic": 0
+      },
+      {
+        "name": "Epidídimos · cor ilustrativa",
+        "color": [
+          0.6,
+          0.38,
+          0.4
+        ],
+        "roughness": 0.78,
+        "metallic": 0
+      },
+      {
+        "name": "Glândulas acessórias · cor ilustrativa",
+        "color": [
+          0.61,
+          0.43,
+          0.31
+        ],
+        "roughness": 0.78,
+        "metallic": 0
+      },
+      {
+        "name": "Ductos deferentes · cor ilustrativa",
+        "color": [
+          0.5,
+          0.58,
+          0.46
+        ],
+        "roughness": 0.78,
+        "metallic": 0
+      },
+      {
+        "name": "Uretra · cor ilustrativa",
+        "color": [
+          0.8,
+          0.66,
+          0.36
+        ],
+        "roughness": 0.78,
+        "metallic": 0
+      },
+      {
+        "name": "Corpos erécteis · cor ilustrativa",
+        "color": [
+          0.62,
+          0.4,
+          0.42
+        ],
+        "roughness": 0.78,
+        "metallic": 0
+      },
+      {
+        "name": "Glande · cor ilustrativa",
+        "color": [
+          0.72,
+          0.48,
+          0.46
+        ],
+        "roughness": 0.78,
+        "metallic": 0
+      }
+    ]
+  },
+  "regions": [
+    {
+      "id": "arteries",
+      "label": "Artérias centrais",
+      "file": "bp3d-great-arteries.v1.glb",
+      "sha256": "853bb7dc152e2c7dfe3149cfb7b819b0a208cac5bcd75b330a3fa48e0b667ef3",
+      "bytes": 333412,
+      "structures": 4,
+      "vertices": 9355,
+      "triangles": 17618
+    },
+    {
+      "id": "veins",
+      "label": "Veias cavas",
+      "file": "bp3d-vena-cava.v1.glb",
+      "sha256": "74844b7d637fdf51f90c277f59e52f13b6ad3f0b4796bea0e7337276eb1c5c4b",
+      "bytes": 73808,
+      "structures": 2,
+      "vertices": 2079,
+      "triangles": 3678
+    },
+    {
+      "id": "adrenal",
+      "label": "Glândulas suprarrenais",
+      "file": "bp3d-adrenal-glands.v1.glb",
+      "sha256": "ff8a5097816cd1523ed499faf4a202bdfacf1a6dceb376979c8b4eff51be4159",
+      "bytes": 115172,
+      "structures": 2,
+      "vertices": 3149,
+      "triangles": 6290
+    },
+    {
+      "id": "pulmonary-veins",
+      "label": "Veias pulmonares",
+      "file": "bp3d-pulmonary-veins.v1.glb",
+      "sha256": "b9aac115630d1fa80ff46c42cf2f29835dc0ba1bb268275c392cfe26546631b3",
+      "bytes": 50756,
+      "structures": 4,
+      "vertices": 1334,
+      "triangles": 2598
+    },
+    {
+      "id": "coronary-arteries",
+      "label": "Artérias coronárias",
+      "file": "bp3d-coronary-arteries.v1.glb",
+      "sha256": "64ef505d663a47ff7cbdba0da7d8cc9e2d88c88db6598b615563cc66fece26a0",
+      "bytes": 587968,
+      "structures": 4,
+      "vertices": 17529,
+      "triangles": 27348
+    },
+    {
+      "id": "renal-vessels",
+      "label": "Vasos renais",
+      "file": "bp3d-renal-vessels.v1.glb",
+      "sha256": "88506e2e647cbdf39fff6ac91be20b4e40ce19cf5b80c0011f47313b85d01d5f",
+      "bytes": 370140,
+      "structures": 4,
+      "vertices": 11524,
+      "triangles": 15038
+    },
+    {
+      "id": "regional-arteries",
+      "label": "Ramos arteriais regionais",
+      "file": "bp3d-regional-arteries.v1.glb",
+      "sha256": "43be5e3a098d0e5d0e4b88e9717ff360c037bc7ae5ab63a64eef4aabd3336500",
+      "bytes": 105420,
+      "structures": 10,
+      "vertices": 2802,
+      "triangles": 5172
+    },
+    {
+      "id": "regional-veins",
+      "label": "Veias regionais",
+      "file": "bp3d-regional-veins.v1.glb",
+      "sha256": "d906121351bbd733d78374ffa687166885ef4ac0ca6b048f87748d50fd46bbb9",
+      "bytes": 431676,
+      "structures": 6,
+      "vertices": 11888,
+      "triangles": 23642
+    },
+    {
+      "id": "upper-digestive",
+      "label": "Esôfago e estômago",
+      "file": "bp3d-upper-digestive.v1.glb",
+      "sha256": "91a78a64df21be84de3435b8340c29fc22de0b4a7fb2ae032bb6a19828c2a275",
+      "bytes": 45868,
+      "structures": 2,
+      "vertices": 1237,
+      "triangles": 2388
+    },
+    {
+      "id": "small-intestine",
+      "label": "Duodeno, jejuno e íleo",
+      "file": "bp3d-small-intestine.v1.glb",
+      "sha256": "f2348b20416003cfa205d1f0b31aa18c17e211da5811c852ab71550847f36409",
+      "bytes": 300752,
+      "structures": 3,
+      "vertices": 8484,
+      "triangles": 15770
+    },
+    {
+      "id": "large-intestine",
+      "label": "Ceco, apêndice, cólon e reto",
+      "file": "bp3d-large-intestine.v1.glb",
+      "sha256": "e3558700552341d887217224b44f6916e6950333955369096c9fc5f7cbb16dbc",
+      "bytes": 294920,
+      "structures": 6,
+      "vertices": 8295,
+      "triangles": 15218
+    },
+    {
+      "id": "biliary",
+      "label": "Vesícula biliar e ductos",
+      "file": "bp3d-biliary.v1.glb",
+      "sha256": "d0f665cc379c746ffb75ebd996772c6bb217162bdfe6c9bcb4c3c0822cae96e9",
+      "bytes": 212168,
+      "structures": 6,
+      "vertices": 6526,
+      "triangles": 8480
+    },
+    {
+      "id": "cranial-endocrine",
+      "label": "Hipófise e glândula pineal",
+      "file": "bp3d-cranial-endocrine.v1.glb",
+      "sha256": "b81b4982893b123e1225651666a5615d81d5e265d0478859b91adc64d6938a01",
+      "bytes": 33940,
+      "structures": 2,
+      "vertices": 901,
+      "triangles": 1744
+    },
+    {
+      "id": "testes",
+      "label": "Testículos e epidídimos",
+      "file": "bp3d-testes.v1.glb",
+      "sha256": "b3a80efd49d7d0a3b3f53511ca2d954f45a06a5c09df0595184b673a1d611327",
+      "bytes": 20044,
+      "structures": 4,
+      "vertices": 514,
+      "triangles": 736
+    },
+    {
+      "id": "male-accessory",
+      "label": "Próstata e vesículas seminais",
+      "file": "bp3d-male-accessory.v1.glb",
+      "sha256": "71c04663a2dfe4387264278340aa7ca0cd22e9d1bc8e57a84779007019a49515",
+      "bytes": 25736,
+      "structures": 2,
+      "vertices": 702,
+      "triangles": 1172
+    },
+    {
+      "id": "male-ducts",
+      "label": "Ductos deferentes e uretra",
+      "file": "bp3d-male-ducts.v1.glb",
+      "sha256": "832d190ed312f0f88799c9bf2b075b7184be7f2250f8d29275b8c19a65b02a14",
+      "bytes": 65816,
+      "structures": 3,
+      "vertices": 2008,
+      "triangles": 2494
+    },
+    {
+      "id": "penile",
+      "label": "Corpos erécteis e glande",
+      "file": "bp3d-penile.v1.glb",
+      "sha256": "4a81bc4f10a8517074ab4b75b5e5dd7bb8c4c4764cef36d2a0c6ff91bb3c1a72",
+      "bytes": 71616,
+      "structures": 3,
+      "vertices": 2068,
+      "triangles": 3222
+    }
+  ],
+  "structures": [
+    {
+      "region": "arteries",
+      "name": "Aorta",
+      "nodeId": "aorta",
+      "fma": "FMA:3734",
+      "en": "aorta",
+      "objectName": "FMA_3734",
+      "material": 0,
+      "representation": "BP10374",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ1931",
+          "name": "FJ1931.obj",
+          "sha256": "5d002b698ac721737c83dad7c2601739de198df9973956613dfa34a34e0cf39b"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ1932",
+          "name": "FJ1932.obj",
+          "sha256": "e9e2a1f8124f6877658c6a0cdea3ed6942b749bf3ddcf85b1e896e55aba652d5"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ3411",
+          "name": "FJ3411.obj",
+          "sha256": "1f2768c2d0130c7f415dd59c210eea09adbeec3f63ecd9bbc3d5c9da56b0092c"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ3413",
+          "name": "FJ3413.obj",
+          "sha256": "b2e312b3ca7ae9251e13cd043bf8e9c9c88bd1dc5786380feea9b41a7bd659c9"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ3427",
+          "name": "FJ3427.obj",
+          "sha256": "11b5951d0f240f88f71f5a717570a9a29b41fa4899769b1b668a4a322004c942"
+        }
+      ],
+      "laterality": "unspecified",
+      "anatomicalRegion": "thorax/abdomen",
+      "system": "cardiovascular"
+    },
+    {
+      "region": "arteries",
+      "name": "Tronco pulmonar",
+      "nodeId": "pulmonary-trunk",
+      "fma": "FMA:8612",
+      "en": "pulmonary trunk",
+      "objectName": "FMA_8612",
+      "material": 0,
+      "representation": "BP8690",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ2966",
+          "name": "FJ2966.obj",
+          "sha256": "5041c9c7f270b181d459b403ea98f56c722dff7ed891ade8d422465ce2805f89"
+        }
+      ],
+      "laterality": "unspecified",
+      "anatomicalRegion": "thorax/abdomen",
+      "system": "cardiovascular"
+    },
+    {
+      "region": "arteries",
+      "name": "Artéria pulmonar esquerda",
+      "nodeId": "left-pulmonary-artery",
+      "fma": "FMA:50873",
+      "en": "left pulmonary artery",
+      "objectName": "FMA_50873",
+      "material": 0,
+      "representation": "BP8463",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ2924",
+          "name": "FJ2924.obj",
+          "sha256": "3a44710c310989682594bafd7e04218f36baad76e1edd6f0d08985fe828c6a0f"
+        }
+      ],
+      "laterality": "left",
+      "anatomicalRegion": "thorax/abdomen",
+      "system": "cardiovascular"
+    },
+    {
+      "region": "arteries",
+      "name": "Artéria pulmonar direita",
+      "nodeId": "right-pulmonary-artery",
+      "fma": "FMA:50872",
+      "en": "right pulmonary artery",
+      "objectName": "FMA_50872",
+      "material": 0,
+      "representation": "BP8968",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ3019",
+          "name": "FJ3019.obj",
+          "sha256": "700114fa29dae25bc8aed92042b7c7535568eaeb461594f7c6b941f5dfe98f11"
+        }
+      ],
+      "laterality": "right",
+      "anatomicalRegion": "thorax/abdomen",
+      "system": "cardiovascular"
+    },
+    {
+      "region": "veins",
+      "name": "Veia cava superior",
+      "nodeId": "superior-vena-cava",
+      "fma": "FMA:4720",
+      "en": "superior vena cava",
+      "objectName": "FMA_4720",
+      "material": 1,
+      "representation": "BP10292",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ3645",
+          "name": "FJ3645.obj",
+          "sha256": "9787d8172987abe8c5d740e63ea76438f67302fa0fb086d7a806649bc1692619"
+        }
+      ],
+      "laterality": "unspecified",
+      "anatomicalRegion": "thorax/abdomen",
+      "system": "cardiovascular"
+    },
+    {
+      "region": "veins",
+      "name": "Veia cava inferior",
+      "nodeId": "inferior-vena-cava",
+      "fma": "FMA:10951",
+      "en": "inferior vena cava",
+      "objectName": "FMA_10951",
+      "material": 1,
+      "representation": "BP10311",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ3441",
+          "name": "FJ3441.obj",
+          "sha256": "1b0d3668bb72df4e1acb8a97218b6895ff25be5975f998831b05e33377e1ce43"
+        },
+        {
+          "archive": "isa",
+          "element": "FJ3659",
+          "name": "FJ3659.obj",
+          "sha256": "17d0e72afa65d6a721429ccb2f1422051c2917874a6d91d6cb3a268a4a627b1b"
+        }
+      ],
+      "laterality": "unspecified",
+      "anatomicalRegion": "thorax/abdomen",
+      "system": "cardiovascular"
+    },
+    {
+      "region": "adrenal",
+      "name": "Suprarrenal esquerda",
+      "nodeId": "left-adrenal-gland",
+      "fma": "FMA:15630",
+      "en": "left adrenal gland",
+      "objectName": "FMA_15630",
+      "material": 2,
+      "representation": "BP9014",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ3129",
+          "name": "FJ3129.obj",
+          "sha256": "f27a3de0431b334e16a91747805a59bc1cfa8eba9df53e0d50714aad3d02f603"
+        }
+      ],
+      "laterality": "left",
+      "anatomicalRegion": "abdomen",
+      "system": "endocrine"
+    },
+    {
+      "region": "adrenal",
+      "name": "Suprarrenal direita",
+      "nodeId": "right-adrenal-gland",
+      "fma": "FMA:15629",
+      "en": "right adrenal gland",
+      "objectName": "FMA_15629",
+      "material": 2,
+      "representation": "BP9132",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ3130",
+          "name": "FJ3130.obj",
+          "sha256": "7cb8a4545a2ae4cbde9a45819a83788bdaff643d0f1eea953b519f172228e424"
+        }
+      ],
+      "laterality": "right",
+      "anatomicalRegion": "abdomen",
+      "system": "endocrine"
+    },
+    {
+      "region": "pulmonary-veins",
+      "name": "Veia pulmonar superior direita",
+      "nodeId": "right-superior-pulmonary-vein",
+      "fma": "FMA:49914",
+      "en": "right superior pulmonary vein",
+      "objectName": "FMA_49914",
+      "material": 1,
+      "representation": "BP8580",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ3020",
+          "name": "FJ3020.obj",
+          "sha256": "2a0835e53275318ef47587f24d7d327d69b3c91868531190f96b527da6831b63"
+        }
+      ],
+      "laterality": "right",
+      "anatomicalRegion": "thorax",
+      "system": "cardiovascular"
+    },
+    {
+      "region": "pulmonary-veins",
+      "name": "Veia pulmonar inferior direita",
+      "nodeId": "right-inferior-pulmonary-vein",
+      "fma": "FMA:49911",
+      "en": "right inferior pulmonary vein",
+      "objectName": "FMA_49911",
+      "material": 1,
+      "representation": "BP8784",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ3040",
+          "name": "FJ3040.obj",
+          "sha256": "ba57b4e90ff245a6d4e88034e1943b4fb236e62fe50f411e093238f8c2b89862"
+        }
+      ],
+      "laterality": "right",
+      "anatomicalRegion": "thorax",
+      "system": "cardiovascular"
+    },
+    {
+      "region": "pulmonary-veins",
+      "name": "Veia pulmonar superior esquerda",
+      "nodeId": "left-superior-pulmonary-vein",
+      "fma": "FMA:49916",
+      "en": "left superior pulmonary vein",
+      "objectName": "FMA_49916",
+      "material": 1,
+      "representation": "BP8556",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ2925",
+          "name": "FJ2925.obj",
+          "sha256": "f8ef5a963f8d29ec72075edff2ed26de460de2947fb37532d54fde808791fb22"
+        },
+        {
+          "archive": "isa",
+          "element": "FJ2933",
+          "name": "FJ2933.obj",
+          "sha256": "630891e3813a152839d302c39c4eb0e103d8ca8c22fe7f33d94b4af37ccd7c8d"
+        }
+      ],
+      "laterality": "left",
+      "anatomicalRegion": "thorax",
+      "system": "cardiovascular"
+    },
+    {
+      "region": "pulmonary-veins",
+      "name": "Veia pulmonar inferior esquerda",
+      "nodeId": "left-inferior-pulmonary-vein",
+      "fma": "FMA:49913",
+      "en": "left inferior pulmonary vein",
+      "objectName": "FMA_49913",
+      "material": 1,
+      "representation": "BP8334",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ2944",
+          "name": "FJ2944.obj",
+          "sha256": "eb42a33c468d864a86967d67c5c2e9befcd7b803361aaecd1091c31bb7b5bf7d"
+        },
+        {
+          "archive": "isa",
+          "element": "FJ2950",
+          "name": "FJ2950.obj",
+          "sha256": "9f37e9a886dc1338b7470a55a92516689d48df13ca00335ade82b5ffe68f675a"
+        },
+        {
+          "archive": "isa",
+          "element": "FJ2955",
+          "name": "FJ2955.obj",
+          "sha256": "1ef661db6dd325f90dff602e6a6777b52c5f642532997ec01207a17a600ebc9a"
+        }
+      ],
+      "laterality": "left",
+      "anatomicalRegion": "thorax",
+      "system": "cardiovascular"
+    },
+    {
+      "region": "coronary-arteries",
+      "name": "Artéria coronária direita",
+      "nodeId": "right-coronary-artery",
+      "fma": "FMA:50039",
+      "en": "right coronary artery",
+      "objectName": "FMA_50039",
+      "material": 0,
+      "representation": "BP9299",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ2667",
+          "name": "FJ2667.obj",
+          "sha256": "3830a5fdc11fa62bbb6735d485e4ba38221199de8bc69036f176dfa4abd2b0d4"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2668",
+          "name": "FJ2668.obj",
+          "sha256": "f1f8ff998b48608de66f336fdec1c57bef4408adec3841dac54073d9425b2617"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2670",
+          "name": "FJ2670.obj",
+          "sha256": "eb550f1dc33098bf00282c4da8611da3907d5e6cb562860c9365d3a1043d41d2"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2671",
+          "name": "FJ2671.obj",
+          "sha256": "3fbfe5770f1d92995fc1cc2a53dd3a01bd74dcfbc0e194b7124ee3b1b5687ce5"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2672",
+          "name": "FJ2672.obj",
+          "sha256": "66678bf51d12072c694adfcbf0c695b7d9315c29e64391abca612c60bf3ffa63"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2673",
+          "name": "FJ2673.obj",
+          "sha256": "0df9e3bfeb90de9933e06b70dd81afd7ad5075504767f436f81b70c760602ec8"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2674",
+          "name": "FJ2674.obj",
+          "sha256": "1521449836b890d02a11df72658f3831ee9574e627a13b649d97362dff48d2ee"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2675",
+          "name": "FJ2675.obj",
+          "sha256": "1ba74873f18be89c173ed7b1cfec6c21160e58163f17b92c666cdff12913344e"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2676",
+          "name": "FJ2676.obj",
+          "sha256": "9dd23a11838a01272feb2e7e2d5f4b73bb89b3a56093c05a68b17ca44bb71ca7"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2677",
+          "name": "FJ2677.obj",
+          "sha256": "2c7072cdd415e2fd2a84919e453dd433f7ce3198497c47a4abbdf8858a4a0c22"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2692",
+          "name": "FJ2692.obj",
+          "sha256": "5d86fef742559628d9b66e32c68e420da1581e40cf9c3911e763bce09b9c66cf"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2693",
+          "name": "FJ2693.obj",
+          "sha256": "520a5f06a88910731f6d27fe72f26f7812d2c5d39db20a16ba4a692b78b12f7a"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2694",
+          "name": "FJ2694.obj",
+          "sha256": "1f37adc7673cfc2e232af3b012953950ed3afef12a4288cc27ee2ee26d0ac81f"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2695",
+          "name": "FJ2695.obj",
+          "sha256": "23b8f7c9fa4435659b5560ed3a606c92add5402084734d4e79950e411bff7640"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2696",
+          "name": "FJ2696.obj",
+          "sha256": "92dc786ccc66e128d15dd5c97735fc1c2e94493412cf677bafc164b878a7b0a8"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2697",
+          "name": "FJ2697.obj",
+          "sha256": "c45572be38b21f6dd5275250756342d688e70985119bd7cf502951bc8d68e146"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2698",
+          "name": "FJ2698.obj",
+          "sha256": "96ece219d33f903621771b5a2e7dc892d57f47d4f901a3e8bc54faa4f5b2e25e"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2699",
+          "name": "FJ2699.obj",
+          "sha256": "ab9227c45e7194bc1de55ca9f50949c28cf1dbd48ce51ba3ca6134201761d675"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2700",
+          "name": "FJ2700.obj",
+          "sha256": "666863c2ca7986006cc8eb78c4551bfe3d6b443c8342472a2faebdd97de88568"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2714",
+          "name": "FJ2714.obj",
+          "sha256": "b98a19d033bb9488e08ccd423a7a31656989afbb994d2d2613e0df26c7bdbdb3"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2715",
+          "name": "FJ2715.obj",
+          "sha256": "21aa7b405005125739cbac2b4cd2f395c7b0b016451eddae191a3e13381d998f"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2716",
+          "name": "FJ2716.obj",
+          "sha256": "aff3b32c8c525d0fd7b06ec9318f6c83bc7ebb0a39045d3c4b412afdc6b35a8d"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2717",
+          "name": "FJ2717.obj",
+          "sha256": "fe301e7006023874a642f899749980a80e888921b0ac65b9fe3876b5ab637284"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2718",
+          "name": "FJ2718.obj",
+          "sha256": "7e8f47c9b9a7d2cbf96a1bb0021aa9abaf10bee7ce8391168effed26a248f0d5"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2719",
+          "name": "FJ2719.obj",
+          "sha256": "c22b8dd971afe3638357bd3237bbc2f560512b8b066fc88385e987af51b9bf5b"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2720",
+          "name": "FJ2720.obj",
+          "sha256": "29cc0ce50df02083029a72af466f6f03ca62ca2e680bd395cfe416d04fd927c8"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2721",
+          "name": "FJ2721.obj",
+          "sha256": "72419478ccd4a55915c6bd22e70426a125944361729e5eda3ff3811f31c3b80c"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2722",
+          "name": "FJ2722.obj",
+          "sha256": "ae36bd546d1ce686417d6837980115bad50fe38373c7b6a8b14f09b38c4a2273"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2723",
+          "name": "FJ2723.obj",
+          "sha256": "e242d6a52a7b376122cd57bc9eaca69fafb0bde0f23824976fe1fcd250e97075"
+        }
+      ],
+      "laterality": "right",
+      "anatomicalRegion": "thorax",
+      "system": "cardiovascular"
+    },
+    {
+      "region": "coronary-arteries",
+      "name": "Tronco da artéria coronária esquerda",
+      "nodeId": "left-coronary-trunk",
+      "fma": "FMA:3855",
+      "en": "trunk of left coronary artery",
+      "objectName": "FMA_3855",
+      "material": 0,
+      "representation": "BP10074",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ2737",
+          "name": "FJ2737.obj",
+          "sha256": "2f39c230b576b6064f877fea678741b99b9a7a34bcac3df5a287e0c2ca857779"
+        }
+      ],
+      "laterality": "left",
+      "anatomicalRegion": "thorax",
+      "system": "cardiovascular"
+    },
+    {
+      "region": "coronary-arteries",
+      "name": "Ramo interventricular anterior",
+      "nodeId": "anterior-interventricular-branch",
+      "fma": "FMA:3862",
+      "en": "anterior interventricular branch of left coronary artery",
+      "objectName": "FMA_3862",
+      "material": 0,
+      "representation": "BP9548",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ2631",
+          "name": "FJ2631.obj",
+          "sha256": "cfc23169e7f3f4397a6af0f020df798a0ef438ab51b9b47546895f5ae976347f"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2632",
+          "name": "FJ2632.obj",
+          "sha256": "88497668f5f26e2da7b8961f2cae0055adbbd65e43107003c4196fcaf0007a2d"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2633",
+          "name": "FJ2633.obj",
+          "sha256": "c6c9be3967d595cac20a57d39004a1e043cad514582dbdbe9d1c45aa28a4a0d9"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2634",
+          "name": "FJ2634.obj",
+          "sha256": "60deb50fbc8a96aa6de8a225f73823951e25c8a93c43622eeda058e552f6eaec"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2635",
+          "name": "FJ2635.obj",
+          "sha256": "8bb0649753ce7429560ee9652b4626df931fcf1452ad22f6c3c2e5ad3c0a14e6"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2636",
+          "name": "FJ2636.obj",
+          "sha256": "17ad67234956c2e2290262b7c2cea3e693e809b8d06606a4ba3d4f0dc362230c"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2637",
+          "name": "FJ2637.obj",
+          "sha256": "3195c1245b763af99cdcea8d6bcbcfe9f277c66bf1b1951c4c615b3314b8110f"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2638",
+          "name": "FJ2638.obj",
+          "sha256": "3f40d7bf1051c87b23f55954e5cc9c16e29b2e4f54918605e47dda7873a59d02"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2639",
+          "name": "FJ2639.obj",
+          "sha256": "8d9863d16b4c1a49092d90af52fd73b73d5583017424c6f7f8a48f86300c1ae8"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2640",
+          "name": "FJ2640.obj",
+          "sha256": "b3921bc4c88bc5bd07481e31a12685f3cc2b8937efddf4cba486d7197b03e996"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2641",
+          "name": "FJ2641.obj",
+          "sha256": "32b59b8b863369ab6de9f7f2929039eff9612edcc88c7f818465ddadeb0804c9"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2642",
+          "name": "FJ2642.obj",
+          "sha256": "2267091dcc5cc1d9cba7d4ff0ee58695a1ec68bd862134413a09c90a7776edcf"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2643",
+          "name": "FJ2643.obj",
+          "sha256": "e8b32a11fe1442005a40cb523b9528e81dc047f1054df2e4177133babae71780"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2644",
+          "name": "FJ2644.obj",
+          "sha256": "afa5faf7f386a038b25b963b45182942540ea6629d037f31fd5e45cceaa73362"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2645",
+          "name": "FJ2645.obj",
+          "sha256": "f28e774d2720ef81fb83979e9c7af1a7fd3d9c841b6dcebe71f0d30e5d017520"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2646",
+          "name": "FJ2646.obj",
+          "sha256": "7681ea58c8003de50e5cf3a9abdb73a0a309d7c179a28c332621abcd2bd3a6ee"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2647",
+          "name": "FJ2647.obj",
+          "sha256": "0513ed687d052c029bc26309f000b29d2d28c93bdc1ce96d7c4eb838f4f70a91"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2648",
+          "name": "FJ2648.obj",
+          "sha256": "a742adcea5fcc62ee5cb9aa9299ef1e5603f091564dca53e98e986c8e4b4c500"
+        }
+      ],
+      "laterality": "unspecified",
+      "anatomicalRegion": "thorax",
+      "system": "cardiovascular"
+    },
+    {
+      "region": "coronary-arteries",
+      "name": "Ramo circunflexo",
+      "nodeId": "circumflex-branch",
+      "fma": "FMA:3895",
+      "en": "circumflex branch of left coronary artery",
+      "objectName": "FMA_3895",
+      "material": 0,
+      "representation": "BP9745",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ2649",
+          "name": "FJ2649.obj",
+          "sha256": "5f30cdd9bb189a65e54b11f65ea69b5c7812af6002a13c8f3b108af40e8fef54"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2650",
+          "name": "FJ2650.obj",
+          "sha256": "6daad84d26a92a3212a71f3137b6e5d6416723c88bea6163a58548fb62e6a96d"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2651",
+          "name": "FJ2651.obj",
+          "sha256": "d4fbb46e660b4cb63ae6bd7c42d0000b6bbbbbf909a05087ca6ef9165313d675"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2652",
+          "name": "FJ2652.obj",
+          "sha256": "fb54181caa4a3e70870e41f830597cd20b533ff245300f13da0b17a579933fda"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2653",
+          "name": "FJ2653.obj",
+          "sha256": "6dea1513bde40cc387f15dfb269e4994ba53db30e73a49601cd4a4b88113995a"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2654",
+          "name": "FJ2654.obj",
+          "sha256": "d0a983ea6d3f5faab38ab0b064135d61141062a10c9c169d48f0ba8150ee967e"
+        }
+      ],
+      "laterality": "unspecified",
+      "anatomicalRegion": "thorax",
+      "system": "cardiovascular"
+    },
+    {
+      "region": "renal-vessels",
+      "name": "Artéria renal esquerda",
+      "nodeId": "left-renal-artery",
+      "fma": "FMA:14753",
+      "en": "left renal artery",
+      "objectName": "FMA_14753",
+      "material": 0,
+      "representation": "BP10403",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ2046",
+          "name": "FJ2046.obj",
+          "sha256": "40d442a808a7ae9fb727a7c8d494a1afef8b407e93ecdac142bc224ae803440c"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ3467",
+          "name": "FJ3467.obj",
+          "sha256": "a271d2b5da7b862e71142c51749ebb2740828f1416862735f02a3c28240d2ad6"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ3476",
+          "name": "FJ3476.obj",
+          "sha256": "dac10d09888ae03acfbb31d4fa991a0b639936dad5bee236ac180a51840501e8"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ3481",
+          "name": "FJ3481.obj",
+          "sha256": "6449241c8f8a579c59fe098d4d2afb02317563cde7ad06b8d7a5236684442ad7"
+        }
+      ],
+      "laterality": "left",
+      "anatomicalRegion": "abdomen",
+      "system": "cardiovascular"
+    },
+    {
+      "region": "renal-vessels",
+      "name": "Artéria renal direita",
+      "nodeId": "right-renal-artery",
+      "fma": "FMA:14752",
+      "en": "right renal artery",
+      "objectName": "FMA_14752",
+      "material": 0,
+      "representation": "BP10417",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ2038",
+          "name": "FJ2038.obj",
+          "sha256": "31fabe27d8dda3a22d05ada3b3232aa02b527cfea54f08363be6a385aa2da7f5"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ3576",
+          "name": "FJ3576.obj",
+          "sha256": "63c49ade909c1227963ca1923687cb79ab38e111f42232329a1d392197b14fb9"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ3581",
+          "name": "FJ3581.obj",
+          "sha256": "e28a81ae5f9b9c5bdd5ecd6c8fcb1d68d3590346639f8b0130f873c74239ab26"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ3582",
+          "name": "FJ3582.obj",
+          "sha256": "02b86bf9b92fff503fda814bd2248439ec1fe9417ea48ee44ddf1f451605d875"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ3584",
+          "name": "FJ3584.obj",
+          "sha256": "3490c557132e02eeec10adeb0c8abbe5da59145ea9e08362cb423da71d90e0e6"
+        }
+      ],
+      "laterality": "right",
+      "anatomicalRegion": "abdomen",
+      "system": "cardiovascular"
+    },
+    {
+      "region": "renal-vessels",
+      "name": "Veia renal esquerda",
+      "nodeId": "left-renal-vein",
+      "fma": "FMA:14336",
+      "en": "left renal vein",
+      "objectName": "FMA_14336",
+      "material": 1,
+      "representation": "BP10330",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ3477",
+          "name": "FJ3477.obj",
+          "sha256": "19bc906e42b0e7961367d6ae03c180f8afd0a2d04a5466db267172dc576ea70c"
+        },
+        {
+          "archive": "isa",
+          "element": "FJ3478",
+          "name": "FJ3478.obj",
+          "sha256": "b0dd091d888c0b1be18e136239acd9ca8ba09a90fbc10879f9bf32b66a74ff12"
+        }
+      ],
+      "laterality": "left",
+      "anatomicalRegion": "abdomen",
+      "system": "cardiovascular"
+    },
+    {
+      "region": "renal-vessels",
+      "name": "Veia renal direita",
+      "nodeId": "right-renal-vein",
+      "fma": "FMA:14335",
+      "en": "right renal vein",
+      "objectName": "FMA_14335",
+      "material": 1,
+      "representation": "BP10256",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ3577",
+          "name": "FJ3577.obj",
+          "sha256": "9a8497095c8aa83e1257b206efb73cc6f2c6308dc8c7d40ee54e4fbef1c9d2b0"
+        },
+        {
+          "archive": "isa",
+          "element": "FJ3578",
+          "name": "FJ3578.obj",
+          "sha256": "f3873e8be1d850ba79b0efd0607c2d4f12ab1621ed8b81ed353d6ed252840008"
+        }
+      ],
+      "laterality": "right",
+      "anatomicalRegion": "abdomen",
+      "system": "cardiovascular"
+    },
+    {
+      "region": "regional-arteries",
+      "name": "Tronco braquiocefálico",
+      "nodeId": "brachiocephalic-trunk",
+      "fma": "FMA:3932",
+      "en": "brachiocephalic artery",
+      "objectName": "FMA_3932",
+      "material": 0,
+      "representation": "BP10355",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ3417",
+          "name": "FJ3417.obj",
+          "sha256": "131de88e1acbed3eb312d9a1b5f0939341c5b864b2d3421f5dd1bfc84b1a75c6"
+        }
+      ],
+      "laterality": "unspecified",
+      "anatomicalRegion": "neck/thorax/abdomen",
+      "system": "cardiovascular"
+    },
+    {
+      "region": "regional-arteries",
+      "name": "Artéria carótida comum esquerda",
+      "nodeId": "left-common-carotid-artery",
+      "fma": "FMA:4058",
+      "en": "left common carotid artery",
+      "objectName": "FMA_4058",
+      "material": 0,
+      "representation": "BP10326",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ3483",
+          "name": "FJ3483.obj",
+          "sha256": "8aec2b347e1460607e5256516b9b815f90fe1db4abf79435d4b4414f77a4bf1b"
+        }
+      ],
+      "laterality": "left",
+      "anatomicalRegion": "neck/thorax/abdomen",
+      "system": "cardiovascular"
+    },
+    {
+      "region": "regional-arteries",
+      "name": "Artéria carótida comum direita",
+      "nodeId": "right-common-carotid-artery",
+      "fma": "FMA:3941",
+      "en": "right common carotid artery",
+      "objectName": "FMA_3941",
+      "material": 0,
+      "representation": "BP10288",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ3564",
+          "name": "FJ3564.obj",
+          "sha256": "de457d3b3ae8b79924897d79172793f6b609bce0536590e58f0c8c39852bc538"
+        }
+      ],
+      "laterality": "right",
+      "anatomicalRegion": "neck/thorax/abdomen",
+      "system": "cardiovascular"
+    },
+    {
+      "region": "regional-arteries",
+      "name": "Artéria subclávia esquerda",
+      "nodeId": "left-subclavian-artery",
+      "fma": "FMA:4694",
+      "en": "left subclavian artery",
+      "objectName": "FMA_4694",
+      "material": 0,
+      "representation": "BP10308",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ3479",
+          "name": "FJ3479.obj",
+          "sha256": "e17da366280647460fdcf6751be968ba925a0e173718359db344577e3815cdea"
+        }
+      ],
+      "laterality": "left",
+      "anatomicalRegion": "neck/thorax/abdomen",
+      "system": "cardiovascular"
+    },
+    {
+      "region": "regional-arteries",
+      "name": "Artéria subclávia direita",
+      "nodeId": "right-subclavian-artery",
+      "fma": "FMA:3953",
+      "en": "right subclavian artery",
+      "objectName": "FMA_3953",
+      "material": 0,
+      "representation": "BP10281",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ3579",
+          "name": "FJ3579.obj",
+          "sha256": "e22623302f1ed904d798cd17b96ab95f4cd22929164d6236c7a169ff5b0681b7"
+        }
+      ],
+      "laterality": "right",
+      "anatomicalRegion": "neck/thorax/abdomen",
+      "system": "cardiovascular"
+    },
+    {
+      "region": "regional-arteries",
+      "name": "Tronco celíaco",
+      "nodeId": "celiac-trunk",
+      "fma": "FMA:14812",
+      "en": "celiac trunk",
+      "objectName": "FMA_14812",
+      "material": 0,
+      "representation": "BP10622",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ3421",
+          "name": "FJ3421.obj",
+          "sha256": "acbf40c7a53232ca097b0726bda64089e4024e0da98e89db6368a6e34d654d9d"
+        }
+      ],
+      "laterality": "unspecified",
+      "anatomicalRegion": "neck/thorax/abdomen",
+      "system": "cardiovascular"
+    },
+    {
+      "region": "regional-arteries",
+      "name": "Artéria mesentérica superior",
+      "nodeId": "superior-mesenteric-artery",
+      "fma": "FMA:66358",
+      "en": "trunk of superior mesenteric artery",
+      "objectName": "FMA_66358",
+      "material": 0,
+      "representation": "BP10592",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ3644",
+          "name": "FJ3644.obj",
+          "sha256": "3ee62e227a2ddacb332cd1f41eada87f7b7bdc2aa68ebd72f1641cbd37530236"
+        }
+      ],
+      "laterality": "unspecified",
+      "anatomicalRegion": "neck/thorax/abdomen",
+      "system": "cardiovascular"
+    },
+    {
+      "region": "regional-arteries",
+      "name": "Artéria mesentérica inferior",
+      "nodeId": "inferior-mesenteric-artery",
+      "fma": "FMA:14750",
+      "en": "inferior mesenteric artery",
+      "objectName": "FMA_14750",
+      "material": 0,
+      "representation": "BP10321",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ3442",
+          "name": "FJ3442.obj",
+          "sha256": "5fff58441736ab729825fd1723b2fe2927b8ab5b0ae05e9914fa8ed3900cb0c8"
+        }
+      ],
+      "laterality": "unspecified",
+      "anatomicalRegion": "neck/thorax/abdomen",
+      "system": "cardiovascular"
+    },
+    {
+      "region": "regional-arteries",
+      "name": "Artéria ilíaca comum esquerda",
+      "nodeId": "left-common-iliac-artery",
+      "fma": "FMA:14766",
+      "en": "left common iliac artery",
+      "objectName": "FMA_14766",
+      "material": 0,
+      "representation": "BP10347",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ3464",
+          "name": "FJ3464.obj",
+          "sha256": "4005be7cdd5fb2cced038f0f36e79cc8379ef94f43250765b0ae0e10cddd046a"
+        }
+      ],
+      "laterality": "left",
+      "anatomicalRegion": "neck/thorax/abdomen",
+      "system": "cardiovascular"
+    },
+    {
+      "region": "regional-arteries",
+      "name": "Artéria ilíaca comum direita",
+      "nodeId": "right-common-iliac-artery",
+      "fma": "FMA:14765",
+      "en": "right common iliac artery",
+      "objectName": "FMA_14765",
+      "material": 0,
+      "representation": "BP10297",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ3565",
+          "name": "FJ3565.obj",
+          "sha256": "dfa23bb9e06c23cfd11a26dc5df09f76df888c41adb0ce13ac61beec623fb14e"
+        }
+      ],
+      "laterality": "right",
+      "anatomicalRegion": "neck/thorax/abdomen",
+      "system": "cardiovascular"
+    },
+    {
+      "region": "regional-veins",
+      "name": "Veia braquiocefálica esquerda",
+      "nodeId": "left-brachiocephalic-vein",
+      "fma": "FMA:4761",
+      "en": "left brachiocephalic vein",
+      "objectName": "FMA_4761",
+      "material": 1,
+      "representation": "BP10267",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ3482",
+          "name": "FJ3482.obj",
+          "sha256": "7c4c88a619314e88afc2e63011a1b9bbe4e3f9fbe766908aa2c48a2b190a4908"
+        }
+      ],
+      "laterality": "left",
+      "anatomicalRegion": "neck/thorax/abdomen",
+      "system": "cardiovascular"
+    },
+    {
+      "region": "regional-veins",
+      "name": "Veia braquiocefálica direita",
+      "nodeId": "right-brachiocephalic-vein",
+      "fma": "FMA:4751",
+      "en": "right brachiocephalic vein",
+      "objectName": "FMA_4751",
+      "material": 1,
+      "representation": "BP10354",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ3583",
+          "name": "FJ3583.obj",
+          "sha256": "042153d012d4003aa79030e90f639e1376575c29b45e334417ccf33233264050"
+        }
+      ],
+      "laterality": "right",
+      "anatomicalRegion": "neck/thorax/abdomen",
+      "system": "cardiovascular"
+    },
+    {
+      "region": "regional-veins",
+      "name": "Veia jugular interna esquerda",
+      "nodeId": "left-internal-jugular-vein",
+      "fma": "FMA:4762",
+      "en": "left internal jugular vein",
+      "objectName": "FMA_4762",
+      "material": 1,
+      "representation": "BP10367",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ3485",
+          "name": "FJ3485.obj",
+          "sha256": "9f8120a4c37d46c33b3ad2905f3fe075b28f62974e0d29b3260615554ed55cbb"
+        }
+      ],
+      "laterality": "left",
+      "anatomicalRegion": "neck/thorax/abdomen",
+      "system": "cardiovascular"
+    },
+    {
+      "region": "regional-veins",
+      "name": "Veia jugular interna direita",
+      "nodeId": "right-internal-jugular-vein",
+      "fma": "FMA:4754",
+      "en": "right internal jugular vein",
+      "objectName": "FMA_4754",
+      "material": 1,
+      "representation": "BP10334",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ3585",
+          "name": "FJ3585.obj",
+          "sha256": "4140f038fe83ba7689c7adb0ce49135c77a33c824e75ccb8ce19370fcb01cbae"
+        }
+      ],
+      "laterality": "right",
+      "anatomicalRegion": "neck/thorax/abdomen",
+      "system": "cardiovascular"
+    },
+    {
+      "region": "regional-veins",
+      "name": "Veia ázigo",
+      "nodeId": "azygos-vein",
+      "fma": "FMA:4838",
+      "en": "azygos vein",
+      "objectName": "FMA_4838",
+      "material": 1,
+      "representation": "BP10369",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ3416",
+          "name": "FJ3416.obj",
+          "sha256": "e740bf5fc77c720a6f753fdfa2d9931ae76cc76be6bb51c56c0d68dc8b081333"
+        }
+      ],
+      "laterality": "unspecified",
+      "anatomicalRegion": "neck/thorax/abdomen",
+      "system": "cardiovascular"
+    },
+    {
+      "region": "regional-veins",
+      "name": "Veia porta hepática",
+      "nodeId": "hepatic-portal-vein",
+      "fma": "FMA:50735",
+      "en": "hepatic portal vein",
+      "objectName": "FMA_50735",
+      "material": 1,
+      "representation": "BP5789",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ1853",
+          "name": "FJ1853.obj",
+          "sha256": "4bf0ff10f51438542172e6f4cb2f88393cbddb97e7c7ac12c0768272a79c709c"
+        }
+      ],
+      "laterality": "unspecified",
+      "anatomicalRegion": "neck/thorax/abdomen",
+      "system": "cardiovascular"
+    },
+    {
+      "region": "upper-digestive",
+      "name": "Esôfago",
+      "nodeId": "esophagus",
+      "fma": "FMA:7131",
+      "en": "esophagus",
+      "objectName": "FMA_7131",
+      "material": 3,
+      "representation": "BP10206",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ2563",
+          "name": "FJ2563.obj",
+          "sha256": "bb95599d75e6201559d3a16d7448c33ccd72665e28fee39ce1650de4b23ee1e6"
+        }
+      ],
+      "laterality": "unspecified",
+      "anatomicalRegion": "thorax/abdomen",
+      "system": "digestive"
+    },
+    {
+      "region": "upper-digestive",
+      "name": "Estômago",
+      "nodeId": "stomach",
+      "fma": "FMA:7148",
+      "en": "stomach",
+      "objectName": "FMA_7148",
+      "material": 3,
+      "representation": "BP9480",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ2564",
+          "name": "FJ2564.obj",
+          "sha256": "279c5db153eb940e4ce5381ea766bc5bf4959d0282bdc99cbf52d45114011f25"
+        }
+      ],
+      "laterality": "unspecified",
+      "anatomicalRegion": "thorax/abdomen",
+      "system": "digestive"
+    },
+    {
+      "region": "small-intestine",
+      "name": "Duodeno",
+      "nodeId": "duodenum",
+      "fma": "FMA:7206",
+      "en": "duodenum",
+      "objectName": "FMA_7206",
+      "material": 4,
+      "representation": "BP9885",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ2573",
+          "name": "FJ2573.obj",
+          "sha256": "196b14746d773564837144b4183ee179d64311ee80a6233e98f0a02e774ec73f"
+        }
+      ],
+      "laterality": "unspecified",
+      "anatomicalRegion": "abdomen",
+      "system": "digestive"
+    },
+    {
+      "region": "small-intestine",
+      "name": "Jejuno",
+      "nodeId": "jejunum",
+      "fma": "FMA:7207",
+      "en": "jejunum",
+      "objectName": "FMA_7207",
+      "material": 4,
+      "representation": "BP9483",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ2606",
+          "name": "FJ2606.obj",
+          "sha256": "484e14e425eeaaf0bced05a223ef2f54a5262f5dfa6b65be15bb675ee66410dc"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2607",
+          "name": "FJ2607.obj",
+          "sha256": "3cf285d55c2cf529b98bc4e96d2e077990ce833103414a732ea902b2ee026e48"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2608",
+          "name": "FJ2608.obj",
+          "sha256": "0b9244208ace728f371a47ce4553d0d9988d1d71911bc963d04218cf4a8c1b73"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2609",
+          "name": "FJ2609.obj",
+          "sha256": "8743e36dab226954ee5816790bb86dbfdddcb250c17c74d7b7ebf94320f1bcaf"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2610",
+          "name": "FJ2610.obj",
+          "sha256": "cfd2e43fbec685cf5ce5568830087a387a8fbd1419e6669e4a70e6fbae5adace"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2611",
+          "name": "FJ2611.obj",
+          "sha256": "fa4991b7eef0f8e0973aedfa712eef8263b5f3b0db5ad6389ddea2ac592481c3"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2612",
+          "name": "FJ2612.obj",
+          "sha256": "b11ad5ec162d5f4dafba15aa41bd22c3ce26797d7dcf18d34c62eb2ba52a36bd"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2613",
+          "name": "FJ2613.obj",
+          "sha256": "aa2a5cfa3190af5ac3a5f1f0596d8bd3574cba1f065e833a3f9125e25a27dbc6"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2614",
+          "name": "FJ2614.obj",
+          "sha256": "7166060c465214e1669b2d84ddb2a992d7c8ae1e953c4a866f8e92371d26b275"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2615",
+          "name": "FJ2615.obj",
+          "sha256": "245385ea9d5bc0acca667dcf907ae46608805d54a70a0b4f3843e313cd2f7f7f"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2616",
+          "name": "FJ2616.obj",
+          "sha256": "627928c556c3ee094b61bf04f94c9c7d505ba0eb1551e34d9dd2e84ad6770e0d"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2617",
+          "name": "FJ2617.obj",
+          "sha256": "54d59db19840e8c9ddb349d5ba110ca4da7f587583ab7e28f70f346599360e24"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2618",
+          "name": "FJ2618.obj",
+          "sha256": "2ea8bfb598fc9f67a8213091353dd0e18400a3129d64d111e40ac8f0f7138339"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2619",
+          "name": "FJ2619.obj",
+          "sha256": "814f5574c3b628a09be833bc905039c23cde5d37660bdd44d283a63a72647b91"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2620",
+          "name": "FJ2620.obj",
+          "sha256": "acf33007b323ce808c74db7c3c4115894f9f0829610e3b3abf86a8ba84f745f8"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2621",
+          "name": "FJ2621.obj",
+          "sha256": "aa8388e2333b60e634a7de9f235b579648cf9b45f07b072c1137fd0faac454f5"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2622",
+          "name": "FJ2622.obj",
+          "sha256": "69a83bc7fccf510effd450b589ccb1e0b3e0b50ad10d0d2b82384e2b71862d45"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2623",
+          "name": "FJ2623.obj",
+          "sha256": "139efbecfb922551092dd4ca4e168409103497a2a4dba056f0471476dbaffda3"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2624",
+          "name": "FJ2624.obj",
+          "sha256": "0dea4a3f46b6db34226d7ff5bb8c2af8376c7114df63f90acde4f1161fef75f5"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2625",
+          "name": "FJ2625.obj",
+          "sha256": "c80f98d57e12371609a988806fca36079dc4080b09fd206a6f6c114286a3d3bf"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2626",
+          "name": "FJ2626.obj",
+          "sha256": "ad296632223db93e49f24019f8d818ec241c7838b78cedac205883dc9213021f"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2627",
+          "name": "FJ2627.obj",
+          "sha256": "1464e5009f3592aac2df9aa9f6e3d1c1c33827c2ef4a2fb9fb829f143f9416ed"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2628",
+          "name": "FJ2628.obj",
+          "sha256": "d9ddfaef7b76460ab5c91ea20bc1e689e463ce3bce12c2d259dd28c81c111955"
+        }
+      ],
+      "laterality": "unspecified",
+      "anatomicalRegion": "abdomen",
+      "system": "digestive"
+    },
+    {
+      "region": "small-intestine",
+      "name": "Íleo",
+      "nodeId": "ileum",
+      "fma": "FMA:7208",
+      "en": "ileum",
+      "objectName": "FMA_7208",
+      "material": 4,
+      "representation": "BP9351",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ2574",
+          "name": "FJ2574.obj",
+          "sha256": "e3c915e19ea6e6400be2aa35cb212606eec2d23114cfeb628617789964b8dbb4"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2575",
+          "name": "FJ2575.obj",
+          "sha256": "7200abacfd3e5a8f45f400e396240a4f232033aa1b884c065772a4ff92dd3e5c"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2576",
+          "name": "FJ2576.obj",
+          "sha256": "675ec8ad2cf0d68f322ec6c17925bef2bf786f198901336eeaa525067da2c1bc"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2577",
+          "name": "FJ2577.obj",
+          "sha256": "c84c395c714adb10fa72fcb9c79c91dee5d6d93567046070ce37888a816886c1"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2578",
+          "name": "FJ2578.obj",
+          "sha256": "e6305a16c9ee5eb6b66fba0b42fffb09d68c85c448b883ce44f534c0df69d55a"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2579",
+          "name": "FJ2579.obj",
+          "sha256": "d504455be8c49bb790aa0f835ce14d104e88e6052051be71779ebf1cc96a5235"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2580",
+          "name": "FJ2580.obj",
+          "sha256": "cd6618a2d4c40d2f1f809bb1d00b42f3df31bf5e3c6c58d1da3a7e5a321a24a0"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2581",
+          "name": "FJ2581.obj",
+          "sha256": "e45abef81b18c2d1e09dcea2ac7a96ae306bc7dd389bfbc50a61c0f9ab8b0ffe"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2582",
+          "name": "FJ2582.obj",
+          "sha256": "bde29a809ee000e0e1850513417543835361a1e82f83cffbbf9e450757c52091"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2583",
+          "name": "FJ2583.obj",
+          "sha256": "38b2da6c0386ef7face25d0df6908cff33683818d955510ab3f0f28a08e2ac19"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2584",
+          "name": "FJ2584.obj",
+          "sha256": "8a169e77e3d2b147883103a43dd951727af8609146baf52e821a7125b5015050"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2585",
+          "name": "FJ2585.obj",
+          "sha256": "812bca5070dc84b9ad65b974d958ca9f96ff0fa5066fe0d6a4b74f4c063e5424"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2586",
+          "name": "FJ2586.obj",
+          "sha256": "1a4bbda360135f95c9e668095c011f13ff63650e7269a13205b55e81a0532a9a"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2587",
+          "name": "FJ2587.obj",
+          "sha256": "578572f4b81280c14d03dcadd37b4f30b740371c2bbb14558b788e84135fb838"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2588",
+          "name": "FJ2588.obj",
+          "sha256": "b944cb5e90ab9eb8bc51a61a80f74e42fc37ee809c7d0bec6c03ed8880e67db8"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2589",
+          "name": "FJ2589.obj",
+          "sha256": "84e96a780799919284d231180e1e7ce28ebc61882d1c8e7655ec76dc1c2335c9"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2590",
+          "name": "FJ2590.obj",
+          "sha256": "abe7eba69d356a19b3ed1e0f10a6f9833a41a21a5f24f7c910a93131da425d16"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2591",
+          "name": "FJ2591.obj",
+          "sha256": "4425446c7db1b3e3d47bf6aba6fcf9bd82492b62b87f0dccd9c71148ad980a14"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2592",
+          "name": "FJ2592.obj",
+          "sha256": "c4c1f18a9c758ca46653d3306eace3365a72795ab8a26ff8ebc89581764a9888"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2593",
+          "name": "FJ2593.obj",
+          "sha256": "0486d28ee2857e36d0c52185102c5b53b3202730e32c5553bb0825dbc83118c4"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2594",
+          "name": "FJ2594.obj",
+          "sha256": "e72fc455923dbf6793c4154029fb6bc9b964e9c73b53cfdf4294c7f2f1eab938"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2595",
+          "name": "FJ2595.obj",
+          "sha256": "bc55b73b374f92d348aed1121e8b9e81905938b1baa84d5d196c2561a066f5ab"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2596",
+          "name": "FJ2596.obj",
+          "sha256": "db713c3ab2164f84601903c7d17f1b22f8d63b73e42388a65c80451f272b0ef0"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2597",
+          "name": "FJ2597.obj",
+          "sha256": "5bdf99f3591fc41bc0fa9314675480478f7853bbc209605b3e34f2da51a844d5"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2598",
+          "name": "FJ2598.obj",
+          "sha256": "1c0cf3b4be497ce2c2caa617de6af3372620dfa0bc6eeeb1b3003f26e2113f87"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2600",
+          "name": "FJ2600.obj",
+          "sha256": "84729e980750e7476725f0a2a31dc16877d031d814dbdd9912a307ef372bf966"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2601",
+          "name": "FJ2601.obj",
+          "sha256": "7b0f678ba106e7b993c8879324d2dfb04fbf1a3d9f2bcfbbd96b84da284d4fb3"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2602",
+          "name": "FJ2602.obj",
+          "sha256": "05b76a8613f8bd99c6c790c290b1c946b80f61a74a14dd801c468c184d49e216"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2603",
+          "name": "FJ2603.obj",
+          "sha256": "9b4c42c8f937f814714ef89b83b43d195a28fea08a2ec4f692c01c3ad68fac1d"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2604",
+          "name": "FJ2604.obj",
+          "sha256": "badce862ddad8a5561a628d2fd562d9fd5d66f9941a2db2a318eba9d98b85e8f"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ2605",
+          "name": "FJ2605.obj",
+          "sha256": "4f925240091bf35deff804953d6db40a8465232750d9011d970f690579efcc7d"
+        }
+      ],
+      "laterality": "unspecified",
+      "anatomicalRegion": "abdomen",
+      "system": "digestive"
+    },
+    {
+      "region": "large-intestine",
+      "name": "Ceco",
+      "nodeId": "cecum",
+      "fma": "FMA:14541",
+      "en": "cecum",
+      "objectName": "FMA_14541",
+      "material": 5,
+      "representation": "BP9992",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ2599",
+          "name": "FJ2599.obj",
+          "sha256": "9fe171a9aec43aae6dbb61ffa6b1f53db2d3fc0770f1c57469f0e4b4fb57762f"
+        }
+      ],
+      "laterality": "unspecified",
+      "anatomicalRegion": "abdomen/pelvis",
+      "system": "digestive"
+    },
+    {
+      "region": "large-intestine",
+      "name": "Apêndice vermiforme",
+      "nodeId": "vermiform-appendix",
+      "fma": "FMA:14542",
+      "en": "appendix",
+      "objectName": "FMA_14542",
+      "material": 5,
+      "representation": "BP10087",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ2565",
+          "name": "FJ2565.obj",
+          "sha256": "b6466bbde75388579fcf8a8fb192dc5a4378ac9edf202ef1e74fa4d7125b5c24"
+        }
+      ],
+      "laterality": "unspecified",
+      "anatomicalRegion": "abdomen/pelvis",
+      "system": "digestive"
+    },
+    {
+      "region": "large-intestine",
+      "name": "Cólon ascendente",
+      "nodeId": "ascending-colon",
+      "fma": "FMA:14545",
+      "en": "ascending colon",
+      "objectName": "FMA_14545",
+      "material": 5,
+      "representation": "BP10190",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ2566",
+          "name": "FJ2566.obj",
+          "sha256": "9ecd10a20d7f11f7adf92013368a649ae47feebf2b2d6fd1005a0f5cbc1b9c9f"
+        }
+      ],
+      "laterality": "unspecified",
+      "anatomicalRegion": "abdomen/pelvis",
+      "system": "digestive"
+    },
+    {
+      "region": "large-intestine",
+      "name": "Cólon transverso",
+      "nodeId": "transverse-colon",
+      "fma": "FMA:14546",
+      "en": "transverse colon",
+      "objectName": "FMA_14546",
+      "material": 5,
+      "representation": "BP9746",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ2572",
+          "name": "FJ2572.obj",
+          "sha256": "12e23a9062160de338fc45779f8929949a014a0c7b739c5ac942392b0c5c2bce"
+        }
+      ],
+      "laterality": "unspecified",
+      "anatomicalRegion": "abdomen/pelvis",
+      "system": "digestive"
+    },
+    {
+      "region": "large-intestine",
+      "name": "Cólon descendente",
+      "nodeId": "descending-colon",
+      "fma": "FMA:14547",
+      "en": "descending colon",
+      "objectName": "FMA_14547",
+      "material": 5,
+      "representation": "BP9937",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ2567",
+          "name": "FJ2567.obj",
+          "sha256": "e62b60c4e7047e471bbcb82b590b8c971043ae50a1f973fdb61ef5e43579aaae"
+        }
+      ],
+      "laterality": "unspecified",
+      "anatomicalRegion": "abdomen/pelvis",
+      "system": "digestive"
+    },
+    {
+      "region": "large-intestine",
+      "name": "Reto",
+      "nodeId": "rectum",
+      "fma": "FMA:14544",
+      "en": "rectum",
+      "objectName": "FMA_14544",
+      "material": 5,
+      "representation": "BP10203",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ2571",
+          "name": "FJ2571.obj",
+          "sha256": "02b0240976f663ebf26f70e5b51a1b232226123c60b3c7f032dbc6446288859f"
+        }
+      ],
+      "laterality": "unspecified",
+      "anatomicalRegion": "abdomen/pelvis",
+      "system": "digestive"
+    },
+    {
+      "region": "biliary",
+      "name": "Vesícula biliar",
+      "nodeId": "gallbladder",
+      "fma": "FMA:7202",
+      "en": "gallbladder",
+      "objectName": "FMA_7202",
+      "material": 6,
+      "representation": "BP10105",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ2817",
+          "name": "FJ2817.obj",
+          "sha256": "3ea32ba7b6d6ee1fd8c7701f08e6136a68b8d49af549972d8823d344ac81a0d3"
+        }
+      ],
+      "laterality": "unspecified",
+      "anatomicalRegion": "abdomen",
+      "system": "digestive"
+    },
+    {
+      "region": "biliary",
+      "name": "Ducto cístico",
+      "nodeId": "cystic-duct",
+      "fma": "FMA:14539",
+      "en": "cystic duct",
+      "objectName": "FMA_14539",
+      "material": 6,
+      "representation": "BP10134",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3080",
+          "name": "FJ3080.obj",
+          "sha256": "dc9695df7fc5a9e93ba0a3c0a8a9263da5a910583694e80244a6e309f610b4f3"
+        }
+      ],
+      "laterality": "unspecified",
+      "anatomicalRegion": "abdomen",
+      "system": "digestive"
+    },
+    {
+      "region": "biliary",
+      "name": "Ducto hepático comum",
+      "nodeId": "common-hepatic-duct",
+      "fma": "FMA:14668",
+      "en": "common hepatic duct",
+      "objectName": "FMA_14668",
+      "material": 6,
+      "representation": "BP10135",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3079",
+          "name": "FJ3079.obj",
+          "sha256": "4de1456eef3eff24bdb5ea0b8bfb1d750c6bb4bede8828ec5022e6382f341018"
+        }
+      ],
+      "laterality": "unspecified",
+      "anatomicalRegion": "abdomen",
+      "system": "digestive"
+    },
+    {
+      "region": "biliary",
+      "name": "Ducto hepático esquerdo",
+      "nodeId": "left-hepatic-duct",
+      "fma": "FMA:14670",
+      "en": "left hepatic duct",
+      "objectName": "FMA_14670",
+      "material": 6,
+      "representation": "BP9922",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3096",
+          "name": "FJ3096.obj",
+          "sha256": "2a4944bf0288293b953a775c058a5b51ddd47f3f653898176c4ae2388b5ea78b"
+        }
+      ],
+      "laterality": "left",
+      "anatomicalRegion": "abdomen",
+      "system": "digestive"
+    },
+    {
+      "region": "biliary",
+      "name": "Ducto hepático direito",
+      "nodeId": "right-hepatic-duct",
+      "fma": "FMA:14669",
+      "en": "right hepatic duct",
+      "objectName": "FMA_14669",
+      "material": 6,
+      "representation": "BP10222",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3123",
+          "name": "FJ3123.obj",
+          "sha256": "a0595a063aa0ace277680480fc5876471595bafadefb0fe144f29bcfcaebaf1c"
+        }
+      ],
+      "laterality": "right",
+      "anatomicalRegion": "abdomen",
+      "system": "digestive"
+    },
+    {
+      "region": "biliary",
+      "name": "Ducto pancreático",
+      "nodeId": "pancreatic-duct",
+      "fma": "FMA:10419",
+      "en": "pancreatic duct",
+      "objectName": "FMA_10419",
+      "material": 7,
+      "representation": "BP6710",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ1896",
+          "name": "FJ1896.obj",
+          "sha256": "3292e4a84b5e6cfefd632fcf921c39acdd6f86c438e755187c3f8f7ca460e047"
+        }
+      ],
+      "laterality": "unspecified",
+      "anatomicalRegion": "abdomen",
+      "system": "digestive"
+    },
+    {
+      "region": "cranial-endocrine",
+      "name": "Hipófise",
+      "nodeId": "pituitary-gland",
+      "fma": "FMA:13889",
+      "en": "pituitary gland",
+      "objectName": "FMA_13889",
+      "material": 8,
+      "representation": "BP6711",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ1796",
+          "name": "FJ1796.obj",
+          "sha256": "e5295f72f7369974cb519ec410511f0b270cf5c0157d6322fefe65a32efbad1f"
+        }
+      ],
+      "laterality": "unspecified",
+      "anatomicalRegion": "head",
+      "system": "endocrine"
+    },
+    {
+      "region": "cranial-endocrine",
+      "name": "Glândula pineal",
+      "nodeId": "pineal-gland",
+      "fma": "FMA:62033",
+      "en": "pineal body",
+      "objectName": "FMA_62033",
+      "material": 8,
+      "representation": "BP6698",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ1795",
+          "name": "FJ1795.obj",
+          "sha256": "4ef2effcb072e2b650415bd0f4bebd9c9eb955218c6bc8e7f9d150b3daf00988"
+        }
+      ],
+      "laterality": "unspecified",
+      "anatomicalRegion": "head",
+      "system": "endocrine"
+    },
+    {
+      "region": "testes",
+      "name": "Testículo esquerdo",
+      "nodeId": "left-testis",
+      "fma": "FMA:7212",
+      "en": "left testis",
+      "objectName": "FMA_7212",
+      "material": 9,
+      "representation": "BP8578",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ3138",
+          "name": "FJ3138.obj",
+          "sha256": "b6bec7fbbaba39c29d9d1e1ce5a5ef59525ff5f029552db900b5888cfff67ff1"
+        }
+      ],
+      "laterality": "left",
+      "anatomicalRegion": "pelvis",
+      "system": "reproductive"
+    },
+    {
+      "region": "testes",
+      "name": "Testículo direito",
+      "nodeId": "right-testis",
+      "fma": "FMA:7211",
+      "en": "right testis",
+      "objectName": "FMA_7211",
+      "material": 9,
+      "representation": "BP9204",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ3142",
+          "name": "FJ3142.obj",
+          "sha256": "81e9438f7273c03da9d3f84bfbf4df47c2e61df5e9029a170c62095344886563"
+        }
+      ],
+      "laterality": "right",
+      "anatomicalRegion": "pelvis",
+      "system": "reproductive"
+    },
+    {
+      "region": "testes",
+      "name": "Epidídimo esquerdo",
+      "nodeId": "left-epididymis",
+      "fma": "FMA:18257",
+      "en": "left epididymis",
+      "objectName": "FMA_18257",
+      "material": 10,
+      "representation": "BP8772",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ3136",
+          "name": "FJ3136.obj",
+          "sha256": "d120abd3b75a7f2f6985839bc2938c01ae69244a45a2f78455d8a04d3fc57507"
+        }
+      ],
+      "laterality": "left",
+      "anatomicalRegion": "pelvis",
+      "system": "reproductive"
+    },
+    {
+      "region": "testes",
+      "name": "Epidídimo direito",
+      "nodeId": "right-epididymis",
+      "fma": "FMA:18256",
+      "en": "right epididymis",
+      "objectName": "FMA_18256",
+      "material": 10,
+      "representation": "BP8141",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ3141",
+          "name": "FJ3141.obj",
+          "sha256": "0fcfdeadcd8f60aa13a44155da43d100e24b618147dcc003f6226a89c6770125"
+        }
+      ],
+      "laterality": "right",
+      "anatomicalRegion": "pelvis",
+      "system": "reproductive"
+    },
+    {
+      "region": "male-accessory",
+      "name": "Vesículas seminais",
+      "nodeId": "seminal-vesicles",
+      "fma": "FMA:19386",
+      "en": "seminal vesicle",
+      "objectName": "FMA_19386",
+      "material": 11,
+      "representation": "BP8531",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ3137",
+          "name": "FJ3137.obj",
+          "sha256": "a8dad656a64ecd2b63a02d0a5295e95d93145d2c937b4dc131c8ac5288c9f8bc"
+        },
+        {
+          "archive": "isa",
+          "element": "FJ3143",
+          "name": "FJ3143.obj",
+          "sha256": "8fd351efaad0560e19a162c9bfd21d38e2130ec8762fb0eba6058b1cf3236c39"
+        }
+      ],
+      "laterality": "unspecified",
+      "anatomicalRegion": "pelvis",
+      "system": "reproductive"
+    },
+    {
+      "region": "male-accessory",
+      "name": "Próstata",
+      "nodeId": "prostate",
+      "fma": "FMA:9600",
+      "en": "prostate",
+      "objectName": "FMA_9600",
+      "material": 11,
+      "representation": "BP9784",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3139",
+          "name": "FJ3139.obj",
+          "sha256": "3d20bab5978f73d2a4b56088bf3681cca101b4e77980c56046f91e1b29eae684"
+        }
+      ],
+      "laterality": "unspecified",
+      "anatomicalRegion": "pelvis",
+      "system": "reproductive"
+    },
+    {
+      "region": "male-ducts",
+      "name": "Ducto deferente esquerdo",
+      "nodeId": "left-deferent-duct",
+      "fma": "FMA:19236",
+      "en": "left deferent duct",
+      "objectName": "FMA_19236",
+      "material": 12,
+      "representation": "BP8796",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ3135",
+          "name": "FJ3135.obj",
+          "sha256": "8acf4251cc18065cf241d73985cfbb1e5a6096c28675d9e8ea7e549c2f0105ac"
+        }
+      ],
+      "laterality": "left",
+      "anatomicalRegion": "pelvis",
+      "system": "reproductive"
+    },
+    {
+      "region": "male-ducts",
+      "name": "Ducto deferente direito",
+      "nodeId": "right-deferent-duct",
+      "fma": "FMA:19235",
+      "en": "right deferent duct",
+      "objectName": "FMA_19235",
+      "material": 12,
+      "representation": "BP9116",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ3140",
+          "name": "FJ3140.obj",
+          "sha256": "5159e886c5d8b676a430352a34cddc229cde1d5c44709a73d383ecd3c265e028"
+        }
+      ],
+      "laterality": "right",
+      "anatomicalRegion": "pelvis",
+      "system": "reproductive"
+    },
+    {
+      "region": "male-ducts",
+      "name": "Uretra masculina",
+      "nodeId": "urethra",
+      "fma": "FMA:19667",
+      "en": "urethra",
+      "objectName": "FMA_19667",
+      "material": 13,
+      "representation": "BP10143",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ3148",
+          "name": "FJ3148.obj",
+          "sha256": "cc4b6a5f88d7ddedfacc4ef55d105c1eaedc807a40af39b5c473cb6d535726c4"
+        }
+      ],
+      "laterality": "unspecified",
+      "anatomicalRegion": "pelvis",
+      "system": "reproductive"
+    },
+    {
+      "region": "penile",
+      "name": "Corpo cavernoso do pênis",
+      "nodeId": "corpus-cavernosum",
+      "fma": "FMA:19618",
+      "en": "corpus cavernosum of penis",
+      "objectName": "FMA_19618",
+      "material": 14,
+      "representation": "BP9224",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ3132",
+          "name": "FJ3132.obj",
+          "sha256": "9b227c571481c3bc2f9090eaf7250f74913f99584ebb1634a6d9805e77506eb0"
+        }
+      ],
+      "laterality": "unspecified",
+      "anatomicalRegion": "pelvis",
+      "system": "reproductive"
+    },
+    {
+      "region": "penile",
+      "name": "Corpo esponjoso do pênis",
+      "nodeId": "corpus-spongiosum",
+      "fma": "FMA:19617",
+      "en": "corpus spongiosum of penis",
+      "objectName": "FMA_19617",
+      "material": 14,
+      "representation": "BP8470",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ3133",
+          "name": "FJ3133.obj",
+          "sha256": "c2f5b549a1d20984d4d3e6a5f85bad66ba9db865ad6841d8ed1621185206d93c"
+        }
+      ],
+      "laterality": "unspecified",
+      "anatomicalRegion": "pelvis",
+      "system": "reproductive"
+    },
+    {
+      "region": "penile",
+      "name": "Glande do pênis",
+      "nodeId": "glans-penis",
+      "fma": "FMA:18247",
+      "en": "glans penis",
+      "objectName": "FMA_18247",
+      "material": 15,
+      "representation": "BP8793",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ3134",
+          "name": "FJ3134.obj",
+          "sha256": "514e34c7d14a0288845f6439744aef20b8cf6e6e3544cf98416922e0cb1a406b"
+        }
+      ],
+      "laterality": "unspecified",
+      "anatomicalRegion": "pelvis",
+      "system": "reproductive"
+    }
+  ]
+}

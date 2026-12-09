@@ -1,0 +1,3252 @@
+{
+  "version": 1,
+  "release": "HRA v2.5",
+  "referenceTransform": "glTF m, native axes; official object to HRA Rx(-90°), application scene uses native glTF frame",
+  "license": "CC BY 4.0",
+  "materials": {
+    "heart": [
+      0.55,
+      0.17,
+      0.24
+    ],
+    "chamber": [
+      0.6,
+      0.26,
+      0.33
+    ],
+    "valve": [
+      0.82,
+      0.52,
+      0.22
+    ],
+    "muscle": [
+      0.54,
+      0.23,
+      0.38
+    ],
+    "lungs": [
+      0.66,
+      0.42,
+      0.44
+    ],
+    "lower": [
+      0.53,
+      0.3,
+      0.38
+    ],
+    "airway": [
+      0.63,
+      0.66,
+      0.55
+    ],
+    "liver": [
+      0.48,
+      0.22,
+      0.15
+    ],
+    "pancreas": [
+      0.8,
+      0.5,
+      0.2
+    ],
+    "bowel": [
+      0.63,
+      0.35,
+      0.29
+    ],
+    "kidney": [
+      0.56,
+      0.22,
+      0.35
+    ],
+    "collecting": [
+      0.39,
+      0.6,
+      0.64
+    ],
+    "bladder": [
+      0.59,
+      0.42,
+      0.28
+    ],
+    "spleen": [
+      0.55,
+      0.3,
+      0.56
+    ],
+    "thymus": [
+      0.68,
+      0.49,
+      0.24
+    ],
+    "tonsil": [
+      0.57,
+      0.45,
+      0.68
+    ],
+    "prostate": [
+      0.61,
+      0.43,
+      0.31
+    ],
+    "duct": [
+      0.54,
+      0.58,
+      0.4
+    ],
+    "uterus": [
+      0.62,
+      0.28,
+      0.4
+    ],
+    "ovary": [
+      0.77,
+      0.56,
+      0.4
+    ],
+    "cartilage": [
+      0.6,
+      0.66,
+      0.62
+    ],
+    "epiglottis": [
+      0.74,
+      0.56,
+      0.44
+    ],
+    "salivary": [
+      0.72,
+      0.52,
+      0.36
+    ],
+    "sublingual": [
+      0.62,
+      0.4,
+      0.38
+    ]
+  },
+  "sources": {
+    "heart-male": {
+      "title": "3D Reference Organ for Heart, Male",
+      "version": "v1.3",
+      "doi": "https://doi.org/10.48539/HBM564.WKNG.249",
+      "creators": [
+        "Kristen Browne"
+      ],
+      "reference": "VHMale",
+      "target": "https://purl.humanatlas.io/graph/hra-ccf-body#VHMale",
+      "ontology": "UBERON:0000948",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "file": "3d-vh-m-heart.glb",
+      "url": "https://cdn.humanatlas.io/digital-objects/ref-organ/heart-male/v1.3/assets/3d-vh-m-heart.glb",
+      "graphUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/heart-male/v1.3/graph.json",
+      "crosswalkUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/heart-male/v1.3/assets/crosswalk.csv",
+      "metadataUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/heart-male/v1.3/metadata.json",
+      "sourceSha256": "689df039c8bc264ea06a44cd926762976f0666c0ff2dc532d046409b185e6b0c",
+      "graphSha256": "f03065490964817457779f5fd2e045a83178c69081e26273590dddfba8fde0a4",
+      "crosswalkSha256": "9c8ce8f37228aaeab359ffb7c40b83904062b773bf464a7ca5d5f7f7636f9313",
+      "metadataSha256": "82dc95a9a1e67f5083833225a434e6ca3f4c64815fc3d68c1388ee6c611de8b6"
+    },
+    "lung-male": {
+      "title": "3D Reference Organ for Lung, Male",
+      "version": "v1.4",
+      "doi": "https://doi.org/10.48539/HBM532.KLZD.394",
+      "creators": [
+        "Kristen Browne",
+        "Heidi Schlehlein"
+      ],
+      "reference": "VHMale",
+      "target": "https://purl.humanatlas.io/graph/hra-ccf-body#VHMale",
+      "ontology": "UBERON:0001004",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "file": "3d-vh-m-lung.glb",
+      "url": "https://cdn.humanatlas.io/digital-objects/ref-organ/lung-male/v1.4/assets/3d-vh-m-lung.glb",
+      "graphUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/lung-male/v1.4/graph.json",
+      "crosswalkUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/lung-male/v1.4/assets/crosswalk.csv",
+      "metadataUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/lung-male/v1.4/metadata.json",
+      "sourceSha256": "bba95516fa993ac45c3b1c53f32b58d97232ffd78ae56397e5a2589c6ce4903d",
+      "graphSha256": "0ef64193863cca35a23c4026d64d6edd9e2c5ab17542b56a91f2ae5ba2a9b592",
+      "crosswalkSha256": "072b3741e7e60c16f8d6f577ff302978211e826d7b9e345eb725afe5bdd9b910",
+      "metadataSha256": "2afab14cabadc5095f83797111bd5a3c28ab313980e5bb55136ba0bcbad00d8e"
+    },
+    "trachea-male": {
+      "title": "3D Reference Organ for Trachea, Male",
+      "version": "v1.1",
+      "doi": "https://doi.org/10.48539/HBM357.VGJC.676",
+      "creators": [
+        "Kristen Browne",
+        "Heidi Schlehlein"
+      ],
+      "reference": "VHMale",
+      "target": "https://purl.humanatlas.io/graph/hra-ccf-body#VHMale",
+      "ontology": "UBERON:0003126",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "file": "3d-vh-m-trachea.glb",
+      "url": "https://cdn.humanatlas.io/digital-objects/ref-organ/trachea-male/v1.1/assets/3d-vh-m-trachea.glb",
+      "graphUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/trachea-male/v1.1/graph.json",
+      "crosswalkUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/trachea-male/v1.1/assets/crosswalk.csv",
+      "metadataUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/trachea-male/v1.1/metadata.json",
+      "sourceSha256": "bca5616e505baff61dce1bbc31d6602eb72c112bcbe4531931e37e0c254ddd8d",
+      "graphSha256": "2f2f766b728719f4fcc0e39c59fc7087d81bb7adff9a19e220c616f6e8cbfd6c",
+      "crosswalkSha256": "0c6e067ad6f321e936d511754ac6da5f1c7e54f3686267a3fad5465a7f4a843c",
+      "metadataSha256": "f11c6614533021cae5a4a4fba8490ba6a4afdae829299ad8bf1db6b2e9ea469f"
+    },
+    "main-bronchus-male": {
+      "title": "3D Reference Organ for Main Bronchus, Male",
+      "version": "v1.1",
+      "doi": "https://doi.org/10.48539/HBM373.XHXV.928",
+      "creators": [
+        "Kristen Browne",
+        "Heidi Schlehlein"
+      ],
+      "reference": "VHMale",
+      "target": "https://purl.humanatlas.io/graph/hra-ccf-body#VHMale",
+      "ontology": "UBERON:0002182",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "file": "3d-vh-m-main-bronchus.glb",
+      "url": "https://cdn.humanatlas.io/digital-objects/ref-organ/main-bronchus-male/v1.1/assets/3d-vh-m-main-bronchus.glb",
+      "graphUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/main-bronchus-male/v1.1/graph.json",
+      "crosswalkUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/main-bronchus-male/v1.1/assets/crosswalk.csv",
+      "metadataUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/main-bronchus-male/v1.1/metadata.json",
+      "sourceSha256": "1f1f50659daba678a5738af67d4fc8add5a113a744c93427280a19ce9e0c5755",
+      "graphSha256": "dace12f43b9b00b02507bc062c057f730ca08331733353ef79819a68e4d0c6ab",
+      "crosswalkSha256": "f4b533501699105d9383be295836c5d5fb7b4289b7d76361f0f8c74834c19749",
+      "metadataSha256": "71b2f9fb541ab5a37aeef46d4bae02e161216c5386ddb263192f4aaa81f37f28"
+    },
+    "liver-male": {
+      "title": "3D Reference Organ for Liver, Male",
+      "version": "v1.2",
+      "doi": "https://doi.org/10.48539/HBM896.WMSL.867",
+      "creators": [
+        "Kristen Browne",
+        "Heidi Schlehlein"
+      ],
+      "reference": "VHMale",
+      "target": "https://purl.humanatlas.io/graph/hra-ccf-body#VHMale",
+      "ontology": "UBERON:0002107",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "file": "3d-vh-m-liver.glb",
+      "url": "https://cdn.humanatlas.io/digital-objects/ref-organ/liver-male/v1.2/assets/3d-vh-m-liver.glb",
+      "graphUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/liver-male/v1.2/graph.json",
+      "crosswalkUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/liver-male/v1.2/assets/crosswalk.csv",
+      "metadataUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/liver-male/v1.2/metadata.json",
+      "sourceSha256": "8e4c38293cfdb6b4f47ef2930c7f4af9e37b9144d1cf26d07c8f12c5045eb404",
+      "graphSha256": "2ebd2ebc8d5da9c58a2e94cb679b1326f18c517be0fcc6d2baef334536cc3d61",
+      "crosswalkSha256": "fca2a8375741f84bfbfdfba2e1da005bbe4c1fdba5d842738d9417da0d39ce40",
+      "metadataSha256": "9ede3b14292c0dd7fa118896f13f7213100eba9e19a04ace8f2166a1d4dc4a5a"
+    },
+    "pancreas-male": {
+      "title": "3D Reference Organ for Pancreas, Male",
+      "version": "v1.3",
+      "doi": "https://doi.org/10.48539/HBM396.QWWJ.639",
+      "creators": [
+        "Kristen Browne",
+        "Heidi Schlehlein"
+      ],
+      "reference": "VHMale",
+      "target": "https://purl.humanatlas.io/graph/hra-ccf-body#VHMale",
+      "ontology": "UBERON:0001264",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "file": "3d-vh-m-pancreas.glb",
+      "url": "https://cdn.humanatlas.io/digital-objects/ref-organ/pancreas-male/v1.3/assets/3d-vh-m-pancreas.glb",
+      "graphUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/pancreas-male/v1.3/graph.json",
+      "crosswalkUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/pancreas-male/v1.3/assets/crosswalk.csv",
+      "metadataUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/pancreas-male/v1.3/metadata.json",
+      "sourceSha256": "a89d7acbc9448ca1e6c09f7f6d6a18b2bd8a2e94cd4a0b51709915a8b7bea84e",
+      "graphSha256": "94ef88bcab171056bf7b52f76d4db907026e0555adb5cd2864d2a377e9d8e679",
+      "crosswalkSha256": "02751ff545038977af564a40890b0cdd3fac41d8b9c21a28897dc6ef6602b653",
+      "metadataSha256": "07d32e6cd08a76c071c18cf86546f3c224a830c959c48bf6b99e3aac6ffe5bb5"
+    },
+    "small-intestine-male": {
+      "title": "3D Reference Organ for Small Intestine, Male",
+      "version": "v1.2",
+      "doi": "https://doi.org/10.48539/HBM789.XTDK.794",
+      "creators": [
+        "Kristen Browne",
+        "Heidi Schlehlein"
+      ],
+      "reference": "VHMale",
+      "target": "https://purl.humanatlas.io/graph/hra-ccf-body#VHMale",
+      "ontology": "UBERON:0002108",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "file": "3d-vh-m-small-intestine.glb",
+      "url": "https://cdn.humanatlas.io/digital-objects/ref-organ/small-intestine-male/v1.2/assets/3d-vh-m-small-intestine.glb",
+      "graphUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/small-intestine-male/v1.2/graph.json",
+      "crosswalkUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/small-intestine-male/v1.2/assets/crosswalk.csv",
+      "metadataUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/small-intestine-male/v1.2/metadata.json",
+      "sourceSha256": "5d51b9b102e762f9b64fd1e7d9fbd1f1a23ed9cfdb536a9e756cca3206fbc5bb",
+      "graphSha256": "15f10752351155e6d7fc7c9ea47e1ff99c9c2b1b7d4448f5b738b1d7f131709c",
+      "crosswalkSha256": "c7e89b390fb589c66e4d6b2b57d9e7ccef47aebf6dfd312418c9fa5f2084babb",
+      "metadataSha256": "adfe530d5867a21c19594cf8c6c5f3898858b1723b93cf99124c749be8de39f2"
+    },
+    "kidney-male-left": {
+      "title": "3D Reference Organ for Kidney, Male, Left",
+      "version": "v1.3",
+      "doi": "https://doi.org/10.48539/HBM759.JKKF.434",
+      "creators": [
+        "Kristen Browne",
+        "Heidi Schlehlein"
+      ],
+      "reference": "VHMale",
+      "target": "https://purl.humanatlas.io/graph/hra-ccf-body#VHMale",
+      "ontology": "UBERON:0004538",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "file": "3d-vh-m-kidney-l.glb",
+      "url": "https://cdn.humanatlas.io/digital-objects/ref-organ/kidney-male-left/v1.3/assets/3d-vh-m-kidney-l.glb",
+      "graphUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/kidney-male-left/v1.3/graph.json",
+      "crosswalkUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/kidney-male-left/v1.3/assets/crosswalk.csv",
+      "metadataUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/kidney-male-left/v1.3/metadata.json",
+      "sourceSha256": "1e9f54281652d0b05c9ae54a06380a41a8d9c62c1036829180750995b1730fac",
+      "graphSha256": "0d1a4ffb1f03db9ffd62e7cf71b1f9dc11fd33233f411f02b95546dfd10261d2",
+      "crosswalkSha256": "254de6f11d173d35a736cebd8b25509dd92e5b9279b29d61332e9c00f807910c",
+      "metadataSha256": "bf56acbf551c9373aea131a159b05d0c16d414decdb13cff68d6675cc059a206"
+    },
+    "ureter-male-left": {
+      "title": "3D Reference Organ for Ureter, Male, Left",
+      "version": "v1.2",
+      "doi": "https://doi.org/10.48539/HBM434.VLQJ.299",
+      "creators": [
+        "Kristen Browne",
+        "Heidi Schlehlein"
+      ],
+      "reference": "VHMale",
+      "target": "https://purl.humanatlas.io/graph/hra-ccf-body#VHMale",
+      "ontology": "UBERON:0001223",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "file": "3d-vh-m-ureter-l.glb",
+      "url": "https://cdn.humanatlas.io/digital-objects/ref-organ/ureter-male-left/v1.2/assets/3d-vh-m-ureter-l.glb",
+      "graphUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/ureter-male-left/v1.2/graph.json",
+      "crosswalkUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/ureter-male-left/v1.2/assets/crosswalk.csv",
+      "metadataUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/ureter-male-left/v1.2/metadata.json",
+      "sourceSha256": "ebdd493c2e8095ccb6e795f49bf26c94e8d205c94097a7e1f9a9d7b168a1173c",
+      "graphSha256": "5b1431414abeebdad8a85eba2aaa16e52cb56aa2de1a08f6d8850880281e8d66",
+      "crosswalkSha256": "38cddedbb9ebe8b57bdf27cae343418fde9d597b6d9bcb9fd1e08b7cc82f0f56",
+      "metadataSha256": "014a4a6b882e11b7ef4ea3399e0a40ac6cd43239d6fed86f56202d1689c4ad34"
+    },
+    "kidney-male-right": {
+      "title": "3D Reference Organ for Kidney, Male, Right",
+      "version": "v1.3",
+      "doi": "https://doi.org/10.48539/HBM364.QTSC.334",
+      "creators": [
+        "Kristen Browne",
+        "Heidi Schlehlein"
+      ],
+      "reference": "VHMale",
+      "target": "https://purl.humanatlas.io/graph/hra-ccf-body#VHMale",
+      "ontology": "UBERON:0004539",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "file": "3d-vh-m-kidney-r.glb",
+      "url": "https://cdn.humanatlas.io/digital-objects/ref-organ/kidney-male-right/v1.3/assets/3d-vh-m-kidney-r.glb",
+      "graphUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/kidney-male-right/v1.3/graph.json",
+      "crosswalkUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/kidney-male-right/v1.3/assets/crosswalk.csv",
+      "metadataUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/kidney-male-right/v1.3/metadata.json",
+      "sourceSha256": "f23bac3f62fd050b689bdee86bb8a20bff6997e830cb508c847f74c03c6a964b",
+      "graphSha256": "ae427ed5c22ef7c5b756924a28a9ba7381e7d631a5542ba303166a96c22e583c",
+      "crosswalkSha256": "9b647536778159808833556ea85a786f460e67dec0a151cdd4870d943408e36a",
+      "metadataSha256": "0e10e4aaa496c3c5a11854f749b9de6d0fa6ab9cf0258129991dc6fb0119a38d"
+    },
+    "ureter-male-right": {
+      "title": "3D Reference Organ for Ureter, Male, Right",
+      "version": "v1.2",
+      "doi": "https://doi.org/10.48539/HBM852.SVFJ.388",
+      "creators": [
+        "Kristen Browne",
+        "Heidi Schlehlein"
+      ],
+      "reference": "VHMale",
+      "target": "https://purl.humanatlas.io/graph/hra-ccf-body#VHMale",
+      "ontology": "UBERON:0001222",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "file": "3d-vh-m-ureter-r.glb",
+      "url": "https://cdn.humanatlas.io/digital-objects/ref-organ/ureter-male-right/v1.2/assets/3d-vh-m-ureter-r.glb",
+      "graphUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/ureter-male-right/v1.2/graph.json",
+      "crosswalkUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/ureter-male-right/v1.2/assets/crosswalk.csv",
+      "metadataUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/ureter-male-right/v1.2/metadata.json",
+      "sourceSha256": "215978b67cf4d3876249a8dafb8c83a13471b5e1eb601559dca25a61a7c9d091",
+      "graphSha256": "73adbc9bf0ccf597d0fbc6b8ebbac0e14682fa6dacb4eebb6f56728ee78d3199",
+      "crosswalkSha256": "2dc84b45611314a2119bf31027f364f37b6ef05a604107d2650e347f9ce9206c",
+      "metadataSha256": "8db9ab09819b5fc686452e3bc8e83c46c8e93e10f97684b22aedbcb036e929b5"
+    },
+    "urinary-bladder-male": {
+      "title": "3D Reference Organ for Urinary Bladder, Male",
+      "version": "v1.2",
+      "doi": "https://doi.org/10.48539/HBM722.RMHQ.397",
+      "creators": [
+        "Kristen Browne",
+        "Heidi Schlehlein"
+      ],
+      "reference": "VHMale",
+      "target": "https://purl.humanatlas.io/graph/hra-ccf-body#VHMale",
+      "ontology": "UBERON:0001255",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "file": "3d-vh-m-urinary-bladder.glb",
+      "url": "https://cdn.humanatlas.io/digital-objects/ref-organ/urinary-bladder-male/v1.2/assets/3d-vh-m-urinary-bladder.glb",
+      "graphUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/urinary-bladder-male/v1.2/graph.json",
+      "crosswalkUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/urinary-bladder-male/v1.2/assets/crosswalk.csv",
+      "metadataUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/urinary-bladder-male/v1.2/metadata.json",
+      "sourceSha256": "070893aea9139d9a2c4f8da3aa66ca309a3c683a599d93a37dd7031c7d71021d",
+      "graphSha256": "2336b669bed36763824415c5c659e0dd7cd4bcdeb0c76842b237c182efce935a",
+      "crosswalkSha256": "241df5e74cb6e707aeabc06591361e19ba1cf831a3a326527c766e6900e4e2c5",
+      "metadataSha256": "85916ecbe04d143faffbaf33cc7f7452feea13518386f2e79f5d7dafaf0a6b72"
+    },
+    "spleen-male": {
+      "title": "3D Reference Organ for Spleen, Male",
+      "version": "v1.3",
+      "doi": "https://doi.org/10.48539/HBM437.LMTZ.752",
+      "creators": [
+        "Kristen Browne",
+        "Heidi Schlehlein"
+      ],
+      "reference": "VHMale",
+      "target": "https://purl.humanatlas.io/graph/hra-ccf-body#VHMale",
+      "ontology": "UBERON:0002106",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "file": "3d-vh-m-spleen.glb",
+      "url": "https://cdn.humanatlas.io/digital-objects/ref-organ/spleen-male/v1.3/assets/3d-vh-m-spleen.glb",
+      "graphUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/spleen-male/v1.3/graph.json",
+      "crosswalkUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/spleen-male/v1.3/assets/crosswalk.csv",
+      "metadataUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/spleen-male/v1.3/metadata.json",
+      "sourceSha256": "826012b9dc6b69064b76c3aabbce32a2baa32d1f97fde3e88a015f399c9040b8",
+      "graphSha256": "5df8f1818f9d196a417c1ebb3d309a512b59cae64ecaf4093b76813057f4ac28",
+      "crosswalkSha256": "47c85117442a55972b1abdf9c6818eedb9ff48357f9c3d2f87a7b291220d09b5",
+      "metadataSha256": "53ac485cc41795d8115b7f4efc055b6e91a4e570c3a136048e033ac7a309b23c"
+    },
+    "thymus-male": {
+      "title": "3D Reference Organ for Thymus, Male",
+      "version": "v1.3",
+      "doi": "https://doi.org/10.48539/HBM923.RZCC.934",
+      "creators": [
+        "Kristen Browne",
+        "Heidi Schlehlein"
+      ],
+      "reference": "VHMale",
+      "target": "https://purl.humanatlas.io/graph/hra-ccf-body#VHMale",
+      "ontology": "UBERON:0002370",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "file": "3d-vh-m-thymus.glb",
+      "url": "https://cdn.humanatlas.io/digital-objects/ref-organ/thymus-male/v1.3/assets/3d-vh-m-thymus.glb",
+      "graphUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/thymus-male/v1.3/graph.json",
+      "crosswalkUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/thymus-male/v1.3/assets/crosswalk.csv",
+      "metadataUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/thymus-male/v1.3/metadata.json",
+      "sourceSha256": "33119356ac2a1108bf8aeec7d27ab908213464e0dd4a8e0bd390f40a8848c933",
+      "graphSha256": "9f4e77e3b6ebf0c8f62b37bc355452615dc0eaf6c11dcf9aeb3c6fe854401851",
+      "crosswalkSha256": "e09752a786902c7ad9bff2e2cb1efd6ff91fbda62cdcfa9b39c4bdcdf1b1ba35",
+      "metadataSha256": "e36f3c2aaecab75634359068db026f5874fe4d6549d71a940e56bf98d66002ee"
+    },
+    "palatine-tonsil-male-left": {
+      "title": "3D Reference Organ for Palatine Tonsil, Male, Left",
+      "version": "v1.2",
+      "doi": "https://doi.org/10.48539/HBM366.GHGT.974",
+      "creators": [
+        "Kristen Browne",
+        "Heidi Schlehlein"
+      ],
+      "reference": "VHMale",
+      "target": "https://purl.humanatlas.io/graph/hra-ccf-body#VHMale",
+      "ontology": "FMA:54974",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "file": "3d-vh-m-palatine-tonsil-l.glb",
+      "url": "https://cdn.humanatlas.io/digital-objects/ref-organ/palatine-tonsil-male-left/v1.2/assets/3d-vh-m-palatine-tonsil-l.glb",
+      "graphUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/palatine-tonsil-male-left/v1.2/graph.json",
+      "crosswalkUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/palatine-tonsil-male-left/v1.2/assets/crosswalk.csv",
+      "metadataUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/palatine-tonsil-male-left/v1.2/metadata.json",
+      "sourceSha256": "6bacedee00b821f05f24a06a434f867814ca233d2ec1b898bc8344c56aa7be80",
+      "graphSha256": "561da1bb4843bf1202309d27f8ce002855fcf2b63b21107c8a25587458cf5d36",
+      "crosswalkSha256": "151ac626300d6151dcdfce0005f2efdda892834a216e7315cade7215e316eb38",
+      "metadataSha256": "d9519ab7706236c27792197990a3ffe1871d49ba289c5c6cf9da277e16a6ec1a"
+    },
+    "palatine-tonsil-male-right": {
+      "title": "3D Reference Organ for Palatine Tonsil, Male, Right",
+      "version": "v1.2",
+      "doi": "https://doi.org/10.48539/HBM867.FQCX.589",
+      "creators": [
+        "Kristen Browne",
+        "Heidi Schlehlein"
+      ],
+      "reference": "VHMale",
+      "target": "https://purl.humanatlas.io/graph/hra-ccf-body#VHMale",
+      "ontology": "FMA:54973",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "file": "3d-vh-m-palatine-tonsil-r.glb",
+      "url": "https://cdn.humanatlas.io/digital-objects/ref-organ/palatine-tonsil-male-right/v1.2/assets/3d-vh-m-palatine-tonsil-r.glb",
+      "graphUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/palatine-tonsil-male-right/v1.2/graph.json",
+      "crosswalkUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/palatine-tonsil-male-right/v1.2/assets/crosswalk.csv",
+      "metadataUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/palatine-tonsil-male-right/v1.2/metadata.json",
+      "sourceSha256": "7164e38f8cdbee2d6f107ce63bb666e52786871e78bd6724e9200a71eea59961",
+      "graphSha256": "0a8b2068b264add26b2b4bbbf6f5be8dee4855718cfce2f43f40a30888f702b5",
+      "crosswalkSha256": "99ddf00a2426b8268f24f8f8105332aff811c2eab13356fa8b4fbfd6fdf6f78a",
+      "metadataSha256": "131624514709c51943cc9df81e56f37719447850de5cbdc1543876edc0d30b23"
+    },
+    "prostate-male": {
+      "title": "3D Reference Organ for Prostate, Male",
+      "version": "v1.2",
+      "doi": "https://doi.org/10.48539/HBM545.CTNV.442",
+      "creators": [
+        "Kristen Browne",
+        "Heidi Schlehlein"
+      ],
+      "reference": "VHMale",
+      "target": "https://purl.humanatlas.io/graph/hra-ccf-body#VHMale",
+      "ontology": "UBERON:0000079",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "file": "3d-vh-m-prostate.glb",
+      "url": "https://cdn.humanatlas.io/digital-objects/ref-organ/prostate-male/v1.2/assets/3d-vh-m-prostate.glb",
+      "graphUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/prostate-male/v1.2/graph.json",
+      "crosswalkUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/prostate-male/v1.2/assets/crosswalk.csv",
+      "metadataUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/prostate-male/v1.2/metadata.json",
+      "sourceSha256": "b456bf89571b8ad46f7c01941cdc45d6c2176c1554849755b009819231142321",
+      "graphSha256": "57a28dc1b0af6e43b05c674e8c4cb519f3a7f7620d7a3e2ada8cd0b1dc357247",
+      "crosswalkSha256": "373f677816cf05c783eb2dfcfadd32180e71a36153d80756317cc8a1aa0c0bdd",
+      "metadataSha256": "61c820ecfab2983f08295749c237613c94073f8194c2fb390e2a0986dc785591"
+    },
+    "ovary-female-left": {
+      "title": "3D Reference Organ for Ovary, Female, Left",
+      "version": "v1.3",
+      "doi": "https://doi.org/10.48539/HBM695.KCXS.294",
+      "creators": [
+        "Kristen Browne",
+        "Heidi Schlehlein"
+      ],
+      "reference": "VHFemale",
+      "target": "https://purl.humanatlas.io/graph/hra-ccf-body#VHFemale",
+      "ontology": "UBERON:0002119",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "file": "3d-vh-f-ovary-l.glb",
+      "url": "https://cdn.humanatlas.io/digital-objects/ref-organ/ovary-female-left/v1.3/assets/3d-vh-f-ovary-l.glb",
+      "graphUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/ovary-female-left/v1.3/graph.json",
+      "crosswalkUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/ovary-female-left/v1.3/assets/crosswalk.csv",
+      "metadataUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/ovary-female-left/v1.3/metadata.json",
+      "sourceSha256": "defd5cdc4b053b4e92193c5864bab2abae1807864ffde8bde7a7cb57f4736609",
+      "graphSha256": "9f7c4ddc184d45781256a2d6e5de0e7b8efcecd05c4615beb52add6bfb41270d",
+      "crosswalkSha256": "a3487f60aa9aad8c8bf4fba037b58bebeb8c84d3ed44ecb37ae19f6c25a9b943",
+      "metadataSha256": "a475b525c19da168f73ab82b6f45267900e84be474614749968285635490819f"
+    },
+    "fallopian-tube-female-left": {
+      "title": "3D Reference Organ for Fallopian Tube, Female, Left",
+      "version": "v1.2",
+      "doi": "https://doi.org/10.48539/HBM529.KBQT.896",
+      "creators": [
+        "Kristen Browne",
+        "Heidi Schlehlein"
+      ],
+      "reference": "VHFemale",
+      "target": "https://purl.humanatlas.io/graph/hra-ccf-body#VHFemale",
+      "ontology": "UBERON:0001303",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "file": "3d-vh-f-fallopian-tube-l.glb",
+      "url": "https://cdn.humanatlas.io/digital-objects/ref-organ/fallopian-tube-female-left/v1.2/assets/3d-vh-f-fallopian-tube-l.glb",
+      "graphUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/fallopian-tube-female-left/v1.2/graph.json",
+      "crosswalkUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/fallopian-tube-female-left/v1.2/assets/crosswalk.csv",
+      "metadataUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/fallopian-tube-female-left/v1.2/metadata.json",
+      "sourceSha256": "34817c498e038b599b338f8a35e6c1b3cbda576255c4f2ecca6d9efdebac6c15",
+      "graphSha256": "0d7d353b84155d1a5560f21dba808eff418416806a976151bb54d849a75e1e14",
+      "crosswalkSha256": "f220127b2844cae86ab057abffac6c4f3b2a269ff83ab1f294ab6d2f24eed877",
+      "metadataSha256": "b75ebd32cd093022fc0051d17bb076d29144cd4856721603451402a1864fcfd8"
+    },
+    "ovary-female-right": {
+      "title": "3D Reference Organ for Ovary, Female, Right",
+      "version": "v1.3",
+      "doi": "https://doi.org/10.48539/HBM277.TVMB.676",
+      "creators": [
+        "Kristen Browne",
+        "Heidi Schlehlein"
+      ],
+      "reference": "VHFemale",
+      "target": "https://purl.humanatlas.io/graph/hra-ccf-body#VHFemale",
+      "ontology": "UBERON:0002118",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "file": "3d-vh-f-ovary-r.glb",
+      "url": "https://cdn.humanatlas.io/digital-objects/ref-organ/ovary-female-right/v1.3/assets/3d-vh-f-ovary-r.glb",
+      "graphUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/ovary-female-right/v1.3/graph.json",
+      "crosswalkUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/ovary-female-right/v1.3/assets/crosswalk.csv",
+      "metadataUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/ovary-female-right/v1.3/metadata.json",
+      "sourceSha256": "381df741bf3d2511716e68db3ff70d94c0eda770d28a503af2d9fcb7b65113f8",
+      "graphSha256": "d6091d6cb8fb3b4fefb835b3fab818ca963c558d72ee545727253c7ec437c25a",
+      "crosswalkSha256": "40fec47dfddb4b9f91343c191fd4b9c602c971a905b4917282a32b7f34b0b518",
+      "metadataSha256": "e68dd5f9048cdb73f8a0a5ac9791d787facf7541b4be08fe9ecc30cc338eed44"
+    },
+    "fallopian-tube-female-right": {
+      "title": "3D Reference Organ for Fallopian Tube, Female, Right",
+      "version": "v1.2",
+      "doi": "https://doi.org/10.48539/HBM952.XJJV.857",
+      "creators": [
+        "Kristen Browne",
+        "Heidi Schlehlein"
+      ],
+      "reference": "VHFemale",
+      "target": "https://purl.humanatlas.io/graph/hra-ccf-body#VHFemale",
+      "ontology": "UBERON:0001302",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "file": "3d-vh-f-fallopian-tube-r.glb",
+      "url": "https://cdn.humanatlas.io/digital-objects/ref-organ/fallopian-tube-female-right/v1.2/assets/3d-vh-f-fallopian-tube-r.glb",
+      "graphUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/fallopian-tube-female-right/v1.2/graph.json",
+      "crosswalkUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/fallopian-tube-female-right/v1.2/assets/crosswalk.csv",
+      "metadataUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/fallopian-tube-female-right/v1.2/metadata.json",
+      "sourceSha256": "eec911de07307d1a27cfe27c939e3f3562590e5c419e27decaf3b1d7b13ab038",
+      "graphSha256": "5e427bd8ed82fcc4b136b020462ae91d8ea9cb9e695646388620ded495755a49",
+      "crosswalkSha256": "92d42e1cb3623fbcaa25cb1140bd95f1e5abfb31587a87817f9634b770410ce6",
+      "metadataSha256": "dcf64ce3d7654aeca81211d1d094f0c3b7d822bc31e089d2cee2f25c357b7b3e"
+    },
+    "uterus-female": {
+      "title": "3D Reference Organ for Uterus, Female",
+      "version": "v1.2",
+      "doi": "https://doi.org/10.48539/HBM627.VTKD.892",
+      "creators": [
+        "Kristen Browne",
+        "Heidi Schlehlein"
+      ],
+      "reference": "VHFemale",
+      "target": "https://purl.humanatlas.io/graph/hra-ccf-body#VHFemale",
+      "ontology": "UBERON:0000995",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "file": "3d-vh-f-uterus.glb",
+      "url": "https://cdn.humanatlas.io/digital-objects/ref-organ/uterus-female/v1.2/assets/3d-vh-f-uterus.glb",
+      "graphUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/uterus-female/v1.2/graph.json",
+      "crosswalkUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/uterus-female/v1.2/assets/crosswalk.csv",
+      "metadataUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/uterus-female/v1.2/metadata.json",
+      "sourceSha256": "41014d2b222c2dbbe8d1cc38206b0099ce76d79659a9fdea9f28b8c7d669b864",
+      "graphSha256": "290d4f0722273ce48fbdc71dabcf71cf9be35751fe76f63b57912eb4a4054f4c",
+      "crosswalkSha256": "d30bd7a11810bdc964543dfd675ad859b81f8f36997efeff95f48d48a5050b06",
+      "metadataSha256": "6b21c74108eb06a2d3e4b94addcaaf1d44e24c9926fec42acdbaa10cc73e75e9"
+    },
+    "larynx-male": {
+      "title": "3D Reference Organ for Larynx, Male",
+      "version": "v1.1",
+      "doi": "https://doi.org/10.48539/HBM362.HNZB.247",
+      "creators": [
+        "Kristen Browne",
+        "Heidi Schlehlein"
+      ],
+      "reference": "VHMale",
+      "target": "https://purl.humanatlas.io/graph/hra-ccf-body#VHMale",
+      "ontology": "UBERON:0001737",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "file": "3d-vh-m-larynx.glb",
+      "url": "https://cdn.humanatlas.io/digital-objects/ref-organ/larynx-male/v1.1/assets/3d-vh-m-larynx.glb",
+      "graphUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/larynx-male/v1.1/graph.json",
+      "crosswalkUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/larynx-male/v1.1/assets/crosswalk.csv",
+      "metadataUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/larynx-male/v1.1/metadata.json",
+      "sourceSha256": "cdb6b3b5b0abd2b06e99913a8f4719e7b0784421b0534ae728e832197d30e287",
+      "graphSha256": "94d76897015629017a81f8230538bd8a9d249cc89fa84bd9a044f645e7244c75",
+      "crosswalkSha256": "c047d77778de90c54a6647394ba9279f6edbc12579c319aea537d696531907f5",
+      "metadataSha256": "4a9334359a91689ddc197eddc63d07cf19762b89d0c487f207b1dc6c659a5fbe"
+    },
+    "mouth-male": {
+      "title": "3D Reference Organ for Mouth, Male",
+      "version": "v1.0",
+      "doi": "https://doi.org/10.48539/HBM568.RFGM.978",
+      "creators": [
+        "Heidi Schlehlein"
+      ],
+      "reference": "VHMale",
+      "target": "https://purl.humanatlas.io/graph/hra-ccf-body#VHMale",
+      "ontology": "UBERON:0000165",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "file": "3d-vh-m-mouth.glb",
+      "url": "https://cdn.humanatlas.io/digital-objects/ref-organ/mouth-male/v1.0/assets/3d-vh-m-mouth.glb",
+      "graphUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/mouth-male/v1.0/graph.json",
+      "crosswalkUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/mouth-male/v1.0/assets/crosswalk.csv",
+      "metadataUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/mouth-male/v1.0/metadata.json",
+      "sourceSha256": "aa5bf5f40c45c4679f05d31e7708df3e89b9897c2ff95aa89dbfaf3c501578be",
+      "graphSha256": "c368b8b94f542e35b22845a5537cf837beec036a5bb56567b721f824db988ca5",
+      "crosswalkSha256": "5df36e7556cf550b880b951093c6adfadcb1b14b95b696c12e2274ff3fe7ae58",
+      "metadataSha256": "185a1fd00f44a90ce3d0f0c1ba15486b8fe83fe9fb27586d597e6a6726968481"
+    }
+  },
+  "assets": [
+    {
+      "id": "hra-heart-chambers",
+      "file": "hra-heart-chambers.v1.glb",
+      "sourceId": "heart-male",
+      "label": "Câmaras e septo",
+      "selections": [
+        {
+          "nodeId": "left-atrium",
+          "name": "Átrio esquerdo",
+          "kind": "region",
+          "sourceObject": "VH_M_left_cardiac_atrium",
+          "term": "UBERON:0002079",
+          "sourceObjects": [
+            "VH_M_left_cardiac_atrium"
+          ],
+          "parentId": "heart",
+          "material": "chamber",
+          "laterality": "left"
+        },
+        {
+          "nodeId": "right-atrium",
+          "name": "Átrio direito",
+          "kind": "region",
+          "sourceObject": "VH_M_right_cardiac_atrium",
+          "term": "UBERON:0002078",
+          "sourceObjects": [
+            "VH_M_right_cardiac_atrium"
+          ],
+          "parentId": "heart",
+          "material": "chamber",
+          "laterality": "right"
+        },
+        {
+          "nodeId": "right-ventricle",
+          "name": "Ventrículo direito",
+          "kind": "region",
+          "sourceObject": "VH_M_heart_right_ventricle",
+          "term": "UBERON:0002080",
+          "sourceObjects": [
+            "VH_M_heart_right_ventricle"
+          ],
+          "parentId": "heart",
+          "material": "heart",
+          "laterality": "right"
+        },
+        {
+          "nodeId": "left-ventricle",
+          "name": "Ventrículo esquerdo",
+          "kind": "region",
+          "sourceObject": "VH_M_heart_left_ventricle",
+          "term": "UBERON:0002084",
+          "sourceObjects": [
+            "VH_M_heart_left_ventricle"
+          ],
+          "parentId": "heart",
+          "material": "heart",
+          "laterality": "left"
+        },
+        {
+          "nodeId": "interventricular-septum",
+          "name": "Septo interventricular",
+          "kind": "region",
+          "sourceObject": "VH_M_interventricular_septum",
+          "term": "UBERON:0002094",
+          "sourceObjects": [
+            "VH_M_interventricular_septum"
+          ],
+          "parentId": "heart",
+          "material": "muscle",
+          "laterality": "unspecified"
+        }
+      ],
+      "output": {
+        "sha256": "8f647fa945938d54bf24c01d3c7e9cd326518d23496a183259067367d6dd166d",
+        "bytes": 2291988,
+        "vertices": 63512,
+        "triangles": 127178,
+        "primitives": 5,
+        "materials": 3,
+        "repairedNormals": 408,
+        "minimum": [
+          -0.043448250740766525,
+          0.42337116599082947,
+          -0.015026719309389591
+        ],
+        "maximum": [
+          0.08090293407440186,
+          0.5288063883781433,
+          0.09018851816654205
+        ]
+      },
+      "region": "thorax",
+      "systems": [
+        "cardiovascular"
+      ]
+    },
+    {
+      "id": "hra-heart-valves",
+      "file": "hra-heart-valves.v1.glb",
+      "sourceId": "heart-male",
+      "label": "Válvulas cardíacas",
+      "selections": [
+        {
+          "nodeId": "mitral-valve",
+          "name": "Válvula mitral",
+          "kind": "valve",
+          "sourceObject": "VH_M_mitral_valve",
+          "term": "UBERON:0002135",
+          "sourceObjects": [
+            "VH_M_mitral_valve"
+          ],
+          "parentId": "heart",
+          "material": "valve",
+          "laterality": "unspecified"
+        },
+        {
+          "nodeId": "tricuspid-valve",
+          "name": "Válvula tricúspide",
+          "kind": "valve",
+          "sourceObject": "VH_M_tricuspid_valve",
+          "term": "UBERON:0002134",
+          "sourceObjects": [
+            "VH_M_tricuspid_valve"
+          ],
+          "parentId": "heart",
+          "material": "valve",
+          "laterality": "unspecified"
+        },
+        {
+          "nodeId": "aortic-valve",
+          "name": "Válvula aórtica",
+          "kind": "valve",
+          "sourceObject": "VH_M_aortic_valve",
+          "term": "UBERON:0002137",
+          "sourceObjects": [
+            "VH_M_aortic_valve"
+          ],
+          "parentId": "heart",
+          "material": "valve",
+          "laterality": "unspecified"
+        },
+        {
+          "nodeId": "pulmonary-valve",
+          "name": "Válvula pulmonar",
+          "kind": "valve",
+          "sourceObject": "VH_M_pulmonary_valve",
+          "term": "UBERON:0002146",
+          "sourceObjects": [
+            "VH_M_pulmonary_valve"
+          ],
+          "parentId": "heart",
+          "material": "valve",
+          "laterality": "unspecified"
+        }
+      ],
+      "output": {
+        "sha256": "006d2c1dd2bf147aa000b3236c9ae10fdd1bfc665d8bb6ca559aad8c885a2bc1",
+        "bytes": 632976,
+        "vertices": 17495,
+        "triangles": 34926,
+        "primitives": 4,
+        "materials": 1,
+        "repairedNormals": 0,
+        "minimum": [
+          -0.024357585236430168,
+          0.4368461072444916,
+          -0.0035392092540860176
+        ],
+        "maximum": [
+          0.040971267968416214,
+          0.5206061601638794,
+          0.06448794901371002
+        ]
+      },
+      "region": "thorax",
+      "systems": [
+        "cardiovascular"
+      ]
+    },
+    {
+      "id": "hra-heart-papillary",
+      "file": "hra-heart-papillary.v1.glb",
+      "sourceId": "heart-male",
+      "label": "Músculos papilares",
+      "selections": [
+        {
+          "nodeId": "papillary-muscles",
+          "name": "Músculos papilares cardíacos",
+          "kind": "group",
+          "sourceObject": "VH_M_papillary_muscle_of_heart",
+          "term": "UBERON:0002494",
+          "sourceObjects": [
+            "VH_M_papillary_muscle_of_heart_anterior",
+            "VH_M_papillary_muscle_of_heart_anterolateral",
+            "VH_M_papillary_muscle_of_heart_medial",
+            "VH_M_papillary_muscle_of_heart_posterior",
+            "VH_M_papillary_muscle_of_heart_posteromedial"
+          ],
+          "parentId": "heart",
+          "material": "muscle",
+          "laterality": "unspecified"
+        }
+      ],
+      "output": {
+        "sha256": "447ce61e3f7b8d359e0a17c3cd30a4333fa702e761aac74cc97c02179e945806",
+        "bytes": 41756,
+        "vertices": 1059,
+        "triangles": 2015,
+        "primitives": 5,
+        "materials": 1,
+        "repairedNormals": 0,
+        "minimum": [
+          0.007330066524446011,
+          0.43141618371009827,
+          0.02344626933336258
+        ],
+        "maximum": [
+          0.060096606612205505,
+          0.4836224913597107,
+          0.08533120155334473
+        ]
+      },
+      "region": "thorax",
+      "systems": [
+        "cardiovascular"
+      ]
+    },
+    {
+      "id": "hra-lung-left",
+      "file": "hra-lung-left.v1.glb",
+      "sourceId": "lung-male",
+      "label": "Pulmão esquerdo",
+      "selections": [
+        {
+          "nodeId": "left-upper-lung-lobe",
+          "name": "Lobo superior do pulmão esquerdo",
+          "kind": "region",
+          "sourceObject": "VH_M_lungs_L_upper_lobe",
+          "term": "UBERON:0008952",
+          "sourceObjects": [
+            "VH_M_hilum_upper_L",
+            "VH_M_left_lingula_superior_bronchopulmonary_segment",
+            "VH_M_left_posterior_bronchopulmonary_segment",
+            "VH_M_left_anterior_bronchopulmonary_segment",
+            "VH_M_left_apical_bronchopulmonary_segment",
+            "VH_M_left_lingula_inferior_bronchopulmonary_segment"
+          ],
+          "parentId": "left-lung",
+          "material": "lungs",
+          "laterality": "left"
+        },
+        {
+          "nodeId": "left-lower-lung-lobe",
+          "name": "Lobo inferior do pulmão esquerdo",
+          "kind": "region",
+          "sourceObject": "VH_M_lungs_L_lower_lobe",
+          "term": "UBERON:0008953",
+          "sourceObjects": [
+            "VH_M_hilum_lower_L",
+            "VH_M_left_anterior_basal_bronchopulmonary_segment",
+            "VH_M_left_lateral_basal_bronchopulmonary_segment",
+            "VH_M_left_medial_basal_bronchopulmonary_segment",
+            "VH_M_left_posetrior_basal_bronchopulmonary_segment",
+            "VH_M_left_superior_bronchopulmonary_segment"
+          ],
+          "parentId": "left-lung",
+          "material": "lower",
+          "laterality": "left"
+        }
+      ],
+      "output": {
+        "sha256": "ebc369a3d6277247a96b3c67f2680fac93518be62338f7627648761e30e247d4",
+        "bytes": 153224,
+        "vertices": 4118,
+        "triangles": 7462,
+        "primitives": 12,
+        "materials": 2,
+        "repairedNormals": 0,
+        "minimum": [
+          0.004425945226103067,
+          0.39407211542129517,
+          -0.09100279957056046
+        ],
+        "maximum": [
+          0.13444295525550842,
+          0.6147493124008179,
+          0.09747371822595596
+        ]
+      },
+      "region": "thorax",
+      "systems": [
+        "respiratory"
+      ]
+    },
+    {
+      "id": "hra-lung-right",
+      "file": "hra-lung-right.v1.glb",
+      "sourceId": "lung-male",
+      "label": "Pulmão direito",
+      "selections": [
+        {
+          "nodeId": "right-upper-lung-lobe",
+          "name": "Lobo superior do pulmão direito",
+          "kind": "region",
+          "sourceObject": "VH_M_lungs_R_upper_lobe",
+          "term": "UBERON:0002170",
+          "sourceObjects": [
+            "VH_M_right_apical_bronchopulmonary_segment",
+            "VH_M_right_posterior_bronchopulmonary_segment",
+            "VH_M_right_anterior_bronchopulmonary_segment",
+            "VH_M_hilum_upper_R"
+          ],
+          "parentId": "right-lung",
+          "material": "lungs",
+          "laterality": "right"
+        },
+        {
+          "nodeId": "right-middle-lung-lobe",
+          "name": "Lobo médio do pulmão direito",
+          "kind": "region",
+          "sourceObject": "VH_M_lungs_R_middle_lobe",
+          "term": "UBERON:0002174",
+          "sourceObjects": [
+            "VH_M_right_lateral_bronchopulmonary_segment",
+            "VH_M_right_medial_bronchopulmonary_segment",
+            "VH_M_hilum_middle_R"
+          ],
+          "parentId": "right-lung",
+          "material": "lungs",
+          "laterality": "right"
+        },
+        {
+          "nodeId": "right-lower-lung-lobe",
+          "name": "Lobo inferior do pulmão direito",
+          "kind": "region",
+          "sourceObject": "VH_M_lungs_R_lower_lobe",
+          "term": "UBERON:0002171",
+          "sourceObjects": [
+            "VH_M_hilum_lower_R",
+            "VH_M_right_anterior_basal_bronchopulmonary_segment",
+            "VH_M_right_lateral_basal_bronchopulmonary_segment",
+            "VH_M_right_medial_basal_bronchopulmonary_segment",
+            "VH_M_right_posterior_basal_bronchopulmonary_segment",
+            "VH_M_right_superior_bronchopulmonary_segment"
+          ],
+          "parentId": "right-lung",
+          "material": "lower",
+          "laterality": "right"
+        }
+      ],
+      "output": {
+        "sha256": "f7eb12c960a652d592fcb7cb731230ca33b10b1048ba1eeca4bb2be1c7f999e9",
+        "bytes": 184900,
+        "vertices": 4971,
+        "triangles": 9202,
+        "primitives": 13,
+        "materials": 2,
+        "repairedNormals": 0,
+        "minimum": [
+          -0.12497565895318985,
+          0.38561198115348816,
+          -0.09223982691764832
+        ],
+        "maximum": [
+          -0.0014046287396922708,
+          0.6131002306938171,
+          0.09729213267564774
+        ]
+      },
+      "region": "thorax",
+      "systems": [
+        "respiratory"
+      ]
+    },
+    {
+      "id": "hra-trachea",
+      "file": "hra-trachea.v1.glb",
+      "sourceId": "trachea-male",
+      "label": "Traqueia",
+      "selections": [
+        {
+          "nodeId": "trachea",
+          "name": "Traqueia",
+          "kind": "organ",
+          "sourceObject": "VH_M_trachea_of_respiratory_system",
+          "term": "UBERON:0003126",
+          "sourceObjects": [
+            "VH_M_trachea",
+            "VH_M_tracheal_cartilage"
+          ],
+          "parentId": "respiratory-system",
+          "material": "airway",
+          "laterality": "unspecified"
+        },
+        {
+          "nodeId": "tracheal-carina",
+          "name": "Carina da traqueia",
+          "kind": "region",
+          "sourceObject": "VH_M_carina",
+          "term": "UBERON:0006679",
+          "sourceObjects": [
+            "VH_M_carina"
+          ],
+          "parentId": "trachea",
+          "material": "airway",
+          "laterality": "unspecified"
+        }
+      ],
+      "output": {
+        "sha256": "3485857a0905a5e621c64f51bdd4b72976485250a93ec88de107d9cbf6589ab8",
+        "bytes": 825092,
+        "vertices": 23254,
+        "triangles": 44042,
+        "primitives": 3,
+        "materials": 1,
+        "repairedNormals": 0,
+        "minimum": [
+          -0.01931317336857319,
+          0.5341464281082153,
+          -0.013008203357458115
+        ],
+        "maximum": [
+          0.012454160489141941,
+          0.660141110420227,
+          0.05422163009643555
+        ]
+      },
+      "region": "thorax",
+      "systems": [
+        "respiratory"
+      ]
+    },
+    {
+      "id": "hra-main-bronchi",
+      "file": "hra-main-bronchi.v1.glb",
+      "sourceId": "main-bronchus-male",
+      "label": "Brônquios principais",
+      "selections": [
+        {
+          "nodeId": "left-main-bronchus",
+          "name": "Brônquio principal esquerdo",
+          "kind": "airway",
+          "sourceObject": "VH_M_left_main_bronchus",
+          "term": "UBERON:0002178",
+          "sourceObjects": [
+            "VH_M_left_main_bronchus",
+            "VH_M_cartilage_of_the_main_bronchus_L"
+          ],
+          "parentId": "respiratory-system",
+          "material": "airway",
+          "laterality": "left"
+        },
+        {
+          "nodeId": "right-main-bronchus",
+          "name": "Brônquio principal direito",
+          "kind": "airway",
+          "sourceObject": "VH_M_right_main_bronchus",
+          "term": "UBERON:0002177",
+          "sourceObjects": [
+            "VH_M_right_main_bronchus",
+            "VH_M_cartilage_of_the_main_bronchus_R"
+          ],
+          "parentId": "respiratory-system",
+          "material": "airway",
+          "laterality": "right"
+        }
+      ],
+      "output": {
+        "sha256": "43b71e1f830b8cf12ba7513ed553d572a74503c1f72490d2669c58a94367b5d1",
+        "bytes": 284436,
+        "vertices": 10197,
+        "triangles": 6023,
+        "primitives": 4,
+        "materials": 1,
+        "repairedNormals": 0,
+        "minimum": [
+          -0.027208346873521805,
+          0.503806471824646,
+          -0.02583663910627365
+        ],
+        "maximum": [
+          0.04751479998230934,
+          0.5480539798736572,
+          0.0016821646131575108
+        ]
+      },
+      "region": "thorax",
+      "systems": [
+        "respiratory"
+      ]
+    },
+    {
+      "id": "hra-lobar-bronchi",
+      "file": "hra-lobar-bronchi.v1.glb",
+      "sourceId": "lung-male",
+      "label": "Brônquios lobares",
+      "selections": [
+        {
+          "nodeId": "left-superior-lobar-bronchus",
+          "name": "Brônquio lobar superior esquerdo",
+          "kind": "airway",
+          "sourceObject": "VH_M_left_superior_lobar_bronchus",
+          "term": "UBERON:0012065",
+          "sourceObjects": [
+            "VH_M_left_superior_lobar_bronchus"
+          ],
+          "parentId": "respiratory-system",
+          "material": "airway",
+          "laterality": "left"
+        },
+        {
+          "nodeId": "left-inferior-lobar-bronchus",
+          "name": "Brônquio lobar inferior esquerdo",
+          "kind": "airway",
+          "sourceObject": "VH_M_left_inferior_lobar_bronchus",
+          "term": "UBERON:0012066",
+          "sourceObjects": [
+            "VH_M_left_inferior_lobar_bronchus"
+          ],
+          "parentId": "respiratory-system",
+          "material": "airway",
+          "laterality": "left"
+        },
+        {
+          "nodeId": "right-intermediate-bronchus",
+          "name": "Brônquio intermediário direito",
+          "kind": "airway",
+          "sourceObject": "VH_M_right_intermediate_bronchus",
+          "term": "FMA:7415",
+          "sourceObjects": [
+            "VH_M_right_intermediate_bronchus"
+          ],
+          "parentId": "respiratory-system",
+          "material": "airway",
+          "laterality": "right"
+        },
+        {
+          "nodeId": "right-middle-lobar-bronchus",
+          "name": "Brônquio lobar médio direito",
+          "kind": "airway",
+          "sourceObject": "VH_M_right_middle_lobar_bronchus",
+          "term": "FMA:7401",
+          "sourceObjects": [
+            "VH_M_right_middle_lobar_bronchus"
+          ],
+          "parentId": "respiratory-system",
+          "material": "airway",
+          "laterality": "right"
+        },
+        {
+          "nodeId": "right-superior-lobar-bronchus",
+          "name": "Brônquio lobar superior direito",
+          "kind": "airway",
+          "sourceObject": "VH_M_right_superior_lobar_bronchus",
+          "term": "FMA:7397",
+          "sourceObjects": [
+            "VH_M_right_superior_lobar_bronchus"
+          ],
+          "parentId": "respiratory-system",
+          "material": "airway",
+          "laterality": "right"
+        },
+        {
+          "nodeId": "right-inferior-lobar-bronchus",
+          "name": "Brônquio lobar inferior direito",
+          "kind": "airway",
+          "sourceObject": "VH_M_right_lower_lobar_bronchus",
+          "term": "FMA:7404",
+          "sourceObjects": [
+            "VH_M_right_lower_lobar_bronchus"
+          ],
+          "parentId": "respiratory-system",
+          "material": "airway",
+          "laterality": "right"
+        }
+      ],
+      "output": {
+        "sha256": "e71b01efc9af9e4ae7bd0b23809ae6f15eb1795c7b80f5da66f13b402473b471",
+        "bytes": 121692,
+        "vertices": 3329,
+        "triangles": 6090,
+        "primitives": 6,
+        "materials": 1,
+        "repairedNormals": 0,
+        "minimum": [
+          -0.05723094195127487,
+          0.4810667037963867,
+          -0.04414078965783119
+        ],
+        "maximum": [
+          0.06445144861936569,
+          0.5421208739280701,
+          0.0089425565674901
+        ]
+      },
+      "region": "thorax",
+      "systems": [
+        "respiratory"
+      ]
+    },
+    {
+      "id": "hra-liver-surface",
+      "file": "hra-liver-surface.v1.glb",
+      "sourceId": "liver-male",
+      "label": "Superfície hepática",
+      "selections": [
+        {
+          "nodeId": "liver-capsule",
+          "name": "Cápsula hepática",
+          "kind": "region",
+          "sourceObject": "VH_M_liver_capsule",
+          "term": "UBERON:0016479",
+          "sourceObjects": [
+            "VH_M_liver_capsule"
+          ],
+          "parentId": "liver",
+          "material": "liver",
+          "laterality": "unspecified"
+        },
+        {
+          "nodeId": "porta-hepatis",
+          "name": "Porta do fígado",
+          "kind": "region",
+          "sourceObject": "VH_M_porta_hepatis",
+          "term": "FMA:15758",
+          "sourceObjects": [
+            "VH_M_porta_hepatis"
+          ],
+          "parentId": "liver",
+          "material": "liver",
+          "laterality": "unspecified"
+        }
+      ],
+      "output": {
+        "sha256": "3497762b6ace220349cd910f1cbb75b293b47ff6206edcc1564fe7b9e2e253b8",
+        "bytes": 517148,
+        "vertices": 14317,
+        "triangles": 28578,
+        "primitives": 2,
+        "materials": 1,
+        "repairedNormals": 0,
+        "minimum": [
+          -0.13326875865459442,
+          0.2799736559391022,
+          -0.08559804409742355
+        ],
+        "maximum": [
+          0.05809883773326874,
+          0.45452821254730225,
+          0.10830485075712204
+        ]
+      },
+      "region": "abdomen",
+      "systems": [
+        "digestive"
+      ]
+    },
+    {
+      "id": "hra-liver-lobes",
+      "file": "hra-liver-lobes.v1.glb",
+      "sourceId": "liver-male",
+      "label": "Segmentação hepática",
+      "selections": [
+        {
+          "nodeId": "caudate-lobe",
+          "name": "Lobo caudado do fígado",
+          "kind": "region",
+          "sourceObject": "VH_M_caudate_lobe_of_liver",
+          "term": "UBERON:0001117",
+          "sourceObjects": [
+            "VH_M_caudate_lobe_of_liver"
+          ],
+          "parentId": "liver",
+          "material": "pancreas",
+          "laterality": "unspecified"
+        },
+        {
+          "nodeId": "right-liver-lobe",
+          "name": "Lobo direito do fígado",
+          "kind": "region",
+          "sourceObject": "VH_M_right_lobe_of_liver",
+          "term": "UBERON:0001114",
+          "sourceObjects": [
+            "VH_M_right_posteroinferior_segment",
+            "VH_M_right_posterosuperior_segment",
+            "VH_M_right_anterosuperior_segment",
+            "VH_M_right_anteroinferior_segment"
+          ],
+          "parentId": "liver",
+          "material": "pancreas",
+          "laterality": "right"
+        },
+        {
+          "nodeId": "left-liver-lobe",
+          "name": "Lobo esquerdo do fígado",
+          "kind": "region",
+          "sourceObject": "VH_M_left_lobe_of_liver",
+          "term": "UBERON:0001115",
+          "sourceObjects": [
+            "VH_M_left_anterolateral_segment",
+            "VH_M_left_posterolateral_segment",
+            "VH_M_left_superiomedial_segment",
+            "VH_M_left_inferomedial_segment"
+          ],
+          "parentId": "liver",
+          "material": "pancreas",
+          "laterality": "left"
+        },
+        {
+          "nodeId": "quadrate-lobe",
+          "name": "Lobo quadrado do fígado",
+          "kind": "region",
+          "sourceObject": "VH_M_quadrate_lobe_of_liver",
+          "term": "UBERON:0001116",
+          "sourceObjects": [
+            "VH_M_quadrate_lobe_of_liver"
+          ],
+          "parentId": "liver",
+          "material": "pancreas",
+          "laterality": "unspecified"
+        }
+      ],
+      "output": {
+        "sha256": "daa4c3bdfc8ebd53df5080c904c2b0a05e8a4a8cfce4d13ced0208c429f557d2",
+        "bytes": 326408,
+        "vertices": 9065,
+        "triangles": 16813,
+        "primitives": 10,
+        "materials": 1,
+        "repairedNormals": 0,
+        "minimum": [
+          -0.13227854669094086,
+          0.28109419345855713,
+          -0.08463399112224579
+        ],
+        "maximum": [
+          0.057068441063165665,
+          0.453429639339447,
+          0.10733488202095032
+        ]
+      },
+      "region": "abdomen",
+      "systems": [
+        "digestive"
+      ]
+    },
+    {
+      "id": "hra-pancreas",
+      "file": "hra-pancreas.v1.glb",
+      "sourceId": "pancreas-male",
+      "label": "Pâncreas",
+      "selections": [
+        {
+          "nodeId": "pancreas-body",
+          "name": "Corpo do pâncreas",
+          "kind": "region",
+          "sourceObject": "VH_M_body_of_pancreas",
+          "term": "UBERON:0001150",
+          "sourceObjects": [
+            "VH_M_body_of_pancreas"
+          ],
+          "parentId": "pancreas",
+          "material": "pancreas",
+          "laterality": "unspecified"
+        },
+        {
+          "nodeId": "pancreas-tail",
+          "name": "Cauda do pâncreas",
+          "kind": "region",
+          "sourceObject": "VH_M_tail_of_pancreas",
+          "term": "UBERON:0001151",
+          "sourceObjects": [
+            "VH_M_tail_of_pancreas"
+          ],
+          "parentId": "pancreas",
+          "material": "pancreas",
+          "laterality": "unspecified"
+        },
+        {
+          "nodeId": "pancreas-head",
+          "name": "Cabeça do pâncreas",
+          "kind": "region",
+          "sourceObject": "VH_M_head_of_pancreas",
+          "term": "UBERON:0001069",
+          "sourceObjects": [
+            "VH_M_head_of_pancreas"
+          ],
+          "parentId": "pancreas",
+          "material": "pancreas",
+          "laterality": "unspecified"
+        },
+        {
+          "nodeId": "pancreas-neck",
+          "name": "Colo do pâncreas",
+          "kind": "region",
+          "sourceObject": "VH_M_neck_of_pancreas",
+          "term": "FMA:14517",
+          "sourceObjects": [
+            "VH_M_neck_of_pancreas"
+          ],
+          "parentId": "pancreas",
+          "material": "pancreas",
+          "laterality": "unspecified"
+        },
+        {
+          "nodeId": "pancreas-uncinate",
+          "name": "Processo uncinado do pâncreas",
+          "kind": "region",
+          "sourceObject": "VH_M_uncinate_process_of_the_pancreas",
+          "term": "UBERON:0010373",
+          "sourceObjects": [
+            "VH_M_uncinate_process_of_the_pancreas"
+          ],
+          "parentId": "pancreas",
+          "material": "pancreas",
+          "laterality": "unspecified"
+        }
+      ],
+      "output": {
+        "sha256": "3da81daab299b5447101f4c6bbb97c1fdb241fdd161e3eead5110bedc28ad3ad",
+        "bytes": 2109644,
+        "vertices": 77986,
+        "triangles": 38930,
+        "primitives": 5,
+        "materials": 1,
+        "repairedNormals": 0,
+        "minimum": [
+          -0.03409314528107643,
+          0.3035867214202881,
+          -0.032517220824956894
+        ],
+        "maximum": [
+          0.07734076678752899,
+          0.37559881806373596,
+          0.051097992807626724
+        ]
+      },
+      "region": "abdomen",
+      "systems": [
+        "digestive",
+        "endocrine"
+      ]
+    },
+    {
+      "id": "hra-small-intestine",
+      "file": "hra-small-intestine.v1.glb",
+      "sourceId": "small-intestine-male",
+      "label": "Intestino delgado",
+      "selections": [
+        {
+          "nodeId": "ileum",
+          "name": "Íleo",
+          "kind": "region",
+          "sourceObject": "VH_M_ileum",
+          "term": "UBERON:0002116",
+          "sourceObjects": [
+            "VH_M_ileum",
+            "VH_M_ileum_terminal"
+          ],
+          "parentId": "small-intestine",
+          "material": "bowel",
+          "laterality": "unspecified"
+        },
+        {
+          "nodeId": "jejunum",
+          "name": "Jejuno",
+          "kind": "region",
+          "sourceObject": "VH_M_jejunum",
+          "term": "UBERON:0002115",
+          "sourceObjects": [
+            "VH_M_jejunum"
+          ],
+          "parentId": "small-intestine",
+          "material": "bowel",
+          "laterality": "unspecified"
+        },
+        {
+          "nodeId": "duodenum",
+          "name": "Duodeno",
+          "kind": "region",
+          "sourceObject": "VH_M_duodenum",
+          "term": "UBERON:0002114",
+          "sourceObjects": [
+            "VH_M_duodenum_ascending",
+            "VH_M_duodenum_descending",
+            "VH_M_duodenum_horizonal",
+            "VH_M_duodenum_superior"
+          ],
+          "parentId": "small-intestine",
+          "material": "bowel",
+          "laterality": "unspecified"
+        }
+      ],
+      "output": {
+        "sha256": "6f971b912e34fe9906d4e5f8650d464bd116ca2895421ada7257949d5a0ed515",
+        "bytes": 583168,
+        "vertices": 16117,
+        "triangles": 31798,
+        "primitives": 7,
+        "materials": 1,
+        "repairedNormals": 0,
+        "minimum": [
+          -0.06174842640757561,
+          0.09983012825250626,
+          0.001969575881958008
+        ],
+        "maximum": [
+          0.12623387575149536,
+          0.3652014136314392,
+          0.12413256615400314
+        ]
+      },
+      "region": "abdomen",
+      "systems": [
+        "digestive"
+      ]
+    },
+    {
+      "id": "hra-kidney-left",
+      "file": "hra-kidney-left.v1.glb",
+      "sourceId": "kidney-male-left",
+      "label": "Rim esquerdo",
+      "selections": [
+        {
+          "nodeId": "left-kidney-capsule",
+          "name": "Cápsula do rim esquerdo",
+          "kind": "region",
+          "sourceObject": "VH_M_kidney_capsule_L",
+          "term": "UBERON:0002015",
+          "sourceObjects": [
+            "VH_M_kidney_capsule_L"
+          ],
+          "parentId": "left-kidney",
+          "material": "kidney",
+          "laterality": "left"
+        },
+        {
+          "nodeId": "left-kidney-hilum",
+          "name": "Hilo do rim esquerdo",
+          "kind": "region",
+          "sourceObject": "VH_M_hilum_of_kidney_L",
+          "term": "UBERON:0008716",
+          "sourceObjects": [
+            "VH_M_hilum_of_kidney_L"
+          ],
+          "parentId": "left-kidney",
+          "material": "kidney",
+          "laterality": "left"
+        }
+      ],
+      "output": {
+        "sha256": "c0bbdcb21f0ae0b61d0c14a3efb509ee756ea3740e5e17d93413a79d6dbc68ba",
+        "bytes": 286452,
+        "vertices": 7937,
+        "triangles": 15643,
+        "primitives": 2,
+        "materials": 1,
+        "repairedNormals": 0,
+        "minimum": [
+          0.03372572734951973,
+          0.24982765316963196,
+          -0.06865017116069794
+        ],
+        "maximum": [
+          0.10943610966205597,
+          0.35637569427490234,
+          0.01378011703491211
+        ]
+      },
+      "region": "abdomen",
+      "systems": [
+        "urinary"
+      ]
+    },
+    {
+      "id": "hra-kidney-inner-left",
+      "file": "hra-kidney-inner-left.v1.glb",
+      "sourceId": "kidney-male-left",
+      "label": "Interior do rim esquerdo",
+      "selections": [
+        {
+          "nodeId": "left-renal-cortex",
+          "name": "Córtex do rim esquerdo",
+          "kind": "region",
+          "sourceObject": "VH_M_cortex_of_kidney_L",
+          "term": "UBERON:0001225",
+          "sourceObjects": [
+            "VH_M_renal_column_L",
+            "VH_M_outer_cortex_of_kidney_L"
+          ],
+          "parentId": "left-kidney",
+          "material": "kidney",
+          "laterality": "left"
+        },
+        {
+          "nodeId": "left-renal-papillae",
+          "name": "Papilas do rim esquerdo",
+          "kind": "group",
+          "sourceObject": "VH_M_renal_papilla_L",
+          "term": "UBERON:0001228",
+          "sourceObjects": [
+            "VH_M_renal_papilla_L_a",
+            "VH_M_renal_papilla_L_b",
+            "VH_M_renal_papilla_L_c",
+            "VH_M_renal_papilla_L_d",
+            "VH_M_renal_papilla_L_e",
+            "VH_M_renal_papilla_L_f",
+            "VH_M_renal_papilla_L_g",
+            "VH_M_renal_papilla_L_h",
+            "VH_M_renal_papilla_L_i"
+          ],
+          "parentId": "left-kidney",
+          "material": "valve",
+          "laterality": "left"
+        },
+        {
+          "nodeId": "left-renal-pyramids",
+          "name": "Pirâmides do rim esquerdo",
+          "kind": "group",
+          "sourceObject": "VH_M_renal_pyramid_L",
+          "term": "UBERON:0004200",
+          "sourceObjects": [
+            "VH_M_renal_pyramid_L_a",
+            "VH_M_renal_pyramid_L_b",
+            "VH_M_renal_pyramid_L_c",
+            "VH_M_renal_pyramid_L_d",
+            "VH_M_renal_pyramid_L_e",
+            "VH_M_renal_pyramid_L_f",
+            "VH_M_renal_pyramid_L_g",
+            "VH_M_renal_pyramid_L_h",
+            "VH_M_renal_pyramid_L_i"
+          ],
+          "parentId": "left-kidney",
+          "material": "chamber",
+          "laterality": "left"
+        }
+      ],
+      "output": {
+        "sha256": "15bf81554ee262ca6f17148eecf30fd8435b66d0286745ac7bf7fb69aece5ea5",
+        "bytes": 1246924,
+        "vertices": 34319,
+        "triangles": 68049,
+        "primitives": 20,
+        "materials": 3,
+        "repairedNormals": 0,
+        "minimum": [
+          0.03450758755207062,
+          0.2509874403476715,
+          -0.06735967844724655
+        ],
+        "maximum": [
+          0.10868445783853531,
+          0.3554709851741791,
+          0.013450984843075275
+        ]
+      },
+      "region": "abdomen",
+      "systems": [
+        "urinary"
+      ]
+    },
+    {
+      "id": "hra-ureter-left",
+      "file": "hra-ureter-left.v1.glb",
+      "sourceId": "ureter-male-left",
+      "label": "Ureter esquerdo",
+      "selections": [
+        {
+          "nodeId": "left-ureter",
+          "name": "Ureter esquerdo",
+          "kind": "duct",
+          "sourceObject": "VH_M_ureter_L",
+          "term": "UBERON:0001223",
+          "sourceObjects": [
+            "VH_M_ureter_L"
+          ],
+          "parentId": "urinary-system",
+          "material": "collecting",
+          "laterality": "left"
+        }
+      ],
+      "output": {
+        "sha256": "2ee16beb951562cc92919fbdf48da7aaeafe5697022c94e8ab46d61d4e620187",
+        "bytes": 233772,
+        "vertices": 6470,
+        "triangles": 12860,
+        "primitives": 1,
+        "materials": 1,
+        "repairedNormals": 0,
+        "minimum": [
+          0.01825220137834549,
+          0.03731853514909744,
+          -0.023487014696002007
+        ],
+        "maximum": [
+          0.05863155052065849,
+          0.2932916283607483,
+          0.026957139372825623
+        ]
+      },
+      "region": "abdomen/pelvis",
+      "systems": [
+        "urinary"
+      ]
+    },
+    {
+      "id": "hra-collecting-left",
+      "file": "hra-collecting-left.v1.glb",
+      "sourceId": "ureter-male-left",
+      "label": "Sistema coletor do rim esquerdo",
+      "selections": [
+        {
+          "nodeId": "left-renal-pelvis",
+          "name": "Pelve do rim esquerdo",
+          "kind": "volume",
+          "sourceObject": "VH_M_renal_pelvis_L",
+          "term": "UBERON:0001224",
+          "sourceObjects": [
+            "VH_M_renal_pelvis_L"
+          ],
+          "parentId": "left-kidney",
+          "material": "collecting",
+          "laterality": "left"
+        },
+        {
+          "nodeId": "left-major-calyces",
+          "name": "Cálices maiores do rim esquerdo",
+          "kind": "group",
+          "sourceObject": "VH_M_major_calyx_L",
+          "term": "UBERON:0001226",
+          "sourceObjects": [
+            "VH_M_major_calyx_L_a",
+            "VH_M_major_calyx_L_b",
+            "VH_M_major_calyx_L_c"
+          ],
+          "parentId": "left-kidney",
+          "material": "collecting",
+          "laterality": "left"
+        },
+        {
+          "nodeId": "left-minor-calyces",
+          "name": "Cálices menores do rim esquerdo",
+          "kind": "group",
+          "sourceObject": "VH_M_minor_calyx_L",
+          "term": "UBERON:0001227",
+          "sourceObjects": [
+            "VH_M_minor_calyx_L_a",
+            "VH_M_minor_calyx_L_b",
+            "VH_M_minor_calyx_L_c",
+            "VH_M_minor_calyx_L_d",
+            "VH_M_minor_calyx_L_e",
+            "VH_M_minor_calyx_L_f",
+            "VH_M_minor_calyx_L_g",
+            "VH_M_minor_calyx_L_h",
+            "VH_M_minor_calyx_L_i"
+          ],
+          "parentId": "left-kidney",
+          "material": "collecting",
+          "laterality": "left"
+        }
+      ],
+      "output": {
+        "sha256": "eb84e29bea64c895e33e8aca9e5b66d8ff8da66fc09f7e3a308018d022835647",
+        "bytes": 343628,
+        "vertices": 9471,
+        "triangles": 17758,
+        "primitives": 13,
+        "materials": 1,
+        "repairedNormals": 0,
+        "minimum": [
+          0.05458107218146324,
+          0.28057146072387695,
+          -0.042892783880233765
+        ],
+        "maximum": [
+          0.08372572809457779,
+          0.33119627833366394,
+          0.0015785180730745196
+        ]
+      },
+      "region": "abdomen",
+      "systems": [
+        "urinary"
+      ]
+    },
+    {
+      "id": "hra-kidney-right",
+      "file": "hra-kidney-right.v1.glb",
+      "sourceId": "kidney-male-right",
+      "label": "Rim direito",
+      "selections": [
+        {
+          "nodeId": "right-kidney-capsule",
+          "name": "Cápsula do rim direito",
+          "kind": "region",
+          "sourceObject": "VH_M_kidney_capsule_R",
+          "term": "UBERON:0002015",
+          "sourceObjects": [
+            "VH_M_kidney_capsule_R"
+          ],
+          "parentId": "right-kidney",
+          "material": "kidney",
+          "laterality": "right"
+        },
+        {
+          "nodeId": "right-kidney-hilum",
+          "name": "Hilo do rim direito",
+          "kind": "region",
+          "sourceObject": "VH_M_hilum_of_kidney_R",
+          "term": "UBERON:0008716",
+          "sourceObjects": [
+            "VH_M_hilum_of_kidney_R"
+          ],
+          "parentId": "right-kidney",
+          "material": "kidney",
+          "laterality": "right"
+        }
+      ],
+      "output": {
+        "sha256": "d79964dcc19ec66447c2081a3c30d023bc2fd8f54ca342f387dbd5491356a731",
+        "bytes": 282464,
+        "vertices": 7832,
+        "triangles": 15397,
+        "primitives": 2,
+        "materials": 1,
+        "repairedNormals": 0,
+        "minimum": [
+          -0.09693148732185364,
+          0.22901256382465363,
+          -0.051373984664678574
+        ],
+        "maximum": [
+          -0.031435463577508926,
+          0.3415471911430359,
+          0.02497982420027256
+        ]
+      },
+      "region": "abdomen",
+      "systems": [
+        "urinary"
+      ]
+    },
+    {
+      "id": "hra-kidney-inner-right",
+      "file": "hra-kidney-inner-right.v1.glb",
+      "sourceId": "kidney-male-right",
+      "label": "Interior do rim direito",
+      "selections": [
+        {
+          "nodeId": "right-renal-cortex",
+          "name": "Córtex do rim direito",
+          "kind": "region",
+          "sourceObject": "VH_M_cortex_of_kidney_R",
+          "term": "UBERON:0001225",
+          "sourceObjects": [
+            "VH_M_renal_column_R",
+            "VH_M_outer_cortex_of_kidney_R"
+          ],
+          "parentId": "right-kidney",
+          "material": "kidney",
+          "laterality": "right"
+        },
+        {
+          "nodeId": "right-renal-papillae",
+          "name": "Papilas do rim direito",
+          "kind": "group",
+          "sourceObject": "VH_M_renal_papilla_R",
+          "term": "UBERON:0001228",
+          "sourceObjects": [
+            "VH_M_renal_papilla_R_j",
+            "VH_M_renal_papilla_R_i",
+            "VH_M_renal_papilla_R_h",
+            "VH_M_renal_papilla_R_g",
+            "VH_M_renal_papilla_R_f",
+            "VH_M_renal_papilla_R_e",
+            "VH_M_renal_papilla_R_d",
+            "VH_M_renal_papilla_R_c",
+            "VH_M_renal_papilla_R_b",
+            "VH_M_renal_papilla_R_a"
+          ],
+          "parentId": "right-kidney",
+          "material": "valve",
+          "laterality": "right"
+        },
+        {
+          "nodeId": "right-renal-pyramids",
+          "name": "Pirâmides do rim direito",
+          "kind": "group",
+          "sourceObject": "VH_M_renal_pyramid_R",
+          "term": "UBERON:0004200",
+          "sourceObjects": [
+            "VH_M_renal_pyramid_a",
+            "VH_M_renal_pyramid_b",
+            "VH_M_renal_pyramid_c",
+            "VH_M_renal_pyramid_d",
+            "VH_M_renal_pyramid_e",
+            "VH_M_renal_pyramid_f",
+            "VH_M_renal_pyramid_g",
+            "VH_M_renal_pyramid_h",
+            "VH_M_renal_pyramid_i",
+            "VH_M_renal_pyramid_j"
+          ],
+          "parentId": "right-kidney",
+          "material": "chamber",
+          "laterality": "right"
+        }
+      ],
+      "output": {
+        "sha256": "9fa8b1c5955d841ffac99e863546508ecda8feea854936c91d66049347cd2571",
+        "bytes": 1260916,
+        "vertices": 34682,
+        "triangles": 68691,
+        "primitives": 22,
+        "materials": 3,
+        "repairedNormals": 3,
+        "minimum": [
+          -0.09680672734975815,
+          0.22913745045661926,
+          -0.05128176137804985
+        ],
+        "maximum": [
+          -0.031501688063144684,
+          0.3414374887943268,
+          0.02483849786221981
+        ]
+      },
+      "region": "abdomen",
+      "systems": [
+        "urinary"
+      ]
+    },
+    {
+      "id": "hra-ureter-right",
+      "file": "hra-ureter-right.v1.glb",
+      "sourceId": "ureter-male-right",
+      "label": "Ureter direito",
+      "selections": [
+        {
+          "nodeId": "right-ureter",
+          "name": "Ureter direito",
+          "kind": "duct",
+          "sourceObject": "VH_M_ureter_R",
+          "term": "UBERON:0001222",
+          "sourceObjects": [
+            "VH_M_ureter_R"
+          ],
+          "parentId": "urinary-system",
+          "material": "collecting",
+          "laterality": "right"
+        }
+      ],
+      "output": {
+        "sha256": "9ea39361024ae20215b2dada8dfea5f5ec4636b2c77a2d4006b158408e389347",
+        "bytes": 190568,
+        "vertices": 5269,
+        "triangles": 10462,
+        "primitives": 1,
+        "materials": 1,
+        "repairedNormals": 0,
+        "minimum": [
+          -0.048385992646217346,
+          0.044791582971811295,
+          -0.020306296646595
+        ],
+        "maximum": [
+          -0.011744939722120762,
+          0.26802772283554077,
+          0.031431782990694046
+        ]
+      },
+      "region": "abdomen/pelvis",
+      "systems": [
+        "urinary"
+      ]
+    },
+    {
+      "id": "hra-collecting-right",
+      "file": "hra-collecting-right.v1.glb",
+      "sourceId": "ureter-male-right",
+      "label": "Sistema coletor do rim direito",
+      "selections": [
+        {
+          "nodeId": "right-renal-pelvis",
+          "name": "Pelve do rim direito",
+          "kind": "volume",
+          "sourceObject": "VH_M_renal_pelvis_R",
+          "term": "UBERON:0001224",
+          "sourceObjects": [
+            "VH_M_renal_pelvis_R"
+          ],
+          "parentId": "right-kidney",
+          "material": "collecting",
+          "laterality": "right"
+        },
+        {
+          "nodeId": "right-major-calyces",
+          "name": "Cálices maiores do rim direito",
+          "kind": "group",
+          "sourceObject": "VH_M_major_calyx_R",
+          "term": "UBERON:0001226",
+          "sourceObjects": [
+            "VH_M_major_calyx_R_a",
+            "VH_M_major_calyx_R_b"
+          ],
+          "parentId": "right-kidney",
+          "material": "collecting",
+          "laterality": "right"
+        },
+        {
+          "nodeId": "right-minor-calyces",
+          "name": "Cálices menores do rim direito",
+          "kind": "group",
+          "sourceObject": "VH_M_minor_calyx_R",
+          "term": "UBERON:0001227",
+          "sourceObjects": [
+            "VH_M_minor_calyx_R_a",
+            "VH_M_minor_calyx_R_b",
+            "VH_M_minor_calyx_R_c",
+            "VH_M_minor_calyx_R_d",
+            "VH_M_minor_calyx_R_e",
+            "VH_M_minor_calyx_R_f",
+            "VH_M_minor_calyx_R_g",
+            "VH_M_minor_calyx_R_h",
+            "VH_M_minor_calyx_R_i"
+          ],
+          "parentId": "right-kidney",
+          "material": "collecting",
+          "laterality": "right"
+        }
+      ],
+      "output": {
+        "sha256": "b7c7dfdd2e7679c9aabf66ca322ae51f986454bdb474bf888276df79fbcd87e0",
+        "bytes": 348636,
+        "vertices": 9660,
+        "triangles": 17948,
+        "primitives": 12,
+        "materials": 1,
+        "repairedNormals": 0,
+        "minimum": [
+          -0.07052703201770782,
+          0.25931882858276367,
+          -0.027383875101804733
+        ],
+        "maximum": [
+          -0.04290229082107544,
+          0.3144199550151825,
+          0.018167048692703247
+        ]
+      },
+      "region": "abdomen",
+      "systems": [
+        "urinary"
+      ]
+    },
+    {
+      "id": "hra-bladder",
+      "file": "hra-bladder.v1.glb",
+      "sourceId": "urinary-bladder-male",
+      "label": "Bexiga urinária",
+      "selections": [
+        {
+          "nodeId": "bladder-fundus",
+          "name": "Fundo da bexiga urinária",
+          "kind": "region",
+          "sourceObject": "VH_M_fundus_of_urinary_bladder",
+          "term": "UBERON:0006082",
+          "sourceObjects": [
+            "VH_M_fundus_of_urinary_bladder_dome",
+            "VH_M_fundus_of_urinary_bladder_base1"
+          ],
+          "parentId": "urinary-bladder",
+          "material": "bladder",
+          "laterality": "unspecified"
+        },
+        {
+          "nodeId": "bladder-neck-muscle",
+          "name": "Musculatura lisa do colo vesical",
+          "kind": "region",
+          "sourceObject": "VH_M_urinary_bladder_neck_smooth_muscle",
+          "term": "UBERON:0004230",
+          "sourceObjects": [
+            "VH_M_urinary_bladder_neck_smooth_muscle"
+          ],
+          "parentId": "urinary-bladder",
+          "material": "bladder",
+          "laterality": "unspecified"
+        }
+      ],
+      "output": {
+        "sha256": "ce8e221b1c70076d54d99ff11891c18f5c6b5f448496aad77a1d97ae1fdfba5c",
+        "bytes": 183364,
+        "vertices": 5145,
+        "triangles": 9498,
+        "primitives": 3,
+        "materials": 1,
+        "repairedNormals": 0,
+        "minimum": [
+          -0.036882560700178146,
+          0.010439242236316204,
+          -0.017449405044317245
+        ],
+        "maximum": [
+          0.026926394551992416,
+          0.05030447989702225,
+          0.054864414036273956
+        ]
+      },
+      "region": "pelvis",
+      "systems": [
+        "urinary"
+      ]
+    },
+    {
+      "id": "hra-bladder-inner",
+      "file": "hra-bladder-inner.v1.glb",
+      "sourceId": "urinary-bladder-male",
+      "label": "Trígono e óstios vesicais",
+      "selections": [
+        {
+          "nodeId": "bladder-trigone",
+          "name": "Trígono vesical",
+          "kind": "region",
+          "sourceObject": "VH_M_trigone_of_urinary_bladder",
+          "term": "UBERON:0001257",
+          "sourceObjects": [
+            "VH_M_trigone_of_urinary_bladder"
+          ],
+          "parentId": "urinary-bladder",
+          "material": "collecting",
+          "laterality": "unspecified"
+        },
+        {
+          "nodeId": "right-ureteral-orifice",
+          "name": "Óstio ureteral direito",
+          "kind": "region",
+          "sourceObject": "VH_M_ureteral_orifice_R",
+          "term": "FMA:15939",
+          "sourceObjects": [
+            "VH_M_ureteral_orifice_R"
+          ],
+          "parentId": "urinary-bladder",
+          "material": "collecting",
+          "laterality": "right"
+        },
+        {
+          "nodeId": "left-ureteral-orifice",
+          "name": "Óstio ureteral esquerdo",
+          "kind": "region",
+          "sourceObject": "VH_M_ureteral_orifice_L",
+          "term": "FMA:15940",
+          "sourceObjects": [
+            "VH_M_ureteral_orifice_L"
+          ],
+          "parentId": "urinary-bladder",
+          "material": "collecting",
+          "laterality": "left"
+        }
+      ],
+      "output": {
+        "sha256": "45d021a376d477618589c36b578eeac62e4acf9538d1d085236a1bb8ed562283",
+        "bytes": 15192,
+        "vertices": 370,
+        "triangles": 575,
+        "primitives": 3,
+        "materials": 1,
+        "repairedNormals": 0,
+        "minimum": [
+          -0.031424470245838165,
+          0.015434922650456429,
+          -0.017003929242491722
+        ],
+        "maximum": [
+          0.02575736492872238,
+          0.049817025661468506,
+          -0.0027178549207746983
+        ]
+      },
+      "region": "pelvis",
+      "systems": [
+        "urinary"
+      ]
+    },
+    {
+      "id": "hra-spleen",
+      "file": "hra-spleen.v1.glb",
+      "sourceId": "spleen-male",
+      "label": "Baço",
+      "selections": [
+        {
+          "nodeId": "spleen",
+          "name": "Baço",
+          "kind": "organ",
+          "sourceObject": "VH_M_spleen",
+          "term": "UBERON:0002106",
+          "sourceObjects": [
+            "VH_M_colic_surface_of_spleen",
+            "VH_M_diaphragmatic_surface_of_spleen",
+            "VH_M_gastric_surface_of_spleen",
+            "VH_M_hilum_of_spleen",
+            "VH_M_renal_surface_of_spleen"
+          ],
+          "parentId": "lymphatic-system",
+          "material": "spleen",
+          "laterality": "unspecified"
+        }
+      ],
+      "output": {
+        "sha256": "c71ceba0c56ef94473534961fbee9daa82d35bbee52d2688df7541190c1343e4",
+        "bytes": 321748,
+        "vertices": 9014,
+        "triangles": 16872,
+        "primitives": 5,
+        "materials": 1,
+        "repairedNormals": 0,
+        "minimum": [
+          0.025887958705425262,
+          0.3107449412345886,
+          -0.08084036409854889
+        ],
+        "maximum": [
+          0.13629551231861115,
+          0.4293825030326843,
+          0.00779232382774353
+        ]
+      },
+      "region": "abdomen",
+      "systems": [
+        "lymphatic"
+      ]
+    },
+    {
+      "id": "hra-thymus",
+      "file": "hra-thymus.v1.glb",
+      "sourceId": "thymus-male",
+      "label": "Timo",
+      "selections": [
+        {
+          "nodeId": "left-thymus-lobe",
+          "name": "Lobo esquerdo do timo",
+          "kind": "region",
+          "sourceObject": "VH_M_thymus_lobe_L",
+          "term": "UBERON:0005457",
+          "sourceObjects": [
+            "VH_M_thymus_lobe_L"
+          ],
+          "parentId": "thymus",
+          "material": "thymus",
+          "laterality": "left"
+        },
+        {
+          "nodeId": "right-thymus-lobe",
+          "name": "Lobo direito do timo",
+          "kind": "region",
+          "sourceObject": "VH_M_thymus_lobe_R",
+          "term": "UBERON:0005469",
+          "sourceObjects": [
+            "VH_M_thymus_lobe_R"
+          ],
+          "parentId": "thymus",
+          "material": "thymus",
+          "laterality": "right"
+        }
+      ],
+      "output": {
+        "sha256": "254b1daf92c7113b75c9b985b625a6e5782884788f516347bc23d6db55064544",
+        "bytes": 51992,
+        "vertices": 1398,
+        "triangles": 2730,
+        "primitives": 2,
+        "materials": 1,
+        "repairedNormals": 0,
+        "minimum": [
+          -0.026719531044363976,
+          0.5001416802406311,
+          0.025749249383807182
+        ],
+        "maximum": [
+          0.010280323214828968,
+          0.5758303999900818,
+          0.06082838028669357
+        ]
+      },
+      "region": "thorax",
+      "systems": [
+        "lymphatic"
+      ]
+    },
+    {
+      "id": "hra-tonsil-left",
+      "file": "hra-tonsil-left.v1.glb",
+      "sourceId": "palatine-tonsil-male-left",
+      "label": "Tonsila esquerda",
+      "selections": [
+        {
+          "nodeId": "left-palatine-tonsil",
+          "name": "Tonsila palatina esquerda",
+          "kind": "organ",
+          "sourceObject": "VH_M_palatine_tonsil_L",
+          "term": "FMA:54974",
+          "sourceObjects": [
+            "VH_M_palatine_tonsil_L"
+          ],
+          "parentId": "lymphatic-system",
+          "material": "tonsil",
+          "laterality": "left"
+        }
+      ],
+      "output": {
+        "sha256": "6e53b4175fde989b018dbaf6c88c023823f0eedd103bd5c7da55f046181fa415",
+        "bytes": 311052,
+        "vertices": 8603,
+        "triangles": 17202,
+        "primitives": 1,
+        "materials": 1,
+        "repairedNormals": 0,
+        "minimum": [
+          0.0040206145495176315,
+          0.7156222462654114,
+          0.03312467411160469
+        ],
+        "maximum": [
+          0.02052047662436962,
+          0.7398175001144409,
+          0.049532536417245865
+        ]
+      },
+      "region": "oropharynx",
+      "systems": [
+        "lymphatic"
+      ]
+    },
+    {
+      "id": "hra-tonsil-right",
+      "file": "hra-tonsil-right.v1.glb",
+      "sourceId": "palatine-tonsil-male-right",
+      "label": "Tonsila direita",
+      "selections": [
+        {
+          "nodeId": "right-palatine-tonsil",
+          "name": "Tonsila palatina direita",
+          "kind": "organ",
+          "sourceObject": "VH_M_palatine_tonsil_R",
+          "term": "FMA:54973",
+          "sourceObjects": [
+            "VH_M_palatine_tonsil_R"
+          ],
+          "parentId": "lymphatic-system",
+          "material": "tonsil",
+          "laterality": "right"
+        }
+      ],
+      "output": {
+        "sha256": "313a0c7259fcb151ce341191ef1a5fed1307c1204838d5670acc6d794a0b12dd",
+        "bytes": 222024,
+        "vertices": 6130,
+        "triangles": 12256,
+        "primitives": 1,
+        "materials": 1,
+        "repairedNormals": 0,
+        "minimum": [
+          -0.0258705522865057,
+          0.7152653336524963,
+          0.033298615366220474
+        ],
+        "maximum": [
+          -0.00910339318215847,
+          0.7392205595970154,
+          0.04769652336835861
+        ]
+      },
+      "region": "oropharynx",
+      "systems": [
+        "lymphatic"
+      ]
+    },
+    {
+      "id": "hra-prostate",
+      "file": "hra-prostate.v1.glb",
+      "sourceId": "prostate-male",
+      "label": "Próstata e zonas",
+      "selections": [
+        {
+          "nodeId": "prostate-apex",
+          "name": "Ápice da próstata",
+          "kind": "region",
+          "sourceObject": "VH_M_apex_of_prostate",
+          "term": "UBERON:0035441",
+          "sourceObjects": [
+            "VH_M_apex_of_prostate"
+          ],
+          "parentId": "prostate",
+          "material": "prostate",
+          "laterality": "unspecified"
+        },
+        {
+          "nodeId": "prostate-base",
+          "name": "Base da próstata",
+          "kind": "region",
+          "sourceObject": "VH_M_base_of_prostate",
+          "term": "UBERON:0035331",
+          "sourceObjects": [
+            "VH_M_base_of_prostate"
+          ],
+          "parentId": "prostate",
+          "material": "prostate",
+          "laterality": "unspecified"
+        },
+        {
+          "nodeId": "prostate-peripheral-zone",
+          "name": "Zona periférica da próstata",
+          "kind": "region",
+          "sourceObject": "VH_M_peripheral_zone_of_prostate_R",
+          "term": "UBERON:8410026",
+          "sourceObjects": [
+            "VH_M_peripheral_zone_of_prostate_R",
+            "VH_M_peripheral_zone_of_prostate_L"
+          ],
+          "parentId": "prostate",
+          "material": "pancreas",
+          "laterality": "unspecified"
+        },
+        {
+          "nodeId": "prostate-transition-zone",
+          "name": "Zona de transição da próstata",
+          "kind": "region",
+          "sourceObject": "VH_M_transition_zone__of_prostate_L",
+          "term": "UBERON:8410025",
+          "sourceObjects": [
+            "VH_M_transition_zone__of_prostate_L",
+            "VH_M_transition_zone_of_prostate_R"
+          ],
+          "parentId": "prostate",
+          "material": "heart",
+          "laterality": "unspecified"
+        },
+        {
+          "nodeId": "prostate-central-zone",
+          "name": "Zona central da próstata",
+          "kind": "region",
+          "sourceObject": "VH_M_central_zone_of_prostate_R",
+          "term": "UBERON:8410027",
+          "sourceObjects": [
+            "VH_M_central_zone_of_prostate_R",
+            "VH_M_central_zone_of_prostate_L"
+          ],
+          "parentId": "prostate",
+          "material": "kidney",
+          "laterality": "unspecified"
+        },
+        {
+          "nodeId": "prostate-fibromuscular-stroma",
+          "name": "Estroma fibromuscular anterior da próstata",
+          "kind": "region",
+          "sourceObject": "VH_M_anterior_fibromuscular_stroma_L",
+          "term": "FMA:74238",
+          "sourceObjects": [
+            "VH_M_anterior_fibromuscular_stroma_L",
+            "VH_M_anterior_fibromuscular_stroma_R"
+          ],
+          "parentId": "prostate",
+          "material": "prostate",
+          "laterality": "unspecified"
+        }
+      ],
+      "output": {
+        "sha256": "ad82e9acde5d19242b40998fd7261abbb664cd71098430ab540dcf5b31e4427c",
+        "bytes": 297184,
+        "vertices": 8076,
+        "triangles": 15805,
+        "primitives": 10,
+        "materials": 4,
+        "repairedNormals": 0,
+        "minimum": [
+          -0.014382077381014824,
+          -0.008280419744551182,
+          -0.030346564948558807
+        ],
+        "maximum": [
+          0.015216710045933723,
+          0.02754627726972103,
+          0.0002448272716719657
+        ]
+      },
+      "region": "pelvis",
+      "systems": [
+        "reproductive"
+      ]
+    },
+    {
+      "id": "hra-seminal-tract",
+      "file": "hra-seminal-tract.v1.glb",
+      "sourceId": "prostate-male",
+      "label": "Vesículas e ducto ejaculatório",
+      "selections": [
+        {
+          "nodeId": "seminal-vesicles",
+          "name": "Vesículas seminais",
+          "kind": "group",
+          "sourceObject": "VH_M_seminal_vesicle",
+          "term": "UBERON:0000998",
+          "sourceObjects": [
+            "VH_M_seminal_vesicle"
+          ],
+          "parentId": "male-reproductive-system",
+          "material": "duct",
+          "laterality": "unspecified"
+        },
+        {
+          "nodeId": "ejaculatory-duct",
+          "name": "Ducto ejaculatório",
+          "kind": "duct",
+          "sourceObject": "VH_M_ejaculatory_duct",
+          "term": "UBERON:0000999",
+          "sourceObjects": [
+            "VH_M_ejaculatory_duct"
+          ],
+          "parentId": "male-reproductive-system",
+          "material": "duct",
+          "laterality": "unspecified"
+        }
+      ],
+      "output": {
+        "sha256": "6e43a6bdfa930f2d24b8f6f6e5b53c54b8042660bf1b18f288ec0387a0221f1c",
+        "bytes": 1488928,
+        "vertices": 41305,
+        "triangles": 82583,
+        "primitives": 2,
+        "materials": 1,
+        "repairedNormals": 0,
+        "minimum": [
+          -0.026622185483574867,
+          0.0008902907138690352,
+          -0.04017246142029762
+        ],
+        "maximum": [
+          0.02489507384598255,
+          0.04693528637290001,
+          -0.011311943642795086
+        ]
+      },
+      "region": "pelvis",
+      "systems": [
+        "reproductive"
+      ]
+    },
+    {
+      "id": "hra-ovary-left",
+      "file": "hra-ovary-left.v1.glb",
+      "sourceId": "ovary-female-left",
+      "label": "Ovário esquerdo",
+      "selections": [
+        {
+          "nodeId": "left-ovary",
+          "name": "Ovário esquerdo",
+          "kind": "organ",
+          "sourceObject": "VH_F_left_ovary",
+          "term": "UBERON:0002119",
+          "sourceObjects": [
+            "VH_F_left_ovary"
+          ],
+          "parentId": "female-reproductive-system",
+          "material": "ovary",
+          "laterality": "left"
+        }
+      ],
+      "output": {
+        "sha256": "ec4afb4e7ff21d198258f62942e89ae2578f865c8c9c1d53d4474664e2d0319d",
+        "bytes": 9004,
+        "vertices": 214,
+        "triangles": 424,
+        "primitives": 1,
+        "materials": 1,
+        "repairedNormals": 0,
+        "minimum": [
+          0.038216304033994675,
+          0.04897678270936012,
+          -0.0507369227707386
+        ],
+        "maximum": [
+          0.05049369856715202,
+          0.07292377203702927,
+          -0.040202751755714417
+        ]
+      },
+      "region": "pelvis",
+      "systems": [
+        "reproductive",
+        "endocrine"
+      ]
+    },
+    {
+      "id": "hra-uterine-tube-left",
+      "file": "hra-uterine-tube-left.v1.glb",
+      "sourceId": "fallopian-tube-female-left",
+      "label": "Tuba uterina esquerda",
+      "selections": [
+        {
+          "nodeId": "left-uterine-tube-infundibulum",
+          "name": "Infundíbulo da tuba esquerda",
+          "kind": "region",
+          "sourceObject": "VH_F_uterine_tube_infundibulum_L",
+          "term": "FMA:18490",
+          "sourceObjects": [
+            "VH_F_uterine_tube_infundibulum_L"
+          ],
+          "parentId": "left-uterine-tube",
+          "material": "duct",
+          "laterality": "left"
+        },
+        {
+          "nodeId": "left-uterine-tube-fimbriae",
+          "name": "Fímbrias da tuba esquerda",
+          "kind": "group",
+          "sourceObject": "VH_F_fibria_of_uterine_tube_L",
+          "term": "FMA:18498",
+          "sourceObjects": [
+            "VH_F_fibria_of_uterine_tube_L"
+          ],
+          "parentId": "left-uterine-tube",
+          "material": "duct",
+          "laterality": "left"
+        },
+        {
+          "nodeId": "left-uterine-tube-isthmus",
+          "name": "Istmo da tuba esquerda",
+          "kind": "region",
+          "sourceObject": "VH_F_isthmus_of_fallopian_tube_L",
+          "term": "FMA:18494",
+          "sourceObjects": [
+            "VH_F_isthmus_of_fallopian_tube_L"
+          ],
+          "parentId": "left-uterine-tube",
+          "material": "duct",
+          "laterality": "left"
+        },
+        {
+          "nodeId": "left-uterine-tube-ampulla",
+          "name": "Ampola da tuba esquerda",
+          "kind": "region",
+          "sourceObject": "VH_F_ampulla_of_uterine_tube_L",
+          "term": "FMA:18492",
+          "sourceObjects": [
+            "VH_F_ampulla_of_uterine_tube_L"
+          ],
+          "parentId": "left-uterine-tube",
+          "material": "duct",
+          "laterality": "left"
+        }
+      ],
+      "output": {
+        "sha256": "ba35a97a589d5f69c83f49edfd3a2a0cb3c608476cc63d250ee3167b80565c2f",
+        "bytes": 336168,
+        "vertices": 9282,
+        "triangles": 18281,
+        "primitives": 4,
+        "materials": 1,
+        "repairedNormals": 0,
+        "minimum": [
+          0.012065276503562927,
+          0.04088735580444336,
+          -0.0520339198410511
+        ],
+        "maximum": [
+          0.05068828538060188,
+          0.08535903692245483,
+          -0.033484190702438354
+        ]
+      },
+      "region": "pelvis",
+      "systems": [
+        "reproductive"
+      ]
+    },
+    {
+      "id": "hra-ovary-right",
+      "file": "hra-ovary-right.v1.glb",
+      "sourceId": "ovary-female-right",
+      "label": "Ovário direito",
+      "selections": [
+        {
+          "nodeId": "right-ovary",
+          "name": "Ovário direito",
+          "kind": "organ",
+          "sourceObject": "VH_F_right_ovary",
+          "term": "UBERON:0002118",
+          "sourceObjects": [
+            "VH_F_right_ovary"
+          ],
+          "parentId": "female-reproductive-system",
+          "material": "ovary",
+          "laterality": "right"
+        }
+      ],
+      "output": {
+        "sha256": "6bfd8259be695f207d976a77a9aeda6c57143a19d0c73b45a634755dd598ceab",
+        "bytes": 8756,
+        "vertices": 207,
+        "triangles": 410,
+        "primitives": 1,
+        "materials": 1,
+        "repairedNormals": 0,
+        "minimum": [
+          -0.0767170712351799,
+          0.04890891909599304,
+          -0.050816573202610016
+        ],
+        "maximum": [
+          -0.06440738588571548,
+          0.07289581000804901,
+          -0.04018905386328697
+        ]
+      },
+      "region": "pelvis",
+      "systems": [
+        "reproductive",
+        "endocrine"
+      ]
+    },
+    {
+      "id": "hra-uterine-tube-right",
+      "file": "hra-uterine-tube-right.v1.glb",
+      "sourceId": "fallopian-tube-female-right",
+      "label": "Tuba uterina direita",
+      "selections": [
+        {
+          "nodeId": "right-uterine-tube-infundibulum",
+          "name": "Infundíbulo da tuba direita",
+          "kind": "region",
+          "sourceObject": "VH_F_uterine_tube_infundibulum_R",
+          "term": "FMA:18489",
+          "sourceObjects": [
+            "VH_F_uterine_tube_infundibulum_R"
+          ],
+          "parentId": "right-uterine-tube",
+          "material": "duct",
+          "laterality": "right"
+        },
+        {
+          "nodeId": "right-uterine-tube-fimbriae",
+          "name": "Fímbrias da tuba direita",
+          "kind": "group",
+          "sourceObject": "VH_F_fibria_of_uterine_tube_R",
+          "term": "FMA:18497",
+          "sourceObjects": [
+            "VH_F_fibria_of_uterine_tube_R"
+          ],
+          "parentId": "right-uterine-tube",
+          "material": "duct",
+          "laterality": "right"
+        },
+        {
+          "nodeId": "right-uterine-tube-isthmus",
+          "name": "Istmo da tuba direita",
+          "kind": "region",
+          "sourceObject": "VH_F_isthmus_of_fallopian_tube_R",
+          "term": "FMA:18493",
+          "sourceObjects": [
+            "VH_F_isthmus_of_fallopian_tube_R"
+          ],
+          "parentId": "right-uterine-tube",
+          "material": "duct",
+          "laterality": "right"
+        },
+        {
+          "nodeId": "right-uterine-tube-ampulla",
+          "name": "Ampola da tuba direita",
+          "kind": "region",
+          "sourceObject": "VH_F_ampulla_of_uterine_tube_R",
+          "term": "FMA:18491",
+          "sourceObjects": [
+            "VH_F_ampulla_of_uterine_tube_R"
+          ],
+          "parentId": "right-uterine-tube",
+          "material": "duct",
+          "laterality": "right"
+        }
+      ],
+      "output": {
+        "sha256": "f1292f4bb016387c18b240a981fe708b8c57f2d65c1341b1b8efd56beb1bf15a",
+        "bytes": 326948,
+        "vertices": 9025,
+        "triangles": 17770,
+        "primitives": 4,
+        "materials": 1,
+        "repairedNormals": 0,
+        "minimum": [
+          -0.07373370975255966,
+          0.039892785251140594,
+          -0.05797962099313736
+        ],
+        "maximum": [
+          -0.03932168707251549,
+          0.08449626713991165,
+          -0.03710786625742912
+        ]
+      },
+      "region": "pelvis",
+      "systems": [
+        "reproductive"
+      ]
+    },
+    {
+      "id": "hra-uterus",
+      "file": "hra-uterus.v1.glb",
+      "sourceId": "uterus-female",
+      "label": "Útero",
+      "selections": [
+        {
+          "nodeId": "uterine-body",
+          "name": "Corpo do útero",
+          "kind": "region",
+          "sourceObject": "VH_F_body_of_uterus",
+          "term": "UBERON:0009853",
+          "sourceObjects": [
+            "VH_F_body_of_uterus"
+          ],
+          "parentId": "uterus",
+          "material": "uterus",
+          "laterality": "unspecified"
+        },
+        {
+          "nodeId": "uterine-fundus",
+          "name": "Fundo do útero",
+          "kind": "region",
+          "sourceObject": "VH_F_fundus_of_uterus",
+          "term": "FMA:17561",
+          "sourceObjects": [
+            "VH_F_fundus_of_uterus"
+          ],
+          "parentId": "uterus",
+          "material": "uterus",
+          "laterality": "unspecified"
+        },
+        {
+          "nodeId": "uterine-cervix",
+          "name": "Colo do útero",
+          "kind": "region",
+          "sourceObject": "VH_F_cervix",
+          "term": "UBERON:0000002",
+          "sourceObjects": [
+            "VH_F_cervix"
+          ],
+          "parentId": "uterus",
+          "material": "uterus",
+          "laterality": "unspecified"
+        }
+      ],
+      "output": {
+        "sha256": "4fec0a6ce769d1a0a923412e0558ac209187b6464725c65f40ee26067f381d58",
+        "bytes": 225212,
+        "vertices": 6288,
+        "triangles": 11914,
+        "primitives": 3,
+        "materials": 1,
+        "repairedNormals": 0,
+        "minimum": [
+          -0.0341830812394619,
+          0.0062188454903662205,
+          -0.08619216829538345
+        ],
+        "maximum": [
+          0.008935680612921715,
+          0.05321197211742401,
+          -0.027496622875332832
+        ]
+      },
+      "region": "pelvis",
+      "systems": [
+        "reproductive"
+      ]
+    },
+    {
+      "id": "hra-uterus-inner",
+      "file": "hra-uterus-inner.v1.glb",
+      "sourceId": "uterus-female",
+      "label": "Paredes e óstios uterinos",
+      "selections": [
+        {
+          "nodeId": "posterior-uterine-wall",
+          "name": "Parede posterior do útero",
+          "kind": "region",
+          "sourceObject": "VH_F_posterior_wall_of_uterus",
+          "term": "FMA:224878",
+          "sourceObjects": [
+            "VH_F_posterior_wall_of_uterus"
+          ],
+          "parentId": "uterus",
+          "material": "chamber",
+          "laterality": "unspecified"
+        },
+        {
+          "nodeId": "anterior-uterine-wall",
+          "name": "Parede anterior do útero",
+          "kind": "region",
+          "sourceObject": "VH_F_anterior_wall_of_uterus",
+          "term": "FMA:224876",
+          "sourceObjects": [
+            "VH_F_anterior_wall_of_uterus"
+          ],
+          "parentId": "uterus",
+          "material": "chamber",
+          "laterality": "unspecified"
+        },
+        {
+          "nodeId": "internal-cervical-os",
+          "name": "Óstio interno do colo uterino",
+          "kind": "region",
+          "sourceObject": "VH_F_internal_cervical_os",
+          "term": "UBERON:0013759",
+          "sourceObjects": [
+            "VH_F_internal_cervical_os"
+          ],
+          "parentId": "uterine-cervix",
+          "material": "chamber",
+          "laterality": "unspecified"
+        },
+        {
+          "nodeId": "external-cervical-os",
+          "name": "Óstio externo do colo uterino",
+          "kind": "region",
+          "sourceObject": "VH_F_external_cervical_os",
+          "term": "UBERON:0013760",
+          "sourceObjects": [
+            "VH_F_external_cervical_os"
+          ],
+          "parentId": "uterine-cervix",
+          "material": "chamber",
+          "laterality": "unspecified"
+        }
+      ],
+      "output": {
+        "sha256": "9d720c18749a37b5d20e91c0e6cd473ef230e36fa93077793e2b5e9cbde4d530",
+        "bytes": 436932,
+        "vertices": 12389,
+        "triangles": 22656,
+        "primitives": 4,
+        "materials": 1,
+        "repairedNormals": 2,
+        "minimum": [
+          -0.03401535004377365,
+          0.013049067929387093,
+          -0.0841342881321907
+        ],
+        "maximum": [
+          0.008844166062772274,
+          0.05296699330210686,
+          -0.027685241773724556
+        ]
+      },
+      "region": "pelvis",
+      "systems": [
+        "reproductive"
+      ]
+    },
+    {
+      "id": "hra-larynx",
+      "file": "hra-larynx.v1.glb",
+      "sourceId": "larynx-male",
+      "label": "Cartilagens da laringe",
+      "selections": [
+        {
+          "nodeId": "thyroid-cartilage",
+          "name": "Cartilagem tireóidea",
+          "kind": "region",
+          "sourceObject": "VH_M_thyroid_cartilage",
+          "term": "UBERON:0001738",
+          "sourceObjects": [
+            "VH_M_thyroid_cartilage"
+          ],
+          "parentId": "larynx",
+          "material": "cartilage",
+          "laterality": "unspecified"
+        },
+        {
+          "nodeId": "cricoid-cartilage",
+          "name": "Cartilagem cricóidea",
+          "kind": "region",
+          "sourceObject": "VH_M_cricoid_cartilage",
+          "term": "UBERON:0002375",
+          "sourceObjects": [
+            "VH_M_cricoid_cartilage"
+          ],
+          "parentId": "larynx",
+          "material": "airway",
+          "laterality": "unspecified"
+        },
+        {
+          "nodeId": "epiglottic-cartilage",
+          "name": "Cartilagem epiglótica",
+          "kind": "region",
+          "sourceObject": "VH_M_epiglottic_cartilage",
+          "term": "UBERON:0001742",
+          "sourceObjects": [
+            "VH_M_epiglottic_cartilage"
+          ],
+          "parentId": "larynx",
+          "material": "epiglottis",
+          "laterality": "unspecified"
+        },
+        {
+          "nodeId": "left-arytenoid-cartilage",
+          "name": "Cartilagem aritenóidea esquerda",
+          "kind": "region",
+          "sourceObject": "VH_M_arytenoid_cartilage_L",
+          "term": "FMA:55114",
+          "sourceObjects": [
+            "VH_M_arytenoid_cartilage_L"
+          ],
+          "parentId": "larynx",
+          "material": "valve",
+          "laterality": "left"
+        },
+        {
+          "nodeId": "right-arytenoid-cartilage",
+          "name": "Cartilagem aritenóidea direita",
+          "kind": "region",
+          "sourceObject": "VH_M_arytenoid_cartilage_R",
+          "term": "FMA:55113",
+          "sourceObjects": [
+            "VH_M_arytenoid_cartilage_R"
+          ],
+          "parentId": "larynx",
+          "material": "valve",
+          "laterality": "right"
+        },
+        {
+          "nodeId": "left-corniculate-cartilage",
+          "name": "Cartilagem corniculada esquerda",
+          "kind": "region",
+          "sourceObject": "VH_M_corniculate_cartilage_L",
+          "term": "FMA:55116",
+          "sourceObjects": [
+            "VH_M_corniculate_cartilage_L"
+          ],
+          "parentId": "larynx",
+          "material": "epiglottis",
+          "laterality": "left"
+        },
+        {
+          "nodeId": "right-corniculate-cartilage",
+          "name": "Cartilagem corniculada direita",
+          "kind": "region",
+          "sourceObject": "VH_M_corniculate_cartilage_R",
+          "term": "FMA:55115",
+          "sourceObjects": [
+            "VH_M_corniculate_cartilage_R"
+          ],
+          "parentId": "larynx",
+          "material": "epiglottis",
+          "laterality": "right"
+        }
+      ],
+      "output": {
+        "sha256": "0acbf2cb52e740b05b96b9568c20443420020b68d5aefe90c3eb18c7bbe853eb",
+        "bytes": 248252,
+        "vertices": 6772,
+        "triangles": 13238,
+        "primitives": 7,
+        "materials": 4,
+        "repairedNormals": 0,
+        "minimum": [
+          -0.028447207063436508,
+          0.6275649070739746,
+          0.021707570180296898
+        ],
+        "maximum": [
+          0.02530587464570999,
+          0.7001882791519165,
+          0.060335882008075714
+        ]
+      },
+      "region": "neck",
+      "systems": [
+        "respiratory"
+      ]
+    },
+    {
+      "id": "hra-salivary-glands",
+      "file": "hra-salivary-glands.v1.glb",
+      "sourceId": "mouth-male",
+      "label": "Glândulas salivares maiores",
+      "selections": [
+        {
+          "nodeId": "left-parotid-gland",
+          "name": "Glândula parótida esquerda",
+          "kind": "organ",
+          "sourceObject": "VH_M_parotid_gland_L",
+          "term": "FMA:59798",
+          "sourceObjects": [
+            "VH_M_parotid_gland_L"
+          ],
+          "parentId": "salivary-glands",
+          "material": "salivary",
+          "laterality": "left"
+        },
+        {
+          "nodeId": "right-parotid-gland",
+          "name": "Glândula parótida direita",
+          "kind": "organ",
+          "sourceObject": "VH_M_parotid_gland_R",
+          "term": "FMA:59797",
+          "sourceObjects": [
+            "VH_M_parotid_gland_R"
+          ],
+          "parentId": "salivary-glands",
+          "material": "salivary",
+          "laterality": "right"
+        },
+        {
+          "nodeId": "left-submandibular-gland",
+          "name": "Glândula submandibular esquerda",
+          "kind": "organ",
+          "sourceObject": "VH_M_submandibular_gland_L",
+          "term": "FMA:59803",
+          "sourceObjects": [
+            "VH_M_submandibular_gland_L"
+          ],
+          "parentId": "salivary-glands",
+          "material": "pancreas",
+          "laterality": "left"
+        },
+        {
+          "nodeId": "right-submandibular-gland",
+          "name": "Glândula submandibular direita",
+          "kind": "organ",
+          "sourceObject": "VH_M_submandibular_gland_R",
+          "term": "FMA:59802",
+          "sourceObjects": [
+            "VH_M_submandibular_gland_R"
+          ],
+          "parentId": "salivary-glands",
+          "material": "pancreas",
+          "laterality": "right"
+        },
+        {
+          "nodeId": "left-sublingual-gland",
+          "name": "Glândula sublingual esquerda",
+          "kind": "organ",
+          "sourceObject": "VH_M_sublingual_gland_L",
+          "term": "FMA:59805",
+          "sourceObjects": [
+            "VH_M_sublingual_gland_L"
+          ],
+          "parentId": "salivary-glands",
+          "material": "sublingual",
+          "laterality": "left"
+        },
+        {
+          "nodeId": "right-sublingual-gland",
+          "name": "Glândula sublingual direita",
+          "kind": "organ",
+          "sourceObject": "VH_M_sublingual_gland_R",
+          "term": "FMA:59804",
+          "sourceObjects": [
+            "VH_M_sublingual_gland_R"
+          ],
+          "parentId": "salivary-glands",
+          "material": "sublingual",
+          "laterality": "right"
+        }
+      ],
+      "output": {
+        "sha256": "929337f6b21a200ed15ffc7ae2974b3c3ddb74a5286b6cf5eb42eaee7b3bce54",
+        "bytes": 742872,
+        "vertices": 20862,
+        "triangles": 39470,
+        "primitives": 6,
+        "materials": 3,
+        "repairedNormals": 0,
+        "minimum": [
+          -0.06454166024923325,
+          0.6812365651130676,
+          0.00455333711579442
+        ],
+        "maximum": [
+          0.06470565497875214,
+          0.77532559633255,
+          0.08995519578456879
+        ]
+      },
+      "region": "head/neck",
+      "systems": [
+        "digestive"
+      ]
+    }
+  ],
+  "preparation": {
+    "tool": "scripts/assets/prepare-hra-internal-organs.mjs",
+    "node": "24.19.0",
+    "unit": "m",
+    "coordinateSpace": "native shared HRA glTF, per reference sex",
+    "geometry": "source positions and triangle indices preserved; selected meshes partitioned and grouped",
+    "normals": "preserve within 1e-5 of unit length; normalize the others; reconstruct null normals from adjacent triangle faces when available",
+    "materials": "illustrative, replacing source materials; no external textures"
+  }
+}

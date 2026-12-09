@@ -1,3 +1,5 @@
+import { internalOrganNodes } from "./anatomy/internal-organs";
+import { hraOrganSources } from "./anatomy/internal-organs-data";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -117,12 +119,13 @@ const STRUCTURAL_RELATIONS: readonly BiologicalRelationType[] = [
 ];
 
 const ids = mvpBiologicalNodes.map((node) => node.id);
+const internalIds = new Set(internalOrganNodes.map(({id}) => id));
 const graph = createBiologicalGraph(mvpBiologicalNodes);
 
 describe("MVP biological dataset", () => {
   it("contains the full scientific dataset, including the published anatomical coverage", () => {
     expect([...ids].sort()).toEqual([...MVP_JOURNEY, ...BRANCHES, ...SUBCELLULAR, ...MOLECULAR,
-      ...SKELETAL, ...MUSCULAR, ...MUSCULOSKELETAL, ...NEUROANATOMY, HEAD_REGION].sort());
+      ...SKELETAL, ...MUSCULAR, ...MUSCULOSKELETAL, ...NEUROANATOMY, HEAD_REGION, ...internalIds].sort());
   });
 
   it("has unique ids", () => {
@@ -131,7 +134,7 @@ describe("MVP biological dataset", () => {
 
   it("is accepted by the BiologicalGraph without validation issues", () => {
     expect(validateBiologicalNodes(mvpBiologicalNodes)).toEqual([]);
-    expect(graph.nodes).toHaveLength(817);
+    expect(graph.nodes).toHaveLength(1018);
   });
 
   it("only declares relations to nodes that exist in the graph", () => {
@@ -256,11 +259,21 @@ describe("node ids", () => {
   });
 
   it("are not composed from other node ids (e.g. neuron-nucleus)", () => {
+    // Únicas exceções: nomes anatômicos em que a parte leva o nome do órgão. Os núcleos caudados (FMA)
+    // não são o núcleo celular.
+    const organParts: Readonly<Record<string, readonly string[]>> = {
+      nucleus: ["left-caudate-nucleus", "right-caudate-nucleus"],
+      pancreas: ["pancreas-body", "pancreas-tail", "pancreas-head", "pancreas-neck", "pancreas-uncinate"],
+      liver: ["liver-capsule", "left-liver-lobe", "right-liver-lobe"],
+      thymus: ["left-thymus-lobe", "right-thymus-lobe"],
+      prostate: ["prostate-apex", "prostate-base", "prostate-peripheral-zone", "prostate-transition-zone",
+        "prostate-central-zone", "prostate-fibromuscular-stroma"],
+      penis: ["glans-penis"],
+    };
     for (const id of ids) {
       const segments = id.split("-");
       const embedded = ids.filter((other) => other !== id && segments.includes(other));
-      // FMA calls these organs' anatomical parts caudate nuclei, distinct from the cell nucleus.
-      expect(embedded, id).toEqual(["left-caudate-nucleus", "right-caudate-nucleus"].includes(id) ? ["nucleus"] : []);
+      expect(embedded, id).toEqual(Object.keys(organParts).filter((organ) => organParts[organ]!.includes(id)));
     }
   });
 });
@@ -408,7 +421,7 @@ describe("external identifiers", () => {
   };
 
   it("maps exactly the verified structures to their ontology terms", () => {
-    const legacyTerms = mvpBiologicalNodes.filter(({ id }) => !ATLAS.includes(id) && !NEUROANATOMY.includes(id))
+    const legacyTerms = mvpBiologicalNodes.filter(({ id }) => !ATLAS.includes(id) && !NEUROANATOMY.includes(id) && !internalIds.has(id))
       .flatMap(({ id, externalIds }) => (externalIds ?? []).map((term) => [id, term.id]));
     expect(Object.fromEntries(legacyTerms)).toEqual(VERIFIED_TERMS);
     expect(legacyTerms).toHaveLength(Object.keys(VERIFIED_TERMS).length);
@@ -442,6 +455,9 @@ describe("external identifiers", () => {
           expect(identifier.source.url).toBe("https://amigo.geneontology.org/amigo/term/UBERON:0000010");
         } else if (node.id === HEAD_REGION) {
           expect(identifier.source.url).toBe("https://amigo.geneontology.org/amigo/term/UBERON:0000033");
+        } else if (internalIds.has(node.id)) {
+          expect(["https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html", ...Object.values(hraOrganSources).map(([, , doi]) => "https://doi.org/" + doi)])
+            .toContain(identifier.source.url);
         } else if (spinalTerms.some(({ nodeId }) => nodeId === node.id)) {
           expect(identifier.source.doi).toBe("10.48539/HBM575.VDJW.494");
         } else {

@@ -203,3 +203,7 @@ A [cobertura neuroanatômica](NEUROANATOMY.md) acrescenta SNC medular no referen
 ## Continuidade anatômica
 
 A composição pública da cabeça confirma o reuso regional BodyParts3D no [ADR 0015](../adr/0015-integracao-neuroanatomica-regional.md). Os itens do encéfalo HRA permanecem bloqueados. O [planejamento do Bloco 07D](PREPARACAO-07D.md) reúne fontes documentadas e critérios de qualificação de órgãos por sistema e referencial.
+
+## Continuidade do inventário de órgãos
+
+Os 24 objetos HRA selecionados, os elementos DBCLS qualificados, as matrizes de compatibilidade, os recortes disponíveis e suas lacunas estão no [inventário do Bloco 07D](INTERNAL-ORGANS.md). A [preparação da integração global](PREPARACAO-07E.md) mantém referências masculinas, femininas e BodyParts3D independentes.

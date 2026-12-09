@@ -335,3 +335,7 @@ fora do escopo desta fundação.
 ## Neuroanatomia integrada
 
 `src/app/head-neuroanatomy-scene.ts` declara os sistemas, as regiões e os assets reutilizados, com teste de composição no mesmo diretório. `src/content/nodes/anatomy/head.ts` declara o nó da cabeça. O pacote de validação reutiliza os manifestos esquelético, muscular e neuroanatômico. [Preparação para órgãos internos](anatomy/PREPARACAO-07D.md).
+
+## Sistemas internos
+
+O módulo `src/app/internal-organs-scenes.ts` compõe as 14 cenas e as camadas opcionais do corpo a partir de `src/content/nodes/anatomy/internal-organs-data.ts`, projeção compacta dos manifestos em `docs/anatomy/` conferida por teste. O cadastro científico e as relações ficam em `src/content/nodes/anatomy/internal-organs.ts`. O preparo compartilha `scripts/assets/hra-placement.mjs` com o pipeline HRA e reutiliza o conversor OBJ do BodyParts3D. Os GLBs versionados ficam em `public/assets/models/anatomy/internal-organs/`; modelos de origem e evidências operacionais permanecem locais. [Reprodução](anatomy/INTERNAL-ORGANS.md).

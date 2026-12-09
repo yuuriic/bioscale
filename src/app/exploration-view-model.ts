@@ -207,10 +207,20 @@ export function describeDirectDestination(
  * (ADR 0011, 0012 e 0013).
  */
 const HEAD_ATLAS_LINKS = ["musculoskeletal-system", "peripheral-nervous-system"] as const;
+/**
+ * Sistemas cujos órgãos aparecem na cena de outro contexto (gônadas, uretra e vasos renais). O atalho só existe
+ * enquanto o grafo liga o sistema a uma estrutura dessa cena, e o rótulo avisa quando o referencial muda.
+ */
+const SHARED_ORGAN_LINKS = [
+  ["endocrine-system", "female-reproductive-system"],
+  ["endocrine-system", "male-genital-organs"],
+  ["urinary-system", "great-vessels"],
+  ["urinary-system", "male-genital-organs"],
+] as const;
 const ANATOMICAL_MODELS: Readonly<Record<string, {
-  readonly reference: "hra" | "bodyparts3d";
+  readonly reference: "hra" | "hra-female" | "bodyparts3d";
   readonly label: string;
-  readonly article?: "a";
+  readonly article?: "a" | "as" | "os";
 }>> = {
   human: { reference: "hra", label: "corpo humano" },
   "skeletal-system": { reference: "bodyparts3d", label: "atlas esquelético" },
@@ -221,6 +231,20 @@ const ANATOMICAL_MODELS: Readonly<Record<string, {
   brain: { reference: "bodyparts3d", label: "encéfalo" },
   "spinal-cord": { reference: "hra", label: "medula espinal", article: "a" },
   [HEAD_NODE_ID]: { reference: "bodyparts3d", label: "neuroanatomia da cabeça", article: "a" },
+  "cardiovascular-system": { reference: "hra", label: "sistema cardiovascular" },
+  "great-vessels": { reference: "bodyparts3d", label: "grandes vasos e ramos", article: "os" },
+  "respiratory-system": { reference: "hra", label: "sistema respiratório" },
+  "digestive-system": { reference: "hra", label: "sistema digestório" },
+  "gastrointestinal-tract": { reference: "bodyparts3d", label: "trato gastrointestinal" },
+  "salivary-glands": { reference: "hra", label: "glândulas salivares", article: "as" },
+  "urinary-system": { reference: "hra", label: "sistema urinário" },
+  "endocrine-system": { reference: "hra", label: "sistema endócrino" },
+  "adrenal-glands": { reference: "bodyparts3d", label: "suprarrenais", article: "as" },
+  "cranial-endocrine-glands": { reference: "bodyparts3d", label: "hipófise e pineal", article: "a" },
+  "lymphatic-system": { reference: "hra", label: "sistema linfático" },
+  "male-reproductive-system": { reference: "hra", label: "sistema reprodutor masculino" },
+  "male-genital-organs": { reference: "bodyparts3d", label: "órgãos genitais masculinos", article: "os" },
+  "female-reproductive-system": { reference: "hra-female", label: "sistema reprodutor feminino" },
 };
 
 /**
@@ -253,12 +277,25 @@ export function describeAnatomicalDestinations(
   } else if (HEAD_ATLAS_LINKS.some((nodeId) => nodeId === currentNodeId)) {
     related.add(HEAD_NODE_ID);
   }
+  const reproductiveContexts = graph.getOutgoingRelations("reproductive-system")
+    .filter(({ type }) => type === "associated_with").map(({ target }) => target);
+  if (currentNodeId === "human" || reproductiveContexts.includes(currentNodeId)) {
+    for (const context of reproductiveContexts) related.add(context);
+    related.add("human");
+  }
+  for (const [systemId, sceneId] of SHARED_ORGAN_LINKS) {
+    const shown = new Set(scenes.getScene(sceneId)?.assets.flatMap(({ objects = [] }) => objects.map(({ nodeId }) => nodeId)));
+    if (!graph.getOutgoingRelations(systemId).some(({ target }) => shown.has(target))) continue;
+    if (currentNodeId === systemId) related.add(sceneId);
+    if (currentNodeId === sceneId) related.add(systemId);
+  }
   const destinations = Object.entries(ANATOMICAL_MODELS)
     .filter(([nodeId]) => nodeId !== currentNodeId && related.has(nodeId) && scenes.getScene(nodeId) !== undefined)
     .map(([nodeId, model]) => ({
       nodeId,
       label: model.reference !== current.reference
-        ? `${nodeId === "human" ? "Ir ao" : "Explorar"} ${model.label} (outro modelo anatômico)`
+        ? `${nodeId === "human" ? "Ir ao" : "Explorar"} ${model.label} (${model.reference === "hra-female" ? "referência feminina HRA"
+          : current.reference === "hra-female" && model.reference === "hra" ? "referência masculina HRA" : "outro modelo anatômico"})`
         : `Ver ${model.article ?? "o"} ${model.label} (${model.reference === "hra" ? "mesmo referencial HRA"
           : currentNodeId === HEAD_NODE_ID || nodeId === HEAD_NODE_ID ? "outra composição BodyParts3D" : "mesmo modelo BodyParts3D"})`,
     }));

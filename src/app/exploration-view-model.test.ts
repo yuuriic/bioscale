@@ -1,3 +1,6 @@
+import { internalBodyLayers } from "./internal-organs-scenes";
+import { internalOrgansScenes } from "./internal-organs-scenes";
+import { dbclsOrganAssets, hraOrganAssets, hraOrganSources } from "@/content/nodes/anatomy/internal-organs-data";
 import { describe, expect, it } from "vitest";
 import { createApplicationExperience } from "./experience-config";
 import {
@@ -137,7 +140,7 @@ describe("describeAnatomicalDestinations", () => {
   };
 
   it("links the HRA body to anatomical atlas scenes and declares the reference", () => {
-    expect(describeAnatomicalDestinations(graph, scenes, "human")).toEqual([
+    expect(describeAnatomicalDestinations(graph, scenes, "human")?.filter(({nodeId}) => !internalOrgansScenes.some(scene => scene.nodeId === nodeId))).toEqual([
       { nodeId: "skeletal-system", label: "Explorar atlas esquelético (outro modelo anatômico)" },
       { nodeId: "muscular-system", label: "Explorar atlas muscular (outro modelo anatômico)" },
       { nodeId: "musculoskeletal-system", label: "Explorar composição musculoesquelética (outro modelo anatômico)" },
@@ -200,7 +203,7 @@ describe("describeAnatomicalDestinations", () => {
   });
 
   it("offers nothing in the other scenes", () => {
-    for (const { nodeId } of scenes.scenes.filter(({ nodeId }) => nodeId !== "human" && nodeId !== "spinal-cord" && !ATLAS_SCENES.includes(nodeId))) {
+    for (const { nodeId } of scenes.scenes.filter(({ nodeId }) => nodeId !== "human" && nodeId !== "spinal-cord" && !ATLAS_SCENES.includes(nodeId) && !internalOrgansScenes.some(scene => scene.nodeId === nodeId))) {
       expect(describeAnatomicalDestinations(graph, scenes, nodeId), nodeId).toEqual([]);
     }
   });
@@ -238,7 +241,9 @@ describe("describeLayers", () => {
     const { runtime } = createApplicationExperience();
     runtime.layers.setTransparent("surface", true);
     runtime.layers.isolate("central-nervous-system");
-    expect(describeLayers(scenes.getScene("human"), runtime.layers.getState())).toEqual({
+    const { groups, ...view } = describeLayers(scenes.getScene("human"), runtime.layers.getState());
+    expect(groups?.regions.flatMap(({layers}) => layers.map(({id}) => id)).sort()).toEqual(view.layers.map(({id}) => id).sort());
+    expect(view).toEqual({
       layers: [
         { id: "surface", label: "Superfície", visible: true, transparent: true, isolated: false },
         {
@@ -250,6 +255,7 @@ describe("describeLayers", () => {
         },
         { id: "skeletal-hra", label: "Pelve e joelhos HRA (amostra)", visible: false, transparent: false, isolated: false },
         { id: "intervertebral-disks-hra", label: "Discos intervertebrais HRA", visible: false, transparent: false, isolated: false },
+        ...internalBodyLayers.map(({id, label}) => ({id, label, visible: false, transparent: false, isolated: false})),
       ],
       canIsolate: true,
       canMakeTransparent: true,
@@ -333,12 +339,14 @@ describe("describeCredits", () => {
       "BodyParts3D 4.0, neuroanatomia — Órbita esquerda",
       "BodyParts3D 4.0, neuroanatomia — Órbita direita",
       "BodyParts3D 4.0, neuroanatomia — Ramos ciliares curtos bilaterais",
+      ...hraOrganAssets.map(([, label, sourceId]) => `${hraOrganSources[sourceId][0]} ${hraOrganSources[sourceId][1]} · ${label}`),
+      ...dbclsOrganAssets.map(([, label]) => "BodyParts3D 4.0 · " + label),
     ]);
     const thirdParty = credits.filter((credit) => credit.origin === "third-party");
     expect(thirdParty.slice(0, 2).every((credit) => credit.creators === "Kristen Browne, Heidi Schlehlein")).toBe(true);
     // Modelos do HRA e reconstrução: CC BY 4.0; estruturas do arquivo PDB (Bloco 06B): CC0 1.0.
     expect(thirdParty.map((credit) => credit.license?.label)).toEqual([
-      ...Array(3).fill("CC BY 4.0"), ...Array(4).fill("CC0 1.0"), ...Array(41).fill("CC BY 4.0"),
+      ...Array(3).fill("CC BY 4.0"), ...Array(4).fill("CC0 1.0"), ...Array(94).fill("CC BY 4.0"),
     ]);
     expect(credits.filter((credit) => credit.origin === "bioscale").every((credit) => credit.license === undefined)).toBe(true);
   });

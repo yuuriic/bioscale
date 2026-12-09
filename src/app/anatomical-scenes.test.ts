@@ -1,3 +1,5 @@
+import { dbclsOrganAssets, hraOrganAssets } from "@/content/nodes/anatomy/internal-organs-data";
+import { internalOrgansScenes } from "./internal-organs-scenes";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
@@ -70,6 +72,9 @@ const NEURAL_SCENES = ["central-nervous-system", "brain", "peripheral-nervous-sy
 // calibração das câmeras aos arquivos publicados, sem fit automático.
 const PUBLIC = fileURLToPath(new URL("../../public", import.meta.url));
 const { scenes, assets, graph } = createApplicationExperience();
+const INTERNAL_ASSET_IDS = new Set<string>([...hraOrganAssets, ...dbclsOrganAssets].map(([id]) => id));
+// Os objetos destas cenas são conferidos em internal-organs-scenes.test.ts.
+const INTERNAL_SCENES = new Set(internalOrgansScenes.map(({ nodeId }) => nodeId));
 const HRA_EXPANSION_ASSETS = ["human-pelvis-reference", "human-left-knee", "human-right-knee", "human-intervertebral-disks"];
 
 /** Viewports de referência (ARCHITECTURE.md §27): desktop e celular. */
@@ -291,7 +296,7 @@ describe("selectable objects declared by the scenes", () => {
     const integratedHead = declared.filter(({ sceneId }) => sceneId === "head-neuroanatomy");
     expect(declared.filter((binding) => !hra.includes(binding) && !atlas.includes(binding) &&
       !muscles.includes(binding) && !integrated.includes(binding) && !integratedHead.includes(binding)
-      && !NEURAL_SCENES.includes(binding.sceneId))
+      && !NEURAL_SCENES.includes(binding.sceneId) && !INTERNAL_SCENES.has(binding.sceneId) && !INTERNAL_ASSET_IDS.has(binding.assetId))
       .map(({ sceneId, name, nodeId }) => [sceneId, name, nodeId])).toEqual([
       ["human", "VH_M_spinal_cord", "spinal-cord"],
       ["spinal-cord", "VH_M_spinal_cord", "spinal-cord"],
@@ -400,7 +405,7 @@ describe("selectable objects declared by the scenes", () => {
       ["VH_M_fibula_L", "FMA:24481"], ["VH_M_fibula_R", "FMA:24480"],
       ["VH_M_patella_L", "FMA:24487"], ["VH_M_patella_R", "FMA:24486"],
     ]);
-    for (const { name, nodeId } of declared.filter(({ sceneId }) => sceneId !== "nucleosome" && sceneId !== "dna")) {
+    for (const { name, nodeId } of declared.filter(({ sceneId, assetId }) => sceneId !== "nucleosome" && sceneId !== "dna" && !INTERNAL_SCENES.has(sceneId) && !INTERNAL_ASSET_IDS.has(assetId))) {
       const terms = graph.getNode(nodeId)?.externalIds?.map((x) => x.id) ?? [];
       const disc = hraDiscNuclei.find(([mesh]) => mesh === name);
       const term = disc ? hraDiscs.find(([id]) => id === disc[1])?.[3] : OBJECT_TERMS[name] ?? skeletalTerms[name];
@@ -566,6 +571,27 @@ describe("anatomical picking with the real assets", () => {
     const fixture = humanScene();
     setAssetTransparency(fixture.skin, true);
     expect(clickOnCord(fixture)).toBe("spinal-cord");
+  });
+
+  it("reveals a selectable ventricle through transparent skin and excludes a hidden heart layer", () => {
+    const { scene, skin } = humanScene();
+    const { objects } = scenes.getScene("human")!.assets.find(({ assetId }) => assetId === "hra-heart-chambers")!;
+    const heart = createAssetInstance(loaded.get("hra-heart-chambers")!.scene, objects);
+    setAssetInteractive(heart, true);
+    const layer = new Group();
+    layer.add(heart.root);
+    scene.add(layer);
+    scene.updateMatrixWorld(true);
+    const ventricle = heart.root.getObjectByName("VH_M_heart_left_ventricle")!;
+    const target = new Box3().setFromObject(ventricle).getCenter(new Vector3());
+    const ray = new Raycaster(new Vector3(target.x, target.y, 3), new Vector3(0, 0, -1));
+    const pickHeart = () => resolvePick(ray.intersectObject(heart.root, true), (distance) => isOccludedOnRay(ray.ray, scene, distance));
+    expect(pickHeart()).toBeUndefined();
+    setAssetTransparency(skin, true);
+    // Neste raio, a parte anterior do ventrículo direito recobre o esquerdo.
+    expect(pickHeart()).toBe("right-ventricle");
+    layer.visible = false;
+    expect(pickHeart()).toBeUndefined();
   });
 });
 

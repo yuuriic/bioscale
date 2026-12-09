@@ -17,3 +17,7 @@ Priorizar objetos HRA masculinos com o mesmo referencial documental da superfíc
 O `SceneRegistry` e o `AssetCatalog` seguem como autoridades de composição e identidade de recurso. Agrupar regiões e sistemas de acordo com a cobertura, limitar GLBs iniciais após medir o recorte, e expor estruturas menores com seleção semântica. Quantificar transferências a frio e em cache, geometrias, draw calls, raycast, camadas transparentes, buffers e lifecycle. Coração, pulmão e rins são candidatos iniciais de baixo acoplamento narrativo. Em cada recorte, validar oclusão ao lado de geometria opaca e de volumes internos.
 
 Fontes. [Human Reference Atlas](https://humanatlas.io/), [HRA-VCCF](https://humanatlas.io/vccf), [NIH 3D, coleção HRA](https://3d.nih.gov/collections/hra), [distribuição BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html).
+
+## Resultado
+
+O [relatório técnico de cobertura](INTERNAL-ORGANS.md) substitui esta hipótese de execução como inventário dos recortes entregues. Foram usadas versões fixadas no HRA v2.5. A edição do pulmão usada é v1.4. O cólon masculino e a vasculatura masculina continuam sujeitos às suas respectivas ressalvas. Os novos recortes masculinos são camadas opcionais; a referência feminina e o BodyParts3D têm cenas independentes.

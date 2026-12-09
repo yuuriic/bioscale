@@ -28,6 +28,7 @@ import { muscleAtlasAssets, muscularAtlasScene } from "./muscular-scenes";
 import { musculoskeletalScene } from "./musculoskeletal-scenes";
 import { neuroanatomyAssets, neuroanatomyScenes } from "./neuroanatomy-scenes";
 import { headNeuroanatomyScene } from "./head-neuroanatomy-scene";
+import { internalBodyComposition, internalBodyGroups, internalBodyLayers, internalOrgansAssets, internalOrgansScenes } from "./internal-organs-scenes";
 
 /** Nó padrão para a raiz e para rotas sem uma cena inicial. */
 export const INITIAL_NODE_ID = "human";
@@ -356,6 +357,7 @@ const APPLICATION_ASSETS: readonly AssetDescriptor[] = [
   ...atlasAssets,
   ...muscleAtlasAssets,
   ...neuroanatomyAssets,
+  ...internalOrgansAssets,
 ];
 
 /** Modelos de referência do HRA: coordenadas em metros (1 SU = 1 m, docs/ASSETS.md). */
@@ -424,17 +426,24 @@ const APPLICATION_SCENES: readonly SceneDefinition[] = [
         objects: [SPINAL_CORD_OBJECT],
       },
       ...hraSkeletalComposition,
+      ...internalBodyComposition,
     ],
     camera: { position: [0, 0, 3], target: [0, 0, 0] },
     layers: [
       { id: "surface", label: "Superfície" },
       { id: "central-nervous-system", label: "Sistema nervoso central (medula espinal)" },
       ...HRA_SKELETAL_LAYERS,
+      ...internalBodyLayers,
+    ],
+    layerGroups: [
+      { id: "body-reference-group", label: "Superfície e medula", kind: "region", layerIds: ["surface", "central-nervous-system"] },
+      { id: "body-bones-group", label: "Estruturas esqueléticas HRA", kind: "region", layerIds: HRA_SKELETAL_LAYERS.map(({ id }) => id) },
+      ...internalBodyGroups,
     ],
     capabilities: ["rotate", "zoom", "select", "isolate", "transparent"],
     representation: {
       ...HRA_REFERENCE_MODEL,
-      origin: `${HRA_REFERENCE_MODEL.origin}. Pelve, joelhos e discos são amostras deste referencial. O atlas esquelético tem outra referência`,
+      origin: `${HRA_REFERENCE_MODEL.origin}. Pelve, joelhos, discos e recortes de órgãos internos compartilham esta referência. Ative os órgãos em Camadas`,
     },
   },
   {
@@ -649,6 +658,7 @@ const APPLICATION_SCENES: readonly SceneDefinition[] = [
   musculoskeletalScene,
   ...neuroanatomyScenes,
   headNeuroanatomyScene,
+  ...internalOrgansScenes,
 ];
 
 /** Ponto sobre a medula, na meia altura (centroide medido; anatomical-scenes.test.ts). */
@@ -702,12 +712,13 @@ const APPLICATION_TRANSITIONS: readonly SceneTransition[] = [
  * Etapas compartilhadas entre jornadas: o mesmo texto e o mesmo enquadramento
  * onde a narrativa coincide, sem duplicar conteúdo.
  */
+const BODY_OPTIONAL_LAYERS = [...HRA_SKELETAL_LAYERS, ...internalBodyLayers];
 const STEP_HUMAN: GuidedStep = {
   id: "corpo-humano",
   title: "O corpo humano",
   lead: "Comece pelo organismo inteiro. Role a página para descer, uma escala por vez.",
   sceneNodeId: "human",
-  layers: HRA_SKELETAL_LAYERS.map(({ id }) => ({ layerId: id, visible: false })),
+  layers: BODY_OPTIONAL_LAYERS.map(({ id }) => ({ layerId: id, visible: false })),
 };
 const STEP_CORD_IN_BODY: GuidedStep = {
   id: "medula-no-corpo",
@@ -718,7 +729,7 @@ const STEP_CORD_IN_BODY: GuidedStep = {
   camera: { position: [0.9, 0.62, -1.15], target: [-0.003, 0.517, -0.042], fieldOfView: 40 },
   layers: [
     { layerId: "surface", transparent: true },
-    ...HRA_SKELETAL_LAYERS.map(({ id }) => ({ layerId: id, visible: false })),
+    ...BODY_OPTIONAL_LAYERS.map(({ id }) => ({ layerId: id, visible: false })),
   ],
   highlight: "spinal-cord",
 };

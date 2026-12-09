@@ -13,7 +13,7 @@ function createHeadExperience() {
 describe("regional head composition", () => {
   it("partitions the eleven original BodyParts3D assets without registering copies or HRA assets", () => {
     const { scene, assets } = createHeadExperience();
-    expect(assets.assets).toHaveLength(62);
+    expect(assets.assets).toHaveLength(115);
     expect(scene.assets).toHaveLength(11);
     const sources = scene.assets.map(({ assetId }) => assets.getAsset(assetId)!.source);
     expect(sources.every((source) => /\/bp3d-.*\.v1\.glb$/.test(source))).toBe(true);

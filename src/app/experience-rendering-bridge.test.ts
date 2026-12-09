@@ -1,3 +1,4 @@
+import { internalBodyLayers } from "./internal-organs-scenes";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createElement } from "react";
@@ -78,6 +79,7 @@ describe("ExperienceRenderingBridge", () => {
       "central-nervous-system",
       "skeletal-hra",
       "intervertebral-disks-hra",
+      ...internalBodyLayers.map(({ id }) => id),
     ]);
     // O catálogo da composição, na mesma instância.
     expect(props?.assets).toBe(experience.assets);

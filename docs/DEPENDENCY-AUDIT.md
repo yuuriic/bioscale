@@ -60,3 +60,7 @@ O lint ainda usa ESLint 9.39.5, versão marcada como depreciada pelo npm. O inst
 | vite | [GHSA-rq7h-c2jc-7f22](https://github.com/advisories/GHSA-rq7h-c2jc-7f22) / CVE-2026-112946 | moderada | `>=8.3.0 <=8.3.2` | 6.4.4, 7.3.7, 8.1.6, 8.2.4, 8.3.3 | Vite: Files outside `server.fs.allow` could be served when project paths match system paths on non-Windows machine |
 | vite | [GHSA-vfpm-58rq-9qcg](https://github.com/advisories/GHSA-vfpm-58rq-9qcg) / CVE-2026-112947 | moderada | `>=8.3.0 <=8.3.2` | 8.2.4, 8.3.3 | Vite: First 4 bytes of files outside of `server.fs` setting is exposed by `?vite-wasm-instance` |
 | zod | [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5) / CVE-2023-54404 | alta | `<4.6.6` | 4.6.6 | Zod can exhaust memory while validating oversized constrained collections |
+
+## Bloco 07D
+
+O bloco preserva o package.json e o lockfile do checkpoint a5df135. A auditoria inicial de ambos os recortes retornou zero ocorrências. O ensaio em clone instalou a resolução bloqueada com npm ci; ambiente, versões, avisos e auditoria final constam do registro operacional.
