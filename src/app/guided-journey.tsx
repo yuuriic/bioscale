@@ -178,6 +178,7 @@ export function GuidedJourney({ experienceId }: { readonly experienceId: string 
                     <strong>{structure.name}.</strong> {structure.summary}
                   </p>
                 ) : null}
+                {structure?.scale ? <p className={styles.meta}>{structure.scale}</p> : null}
                 <p className={styles.meta}>{describeRepresentation(scenes.getScene(step.sceneNodeId))}</p>
                 {structure ? <p className={styles.meta}>Conteúdo: {structure.reviewStatus}.</p> : null}
               </div>

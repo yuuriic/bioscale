@@ -13,6 +13,7 @@ import { createSceneRegistry, type SceneRegistry } from "@/experience/scenes/sce
 import {
   createGuidedExperienceRegistry,
   type GuidedExperience,
+  type GuidedStep,
   type GuidedExperienceRegistry,
 } from "@/experience/guided/guided-experience";
 import { createSceneTransitions, type SceneTransition } from "@/experience/transitions/scene-transition";
@@ -662,6 +663,51 @@ const APPLICATION_TRANSITIONS: readonly SceneTransition[] = [
 ];
 
 /**
+ * Etapas compartilhadas entre jornadas: o mesmo texto e o mesmo enquadramento
+ * onde a narrativa coincide, sem duplicar conteúdo.
+ */
+const STEP_HUMAN: GuidedStep = {
+  id: "corpo-humano",
+  title: "O corpo humano",
+  lead: "Comece pelo organismo inteiro. Role a página para descer, uma escala por vez.",
+  sceneNodeId: "human",
+};
+const STEP_CORD_IN_BODY: GuidedStep = {
+  id: "medula-no-corpo",
+  title: "A medula espinal no corpo",
+  lead: "Com a superfície transparente, a medula espinal aparece na posição publicada pelo Human Reference Atlas.",
+  sceneNodeId: "human",
+  subjectNodeId: "spinal-cord",
+  camera: { position: [0.9, 0.62, -1.15], target: [-0.003, 0.517, -0.042], fieldOfView: 40 },
+  layers: [{ layerId: "surface", transparent: true }],
+  highlight: "spinal-cord",
+};
+const STEP_CORD: GuidedStep = {
+  id: "medula-espinal",
+  title: "A medula espinal",
+  lead: "Agora só a medula, vista de perto.",
+  sceneNodeId: "spinal-cord",
+};
+const STEP_TISSUE: GuidedStep = {
+  id: "tecido-nervoso",
+  title: "O tecido nervoso",
+  lead: "Uma escala abaixo, o tecido. Esta cena é um esquema do BioScale, fora de escala: mostra os tipos de célula, não as quantidades reais.",
+  sceneNodeId: "nervous-tissue",
+};
+const STEP_SOMA: GuidedStep = {
+  id: "corpo-celular",
+  title: "Dentro do corpo celular",
+  lead: "A partir daqui o modelo muda de natureza: esta cena é um esquema do BioScale, fora de escala, baseado na literatura. Não é o interior do motoneurônio reconstruído, e a abertura na membrana é um corte ilustrativo.",
+  sceneNodeId: "neuronal-cell-body",
+};
+const STEP_NUCLEUS: GuidedStep = {
+  id: "nucleo",
+  title: "O núcleo",
+  lead: "O núcleo, também em esquema: o envelope nuclear com seus poros, aberto por um corte ilustrativo.",
+  sceneNodeId: "nucleus",
+};
+
+/**
  * Experiências guiadas (ARCHITECTURE.md §12). O texto das etapas orienta a
  * leitura e descreve a origem do que é mostrado; o conteúdo científico exibido
  * vem dos BiologicalNodes, com suas referências.
@@ -673,34 +719,10 @@ const APPLICATION_GUIDED_EXPERIENCES: readonly GuidedExperience[] = [
     description: "Da anatomia humana a um esquema de tecido nervoso e à reconstrução de um motoneurônio de rato.",
     continuation: "do-neuronio-ao-nucleo",
     steps: [
-      {
-        id: "corpo-humano",
-        title: "O corpo humano",
-        lead: "Comece pelo organismo inteiro. Role a página para descer, uma escala por vez.",
-        sceneNodeId: "human",
-      },
-      {
-        id: "medula-no-corpo",
-        title: "A medula espinal no corpo",
-        lead: "Com a superfície transparente, a medula espinal aparece na posição publicada pelo Human Reference Atlas.",
-        sceneNodeId: "human",
-        subjectNodeId: "spinal-cord",
-        camera: { position: [0.9, 0.62, -1.15], target: [-0.003, 0.517, -0.042], fieldOfView: 40 },
-        layers: [{ layerId: "surface", transparent: true }],
-        highlight: "spinal-cord",
-      },
-      {
-        id: "medula-espinal",
-        title: "A medula espinal",
-        lead: "Agora só a medula, vista de perto.",
-        sceneNodeId: "spinal-cord",
-      },
-      {
-        id: "tecido-nervoso",
-        title: "O tecido nervoso",
-        lead: "Uma escala abaixo, o tecido. Esta cena é um esquema do BioScale, fora de escala: mostra os tipos de célula, não as quantidades reais.",
-        sceneNodeId: "nervous-tissue",
-      },
+      STEP_HUMAN,
+      STEP_CORD_IN_BODY,
+      STEP_CORD,
+      STEP_TISSUE,
       {
         id: "neuronio",
         title: "Um neurônio",
@@ -732,12 +754,7 @@ const APPLICATION_GUIDED_EXPERIENCES: readonly GuidedExperience[] = [
         camera: { position: [0.6098, 0.1044, -0.0225], target: [-0.0032, 0.0121, -0.0225], fieldOfView: 24 },
         highlight: "neuronal-cell-body",
       },
-      {
-        id: "corpo-celular",
-        title: "Dentro do corpo celular",
-        lead: "A partir daqui o modelo muda de natureza: esta cena é um esquema do BioScale, fora de escala, baseado na literatura. Não é o interior do motoneurônio reconstruído, e a abertura na membrana é um corte ilustrativo.",
-        sceneNodeId: "neuronal-cell-body",
-      },
+      STEP_SOMA,
       {
         id: "organizacao-intracelular",
         title: "A organização intracelular",
@@ -747,12 +764,7 @@ const APPLICATION_GUIDED_EXPERIENCES: readonly GuidedExperience[] = [
         camera: { position: [1.04, 1.13, 3.27], target: [0.06, -0.05, -0.27], fieldOfView: 45 },
         highlight: "rough-endoplasmic-reticulum",
       },
-      {
-        id: "nucleo",
-        title: "O núcleo",
-        lead: "O núcleo, também em esquema: o envelope nuclear com seus poros, aberto por um corte ilustrativo.",
-        sceneNodeId: "nucleus",
-      },
+      STEP_NUCLEUS,
       {
         id: "cromatina-e-nucleolo",
         title: "Cromatina e nucléolo",
@@ -762,6 +774,55 @@ const APPLICATION_GUIDED_EXPERIENCES: readonly GuidedExperience[] = [
         camera: { position: [1.13, 0.94, 2.98], target: [0.04, 0, -0.32], fieldOfView: 45 },
         layers: [{ layerId: "envelope", transparent: true }],
         highlight: "chromatin",
+      },
+    ],
+  },
+  {
+    // Bloco 06C: o percurso completo. Cada mudança de representação é dita na
+    // etapa em que acontece; o cromossomo condensado é um desvio declarado, não
+    // uma aproximação, e as duas estruturas moleculares são independentes.
+    id: "do-corpo-ao-dna",
+    title: "Do corpo humano ao DNA",
+    description:
+      "Da anatomia humana de referência a estruturas moleculares experimentais do nucleossomo e do DNA, passando por um esquema de tecido, a reconstrução de um neurônio de rato e esquemas subcelulares.",
+    closing:
+      "As representações desta jornada vêm de fontes diferentes: um modelo anatômico humano de referência, esquemas do BioScale, a reconstrução de um neurônio de rato e duas estruturas cristalográficas independentes. Elas não descrevem um mesmo indivíduo, célula ou molécula.",
+    steps: [
+      STEP_HUMAN,
+      STEP_CORD_IN_BODY,
+      STEP_CORD,
+      STEP_TISSUE,
+      {
+        id: "neuronio",
+        title: "Um neurônio",
+        lead: "Aqui muda o organismo: um motoneurônio da medula espinal de rato, reconstruído a partir de dados experimentais. Não é uma célula da pessoa representada no modelo do corpo.",
+        sceneNodeId: "neuron",
+      },
+      STEP_SOMA,
+      STEP_NUCLEUS,
+      {
+        id: "cromatina",
+        title: "A cromatina",
+        lead: "No núcleo em intérfase, a cromatina. Neste esquema, cada cor marca a fibra de um cromossomo descondensado no seu território; número, forma e posição dos territórios são ilustrativos.",
+        sceneNodeId: "chromatin",
+      },
+      {
+        id: "cromossomo-condensado",
+        title: "Um desvio: o cromossomo condensado",
+        lead: "Um desvio, não uma aproximação: esta forma condensada aparece quando a célula se prepara para se dividir e não existe no núcleo em intérfase da etapa anterior. Em seguida, a jornada volta à cromatina.",
+        sceneNodeId: "chromosome",
+      },
+      {
+        id: "nucleossomo",
+        title: "O nucleossomo",
+        lead: "De volta à cromatina em intérfase, agora em escala molecular. Esta é uma estrutura experimental (PDB 1KX5), com histonas de rã e um DNA de sequência específica: não foi extraída do esquema da cromatina.",
+        sceneNodeId: "nucleosome",
+      },
+      {
+        id: "dna",
+        title: "A dupla hélice de DNA",
+        lead: "Por fim, a dupla hélice: outra estrutura experimental (PDB 355D), um fragmento sintético de 12 pares de bases. Não é o DNA do nucleossomo da etapa anterior nem o de uma célula específica.",
+        sceneNodeId: "dna",
       },
     ],
   },

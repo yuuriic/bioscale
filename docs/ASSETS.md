@@ -38,6 +38,24 @@ entrada neste documento.
 
 ---
 
+## Inventário dos arquivos (Bloco 06C, 2026-12-08)
+
+Contagens de universos diferentes, reconciliadas a partir do repositório, do
+catálogo (`src/app/experience-config.ts`) e das cenas:
+
+| Universo | Quantidade | Composição |
+| --- | ---: | --- |
+| Arquivos `.glb` em `public/assets/models` numa cópia de trabalho de desenvolvimento | 23 | 22 versionados + `human-body-surface.v1.glb`, local, ignorado pelo Git e fora do catálogo |
+| GLBs versionados | 22 | 21 ativos + `human-body-surface.v2.glb`, histórico preservado com URL imutável |
+| Assets ativos no catálogo | 21 | todos usados por alguma cena; nenhum órfão |
+| Entradas de asset nas cenas | 22 | `human-spinal-cord` é compartilhado pelas cenas `human` e `spinal-cord` |
+| Assets carregados por cena | — | human 2, spinal-cord 1, nervous-tissue 3, neuron 1, neuronal-cell-body 6, nucleus 3, chromatin 1, chromosome 1, nucleosome 2, dna 2 |
+
+Os "11 GLBs" citados no Bloco 06A são as saídas do gerador subcelular (9 do
+Bloco 05 e 2 do 06A); o Bloco 06B acrescentou 4 moleculares (18 → 22
+versionados). Os 22 arquivos versionados têm o SHA-256 documentado neste
+arquivo e conferido em 2026-12-08. Um clone limpo tem 22 GLBs.
+
 ## Seleção da fonte anatômica
 
 Pesquisa feita em 2026-12-07, em fontes primárias. O critério foi uma

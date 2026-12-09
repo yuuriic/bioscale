@@ -16,10 +16,10 @@ export const dna: BiologicalNode = {
       "O DNA é o material hereditário dos seres humanos e de quase todos os outros organismos. É formado por duas longas fitas de nucleotídeos dispostas em dupla hélice, e sua informação é codificada por quatro bases: adenina (A), guanina (G), citosina (C) e timina (T).",
     characteristics: [
       "A maior parte do DNA está no núcleo (DNA nuclear); uma pequena quantidade está nas mitocôndrias (DNA mitocondrial).",
-      "A dupla hélice tem diâmetro uniforme de 2 nm.",
-      "As duas fitas se enrolam uma na outra numa hélice que gira para a direita (dextrógira) e são antiparalelas: a extremidade 3′ de uma fica voltada para a extremidade 5′ da outra.",
+      "Na conformação B, a dupla hélice tem cerca de 2 nm de diâmetro e gira para a direita (dextrógira).",
+      "As duas fitas são antiparalelas: a extremidade 3′ de uma fica voltada para a extremidade 5′ da outra.",
       "O açúcar e o fosfato dos nucleotídeos formam o esqueleto, do lado de fora; as bases pareadas ficam empilhadas do lado de dentro.",
-      "Cada par de bases fica a 0,34 nm do seguinte, e cada volta da hélice mede 3,4 nm: cerca de 10 pares de bases por volta.",
+      "Na conformação B, a distância média entre pares de bases consecutivos é de 0,34 nm, e cada volta da hélice mede cerca de 3,4 nm: cerca de 10 pares de bases por volta.",
       "O enrolamento das fitas forma dois sulcos regularmente espaçados ao longo da hélice: o sulco maior e o sulco menor.",
       "No núcleo, o DNA se enrola em octâmeros de histonas, formando nucleossomos.",
       "Na estrutura cristalográfica 355D, um fragmento sintético de 12 pares de bases (o dodecâmero de Dickerson–Drew) forma pouco mais de uma volta de hélice B dextrógira; o contato com moléculas vizinhas no cristal curva levemente o eixo da hélice.",

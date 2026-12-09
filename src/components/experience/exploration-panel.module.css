@@ -92,7 +92,7 @@ summary.heading {
 .breadcrumbs li + li::before {
   content: "›";
   margin-right: 4px;
-  color: #7b8794;
+  color: #52606d;
 }
 
 .actions {

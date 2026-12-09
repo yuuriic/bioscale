@@ -2,17 +2,23 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { createApplicationExperience } from "@/app/experience-config";
 import { ExploreRoute } from "@/app/explore-route";
-import { SiteHeader } from "@/app/site-header";
+import { SiteHeader, type HeaderJourneys } from "@/app/site-header";
 
 // Composição usada só para gerar as páginas: as mesmas cenas, grafo e jornadas da aplicação.
 const { graph, scenes, guided } = createApplicationExperience();
 
-/** Jornada oferecida no cabeçalho: a primeira que passa pela cena da página. */
-function journeyFor(nodeId: string) {
-  return (
-    guided.experiences.find(({ steps }) => steps.some(({ sceneNodeId }) => sceneNodeId === nodeId)) ??
-    guided.experiences[0]!
-  );
+/**
+ * Jornadas do cabeçalho: as que passam pela cena da página; sem nenhuma, as
+ * jornadas disponíveis, identificadas como tal (nunca uma jornada que não
+ * contém a cena apresentada como se a contivesse).
+ */
+function journeysFor(nodeId: string): HeaderJourneys {
+  const withScene = guided.getExperiencesWithScene(nodeId);
+  const journeys = withScene.length > 0 ? withScene : guided.experiences;
+  return {
+    scope: withScene.length > 0 ? "scene" : "available",
+    journeys: journeys.map(({ id, title }) => ({ id, title })),
+  };
 }
 
 /** Só existem páginas para nós com cena; qualquer outro caminho é 404 (§25). */
@@ -40,10 +46,9 @@ export default async function ExplorePage({ params }: ExplorePageProps) {
   if (node === undefined || scenes.getScene(nodeId) === undefined) {
     notFound();
   }
-  const journey = journeyFor(nodeId);
   return (
     <main>
-      <SiteHeader title={node.name} journey={{ id: journey.id, title: journey.title }} />
+      <SiteHeader title={node.name} journeys={journeysFor(nodeId)} />
       <ExploreRoute nodeId={nodeId} />
     </main>
   );

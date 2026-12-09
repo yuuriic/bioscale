@@ -54,8 +54,11 @@ Os controladores implementados são o `NavigationController`
 (`src/experience/engine`).
 As cenas concretas, declaradas em `src/app/experience-config.ts`, são
 `human`, `spinal-cord`, `nervous-tissue`, `neuron`, `neuronal-cell-body`,
-`nucleus`, `chromatin`, `chromosome`, `nucleosome` e `dna`. A composição declara também os pares de transição e as duas
-jornadas guiadas, ligadas por `continuation`. O progresso visual
+`nucleus`, `chromatin`, `chromosome`, `nucleosome` e `dna`. A composição declara também os pares de transição e as três
+jornadas guiadas: `do-corpo-ao-neuronio` → `do-neuronio-ao-nucleo` (ligadas por
+`continuation`) e `do-corpo-ao-dna` (percurso completo), com etapas
+compartilhadas declaradas uma vez. Os cabeçalhos consultam
+`getExperiencesWithScene` no registro de jornadas. O progresso visual
 fica no rendering, e rolagem e URLs entram na experiência pela camada `app`.
 As fixtures de `biology/graph` são estruturais.
 

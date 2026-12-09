@@ -179,6 +179,11 @@ export interface GuidedExperienceRegistry {
   getExperience(id: string): GuidedExperience | undefined;
   /** Experiência cujo encerramento continua nesta, se houver. */
   getPrecedingExperience(id: string): GuidedExperience | undefined;
+  /**
+   * Experiências com alguma etapa que mostra a cena do nó, na ordem do
+   * registro; vazio quando nenhuma passa por ela (nenhuma associação inventada).
+   */
+  getExperiencesWithScene(sceneNodeId: string): readonly GuidedExperience[];
 }
 
 /** Copia, congela e valida as experiências guiadas contra as cenas e o grafo. */
@@ -197,6 +202,8 @@ export function createGuidedExperienceRegistry(
     experiences,
     getExperience: (id: string) => byId.get(id),
     getPrecedingExperience: (id: string) => experiences.find((experience) => experience.continuation === id),
+    getExperiencesWithScene: (sceneNodeId: string) =>
+      Object.freeze(experiences.filter(({ steps }) => steps.some((step) => step.sceneNodeId === sceneNodeId))),
   });
 }
 

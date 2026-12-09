@@ -5,13 +5,6 @@
   color: #1f2933;
 }
 
-/* Rolagem suave só para quem não pediu movimento reduzido, e só nesta página. */
-@media (prefers-reduced-motion: no-preference) {
-  :global(html):has(.journey) {
-    scroll-behavior: smooth;
-  }
-}
-
 .intro {
   box-sizing: border-box;
   min-height: 70svh;
@@ -128,10 +121,17 @@
   margin: 0 16px;
   padding: 24px 0;
   color: #52606d;
+  background: #fff;
 }
 
 /* Celular: o cartão fica embaixo, deixando a cena visível acima. */
 @media (max-width: 640px) {
+  .intro {
+    /* O Canvas de Guided ocupa os primeiros 51svh no celular. */
+    padding-top: calc(51svh + 12px);
+    background: linear-gradient(transparent 51svh, #fff 51svh);
+  }
+
   .step {
     align-items: flex-end;
     padding: 12px;

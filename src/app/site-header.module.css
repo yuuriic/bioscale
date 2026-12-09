@@ -31,3 +31,27 @@
 .journey a {
   color: #1d4ed8;
 }
+
+.journeys {
+  margin: 4px 0 0;
+}
+
+.journeys summary {
+  cursor: pointer;
+  color: #1d4ed8;
+}
+
+.journeys summary:focus-visible,
+.header a:focus-visible {
+  outline: 2px solid #1d4ed8;
+  outline-offset: 2px;
+}
+
+.journeys ul {
+  margin: 4px 0 0;
+  padding-left: 20px;
+}
+
+.journeys a {
+  color: #1d4ed8;
+}

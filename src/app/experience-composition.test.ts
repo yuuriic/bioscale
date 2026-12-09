@@ -436,6 +436,71 @@ describe("application guided experiences", () => {
   });
 });
 
+describe("complete journey from the human body to DNA (Block 06C)", () => {
+  const { guided, scenes, transitions } = createApplicationExperience();
+  const complete = guided.getExperience("do-corpo-ao-dna")!;
+  const lead = (id: string) => complete.steps.find((step) => step.id === id)!.lead;
+
+  it("descends body → cord → tissue → neuron → cell body → nucleus → chromatin → nucleosome → DNA, with the chromosome as a declared detour", () => {
+    expect(complete.title).toBe("Do corpo humano ao DNA");
+    expect(complete.steps.map((step) => [step.id, step.sceneNodeId])).toEqual([
+      ["corpo-humano", "human"],
+      ["medula-no-corpo", "human"],
+      ["medula-espinal", "spinal-cord"],
+      ["tecido-nervoso", "nervous-tissue"],
+      ["neuronio", "neuron"],
+      ["corpo-celular", "neuronal-cell-body"],
+      ["nucleo", "nucleus"],
+      ["cromatina", "chromatin"],
+      ["cromossomo-condensado", "chromosome"],
+      ["nucleossomo", "nucleosome"],
+      ["dna", "dna"],
+    ]);
+    // Toda cena explorável aparece em pelo menos uma jornada.
+    for (const { nodeId } of scenes.scenes) {
+      expect(guided.getExperiencesWithScene(nodeId).length, nodeId).toBeGreaterThan(0);
+    }
+  });
+
+  it("does not turn condensation or the molecular hand-offs into spatial approaches", () => {
+    for (const pair of [["chromatin", "chromosome"], ["chromosome", "nucleosome"], ["nucleosome", "dna"]]) {
+      const declared = transitions.some(({ from, to }) => [from, to].sort().join() === [...pair].sort().join());
+      expect(declared, pair.join(" → ")).toBe(false);
+    }
+    expect(lead("cromossomo-condensado")).toMatch(/^Um desvio, não uma aproximação/);
+    expect(lead("cromossomo-condensado")).toMatch(/não existe no núcleo em intérfase/);
+    expect(lead("cromossomo-condensado")).toMatch(/a jornada volta à cromatina/);
+  });
+
+  it("names every change of representation and keeps the sources apart", () => {
+    expect(lead("tecido-nervoso")).toMatch(/esquema do BioScale, fora de escala/);
+    expect(lead("neuronio")).toMatch(/muda o organismo.*rato.*Não é uma célula da pessoa representada no modelo do corpo/);
+    expect(lead("corpo-celular")).toMatch(/Não é o interior do motoneurônio reconstruído/);
+    expect(lead("cromatina")).toMatch(/são ilustrativos/);
+    expect(lead("nucleossomo")).toMatch(/estrutura experimental \(PDB 1KX5\).*não foi extraída do esquema da cromatina/);
+    expect(lead("dna")).toMatch(/PDB 355D.*Não é o DNA do nucleossomo da etapa anterior/);
+    expect(complete.closing).toMatch(/não descrevem um mesmo indivíduo, célula ou molécula/);
+    const kinds = complete.steps.map((step) => scenes.getScene(step.sceneNodeId)!.representation.kind);
+    expect([...new Set(kinds)]).toEqual(["reference-model", "schematic", "reconstruction", "molecular-structure"]);
+  });
+
+  it("reuses the shared steps of the earlier journeys without copying their text", () => {
+    const first = guided.getExperience("do-corpo-ao-neuronio")!;
+    const second = guided.getExperience("do-neuronio-ao-nucleo")!;
+    for (const id of ["corpo-humano", "medula-no-corpo", "medula-espinal", "tecido-nervoso"]) {
+      expect(complete.steps.find((step) => step.id === id), id).toEqual(first.steps.find((step) => step.id === id));
+    }
+    for (const id of ["corpo-celular", "nucleo"]) {
+      expect(complete.steps.find((step) => step.id === id), id).toEqual(second.steps.find((step) => step.id === id));
+    }
+    // As jornadas anteriores não ganharam continuação nova nem perderam etapas.
+    expect(first.continuation).toBe("do-neuronio-ao-nucleo");
+    expect(second.continuation).toBeUndefined();
+    expect(complete.continuation).toBeUndefined();
+    expect(guided.getPrecedingExperience("do-corpo-ao-dna")).toBeUndefined();
+  });
+});
+
 describe("assertSceneAssetsInCatalog", () => {
   const graph = createBiologicalGraph(mvpBiologicalNodes);
   const scene = (nodeId: string, assetIds: readonly string[]): SceneDefinition => ({
@@ -694,6 +759,11 @@ describe("client composition boundaries", () => {
       "selection",
       "subscribe",
     ]);
+  });
+
+  it("keeps guided anchor jumps free of document-wide smooth scrolling", () => {
+    expect(read("app/layout.tsx")).not.toContain("data-scroll-behavior");
+    expect(read("app/guided-journey.module.css")).not.toMatch(/scroll-behavior\s*:\s*smooth/);
   });
 
   it("mounts the rendering bridge and the DOM content inside the Provider in the root layout", () => {

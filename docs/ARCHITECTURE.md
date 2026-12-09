@@ -816,7 +816,9 @@ O contrato `GuidedExperience` declara identidade, título, descrição e etapas 
 
 Desde o Bloco 05, uma experiência pode declarar `continuation` (outra experiência registrada, validada: existe e não é ela mesma) e `closing` (texto narrativo do encerramento). O registro expõe `getPrecedingExperience`. `do-corpo-ao-neuronio` mantém etapas e endereço e oferece no encerramento `do-neuronio-ao-nucleo`, cuja introdução aponta de volta. A nova jornada tem seis etapas: o neurônio; o corpo celular destacado na reconstrução (que registra a forma, não o interior); o esquema do corpo celular (onde a mudança de modelo é anunciada); a organização intracelular, com o RE rugoso em destaque; o núcleo; e cromatina e nucléolo, com o envelope transparente. Começa na cena em que a anterior termina, então a passagem entre jornadas não troca a cena. Não há catálogo de jornadas.
 
-A rolagem é nativa. `IntersectionObserver` ativa a seção na metade da altura do viewport, medida em pixels e recalculada ao redimensionar. A introdução mostra o corpo e limpa o fragmento. A região de créditos mantém o estado da última etapa. O progresso narrativo muda por etapa e `applyGuidedStep` aplica seus valores finais pelo runtime. Reaplicar a mesma etapa não gera notificações sem mudança. Links de etapa, teclado e toque usam os mecanismos do navegador. No celular, o Canvas ocupa a região acima do cartão e os controles de navegação permanecem acessíveis quando o texto precisa de rolagem.
+**Jornada completa (Bloco 06C).** `do-corpo-ao-dna` ("Do corpo humano ao DNA", 11 etapas) percorre corpo, medula no corpo, medula, tecido, neurônio, corpo celular, núcleo, cromatina, cromossomo condensado, nucleossomo e DNA. Reutiliza as etapas das jornadas anteriores onde a narrativa coincide (constantes compartilhadas, sem cópia de texto) e diz em cada etapa a mudança de representação: modelo humano de referência, esquema de tecido, reconstrução de neurônio de rato (outro organismo), esquemas subcelulares e estruturas experimentais independentes (o 355D não é o DNA do 1KX5). O cromossomo condensado é um desvio declarado ("Um desvio, não uma aproximação"): nenhuma transição de escala o liga à cromatina ou ao nucleossomo, e a troca usa só a cobertura. O cartão de cada etapa mostra a escala do assunto quando o nó tem `scale` fundamentada (11 nm, 2 nm). As duas jornadas anteriores mantêm etapas, textos, endereços e a continuação 1 → 2. O registro expõe `getExperiencesWithScene(sceneNodeId)`, usado pelos cabeçalhos (§25) ([ADR 0009](./adr/0009-jornada-completa-e-cabecalhos.md)).
+
+A rolagem é nativa. `IntersectionObserver` ativa a seção na metade da altura do viewport, medida em pixels e recalculada ao redimensionar. A introdução mostra o corpo e limpa o fragmento. A região de créditos mantém o estado da última etapa. O progresso narrativo muda por etapa e `applyGuidedStep` aplica seus valores finais pelo runtime. Reaplicar a mesma etapa não gera notificações sem mudança. Links de etapa, teclado e toque usam os mecanismos do navegador. As âncoras não impõem rolagem suave à página. A mudança de foco e a ativação de um link podem ocorrer em sequência, e a animação da troca de cena pertence ao rendering. No celular, o Canvas ocupa a região acima do cartão. O texto da introdução começa abaixo dele, sobre fundo claro, e os controles de navegação permanecem acessíveis quando o cartão precisa de rolagem interna.
 
 Em Guided, a experiência controla seleção, layers e câmera. O Canvas desabilita picking e gestos manuais. Em Explore, esses controles voltam quando a transição termina. O link de exploração aponta para a cena do cartão e preserva a pose e as layers quando aquela cena já está ativa. [ADR 0006](./adr/0006-controle-guided-explore.md)
 
@@ -1828,9 +1830,13 @@ O usuário poderá retornar para qualquer ponto anterior.
 O App Router gera páginas estáticas para `/explore/human`, `/explore/spinal-cord`,
 `/explore/nervous-tissue`, `/explore/neuron`, `/explore/neuronal-cell-body`,
 `/explore/nucleus`, `/explore/chromatin`, `/explore/chromosome`,
-`/guided/do-corpo-ao-neuronio` e `/guided/do-neuronio-ao-nucleo`.
-O cabeçalho de cada página de Explore oferece a primeira jornada que passa pela
-cena da página.
+`/explore/nucleosome`, `/explore/dna`, `/guided/do-corpo-ao-neuronio`,
+`/guided/do-neuronio-ao-nucleo` e `/guided/do-corpo-ao-dna`.
+O cabeçalho de cada página de Explore (e da raiz) oferece as jornadas que
+passam pela cena da página: um link direto quando é uma, um `<details>`
+nativo quando são várias. Se nenhuma jornada passar pela cena, o cabeçalho
+lista as jornadas disponíveis com esse nome, sem apresentá-las como jornadas
+da cena (Bloco 06C; antes, a primeira jornada era usada como substituta).
 A raiz abre Explore no corpo. Nós sem cena, nós desconhecidos e jornadas
 desconhecidas retornam 404. O layout raiz mantém o Provider e o Canvas.
 Um deep link de Explore inicializa o nó diretamente, com percurso vazio.
@@ -2137,9 +2143,14 @@ experimentais do arquivo PDB: `nucleosome` (1KX5) e `dna` (dodecâmero 355D).
 O grafo ganhou o nucleossomo (GO:0000786), as histonas H2A, H2B, H3 e H4, o
 esqueleto açúcar-fosfato e as bases nitrogenadas (29 nós). Uma nova
 natureza de representação, "estrutura molecular experimental", distingue
-posições medidas de formas desenhadas. A jornada guiada termina no núcleo; as
-cenas moleculares são alcançadas pelo Explore (cromatina → nucleossomo por
-transição declarada; nucleossomo → DNA e cromossomo → DNA pelo grafo).
+posições medidas de formas desenhadas. No Explore, as cenas moleculares são
+alcançadas pela cromatina (transição declarada para o nucleossomo) e pelo grafo
+(nucleossomo → DNA e cromossomo → DNA).
+
+**Jornada completa (Bloco 06C).** `do-corpo-ao-dna` percorre as dez cenas, do
+corpo humano ao DNA, com o cromossomo condensado como desvio declarado; as
+jornadas `do-corpo-ao-neuronio` e `do-neuronio-ao-nucleo` continuam como
+estavam (§12).
 
 ---
 

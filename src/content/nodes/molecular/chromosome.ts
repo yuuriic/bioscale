@@ -17,11 +17,11 @@ export const chromosome: BiologicalNode = {
       "No núcleo, o DNA é empacotado em estruturas filamentosas chamadas cromossomos. Cada cromossomo é formado por DNA enrolado muitas vezes ao redor de proteínas chamadas histonas.",
     characteristics: [
       "Cromatina é o material que compõe os cromossomos, tanto condensados quanto descondensados.",
-      "Os cromossomos só ficam visíveis e distinguíveis uns dos outros quando a célula se prepara para se dividir.",
+      "A condensação durante a divisão celular facilita distinguir cromossomos individuais ao microscópio óptico.",
       "Os cromossomos se condensam no início da mitose (prófase) e voltam a se descondensar no fim (telófase).",
       "Depois da replicação do DNA, cada cromossomo é formado por duas cromátides-irmãs, ligadas por proteínas chamadas coesinas e mais próximas no centrômero, que aparece como uma constrição.",
       "Condensadas e unidas, as cromátides-irmãs têm diâmetro de cerca de 1 µm e são visíveis ao microscópio óptico.",
-      "Células somáticas humanas têm 46 cromossomos.",
+      "Uma célula somática humana diploide típica tem 46 cromossomos no núcleo.",
     ],
     sources: [medlinePlusChromosome, openStaxBiologyEukaryoticCells, openStaxBiologyCellDivision, openStaxBiologyCellCycle],
     reviewStatus: "pending_review",

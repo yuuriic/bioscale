@@ -164,6 +164,22 @@ describe("guided experience contract", () => {
     expect(Object.isFrozen(registry.getExperience("body-to-cell"))).toBe(true);
   });
 
+  it("lists the journeys that show a scene, in registration order, and none for a scene no journey shows", () => {
+    const deeper: GuidedExperience = {
+      id: "cell-to-inside",
+      title: "Da célula ao interior",
+      description: "Continuação de teste.",
+      steps: [{ id: "cell", title: "Célula", lead: "Retome da célula.", sceneNodeId: "cell" }],
+    };
+    const registry = createGuidedExperienceRegistry([JOURNEY, deeper], scenes, graph);
+    expect(registry.getExperiencesWithScene("cell").map(({ id }) => id)).toEqual(["body-to-cell", "cell-to-inside"]);
+    expect(registry.getExperiencesWithScene("body").map(({ id }) => id)).toEqual(["body-to-cell"]);
+    // "organ" aparece como assunto e destaque, mas como cena só numa etapa da primeira jornada.
+    expect(registry.getExperiencesWithScene("organ").map(({ id }) => id)).toEqual(["body-to-cell"]);
+    expect(registry.getExperiencesWithScene("hidden")).toEqual([]);
+    expect(Object.isFrozen(registry.getExperiencesWithScene("cell"))).toBe(true);
+  });
+
   it("rejects a continuation that is unregistered or the journey itself, and a blank closing", () => {
     expect(validateGuidedExperiences([{ ...JOURNEY, continuation: "missing" }], scenes, graph)).toEqual([
       { code: "unknown_continuation", experienceId: "body-to-cell", continuation: "missing" },

@@ -520,6 +520,8 @@ describe("chromatin and chromosome content (Block 06A)", () => {
     expect(text).toMatch(/prófase/);
     expect(text).toMatch(/cromátides-irmãs/);
     expect(text).toMatch(/centrômero, que aparece como uma constrição/);
+    expect(text).toContain("A condensação durante a divisão celular facilita distinguir cromossomos individuais");
+    expect(text).toContain("célula somática humana diploide típica tem 46 cromossomos");
     expect(text).toMatch(/Condensadas e unidas, as cromátides-irmãs têm diâmetro de cerca de 1 µm/);
     expect(graph.getNode("chromosome")?.scale).toBeUndefined();
     expect(chromosomeContent?.sources.map((s) => s.id)).toEqual(
@@ -600,9 +602,9 @@ describe("nucleosome and DNA structure (Block 06B)", () => {
     expect(textOf("nucleosome")).toMatch(/Na estrutura cristalográfica 1KX5, o DNA enrolado forma um disco de 10,3 a 11,3 nm de largura e cerca de 5,5 nm de altura/);
   });
 
-  it("describes the DNA double helix: antiparallel strands, right-handed, backbone outside, bases inside, grooves", () => {
+  it("describes the B-DNA double helix with context for its dimensions and handedness", () => {
     const text = textOf("dna");
-    expect(text).toMatch(/dextrógira/);
+    expect(text).toMatch(/Na conformação B, a dupla hélice tem cerca de 2 nm.*dextrógira/);
     expect(text).toMatch(/antiparalelas: a extremidade 3′ de uma fica voltada para a extremidade 5′ da outra/);
     expect(text).toMatch(/esqueleto, do lado de fora; as bases pareadas ficam empilhadas do lado de dentro/);
     expect(text).toMatch(/0,34 nm.*3,4 nm.*cerca de 10 pares de bases por volta/);
