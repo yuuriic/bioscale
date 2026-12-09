@@ -46,6 +46,7 @@ describe("ExplorationInterface markup", () => {
     expect(markup).toMatch(/<button type="button"[^>]*>Ver mais de perto: <!-- -->Medula espinal<\/button>/);
     expect(text).not.toContain("Ir à cena da");
     expect(markup).toMatch(/<button type="button"[^>]*>Explorar atlas esquelético \(outro modelo anatômico\)<\/button>/);
+    expect(markup).toMatch(/<button type="button"[^>]*>Explorar atlas muscular \(outro modelo anatômico\)<\/button>/);
   });
 
   it("explains the camera interaction and offers to restore the view", () => {
@@ -61,7 +62,7 @@ describe("ExplorationInterface markup", () => {
     expect(text).toContain("3D Reference Organ for Spinal Cord, Male v1.1");
     expect(markup).toContain('href="https://doi.org/10.48539/HBM953.DCMN.563"');
     expect(markup).toContain('href="https://doi.org/10.48539/HBM575.VDJW.494"');
-    expect(markup.match(/href="https:\/\/creativecommons\.org\/licenses\/by\/4\.0\/"/g)).toHaveLength(16);
+    expect(markup.match(/href="https:\/\/creativecommons\.org\/licenses\/by\/4\.0\/"/g)).toHaveLength(31);
     expect(markup).toContain('href="https://doi.org/10.1523/JNEUROSCI.4768-13.2014"');
     expect(text).toContain("NeuroMorpho.Org (RRID:SCR_002145)");
     // 3 esquemas do tecido nervoso, 9 intracelulares (Bloco 05) e 2 de cromatina e cromossomo (Bloco 06A).

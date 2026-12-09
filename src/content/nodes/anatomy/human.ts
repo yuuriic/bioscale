@@ -15,5 +15,6 @@ export const human: BiologicalNode = {
   relations: [
     { source: "human", target: "nervous-system", type: "has_part" },
     { source: "human", target: "skeletal-system", type: "has_part" },
+    { source: "human", target: "muscular-system", type: "has_part" },
   ],
 };

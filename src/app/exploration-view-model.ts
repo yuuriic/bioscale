@@ -132,26 +132,39 @@ export function describeDirectDestination(
   return transition === undefined ? undefined : { nodeId: transition.to, name: nameOf(graph, transition.to) };
 }
 
-/** Atalhos entre referências anatômicas que compartilham uma relação científica. */
-export function describeAnatomicalDestination(
+/**
+ * Modelos anatômicos com cena própria e o referencial de cada um. O corpo vem do HRA (Visible Human Male);
+ * os atlas esquelético e muscular, do mesmo modelo de corpo inteiro do BodyParts3D (ADR 0011 e 0012).
+ */
+const ANATOMICAL_MODELS: Readonly<Record<string, { readonly reference: "hra" | "bodyparts3d"; readonly label: string }>> = {
+  human: { reference: "hra", label: "corpo humano" },
+  "skeletal-system": { reference: "bodyparts3d", label: "atlas esquelético" },
+  "muscular-system": { reference: "bodyparts3d", label: "atlas muscular" },
+};
+
+/**
+ * Atalhos entre modelos anatômicos ligados por uma relação declarada no grafo (em qualquer sentido). Não é
+ * uma descida de escala: o rótulo diz se a troca muda de modelo ou continua no mesmo atlas.
+ */
+export function describeAnatomicalDestinations(
   graph: BiologicalGraph,
   scenes: SceneRegistry,
   currentNodeId: string,
-): NavigationView["relatedDestination"] {
-  const human = "human";
-  const skeleton = "skeletal-system";
-  if (currentNodeId !== human && currentNodeId !== skeleton) return undefined;
-  const relation = graph.getOutgoingRelations(human).find(({ type, target }) => type === "has_part" && target === skeleton);
-  if (relation === undefined) return undefined;
-  const nodeId = currentNodeId === human ? relation.target : relation.source;
-  if (scenes.getScene(nodeId) === undefined) return undefined;
-  // Os dois modelos vêm de indivíduos e referenciais diferentes: o rótulo avisa a troca.
-  return {
-    nodeId,
-    label: currentNodeId === human
-      ? "Explorar atlas esquelético (outro modelo anatômico)"
-      : "Ir ao corpo humano (outro modelo anatômico)",
-  };
+): NavigationView["relatedDestinations"] {
+  const current = ANATOMICAL_MODELS[currentNodeId];
+  if (current === undefined) return [];
+  const related = new Set([
+    ...graph.getOutgoingRelations(currentNodeId).map(({ target }) => target),
+    ...graph.getIncomingRelations(currentNodeId).map(({ source }) => source),
+  ]);
+  return Object.entries(ANATOMICAL_MODELS)
+    .filter(([nodeId]) => nodeId !== currentNodeId && related.has(nodeId) && scenes.getScene(nodeId) !== undefined)
+    .map(([nodeId, model]) => ({
+      nodeId,
+      label: model.reference !== current.reference
+        ? `${nodeId === "human" ? "Ir ao" : "Explorar"} ${model.label} (outro modelo anatômico)`
+        : `Ver o ${model.label} (mesmo modelo BodyParts3D)`,
+    }));
 }
 
 /**

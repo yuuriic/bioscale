@@ -66,7 +66,7 @@ function NavigationSection({
   readonly navigation: NavigationView;
   readonly actions: ExplorationActions;
 }) {
-  const { directDestination, relatedDestination } = navigation;
+  const { directDestination, relatedDestinations = [] } = navigation;
   return (
     <section className={styles.section} aria-labelledby="exploration-location">
       <h2 id="exploration-location" className={styles.heading}>
@@ -97,11 +97,16 @@ function NavigationSection({
             Ver mais de perto: {directDestination.name}
           </button>
         ) : null}
-        {relatedDestination ? (
-          <button type="button" className={styles.button} onClick={() => actions.onExplore(relatedDestination.nodeId)}>
-            {relatedDestination.label}
+        {relatedDestinations.map((destination) => (
+          <button
+            key={destination.nodeId}
+            type="button"
+            className={styles.button}
+            onClick={() => actions.onExplore(destination.nodeId)}
+          >
+            {destination.label}
           </button>
-        ) : null}
+        ))}
       </div>
     </section>
   );

@@ -5,6 +5,7 @@ import { human } from "./anatomy/human";
 import { nervousSystem } from "./anatomy/nervous-system";
 import { spinalCord } from "./anatomy/spinal-cord";
 import { skeletalNodes } from "./anatomy/skeletal";
+import { muscularNodes } from "./anatomy/muscular";
 import { axon } from "./cellular/axon";
 import { chromatin } from "./cellular/chromatin";
 import { dendrite } from "./cellular/dendrite";
@@ -69,4 +70,5 @@ export const mvpBiologicalNodes: readonly BiologicalNode[] = [
   sugarPhosphateBackbone,
   nucleobase,
   ...skeletalNodes,
+  ...muscularNodes,
 ];

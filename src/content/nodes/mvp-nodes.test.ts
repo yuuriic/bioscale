@@ -13,7 +13,9 @@ import {
   type ScientificReference,
 } from "@/biology/graph/scientific-reference";
 import { validateBiologicalNodes } from "@/biology/graph/validate-biological-nodes";
+import { atlasMuscleParents } from "./anatomy/atlas-muscles";
 import { hraDiscs } from "./anatomy/hra-discs";
+import { MUSCULAR_SYSTEM_ID, muscularRegions } from "./anatomy/muscular";
 import { mvpBiologicalNodes } from "./mvp-nodes";
 
 // Manifesto de proveniência do atlas (docs/anatomy), lido como dado de teste.
@@ -24,6 +26,12 @@ interface AtlasManifest {
 const atlasManifest = JSON.parse(
   readFileSync(fileURLToPath(new URL("../../../docs/anatomy/bodyparts3d-skeleton.v1.json", import.meta.url)), "utf8"),
 ) as AtlasManifest;
+interface MuscleManifest {
+  readonly structures: readonly { readonly nodeId: string; readonly fma: string; readonly kind: string }[];
+}
+const muscleManifest = JSON.parse(
+  readFileSync(fileURLToPath(new URL("../../../docs/anatomy/bodyparts3d-muscles.v1.json", import.meta.url)), "utf8"),
+) as MuscleManifest;
 
 // Jornada educacional do MVP (ARCHITECTURE.md §29).
 const MVP_JOURNEY = [
@@ -76,6 +84,15 @@ const SKELETAL = [
   ...hraDiscs.map(([nodeId]) => nodeId),
 ];
 
+// Bloco 07B.2: sistema, regiões, estruturas do manifesto e músculos representados só por partes.
+const MUSCULAR = [
+  MUSCULAR_SYSTEM_ID,
+  ...muscularRegions.map(({ id }) => id),
+  ...muscleManifest.structures.map(({ nodeId }) => nodeId),
+  ...atlasMuscleParents.map(([id]) => id),
+];
+const ATLAS = [...SKELETAL, ...MUSCULAR];
+
 // Relações que descem um nível de organização biológica.
 const STRUCTURAL_RELATIONS: readonly BiologicalRelationType[] = [
   "contains",
@@ -87,8 +104,8 @@ const ids = mvpBiologicalNodes.map((node) => node.id);
 const graph = createBiologicalGraph(mvpBiologicalNodes);
 
 describe("MVP biological dataset", () => {
-  it("contains exactly the legacy scientific dataset and the declared skeletal coverage", () => {
-    expect([...ids].sort()).toEqual([...MVP_JOURNEY, ...BRANCHES, ...SUBCELLULAR, ...MOLECULAR, ...SKELETAL].sort());
+  it("contains exactly the legacy scientific dataset and the declared skeletal and muscular coverage", () => {
+    expect([...ids].sort()).toEqual([...MVP_JOURNEY, ...BRANCHES, ...SUBCELLULAR, ...MOLECULAR, ...SKELETAL, ...MUSCULAR].sort());
   });
 
   it("has unique ids", () => {
@@ -97,7 +114,7 @@ describe("MVP biological dataset", () => {
 
   it("is accepted by the BiologicalGraph without validation issues", () => {
     expect(validateBiologicalNodes(mvpBiologicalNodes)).toEqual([]);
-    expect(graph.nodes).toHaveLength(MVP_JOURNEY.length + BRANCHES.length + SUBCELLULAR.length + MOLECULAR.length + SKELETAL.length);
+    expect(graph.nodes).toHaveLength(MVP_JOURNEY.length + BRANCHES.length + SUBCELLULAR.length + MOLECULAR.length + SKELETAL.length + MUSCULAR.length);
   });
 
   it("only declares relations to nodes that exist in the graph", () => {
@@ -360,20 +377,25 @@ describe("external identifiers", () => {
   };
 
   it("maps exactly the verified structures to their ontology terms", () => {
-    const legacyTerms = mvpBiologicalNodes.filter(({ id }) => !SKELETAL.includes(id))
+    const legacyTerms = mvpBiologicalNodes.filter(({ id }) => !ATLAS.includes(id))
       .flatMap(({ id, externalIds }) => (externalIds ?? []).map((term) => [id, term.id]));
     expect(Object.fromEntries(legacyTerms)).toEqual(VERIFIED_TERMS);
     expect(legacyTerms).toHaveLength(Object.keys(VERIFIED_TERMS).length);
     for (const { nodeId, fma } of atlasManifest.bones) {
       expect(graph.getNode(nodeId)?.externalIds?.map(({ id }) => id), nodeId).toContain(fma);
     }
+    for (const { nodeId, fma } of muscleManifest.structures) {
+      expect(graph.getNode(nodeId)?.externalIds?.map(({ id }) => id), nodeId).toEqual([fma]);
+    }
+    // Sem conceito do músculo inteiro no índice: sem identificador inventado.
+    for (const [id] of atlasMuscleParents) expect(graph.getNode(id)?.externalIds, id).toBeUndefined();
   });
 
   it("records a traceable, dated source for every external identifier", () => {
     for (const node of mvpBiologicalNodes) {
       for (const identifier of node.externalIds ?? []) {
         expect(identifier.id.startsWith(`${identifier.scheme}:`), node.id).toBe(true);
-        if (SKELETAL.includes(node.id)) {
+        if (ATLAS.includes(node.id)) {
           expect([
             "https://humanatlas.io/3d-reference-library",
             "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html",
@@ -690,5 +712,47 @@ describe("nucleosome and DNA structure (Block 06B)", () => {
     expect(references.get("drew-1981-b-dna-dodecamer")?.doi).toBe("10.1073/pnas.78.4.2179");
     expect(references.get("shui-1998-b-dna-dodecamer")?.doi).toBe("10.1021/bi973073c");
     expect(references.get("pdb-355d")?.doi).toBe("10.2210/pdb355d/pdb");
+  });
+});
+
+describe("muscular coverage (Block 07B.2)", () => {
+  const kinds = (kind: string) => muscleManifest.structures.filter((structure) => structure.kind === kind);
+
+  it("counts muscles without counting heads, portions, sets or tendons as muscles", () => {
+    expect(muscleManifest.structures).toHaveLength(398);
+    expect(kinds("muscle")).toHaveLength(295);
+    expect(atlasMuscleParents).toHaveLength(31);
+    expect(kinds("head").length + kinds("zone").length + kinds("set").length + kinds("tendon").length).toBe(103);
+  });
+
+  it("makes every head and portion part of exactly one muscle", () => {
+    for (const { nodeId } of [...kinds("head"), ...kinds("zone")]) {
+      const owners = graph.getIncomingRelations(nodeId).filter(({ type }) => type === "has_part");
+      expect(owners, nodeId).toHaveLength(1);
+      expect(ids, nodeId).toContain(owners[0]!.source);
+    }
+  });
+
+  it("reaches every muscular structure from the muscular system through declared has_part relations", () => {
+    const reached = new Set<string>([MUSCULAR_SYSTEM_ID]);
+    const queue = [MUSCULAR_SYSTEM_ID];
+    for (let current = queue.shift(); current !== undefined; current = queue.shift()) {
+      for (const { target, type } of graph.getOutgoingRelations(current)) {
+        if (type === "has_part" && !reached.has(target)) {
+          reached.add(target);
+          queue.push(target);
+        }
+      }
+    }
+    expect(MUSCULAR.filter((id) => !reached.has(id))).toEqual([]);
+  });
+
+  it("relates the muscular system to the human body and to the skeletal system", () => {
+    expect(graph.getOutgoingRelations("human").map(({ target }) => target)).toContain(MUSCULAR_SYSTEM_ID);
+    expect(graph.getOutgoingRelations(MUSCULAR_SYSTEM_ID)).toContainEqual({ source: MUSCULAR_SYSTEM_ID, target: "skeletal-system", type: "associated_with" });
+  });
+
+  it("keeps the muscular content pending specialist review", () => {
+    for (const id of MUSCULAR) expect(graph.getNode(id)?.educationalContent?.reviewStatus, id).toBe("pending_review");
   });
 });

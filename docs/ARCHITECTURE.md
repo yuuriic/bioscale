@@ -1435,7 +1435,7 @@ Limites conhecidos: a medula tem ~2 cm de largura e ocupa ~6 px na câmera inici
 
 - **Navegação só pelo ExperienceController.** Estruturas sem cena (sistema nervoso central, encéfalo) são exibidas com "Representação visual ainda não disponível para esta estrutura." e sem botão de explorar; nunca lançam erro.
 - **Descida direta e estruturas sem cena própria (Bloco 05).** A seção de navegação oferece "Ver mais de perto: <estrutura>" para a primeira transição declarada que parte da cena atual (§15), no lugar do caso especial corpo → medula; o rótulo não depende de gênero gramatical. Uma estrutura desenhada como objeto da cena atual, mas sem cena própria (ex.: cromatina na cena do núcleo), aparece como `represented`: "Esta estrutura aparece nesta cena, mas ainda não tem cena própria para explorar.", sem ação de exploração.
-- **Troca de modelo anatômico (Bloco 07B.1).** Entre o corpo HRA e o atlas BodyParts3D não há `SceneTransition`: são indivíduos e referenciais diferentes. A navegação oferece um atalho (`describeAnatomicalDestination`, derivado da relação declarada `human has_part skeletal-system`) com rótulos que anunciam a troca: "Explorar atlas esquelético (outro modelo anatômico)" e "Ir ao corpo humano (outro modelo anatômico)". A entrada usa `experience.enter`, com breadcrumbs, histórico e movimento reduzido como nas demais trocas. [ADR 0011](./adr/0011-exploracao-esqueletica-duas-referencias.md)
+- **Troca de modelo anatômico (Blocos 07B.1 e 07B.2).** Entre o corpo HRA e os atlas BodyParts3D não há `SceneTransition`: são indivíduos e referenciais diferentes. A navegação oferece atalhos (`describeAnatomicalDestinations`, uma lista derivada das relações declaradas `human has_part skeletal-system`, `human has_part muscular-system` e `muscular-system associated_with skeletal-system`, lidas nos dois sentidos) com rótulos que dizem se o modelo muda: "Explorar atlas esquelético (outro modelo anatômico)", "Explorar atlas muscular (outro modelo anatômico)", "Ir ao corpo humano (outro modelo anatômico)" e, entre os dois atlas, "Ver o atlas muscular (mesmo modelo BodyParts3D)" e "Ver o atlas esquelético (mesmo modelo BodyParts3D)". A entrada usa `experience.enter`, com breadcrumbs, histórico e movimento reduzido como nas demais trocas. [ADR 0011](./adr/0011-exploracao-esqueletica-duas-referencias.md) · [ADR 0012](./adr/0012-atlas-muscular-bodyparts3d.md)
 - **Isolar uma layer oculta.** O botão Isolar fica desabilitado numa layer oculta que não está isolada: isolá-la só esconderia as demais (§17.4).
 - **Acessibilidade (§28).** O conteúdo científico existe no DOM: região `aside` rotulada, seções com títulos, `aria-live="polite"` na estrutura, controles nativos (botões, checkboxes, `details`) operáveis por teclado. Validado com Enter no botão Explorar.
 - **Layout.** Painel de 360 px à direita no desktop; folha inferior rolável (até 42% da altura) em telas de até 640 px. É interface mínima, não o design final.
@@ -1736,6 +1736,22 @@ AssetCatalog. [Fundação anatômica](./anatomy/FOUNDATION.md) · [ADR 0010](./a
 - **Atlas.** Cena `skeletal-system`, só em exploração: 198 ossos do BodyParts3D 4.0 em nove GLBs regionais e nove layers (crânio, coluna, caixa torácica, cintura escapular, pelve óssea, braços e antebraços, mãos, coxas e pernas, pés). Uma malha por osso, todas selecionáveis; câmera de frente a 2,5 SU, alvo na meia altura (0,783 SU). Faltam o cóccix, o hioide e os ossículos da audição.
 - **Sem sobreposição.** As duas referências nunca são compostas na mesma cena (ADR 0010, critério 3; [ADR 0011](./adr/0011-exploracao-esqueletica-duas-referencias.md)).
 - **Custo medido** (produção, RTX 3050 física, 1440 × 900): corpo como antes, 31 draw calls; com pelve e joelhos, 85; com os discos, 128 (780 mil triângulos); atlas, 198 draw calls, 511 mil triângulos, 198 materiais e 1 programa; 0 quadros em repouso em todos os casos. Proveniência, hashes e transferências em `docs/ASSETS.md`.
+
+### Exploração muscular (Bloco 07B.2)
+
+- **Atlas.** Cena `muscular-system`, só em exploração: 398 estruturas do BodyParts3D 4.0 (326 músculos contados; cabeças, porções, conjuntos e tendões não contam como músculos), em 15 GLBs e 15 layers. É o mesmo modelo de corpo inteiro e o mesmo referencial do atlas esquelético, verificado pelos vértices idênticos dos ossos nos dois arquivos da distribuição. Uma malha por conceito FMA mais específico; cabeças e porções são partes do músculo no grafo. Câmera de frente a 2,4 SU do alvo, na meia altura (0,732 SU).
+- **Profundidade.** Antebraço (superficiais × profundos) e dorso (extrínsecos; pós-vertebrais superficiais e intermediários; profundos) seguem a classificação do FMA, em layers próprias. Revelar as estruturas profundas usa a visibilidade, a transparência e o isolamento existentes. Não há segundo estado de camadas.
+- **Carga sob demanda.** Cabeça, dorso profundo, parede torácica e antebraço profundo são `initiallyHidden` (§17.6): a carga inicial transfere 23,5 MB (11 GLBs) em vez de 43,8 MB.
+- **Sem composição musculoesquelética publicada** (Bloco 07B.3). A medição em ambiente de validação está em `docs/anatomy/FOUNDATION.md`.
+- **Custo medido** (produção, RTX 3050 física, 1440 × 900):
+
+  | Atlas | Draws | Triângulos | Quadros/s | CPU de `gl.render` p95 |
+  | --- | ---: | ---: | ---: | ---: |
+  | esquelético | 198 | 0,51 mi | 127 | 1,1 ms |
+  | muscular, layers iniciais | 302 | 1,32 mi | 123 | 2,0 ms |
+  | muscular, todas as layers | 398 | 2,41 mi | 122 | 2,2 ms |
+
+  O raycast de picking tem mediana de 1,6 a 2,5 ms. Não há quadros em repouso. [ADR 0012](./adr/0012-atlas-muscular-bodyparts3d.md)
 
 # 22. Scientific Content Layer
 

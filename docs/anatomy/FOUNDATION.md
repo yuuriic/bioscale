@@ -1,6 +1,6 @@
 # Fundação da expansão anatômica
 
-O BioScale usa a pele do Visible Human Male publicada no HRA como referencial de composição do corpo. O Bloco 07A qualificou as fontes para expandir essa composição e executou uma prova local com a pelve óssea masculina. O Bloco 07B.1 publicou a pelve, os joelhos e os discos intervertebrais masculinos do HRA no corpo, em layers inicialmente ocultas, e um atlas esquelético BodyParts3D em cena própria (seção "Situação após o Bloco 07B.1"). As três jornadas continuam com a composição anterior.
+O BioScale usa a pele do Visible Human Male publicada no HRA como referencial de composição do corpo. O Bloco 07A qualificou as fontes para expandir essa composição e executou uma prova local com a pelve óssea masculina. O Bloco 07B.1 publicou a pelve, os joelhos e os discos intervertebrais masculinos do HRA no corpo, em layers inicialmente ocultas, e um atlas esquelético BodyParts3D em cena própria (seção "Situação após o Bloco 07B.1"). O Bloco 07B.2 acrescentou o atlas muscular do mesmo modelo BodyParts3D (seção "Situação após o Bloco 07B.2"). As três jornadas continuam com a composição anterior.
 
 ## Inventário e critérios de licenciamento
 
@@ -37,7 +37,7 @@ A declaração nova no próprio HRA de que houve mudança para CC BY 4.0 no enc�
 | --- | --- | --- |
 | Tegumentar | Pele masculina v1.4 publicada; pele feminina v1.5 disponível; camadas adiposas regionais no HRA. | A pele não corresponde a um atlas de anexos. A pele feminina constitui outra referência. |
 | Esquelético | Pelve masculina v1.3 e feminina v1.3 (24 linhas cada), joelhos bilaterais (16 por lado), discos intervertebrais masculinos (50 linhas), esterno/manúbrio femininos. | Discos não substituem vértebras. Ausência de crânio, costelas abrangentes, mão, pé e ossos completos dos membros no recorte HRA v2.5. DBCLS como conjunto independente, NIH 3D como fonte focal. |
-| Muscular | Estruturas pontuais nos cortes regionais devem ser confirmadas no crosswalk. | Sem atlas muscular completo no recorte HRA. DBCLS por regiões, com testes de silhueta, profundidade e tendões antes de afirmar cobertura. |
+| Muscular | Nenhuma musculatura no recorte HRA. Atlas BodyParts3D 4.0 publicado no 07B.2: 398 estruturas, 326 músculos. | Faltam na distribuição o masseter, o temporal, os pterigóideos, os músculos da face (exceto o platisma), o reto do abdome, o oblíquo interno, o transverso do abdome, o quadrado do lombo, o latíssimo do dorso, o multífido e os interósseos dorsais do pé; lumbricais e interósseos da mão só como conjuntos. |
 | Nervoso | Medula masculina v1.1 publicada; contraparte feminina. O catálogo inclui olhos como órgãos dos sentidos. | Encéfalo bloqueado. Nervos espinais, cranianos e periféricos exigem fontes específicas e validação. Partes nervosas do DBCLS são parciais e não formam uma rede completa. |
 | Cardiovascular | Coração (17 linhas no masculino) e vasos HRA (123 linhas no masculino). | Descrição da entrada vascular masculina cita o feminino. Composição adiada até sanar a proveniência do arquivo e validar regiões/terminações. |
 | Respiratório | Pulmões (72 linhas no masculino), traqueia, brônquio principal, laringe. | Conferir árvores brônquicas e sobreposição entre órgãos, troncos e o sistema. |
@@ -94,6 +94,65 @@ Os números cobrem esta amostra em uma estação. Por projeção, com uma primit
 **Atlas esquelético (BodyParts3D 4.0, outro indivíduo e outro referencial).** Cena `skeletal-system`, 198 ossos em nove regiões: crânio 22, coluna vertebral 24 (C1–L5), caixa torácica 25 (24 costelas e o esterno, este feito de três elementos), cintura escapular 4, pelve óssea 3 (ossos do quadril e sacro), braços e antebraços 6, mãos 54, coxas e pernas 8, pés 52. Faltam o cóccix, o hioide e os seis ossículos da audição (198 + 8 = 206). Cartilagens, ligamentos e discos não entram na contagem. Cada osso é uma malha selecionável com o termo FMA do índice DBCLS; nenhum composto é desenhado junto com seus elementos. As articulações aparecem só como relações espaciais entre ossos; não há malhas de cápsula ou ligamento.
 
 **Sem sobreposição.** As duas referências não são registradas: não há transição espacial entre elas. A navegação é um atalho declarado pela relação `human has_part skeletal-system`, com rótulos que anunciam o outro modelo anatômico. Detalhes, hashes e métricas: [ASSETS](../ASSETS.md) e [ADR 0011](../adr/0011-exploracao-esqueletica-duas-referencias.md).
+
+## Situação após o Bloco 07B.2
+
+**Atlas muscular (BodyParts3D 4.0, mesmo modelo do atlas esquelético).** Cena `muscular-system`, 398 estruturas selecionáveis em 15 camadas e 11 regiões. A seleção vem do índice IS-A: conceitos *muscle organ*, *head of muscle organ* e *zone of muscle organ*, mais partes do trapézio, conjuntos de músculos da mão, levantadores das costelas, intertransversários cervicais e o tendão do calcâneo. Cada malha é o conceito FMA mais específico do elemento.
+
+São contados **326 músculos**: 295 com malha própria e 31 representados só por cabeças ou porções, como bíceps, tríceps, deltoide, gastrocnêmio e quadríceps. Não entram na contagem 42 cabeças, 39 porções, 20 conjuntos e 2 tendões. A profundidade só aparece onde o FMA a declara: no antebraço e no dorso, em camadas próprias. Critérios, ausências e hashes estão em [ASSETS](../ASSETS.md); as decisões, no [ADR 0012](../adr/0012-atlas-muscular-bodyparts3d.md).
+
+**Mesmo referencial que o atlas esquelético.** Os ossos baixados do arquivo IS-A e do PART-OF têm vértices e faces idênticos. Os OBJ diferem só em dois comentários, o ID de representação e a lógica de montagem.
+
+## Preparação do Bloco 07B.3 (composição musculoesquelética)
+
+Este bloco não publica a composição. Esta seção reúne o que já foi verificado para o 07B.3.
+
+**Compatibilidade (fato verificado).** Ossos e músculos vêm do mesmo modelo de corpo inteiro e do mesmo referencial. Sete ossos têm vértices e faces idênticos nos arquivos IS-A e PART-OF.
+
+| Propriedade | Ossos e músculos |
+| --- | --- |
+| Transformação | `[X, Z, −Y] / 1000`, sem translação |
+| Unidade | metro |
+| Eixos | +Y para cima, +Z para a frente |
+| Lado direito do corpo | x < 0 (úmero direito com centróide em x = −0,184 m) |
+
+Não é preciso registro, landmark nem ajuste.
+
+**Relações espaciais conferidas (medido, sem ajuste).** Catorze relações músculo–osso esperadas conferem, por exemplo:
+- bíceps anterior e tríceps posterior ao úmero;
+- subescapular no lado costal da escápula, e infraespinal no lado dorsal;
+- gastrocnêmio posterior e tibial anterior anterior à tíbia;
+- glúteo máximo posterior ao osso do quadril.
+
+Na composição de validação, o esqueleto aparece inteiro dentro da musculatura transparente.
+
+**Custo da composição (medido).** Os nove GLBs esqueléticos foram injetados na cena muscular só no navegador de teste, sem mudar o produto. Medido em produção na RTX 3050 física, a 1440 × 900:
+
+| Composição | Draws | Triângulos | Quadros/s | CPU de `gl.render` p95 |
+| --- | ---: | ---: | ---: | ---: |
+| Músculos, camadas iniciais | 302 | 1,32 mi | 129 | 1,7 ms |
+| + esqueleto | 500 | 1,83 mi | 122 | 2,5 ms |
+| + esqueleto, músculos transparentes | 500 | 1,83 mi | 122 | 2,5 ms |
+| Todas as camadas + esqueleto | 596 | 2,92 mi | 124 | 3,0 ms |
+
+O heap ficou em 150 MB após a coleta.
+
+**Orçamento de carga (medido).** A primeira visita transfere 8,3 MB do esqueleto e 23,5 MB dos músculos nas camadas iniciais; as camadas sob demanda somam mais 20,2 MB. Uma cena composta reutilizaria as mesmas URLs imutáveis, e o que já está em cache transfere 0 B.
+
+**Projeção, não medida:**
+- em GPU móvel, 500 a 600 draws e até 2,9 milhões de triângulos podem não manter a taxa medida no desktop;
+- se cada osso clonar o próprio material para o destaque, como hoje, serão cerca de 500 materiais, com o mesmo programa.
+
+**Contratos atuais.**
+- Uma cena composta cabe no `SceneDefinition` sem mudança: os mesmos assets já são compartilhados entre cenas, como a medula, e os nós de ossos e músculos já existem.
+- Há dois riscos:
+  - 24 camadas (9 de ossos e 15 de músculos) tornam o painel longo;
+  - os músculos ocultam os ossos no picking. A transparência e o isolamento atuais resolvem isso, mas em celular as estruturas finas pedem zoom.
+- Relações de origem e inserção músculo–osso não existem no grafo. Exigem fonte específica por músculo e não podem ser inferidas da proximidade geométrica.
+
+**Lacunas.**
+- Ausências do BodyParts3D: masseter, temporal, músculos da face, reto do abdome, oblíquo interno, transverso do abdome, quadrado do lombo e latíssimo do dorso; cóccix, hioide e ossículos.
+- Não há malhas de cartilagem, cápsula, ligamento nem fáscia, exceto o tendão do calcâneo.
 
 ## Plano de implementação
 

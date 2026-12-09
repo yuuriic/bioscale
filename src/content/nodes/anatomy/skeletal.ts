@@ -20,7 +20,7 @@ const joints: ScientificReference = {
   id: "openstax-ap2-joints", citation: "OpenStax. Anatomy and Physiology 2e. Chapter 9.6, Anatomy of Selected Synovial Joints.",
   url: "https://openstax.org/books/anatomy-and-physiology-2e/pages/9-6-anatomy-of-selected-synovial-joints", accessedOn: accessDate,
 };
-const bodyParts: ScientificReference = {
+export const bodyParts: ScientificReference = {
   id: "bodyparts3d-4", citation: "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782–D785. Dados: BodyParts3D 4.0, DBCLS.",
   url: "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html", doi: "10.1093/nar/gkn613", accessedOn: accessDate,
 };

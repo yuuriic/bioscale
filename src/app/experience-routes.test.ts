@@ -67,7 +67,7 @@ describe("experience start from a URL", () => {
     expect(applicationStartFor(parseExperiencePath("/guided/do-corpo-ao-neuronio"))).toEqual({ initialNodeId: "human", mode: "guided" });
   });
 
-  it("generates exactly eleven explore pages and preserves the three journeys", () => {
+  it("generates exactly twelve explore pages and preserves the three journeys", () => {
     const { scenes, guided } = createApplicationExperience();
     expect(scenes.scenes.map(({ nodeId }) => explorePath(nodeId))).toEqual([
       "/explore/human",
@@ -81,6 +81,7 @@ describe("experience start from a URL", () => {
       "/explore/nucleosome",
       "/explore/dna",
       "/explore/skeletal-system",
+      "/explore/muscular-system",
     ]);
     expect(guided.experiences.map(({ id }) => guidedPath(id))).toEqual([
       "/guided/do-corpo-ao-neuronio",

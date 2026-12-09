@@ -33,6 +33,13 @@ interface AtlasManifest {
 const atlasManifest = JSON.parse(
   readFileSync(fileURLToPath(new URL("../../docs/anatomy/bodyparts3d-skeleton.v1.json", import.meta.url)), "utf8"),
 ) as AtlasManifest;
+interface MuscleManifest {
+  readonly regions: readonly { readonly id: string }[];
+  readonly structures: readonly { readonly nodeId: string; readonly objectName: string; readonly region: string; readonly fma: string }[];
+}
+const muscleManifest = JSON.parse(
+  readFileSync(fileURLToPath(new URL("../../docs/anatomy/bodyparts3d-muscles.v1.json", import.meta.url)), "utf8"),
+) as MuscleManifest;
 
 // Os assets reais das cenas, carregados pelo GLTFLoader do Three.js em Node
 // (sem WebGL). Liga a composição espacial, os objetos selecionáveis e a
@@ -170,7 +177,8 @@ describe("selectable objects declared by the scenes", () => {
   it("declares the selectable objects of every scene", () => {
     const hra = declared.filter(({ assetId }) => HRA_EXPANSION_ASSETS.includes(assetId));
     const atlas = declared.filter(({ sceneId }) => sceneId === "skeletal-system");
-    expect(declared.filter((binding) => !hra.includes(binding) && !atlas.includes(binding))
+    const muscles = declared.filter(({ sceneId }) => sceneId === "muscular-system");
+    expect(declared.filter((binding) => !hra.includes(binding) && !atlas.includes(binding) && !muscles.includes(binding))
       .map(({ sceneId, name, nodeId }) => [sceneId, name, nodeId])).toEqual([
       ["human", "VH_M_spinal_cord", "spinal-cord"],
       ["spinal-cord", "VH_M_spinal_cord", "spinal-cord"],
@@ -220,6 +228,9 @@ describe("selectable objects declared by the scenes", () => {
     expect(atlas.map(({ assetId, name, nodeId }) => [assetId, name, nodeId]).sort()).toEqual(
       atlasManifest.bones.map(({ region, objectName, nodeId }) => [`bp3d-${region}`, objectName, nodeId]).sort(),
     );
+    expect(muscles.map(({ assetId, name, nodeId }) => [assetId, name, nodeId]).sort()).toEqual(
+      muscleManifest.structures.map(({ region, objectName, nodeId }) => [`bp3d-muscles-${region}`, objectName, nodeId]).sort(),
+    );
   });
 
   it("names objects that exist exactly once in the loaded file", () => {
@@ -239,6 +250,7 @@ describe("selectable objects declared by the scenes", () => {
     // (testada em "molecular structures (Block 06B)"), não de uma ontologia.
     const skeletalTerms = Object.fromEntries([
       ...atlasManifest.bones.map(({ objectName, fma }) => [objectName, fma]),
+      ...muscleManifest.structures.map(({ objectName, fma }) => [objectName, fma]),
       ...hraDiscs.map(([, , name, term]) => [name, term]),
       ["VH_M_intervertebral_disk", "UBERON:0001066"],
       ["VH_M_pelvis", "UBERON:0001270"], ["VH_M_sacrum", "UBERON:0003690"], ["VH_M_coccyx", "UBERON:0001350"],
@@ -285,6 +297,8 @@ describe("scene camera calibration", () => {
     nucleosome: ["nucleosome-1kx5-dna", "nucleosome-1kx5-histones"],
     dna: ["dna-355d-strand-a", "dna-355d-strand-b"],
     "skeletal-system": atlasManifest.regions.map(({ id }) => `bp3d-${id}`),
+    // Todas as camadas, inclusive as inicialmente ocultas: a câmera enquadra o atlas inteiro.
+    "muscular-system": muscleManifest.regions.map(({ id }) => `bp3d-muscles-${id}`),
   };
   /**
    * Ocupação vertical mínima. O esquema do tecido é largo demais para ocupar
@@ -301,6 +315,7 @@ describe("scene camera calibration", () => {
     // largura limita a altura ocupada.
     nucleosome: 0.45,
     "skeletal-system": 0.5,
+    "muscular-system": 0.5,
   };
 
   for (const [sceneId, assetIds] of Object.entries(framedAssets)) {

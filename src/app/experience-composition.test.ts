@@ -179,6 +179,21 @@ describe("application asset catalog", () => {
       "bp3d-hand-bones",
       "bp3d-lower-limb-bones",
       "bp3d-foot-bones",
+      "bp3d-muscles-head",
+      "bp3d-muscles-neck",
+      "bp3d-muscles-back-extrinsic",
+      "bp3d-muscles-back-postvertebral",
+      "bp3d-muscles-back-deep",
+      "bp3d-muscles-thorax-abdomen",
+      "bp3d-muscles-thoracic-wall",
+      "bp3d-muscles-shoulder-arm",
+      "bp3d-muscles-forearm-superficial",
+      "bp3d-muscles-forearm-deep",
+      "bp3d-muscles-hand",
+      "bp3d-muscles-pelvis-hip",
+      "bp3d-muscles-thigh",
+      "bp3d-muscles-leg",
+      "bp3d-muscles-foot",
     ]);
     expect(assets.getAsset("nucleosome-1kx5-histones")?.source).toBe(
       "/assets/models/molecular/nucleosome/nucleosome-1kx5-histones.v1.glb",
@@ -476,7 +491,8 @@ describe("complete journey from the human body to DNA (Block 06C)", () => {
     const exploreOnly = scenes.scenes
       .filter(({ nodeId }) => guided.getExperiencesWithScene(nodeId).length === 0)
       .map(({ nodeId }) => nodeId);
-    expect(exploreOnly).toEqual(["skeletal-system"]);
+    // Atlas anatômicos: só em exploração (Blocos 07B.1 e 07B.2); nenhuma jornada nova.
+    expect(exploreOnly).toEqual(["skeletal-system", "muscular-system"]);
   });
 
   it("does not turn condensation or the molecular hand-offs into spatial approaches", () => {

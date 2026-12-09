@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createApplicationExperience } from "./experience-config";
 import {
-  describeAnatomicalDestination,
+  describeAnatomicalDestinations,
   describeCredits,
   describeDirectDestination,
   describeLayers,
@@ -119,21 +119,34 @@ describe("describeDirectDestination", () => {
   });
 });
 
-describe("describeAnatomicalDestination", () => {
-  it("links the HRA body and the skeletal atlas through the declared has_part relation, announcing the model change", () => {
-    expect(describeAnatomicalDestination(graph, scenes, "human")).toEqual({
-      nodeId: "skeletal-system",
-      label: "Explorar atlas esquelético (outro modelo anatômico)",
-    });
-    expect(describeAnatomicalDestination(graph, scenes, "skeletal-system")).toEqual({
-      nodeId: "human",
-      label: "Ir ao corpo humano (outro modelo anatômico)",
-    });
+describe("describeAnatomicalDestinations", () => {
+  const ANATOMICAL = ["human", "skeletal-system", "muscular-system"];
+
+  it("links the HRA body to both BodyParts3D atlases through declared has_part relations, announcing the model change", () => {
+    expect(describeAnatomicalDestinations(graph, scenes, "human")).toEqual([
+      { nodeId: "skeletal-system", label: "Explorar atlas esquelético (outro modelo anatômico)" },
+      { nodeId: "muscular-system", label: "Explorar atlas muscular (outro modelo anatômico)" },
+    ]);
+  });
+
+  it("links the two atlases as the same BodyParts3D model, through the declared association", () => {
+    expect(describeAnatomicalDestinations(graph, scenes, "skeletal-system")).toEqual([
+      { nodeId: "human", label: "Ir ao corpo humano (outro modelo anatômico)" },
+      { nodeId: "muscular-system", label: "Ver o atlas muscular (mesmo modelo BodyParts3D)" },
+    ]);
+    expect(describeAnatomicalDestinations(graph, scenes, "muscular-system")).toEqual([
+      { nodeId: "human", label: "Ir ao corpo humano (outro modelo anatômico)" },
+      { nodeId: "skeletal-system", label: "Ver o atlas esquelético (mesmo modelo BodyParts3D)" },
+    ]);
+  });
+
+  it("never turns a change of anatomical model into a spatial approach", () => {
+    expect(transitions.some(({ from, to }) => ANATOMICAL.slice(1).includes(from) || ANATOMICAL.slice(1).includes(to))).toBe(false);
   });
 
   it("offers nothing in the other scenes", () => {
-    for (const { nodeId } of scenes.scenes.filter(({ nodeId }) => nodeId !== "human" && nodeId !== "skeletal-system")) {
-      expect(describeAnatomicalDestination(graph, scenes, nodeId), nodeId).toBeUndefined();
+    for (const { nodeId } of scenes.scenes.filter(({ nodeId }) => !ANATOMICAL.includes(nodeId))) {
+      expect(describeAnatomicalDestinations(graph, scenes, nodeId), nodeId).toEqual([]);
     }
   });
 });
@@ -237,12 +250,27 @@ describe("describeCredits", () => {
       "BodyParts3D 4.0 — Mãos",
       "BodyParts3D 4.0 — Coxas e pernas",
       "BodyParts3D 4.0 — Pés",
+      "BodyParts3D 4.0 — Músculos (Cabeça: olhos, língua, palato, faringe e laringe)",
+      "BodyParts3D 4.0 — Músculos (Pescoço)",
+      "BodyParts3D 4.0 — Músculos (Dorso: trapézio, romboides, levantador da escápula e serráteis posteriores)",
+      "BodyParts3D 4.0 — Músculos (Dorso: esplênios, eretores da espinha e semiespinais)",
+      "BodyParts3D 4.0 — Músculos (Dorso: pós-vertebrais profundos)",
+      "BodyParts3D 4.0 — Músculos (Tórax e abdome)",
+      "BodyParts3D 4.0 — Músculos (Parede torácica: intercostais e transverso do tórax)",
+      "BodyParts3D 4.0 — Músculos (Ombro e braço)",
+      "BodyParts3D 4.0 — Músculos (Antebraço: superficiais)",
+      "BodyParts3D 4.0 — Músculos (Antebraço: profundos)",
+      "BodyParts3D 4.0 — Músculos (Mão)",
+      "BodyParts3D 4.0 — Músculos (Pelve e quadril)",
+      "BodyParts3D 4.0 — Músculos (Coxa)",
+      "BodyParts3D 4.0 — Músculos (Perna)",
+      "BodyParts3D 4.0 — Músculos (Pé)",
     ]);
     const thirdParty = credits.filter((credit) => credit.origin === "third-party");
     expect(thirdParty.slice(0, 2).every((credit) => credit.creators === "Kristen Browne, Heidi Schlehlein")).toBe(true);
     // Modelos do HRA e reconstrução: CC BY 4.0; estruturas do arquivo PDB (Bloco 06B): CC0 1.0.
     expect(thirdParty.map((credit) => credit.license?.label)).toEqual([
-      ...Array(3).fill("CC BY 4.0"), ...Array(4).fill("CC0 1.0"), ...Array(13).fill("CC BY 4.0"),
+      ...Array(3).fill("CC BY 4.0"), ...Array(4).fill("CC0 1.0"), ...Array(28).fill("CC BY 4.0"),
     ]);
     expect(credits.filter((credit) => credit.origin === "bioscale").every((credit) => credit.license === undefined)).toBe(true);
   });

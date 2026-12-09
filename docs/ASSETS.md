@@ -25,6 +25,7 @@ fora do texto da licença) e **questão em aberto**.
 | `human-pelvis-reference`, `human-left-knee`, `human-right-knee` | `human-pelvis-hra.v1.glb`, `human-left-knee-hra.v1.glb`, `human-right-knee-hra.v1.glb` | HRA, Pelvis, Male v1.3; Knee, Male, Left e Right v1.2 | CC BY 4.0 | arquivos oficiais, sem modificação; layer inicialmente oculta da cena `human`, em uso |
 | `human-intervertebral-disks` | `human-intervertebral-disks-hra.v1.glb` | HRA, intervertebral discs, Male v1.0 | CC BY 4.0 | seis normais nulas corrigidas; carregado sob demanda na cena `human`, em uso |
 | `bp3d-*` (9) | nove GLBs `bp3d-*.v1.glb` | BodyParts3D 4.0 (DBCLS), 200 elementos OBJ | CC BY 4.0 | atlas esquelético independente (198 ossos), cena `skeletal-system`, em uso |
+| `bp3d-muscles-*` (15) | quinze GLBs `bp3d-muscles-*.v1.glb` | BodyParts3D 4.0 (DBCLS), 423 elementos OBJ do arquivo IS-A | CC BY 4.0 | atlas muscular (398 estruturas, 326 músculos), cena `muscular-system`, mesmo referencial do atlas esquelético, em uso |
 | (bloqueado) encéfalo | — | HRA, Brain, Male v1.4 (dados do Allen Institute) | CC BY 4.0 declarada, com base não documentada | **não baixado para o repositório**, fora do catálogo; decisão do proprietário |
 | (histórico) | `human-body-surface.v1.glb` | Z-Anatomy | CC BY-SA 4.0, com pendências | somente local: ignorado pelo Git, fora do catálogo |
 
@@ -37,7 +38,8 @@ O [inventário do Bloco 07A](./anatomy/FOUNDATION.md) registra fontes elegíveis
 licenças e referenciais da expansão. A pelve masculina HRA v1.3, prova local do
 07A, foi publicada no Bloco 07B.1 com os mesmos bytes, junto com os joelhos e
 os discos masculinos e com o atlas BodyParts3D (seções "Esqueleto HRA no corpo
-humano" e "Atlas esquelético BodyParts3D 4.0"). Os agregados HRA com objetos
+humano" e "Atlas esquelético BodyParts3D 4.0"). O Bloco 07B.2 acrescentou o atlas
+muscular do mesmo modelo (seção "Atlas muscular BodyParts3D 4.0"). Os agregados HRA com objetos
 Allen permanecem bloqueados com o encéfalo.
 
 **Nomes imutáveis.** O conteúdo de um arquivo servido nunca muda sob o mesmo
@@ -47,6 +49,19 @@ Qualquer alteração de bytes exige um novo nome (`.v2`, `.v3`…) e uma nova
 entrada neste documento.
 
 ---
+
+## Inventário dos arquivos (Bloco 07B.2, 2026-12-09)
+
+| Universo | Quantidade | Composição |
+| --- | ---: | --- |
+| Arquivos `.glb` em `public/assets/models` numa cópia de trabalho de desenvolvimento | 51 | 50 versionados + `human-body-surface.v1.glb`, local, ignorado pelo Git e fora do catálogo |
+| GLBs versionados | 50 | 35 do Bloco 07B.1 + 15 do atlas muscular |
+| Assets ativos no catálogo | 49 | todos usados por alguma cena; nenhum órfão |
+| Entradas de asset nas cenas | 50 | `human-spinal-cord` é compartilhado pelas cenas `human` e `spinal-cord` |
+| Assets carregados por cena | — | muscular-system 11 (+4 sob demanda); demais cenas como no 07B.1 |
+
+Os 50 arquivos versionados têm o SHA-256 documentado neste arquivo e conferido
+em 2026-12-09. Um clone limpo tem 50 GLBs.
 
 ## Inventário dos arquivos (Bloco 07B.1, 2026-12-09)
 
@@ -612,6 +627,103 @@ nula na fonte.
 - Revisão científica: **não realizada** (ARCHITECTURE.md §23).
 - Revisão de licença: metadados oficiais com CC BY 4.0, mesma base documental
   da pele e da medula; cadeia verificada por hash.
+
+**LICENSE REVIEW: CONFIRMED** (CC BY 4.0)
+
+---
+
+## Atlas muscular BodyParts3D 4.0 (Bloco 07B.2)
+
+### Fonte, licença e referencial (fatos documentados, lidos em 2026-12-09)
+
+Mesma base, licença e atribuição do atlas esquelético (seção seguinte): BodyParts3D, DBCLS, release 4.0, CC BY 4.0, termo atual conferido de novo em 2026-12-09 ("The license for this database is specified in the Creative Commons Attribution 4.0 International", página atualizada em 2025-02-27). Os músculos vêm do arquivo IS-A `isa_BP3D_4.0_obj_99.zip` (142.717.267 B), e os ossos do atlas esquelético, do arquivo PART-OF.
+
+**Mesmo referencial (inferência técnica, verificada):** sete ossos baixados dos dois arquivos (quadris, sacro, úmeros, escápula, clavícula) têm vértices idênticos (Δ = 0 mm) e faces idênticas; os OBJ diferem só em dois comentários (ID de representação e lógica de montagem). Músculos e ossos estão no mesmo modelo de corpo inteiro e no mesmo referencial, sem transformação entre eles.
+
+### Seleção (regras explícitas, `docs/anatomy/bodyparts3d-muscles.v1.json`)
+
+- **Universo:** elementos dos conceitos FMA5022 (*muscle organ*, 323 elementos), FMA85453 (*head of muscle organ*, 42) e FMA10474 (*zone of muscle organ*, 38) do índice `isa_element_parts.txt`; mais as partes ascendente e descendente do trapézio, os conjuntos de lumbricais e de interósseos palmares e dorsais da mão, os levantadores longos e curtos das costelas, os intertransversários cervicais anteriores e posteriores e o tendão do calcâneo. São 423 elementos.
+- **Estrutura:** cada malha é o conceito FMA mais específico que contém o elemento, e os elementos do mesmo conceito formam uma malha. O resultado tem 398 estruturas e nenhum elemento repetido; o script rejeita elemento ou conteúdo duplicado.
+- **Excluídos:** músculos papilares (cardíacos), subdivisões de camada muscular (lisa), retináculos, membranas interósseas, zona da fáscia lata, ligamentos de contenção, tróclea do oblíquo superior, tendão intermédio, tendão do levantador da pálpebra e arco tendíneo do levantador do ânus.
+- **Ausentes da distribuição** (nenhum conceito no índice): masseter, temporal, pterigóideos, músculos da expressão facial (exceto o platisma), reto do abdome, oblíquo interno, transverso do abdome, quadrado do lombo, latíssimo do dorso, multífido, lumbricais e interósseos individuais da mão (só os conjuntos), interósseos dorsais do pé e extensor curto dos dedos.
+- **Elementos espelhados:** o sufixo `M` marca o elemento do lado oposto. As malhas não são cópias vértice a vértice (as contagens diferem em 105 pares), mas os 191 pares direito/esquerdo são simétricos em relação a x = 0, com centróides a até 8,6 mm.
+
+### Critério de contagem
+
+| Natureza | Estruturas | Conta como músculo? |
+| --- | ---: | --- |
+| músculo (*muscle organ*) | 295 | sim |
+| músculo representado só por cabeças ou porções (sem conceito no índice, um por lado) | 31 nós | sim |
+| cabeça | 42 | não: parte do músculo |
+| porção (*zone* do FMA, ex.: reto femoral, partes do deltoide) | 39 | não: parte do músculo |
+| conjunto (uma malha para vários músculos: intercostais, lumbricais…) | 20 | não |
+| tendão | 2 | não |
+
+**326 músculos** contados em **398 estruturas selecionáveis**. A contagem segue o FMA (o reto femoral e os vastos são porções do quadríceps femoral).
+
+### Pipeline reprodutível
+
+```text
+node scripts/assets/prepare-bodyparts3d-skeleton.mjs <pasta dos FJ*.obj> [--check | --report] --manifest docs/anatomy/bodyparts3d-muscles.v1.json
+```
+
+É o pipeline do atlas esquelético, estendido sem mudar a saída do esqueleto (`--check` sem `--manifest` continua idêntico): pasta de saída, materiais, gerador e aviso de copyright vêm do manifesto; o sufixo `M` é aceito; cada GLB leva só os materiais que usa. A transformação é a mesma (`[X, Z, −Y] / 1000`, normais recalculadas por área, ordem dos triângulos preservada, sem centralizar nem normalizar estruturas). `--check` regera os 15 arquivos em memória e os compara byte a byte com os versionados: 15 de 15 idênticos em 2026-12-09.
+
+**Materiais ilustrativos:** três tons de músculo alternados por estrutura (sem significado anatômico, só para separar vizinhas) e um tom claro para o tendão; `roughness` 0,7, sem metal nem textura.
+
+### Arquivos
+
+| Arquivo | Camada | SHA-256 | Bytes | Estruturas | Vértices | Triângulos |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| `public/assets/models/anatomy/muscles/bp3d-muscles-head.v1.glb` | Cabeça: olhos, língua, palato, faringe e laringe (sob demanda) | `bf5bcb434ae479d756d7a6c2b6cb8c5c870e728a476404365cfb4544edd382d4` | 7.963.352 | 52 | 230.092 | 400.810 |
+| `public/assets/models/anatomy/muscles/bp3d-muscles-neck.v1.glb` | Pescoço | `be9bc803d437bd08c5b84eb6d9d48d717362c438df9b3c575403a31842466b94` | 2.635.684 | 35 | 77.839 | 123.836 |
+| `public/assets/models/anatomy/muscles/bp3d-muscles-back-extrinsic.v1.glb` | Dorso: trapézio, romboides, levantador da escápula e serráteis posteriores | `463b9242cbbb2aca8545ce3419ccd1e1e2ed081b504b45b4b735474aa4a60da1` | 2.673.908 | 16 | 81.698 | 116.908 |
+| `public/assets/models/anatomy/muscles/bp3d-muscles-back-postvertebral.v1.glb` | Dorso: esplênios, eretores da espinha e semiespinais | `c92804de257cd04f7b20514056df460b08195e07cfcc130049c7dd2cf4cdb792` | 3.978.760 | 25 | 124.715 | 161.292 |
+| `public/assets/models/anatomy/muscles/bp3d-muscles-back-deep.v1.glb` | Dorso: pós-vertebrais profundos (sob demanda) | `4f9caf0c19b5032ac71dcd5826db10be373ce616c630a99d170aaeb68fba10e3` | 2.727.028 | 23 | 88.822 | 96.484 |
+| `public/assets/models/anatomy/muscles/bp3d-muscles-thorax-abdomen.v1.glb` | Tórax e abdome | `2c0a9e61b91550a58777586daa5072674c2df822ff3d550eca7ea97df900c0af` | 8.662.156 | 15 | 252.013 | 433.806 |
+| `public/assets/models/anatomy/muscles/bp3d-muscles-thoracic-wall.v1.glb` | Parede torácica: intercostais e transverso do tórax (sob demanda) | `b1b214b74087554780a9d239c81e6b016fa032df2d5aba61029e6ea0b3a650c0` | 17.796.644 | 5 | 463.271 | 560.344 |
+| `public/assets/models/anatomy/muscles/bp3d-muscles-shoulder-arm.v1.glb` | Ombro e braço | `c4c7095fb5babd95232d585ac7dd1aa3985be8e0d2fe7b7705cfea373f7b04bd` | 1.252.292 | 32 | 39.964 | 45.132 |
+| `public/assets/models/anatomy/muscles/bp3d-muscles-forearm-superficial.v1.glb` | Antebraço: superficiais | `2367a2df0e696d3d499dac6892a24e49afafb28dc664d43f78db5e5514e9ce53` | 2.099.000 | 26 | 66.029 | 82.656 |
+| `public/assets/models/anatomy/muscles/bp3d-muscles-forearm-deep.v1.glb` | Antebraço: profundos (sob demanda) | `c51dc80a101ef0d87bcb70006ec11fb0b8f9c201bde81d129147201340f46ab2` | 897.548 | 16 | 28.843 | 32.292 |
+| `public/assets/models/anatomy/muscles/bp3d-muscles-hand.v1.glb` | Mão | `a9b53d698a0994df29c82fd69f5614547c16391daa882e269763ac6a8966820a` | 851.844 | 24 | 28.728 | 24.248 |
+| `public/assets/models/anatomy/muscles/bp3d-muscles-pelvis-hip.v1.glb` | Pelve e quadril | `6dcd6c88ef1a52fb9fbb61de278d8c6fdbbbc0d8300b9f9ad4c6d7996612e75a` | 2.422.028 | 33 | 76.163 | 95.164 |
+| `public/assets/models/anatomy/muscles/bp3d-muscles-thigh.v1.glb` | Coxa | `2fc8c961ee0f0d20708b7f6001882acacc9cc552183c0fb1180687b70b188829` | 2.400.592 | 30 | 71.466 | 110.712 |
+| `public/assets/models/anatomy/muscles/bp3d-muscles-leg.v1.glb` | Perna | `0e053e788fc3765d8e8cf11cd4773fc56fcc83e2710e26496d94fa977d273cd6` | 2.300.152 | 30 | 71.836 | 92.456 |
+| `public/assets/models/anatomy/muscles/bp3d-muscles-foot.v1.glb` | Pé | `5aae9d421c5f7076ede475b5698d9d4d04be2d53fed6afd41326dbda18afa80f` | 1.068.868 | 36 | 35.423 | 32.260 |
+| **Total** | | | **59.729.856** | **398** | **1.736.902** | **2.408.400** |
+
+Khronos glTF-Validator 2.0.0-dev.3.10: 0 erros, avisos, infos e hints nos 15 arquivos. Validação geométrica: as 398 malhas têm volume assinado positivo (normais para fora) e coordenadas finitas; 14 relações músculo–osso esperadas conferem, entre elas bíceps anterior e tríceps posterior ao úmero, subescapular no lado costal da escápula, gastrocnêmio posterior à tíbia e glúteo máximo posterior ao quadril.
+
+### Cobertura por camada
+
+| Camada | Músculos (malha própria) | Cabeças | Porções | Conjuntos | Tendões |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Cabeça: olhos, língua, palato, faringe e laringe | 46 | 0 | 6 | 0 | 0 |
+| Pescoço | 32 | 0 | 3 | 0 | 0 |
+| Dorso: trapézio, romboides, levantador da escápula e serráteis posteriores | 10 | 0 | 6 | 0 | 0 |
+| Dorso: esplênios, eretores da espinha e semiespinais | 24 | 0 | 0 | 1 | 0 |
+| Dorso: pós-vertebrais profundos | 14 | 0 | 0 | 9 | 0 |
+| Tórax e abdome | 9 | 2 | 4 | 0 | 0 |
+| Parede torácica: intercostais e transverso do tórax | 2 | 0 | 0 | 3 | 0 |
+| Ombro e braço | 16 | 10 | 6 | 0 | 0 |
+| Antebraço: superficiais | 18 | 8 | 0 | 0 | 0 |
+| Antebraço: profundos | 16 | 0 | 0 | 0 | 0 |
+| Mão | 12 | 6 | 0 | 6 | 0 |
+| Pelve e quadril | 26 | 0 | 6 | 1 | 0 |
+| Coxa | 18 | 4 | 8 | 0 | 0 |
+| Perna | 24 | 4 | 0 | 0 | 2 |
+| Pé | 28 | 8 | 0 | 0 | 0 |
+
+As camadas de antebraço e dorso seguem a classificação de profundidade do FMA; as estruturas mostram essa classificação quando o FMA a declara. Cabeça, dorso profundo, parede torácica e antebraço profundo começam ocultos e só baixam o modelo quando mostrados.
+
+### Atribuição
+
+> Atlas muscular (`bp3d-muscles-*.v1.glb`): BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. Títulos nos créditos: "BodyParts3D 4.0 — Músculos (Cabeça: olhos, língua, palato, faringe e laringe)", "BodyParts3D 4.0 — Músculos (Pescoço)", "BodyParts3D 4.0 — Músculos (Dorso: trapézio, romboides, levantador da escápula e serráteis posteriores)", "BodyParts3D 4.0 — Músculos (Dorso: esplênios, eretores da espinha e semiespinais)", "BodyParts3D 4.0 — Músculos (Dorso: pós-vertebrais profundos)", "BodyParts3D 4.0 — Músculos (Tórax e abdome)", "BodyParts3D 4.0 — Músculos (Parede torácica: intercostais e transverso do tórax)", "BodyParts3D 4.0 — Músculos (Ombro e braço)", "BodyParts3D 4.0 — Músculos (Antebraço: superficiais)", "BodyParts3D 4.0 — Músculos (Antebraço: profundos)", "BodyParts3D 4.0 — Músculos (Mão)", "BodyParts3D 4.0 — Músculos (Pelve e quadril)", "BodyParts3D 4.0 — Músculos (Coxa)", "BodyParts3D 4.0 — Músculos (Perna)", "BodyParts3D 4.0 — Músculos (Pé)". Modificações do BioScale: OBJ convertido em GLB com transformação dos eixos, milímetros para metros, normais recalculadas, materiais ilustrativos e agrupamento por estrutura e região.
+
+### Revisões
+
+- Revisão científica: **não realizada** (ARCHITECTURE.md §23); a fonte avisa que os dados podem conter erros.
+- Revisão de licença: termo atual da distribuição oficial; elementos verificados por CRC do ZIP e SHA-256.
 
 **LICENSE REVIEW: CONFIRMED** (CC BY 4.0)
 

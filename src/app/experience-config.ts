@@ -24,6 +24,7 @@ import {
   hraSkeletalComposition,
   skeletalAtlasScene,
 } from "./skeletal-scenes";
+import { muscleAtlasAssets, muscularAtlasScene } from "./muscular-scenes";
 
 /** Nó padrão para a raiz e para rotas sem uma cena inicial. */
 export const INITIAL_NODE_ID = "human";
@@ -350,6 +351,7 @@ const APPLICATION_ASSETS: readonly AssetDescriptor[] = [
     },
   })),
   ...atlasAssets,
+  ...muscleAtlasAssets,
 ];
 
 /** Modelos de referência do HRA: coordenadas em metros (1 SU = 1 m, docs/ASSETS.md). */
@@ -636,6 +638,7 @@ const APPLICATION_SCENES: readonly SceneDefinition[] = [
     },
   },
   skeletalAtlasScene,
+  muscularAtlasScene,
 ];
 
 /** Ponto sobre a medula, na meia altura (centroide medido; anatomical-scenes.test.ts). */
