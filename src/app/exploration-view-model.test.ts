@@ -28,7 +28,12 @@ describe("describeStructure", () => {
     });
     expect(view?.relations).toEqual([
       { direction: "outgoing", phrase: "é composto(a) por", nodeId: "nervous-tissue", name: "Tecido nervoso" },
+      { direction: "outgoing", phrase: "tem como parte", nodeId: "spinal-cord-cervical", name: "Região cervical da medula espinal" },
+      { direction: "outgoing", phrase: "tem como parte", nodeId: "spinal-cord-thoracic", name: "Região torácica da medula espinal" },
+      { direction: "outgoing", phrase: "tem como parte", nodeId: "spinal-cord-lumbar", name: "Região lombar da medula espinal" },
+      { direction: "outgoing", phrase: "tem como parte", nodeId: "spinal-cord-sacral", name: "Região sacral da medula espinal" },
       { direction: "incoming", phrase: "tem como parte", nodeId: "central-nervous-system", name: "Sistema nervoso central" },
+      { direction: "incoming", phrase: "conecta-se a", nodeId: "brainstem", name: "Tronco encefálico" },
     ]);
     expect(view?.sources.every((source) => source.url?.startsWith("https://"))).toBe(true);
   });
@@ -36,7 +41,7 @@ describe("describeStructure", () => {
   it("offers no visual exploration for structures without a scene, but keeps their information", () => {
     // Núcleo (Bloco 05), cromatina e cromossomo (Bloco 06A), nucleossomo e DNA
     // (Bloco 06B) têm cena; as histonas e as partes do DNA não têm cena própria.
-    for (const nodeId of ["central-nervous-system", "brain", "histone-h3", "nucleobase"]) {
+    for (const nodeId of ["nervous-system", "trigeminal-nerve", "histone-h3", "nucleobase"]) {
       const view = describeStructure(graph, scenes, nodeId, "human", true);
       expect(view?.exploration, nodeId).toBe("unavailable");
       expect(view?.summary, nodeId).toBeTruthy();
@@ -120,13 +125,16 @@ describe("describeDirectDestination", () => {
 });
 
 describe("describeAnatomicalDestinations", () => {
-  const ANATOMICAL = ["human", "skeletal-system", "muscular-system", "musculoskeletal-system"];
+  const ATLAS_SCENES = ["skeletal-system", "muscular-system", "musculoskeletal-system",
+    "central-nervous-system", "brain", "peripheral-nervous-system"];
 
-  it("links the HRA body to the three BodyParts3D compositions, announcing the model change", () => {
+  it("links the HRA body to anatomical atlas scenes and declares the reference", () => {
     expect(describeAnatomicalDestinations(graph, scenes, "human")).toEqual([
       { nodeId: "skeletal-system", label: "Explorar atlas esquelético (outro modelo anatômico)" },
       { nodeId: "muscular-system", label: "Explorar atlas muscular (outro modelo anatômico)" },
       { nodeId: "musculoskeletal-system", label: "Explorar composição musculoesquelética (outro modelo anatômico)" },
+      { nodeId: "central-nervous-system", label: "Ver o sistema nervoso central (mesmo referencial HRA)" },
+      { nodeId: "peripheral-nervous-system", label: "Explorar sistema nervoso periférico (outro modelo anatômico)" },
     ]);
   });
 
@@ -149,11 +157,27 @@ describe("describeAnatomicalDestinations", () => {
   });
 
   it("never turns a change of anatomical model into a spatial approach", () => {
-    expect(transitions.some(({ from, to }) => ANATOMICAL.slice(1).includes(from) || ANATOMICAL.slice(1).includes(to))).toBe(false);
+    expect(transitions.some(({ from, to }) => ATLAS_SCENES.includes(from) || ATLAS_SCENES.includes(to))).toBe(false);
+  });
+
+  it("connects the central and orbital contexts while declaring both references", () => {
+    expect(describeAnatomicalDestinations(graph, scenes, "central-nervous-system")).toEqual([
+      { nodeId: "human", label: "Ver o corpo humano (mesmo referencial HRA)" },
+      { nodeId: "peripheral-nervous-system", label: "Explorar sistema nervoso periférico (outro modelo anatômico)" },
+      { nodeId: "brain", label: "Explorar encéfalo (outro modelo anatômico)" },
+      { nodeId: "spinal-cord", label: "Ver a medula espinal (mesmo referencial HRA)" },
+    ]);
+    expect(describeAnatomicalDestinations(graph, scenes, "brain")).toEqual([
+      { nodeId: "central-nervous-system", label: "Explorar sistema nervoso central (outro modelo anatômico)" },
+    ]);
+    expect(describeAnatomicalDestinations(graph, scenes, "peripheral-nervous-system")).toEqual([
+      { nodeId: "human", label: "Ir ao corpo humano (outro modelo anatômico)" },
+      { nodeId: "central-nervous-system", label: "Explorar sistema nervoso central (outro modelo anatômico)" },
+    ]);
   });
 
   it("offers nothing in the other scenes", () => {
-    for (const { nodeId } of scenes.scenes.filter(({ nodeId }) => !ANATOMICAL.includes(nodeId))) {
+    for (const { nodeId } of scenes.scenes.filter(({ nodeId }) => nodeId !== "human" && nodeId !== "spinal-cord" && !ATLAS_SCENES.includes(nodeId))) {
       expect(describeAnatomicalDestinations(graph, scenes, nodeId), nodeId).toEqual([]);
     }
   });
@@ -273,12 +297,25 @@ describe("describeCredits", () => {
       "BodyParts3D 4.0 — Músculos (Coxa)",
       "BodyParts3D 4.0 — Músculos (Perna)",
       "BodyParts3D 4.0 — Músculos (Pé)",
+      "Medula espinal HRA v1.1 — Região cervical",
+      "Medula espinal HRA v1.1 — Região torácica",
+      "Medula espinal HRA v1.1 — Região lombar",
+      "Medula espinal HRA v1.1 — Região sacral",
+      "BodyParts3D 4.0, neuroanatomia — Lobos do hemisfério esquerdo",
+      "BodyParts3D 4.0, neuroanatomia — Lobos do hemisfério direito",
+      "BodyParts3D 4.0, neuroanatomia — Cerebelo",
+      "BodyParts3D 4.0, neuroanatomia — Tronco encefálico",
+      "BodyParts3D 4.0, neuroanatomia — Estruturas internas",
+      "BodyParts3D 4.0, neuroanatomia — Sistema ventricular",
+      "BodyParts3D 4.0, neuroanatomia — Órbita esquerda",
+      "BodyParts3D 4.0, neuroanatomia — Órbita direita",
+      "BodyParts3D 4.0, neuroanatomia — Ramos ciliares curtos bilaterais",
     ]);
     const thirdParty = credits.filter((credit) => credit.origin === "third-party");
     expect(thirdParty.slice(0, 2).every((credit) => credit.creators === "Kristen Browne, Heidi Schlehlein")).toBe(true);
     // Modelos do HRA e reconstrução: CC BY 4.0; estruturas do arquivo PDB (Bloco 06B): CC0 1.0.
     expect(thirdParty.map((credit) => credit.license?.label)).toEqual([
-      ...Array(3).fill("CC BY 4.0"), ...Array(4).fill("CC0 1.0"), ...Array(28).fill("CC BY 4.0"),
+      ...Array(3).fill("CC BY 4.0"), ...Array(4).fill("CC0 1.0"), ...Array(41).fill("CC BY 4.0"),
     ]);
     expect(credits.filter((credit) => credit.origin === "bioscale").every((credit) => credit.license === undefined)).toBe(true);
   });

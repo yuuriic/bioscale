@@ -323,3 +323,11 @@ executados em Node pelo Vitest.
 Validação da etapa: `npm run typecheck`, `npm run lint`, `npm test` e
 `npm run build`. As funcionalidades futuras descritas na arquitetura permanecem
 fora do escopo desta fundação.
+
+
+## Exploração do sistema nervoso
+
+- `src/app/neuroanatomy-scenes.ts` declara três composições, assets, créditos, camadas e câmeras para o registro existente.
+- `src/content/nodes/anatomy/neuroanatomy-data.ts` contém o mapeamento declarativo de identidades. `neuroanatomy.ts` contém conteúdo científico e relações do grafo.
+- `docs/anatomy/NEUROANATOMY.md` e os manifestos `bodyparts3d-nervous-system.v1.json` e `hra-spinal-regions.v1.json` registram cobertura, direitos, entradas, transformação e hashes.
+- `scripts/assets/prepare-hra-spinal-regions.mjs` particiona a medula HRA existente. A preparação BodyParts3D usa o exportador OBJ de anatomia já presente.

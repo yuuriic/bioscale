@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import {
   Box3,
@@ -40,6 +41,29 @@ interface MuscleManifest {
 const muscleManifest = JSON.parse(
   readFileSync(fileURLToPath(new URL("../../docs/anatomy/bodyparts3d-muscles.v1.json", import.meta.url)), "utf8"),
 ) as MuscleManifest;
+interface NeuralOutput {
+  readonly id: string;
+  readonly file: string;
+  readonly sha256: string;
+  readonly bytes: number;
+}
+interface NeuralBinding {
+  readonly nodeId: string;
+  readonly objectName: string;
+  readonly region: string;
+  readonly kind: string;
+  readonly fma: string;
+  readonly parts: readonly { readonly element: string }[];
+}
+const neuralManifest = JSON.parse(
+  readFileSync(fileURLToPath(new URL("../../docs/anatomy/bodyparts3d-nervous-system.v1.json", import.meta.url)), "utf8"),
+) as { regions: readonly NeuralOutput[]; structures: readonly NeuralBinding[] };
+const spinalManifest = JSON.parse(
+  readFileSync(fileURLToPath(new URL("../../docs/anatomy/hra-spinal-regions.v1.json", import.meta.url)), "utf8"),
+) as { regions: readonly (NeuralOutput & { segments: readonly {
+  nodeId: string; objectName: string; uberon: string;
+}[] })[] };
+const NEURAL_SCENES = ["central-nervous-system", "brain", "peripheral-nervous-system"];
 
 // Os assets reais das cenas, carregados pelo GLTFLoader do Three.js em Node
 // (sem WebGL). Liga a composição espacial, os objetos selecionáveis e a
@@ -167,6 +191,91 @@ describe("spinal cord in the shared HRA frame", () => {
   });
 });
 
+describe("neuroanatomical source geometry", () => {
+  it("preserves every HRA segment's vertices, normals, indices and world-space transform", () => {
+    const original = loaded.get("human-spinal-cord")!.scene;
+    original.updateMatrixWorld(true);
+    for (const { id, segments } of spinalManifest.regions) {
+      const region = loaded.get(`hra-spinal-${id}`)!.scene;
+      region.updateMatrixWorld(true);
+      expect(meshesOf(region).map(({ name }) => name).sort()).toEqual(segments.map(({ objectName }) => objectName).sort());
+      for (const { objectName } of segments) {
+        const from = original.getObjectByName(objectName) as Mesh;
+        const to = region.getObjectByName(objectName) as Mesh;
+        expect(to.matrixWorld.elements, objectName).toEqual(from.matrixWorld.elements);
+        for (const attribute of ["position", "normal"] as const) {
+          const a = from.geometry.getAttribute(attribute);
+          const b = to.geometry.getAttribute(attribute);
+          const packed = (value: typeof a) => Array.from({ length: value.count }, (_, i) =>
+            [value.getX(i), value.getY(i), value.getZ(i)]);
+          expect(packed(b), objectName).toEqual(packed(a));
+        }
+        expect(Array.from(to.geometry.index!.array), objectName).toEqual(Array.from(from.geometry.index!.array));
+      }
+    }
+  });
+
+  it("pins all 13 published GLBs and includes each of the 90 DBCLS elements in one region only", () => {
+    const anatomy = "/assets/models/anatomy/nervous-system/";
+    for (const { file, bytes, sha256 } of [...neuralManifest.regions, ...spinalManifest.regions]) {
+      const data = readFileSync(PUBLIC + anatomy + file.split("/").at(-1));
+      expect(data.byteLength, file).toBe(bytes);
+      expect(createHash("sha256").update(data).digest("hex"), file).toBe(sha256);
+    }
+    const elements = neuralManifest.structures.flatMap(({ parts }) => parts.map(({ element }) => element));
+    expect(elements).toHaveLength(90);
+    expect(new Set(elements).size).toBe(90);
+  });
+
+  it("preserves orbit laterality and centers each new camera on its declared mesh bounds", () => {
+    for (const { nodeId, assets: composition, camera } of scenes.scenes.filter(({ nodeId }) => NEURAL_SCENES.includes(nodeId))) {
+      const box = new Box3();
+      composition.forEach(({ assetId }) => box.union(bounds.get(assetId)!));
+      expect(box.getCenter(new Vector3()).distanceTo(new Vector3(...camera.target)), nodeId).toBeLessThan(0.01);
+    }
+    expect(bounds.get("bp3d-neuro-orbit-left")!.getCenter(new Vector3()).x).toBeGreaterThan(0);
+    expect(bounds.get("bp3d-neuro-orbit-right")!.getCenter(new Vector3()).x).toBeLessThan(0);
+  });
+
+  it("picks the thin left trochlear nerve at a visible triangle and ignores its hidden layer", () => {
+    const definition = scenes.getScene("peripheral-nervous-system")!;
+    const scene = new Scene();
+    const roots = definition.assets.filter(({ layerId }) => layerId !== "orbit-ciliary").map(({ assetId, objects }) => {
+      const instance = createAssetInstance(loaded.get(assetId)!.scene, objects);
+      setAssetInteractive(instance, true);
+      const layer = new Group();
+      layer.add(instance.root);
+      scene.add(layer);
+      return layer;
+    });
+    const target = scene.getObjectByName("FMA_50882") as Mesh;
+    scene.updateMatrixWorld(true);
+    const origin = new Vector3(...definition.camera.position);
+    const raycaster = new Raycaster();
+    const { geometry } = target;
+    const indices = geometry.index!;
+    const positions = geometry.getAttribute("position");
+    const vertex = (i: number) => new Vector3().fromBufferAttribute(positions, indices.getX(i));
+    const pick = () => resolvePick(
+      raycaster.intersectObjects(roots, true),
+      (distance) => isOccludedOnRay(raycaster.ray, scene, distance),
+    );
+    let hit = false;
+    for (let triangle = 0; triangle < indices.count; triangle += 9) {
+      const center = vertex(triangle).add(vertex(triangle + 1)).add(vertex(triangle + 2))
+        .divideScalar(3).applyMatrix4(target.matrixWorld);
+      raycaster.set(origin, center.sub(origin).normalize());
+      if (pick() === "left-trochlear-nerve") {
+        hit = true;
+        break;
+      }
+    }
+    expect(hit).toBe(true);
+    roots[0]!.visible = false;
+    expect(pick()).not.toBe("left-trochlear-nerve");
+  });
+});
+
 describe("selectable objects declared by the scenes", () => {
   const declared = scenes.scenes.flatMap((scene) =>
     scene.assets.flatMap(({ assetId, objects = [] }) =>
@@ -180,7 +289,7 @@ describe("selectable objects declared by the scenes", () => {
     const muscles = declared.filter(({ sceneId }) => sceneId === "muscular-system");
     const integrated = declared.filter(({ sceneId }) => sceneId === "musculoskeletal-system");
     expect(declared.filter((binding) => !hra.includes(binding) && !atlas.includes(binding) &&
-      !muscles.includes(binding) && !integrated.includes(binding))
+      !muscles.includes(binding) && !integrated.includes(binding) && !NEURAL_SCENES.includes(binding.sceneId))
       .map(({ sceneId, name, nodeId }) => [sceneId, name, nodeId])).toEqual([
       ["human", "VH_M_spinal_cord", "spinal-cord"],
       ["spinal-cord", "VH_M_spinal_cord", "spinal-cord"],
@@ -239,6 +348,19 @@ describe("selectable objects declared by the scenes", () => {
     expect(new Set(integrated.map(({ nodeId }) => nodeId)).size).toBe(596);
   });
 
+  it("binds each of the 94 new selectable structures to its authoritative object exactly once", () => {
+    const targets = declared.filter(({ sceneId }) => NEURAL_SCENES.includes(sceneId));
+    expect(targets.map(({ sceneId, assetId, name, nodeId }) => [sceneId, assetId, name, nodeId]).sort()).toEqual([
+      ...spinalManifest.regions.flatMap(({ id, segments }) => segments.map(({ objectName, nodeId }) =>
+        ["central-nervous-system", `hra-spinal-${id}`, objectName, nodeId])),
+      ...neuralManifest.structures.map(({ kind, region, objectName, nodeId }) => [
+        kind === "central" ? "brain" : "peripheral-nervous-system", `bp3d-neuro-${region}`, objectName, nodeId,
+      ]),
+    ].sort());
+    expect(NEURAL_SCENES.map((id) => targets.filter(({ sceneId }) => sceneId === id).length)).toEqual([30, 33, 31]);
+    expect(new Set(targets.map(({ nodeId }) => nodeId)).size).toBe(94);
+  });
+
   it("names objects that exist exactly once in the loaded file", () => {
     for (const { assetId, name } of declared) {
       const matches: Object3D[] = [];
@@ -257,6 +379,8 @@ describe("selectable objects declared by the scenes", () => {
     const skeletalTerms = Object.fromEntries([
       ...atlasManifest.bones.map(({ objectName, fma }) => [objectName, fma]),
       ...muscleManifest.structures.map(({ objectName, fma }) => [objectName, fma]),
+      ...neuralManifest.structures.map(({ objectName, fma }) => [objectName, fma]),
+      ...spinalManifest.regions.flatMap(({ segments }) => segments.map(({ objectName, uberon }) => [objectName, uberon])),
       ...hraDiscs.map(([, , name, term]) => [name, term]),
       ["VH_M_intervertebral_disk", "UBERON:0001066"],
       ["VH_M_pelvis", "UBERON:0001270"], ["VH_M_sacrum", "UBERON:0003690"], ["VH_M_coccyx", "UBERON:0001350"],

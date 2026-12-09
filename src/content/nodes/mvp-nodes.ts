@@ -3,6 +3,7 @@ import { brain } from "./anatomy/brain";
 import { centralNervousSystem } from "./anatomy/central-nervous-system";
 import { human } from "./anatomy/human";
 import { nervousSystem } from "./anatomy/nervous-system";
+import { neuralAnatomyNodes } from "./anatomy/neuroanatomy";
 import { spinalCord } from "./anatomy/spinal-cord";
 import { skeletalNodes } from "./anatomy/skeletal";
 import { muscularNodes } from "./anatomy/muscular";
@@ -73,4 +74,5 @@ export const mvpBiologicalNodes: readonly BiologicalNode[] = [
   ...skeletalNodes,
   ...muscularNodes,
   musculoskeletalSystem,
+  ...neuralAnatomyNodes,
 ];

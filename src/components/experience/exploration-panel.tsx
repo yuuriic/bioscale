@@ -228,7 +228,7 @@ function LayersSection({ layers, actions }: { readonly layers: LayersView; reado
         </ul>
       ) : (
         <>
-          <h3 className={styles.subheading}>Sistemas</h3>
+          {groups.systems.length > 0 ? <h3 className={styles.subheading}>Sistemas</h3> : null}
           {layers.isolatedGroupId !== undefined || layers.isolatedLayerId !== undefined ? (
             <p className={styles.meta}>O isolamento mostra apenas a região, o sistema ou a camada escolhida.</p>
           ) : null}
@@ -239,7 +239,7 @@ function LayersSection({ layers, actions }: { readonly layers: LayersView; reado
               </li>
             ))}
           </ul>
-          <h3 className={styles.subheading}>Regiões</h3>
+          {groups.regions.length > 0 ? <h3 className={styles.subheading}>Regiões</h3> : null}
           <ul className={styles.groups}>
             {groups.regions.map((group) => (
               <li key={group.id}>

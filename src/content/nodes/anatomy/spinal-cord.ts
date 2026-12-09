@@ -4,6 +4,7 @@ import {
   openStaxAnatomyNervousSystem,
 } from "@/content/references/openstax";
 import { uberonSpinalCord } from "@/content/references/uberon";
+import { spinalRegionIds } from "./neuroanatomy";
 
 // Identidade: a medula espinal, órgão do sistema nervoso central. Não é a
 // coluna vertebral (ossos), o canal vertebral (o espaço que a contém) nem os
@@ -18,12 +19,15 @@ export const spinalCord: BiologicalNode = {
     summary:
       "A medula espinal faz parte do sistema nervoso central e fica na cavidade vertebral da coluna vertebral. O tronco encefálico a conecta ao encéfalo.",
     characteristics: [
-      "É descrita em regiões cervical, torácica, lombar e sacral, nomeadas como as regiões da coluna vertebral.",
-      "Não ocupa todo o comprimento da coluna vertebral: deixa de crescer significativamente depois do primeiro ou do segundo ano de vida, enquanto o esqueleto continua crescendo.",
+      "Inclui segmentos cervicais, torácicos, lombares, sacrais e coccígeo. A referência HRA representa os 30 primeiros.",
+      "Na pessoa adulta, a medula espinal é mais curta que a coluna vertebral. Segmentos medulares e vértebras com o mesmo nome podem estar em alturas diferentes.",
       "Em corte transversal, a substância cinzenta tem um contorno semelhante à letra H.",
     ],
     sources: [openStaxAnatomyNervousSystem, openStaxAnatomyCentralNervousSystem],
     reviewStatus: "pending_review",
   },
-  relations: [{ source: "spinal-cord", target: "nervous-tissue", type: "composed_of" }],
+  relations: [
+    { source: "spinal-cord", target: "nervous-tissue", type: "composed_of" },
+    ...spinalRegionIds.map((target) => ({ source: "spinal-cord", target, type: "has_part" as const })),
+  ],
 };

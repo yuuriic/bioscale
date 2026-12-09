@@ -53,3 +53,8 @@ continua no grafo e aguardará confirmação dos direitos. O registro NIH 3D
 não resolveu a origem da permissão. BodyParts3D 4.0 é candidata a uma cena
 independente, sujeita à avaliação da malha e à decisão do proprietário.
 A minuta de consulta está em [ASSETS.md](../ASSETS.md#candidatas-e-consulta-ao-proprietário).
+
+
+## Reavaliação no Bloco 07C.1
+
+As fichas HRA atualizadas e o espelho NIH mantêm a proveniência Allen. O bloqueio permanece. O encéfalo que o BioScale entrega no [ADR 0014](0014-exploracao-neuroanatomica.md) provém do conjunto oficial BodyParts3D 4.0 em um referencial independente.

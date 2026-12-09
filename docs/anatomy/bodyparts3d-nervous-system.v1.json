@@ -1,0 +1,1699 @@
+{
+  "source": {
+    "version": "4.0",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "terms": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html",
+    "provider": "Database Center for Life Science",
+    "reference": "BodyParts3D adult human male whole-body model",
+    "unit": "mm",
+    "archives": [
+      {
+        "id": "partof",
+        "url": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/partof_BP3D_4.0_obj_99.zip",
+        "indices": [
+          {
+            "url": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/partof_parts_list_e.txt",
+            "sha256": "9224080557053e6f1322f1e13ab27f0ecde0db19bb3b505f0631afad230eeebd"
+          },
+          {
+            "url": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/partof_element_parts.txt",
+            "sha256": "3f5f6df1028eb122b30de77c711597b6bb8e5541658e5985859fd228adbf88ea"
+          }
+        ]
+      },
+      {
+        "id": "isa",
+        "url": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/isa_BP3D_4.0_obj_99.zip",
+        "indices": [
+          {
+            "url": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/isa_parts_list_e.txt",
+            "sha256": "ab7796deedd49205e77f3609a1cb8c53e2bbee14ecb5c9a6ca05227469780513"
+          },
+          {
+            "url": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/isa_element_parts.txt",
+            "sha256": "a3de74423f943b0d724ae8f59b3a817f87c423a544f8db98113b1980817cbeaf"
+          }
+        ]
+      }
+    ]
+  },
+  "processing": {
+    "coordinateMapping": "[X,Z,-Y] / 1000",
+    "translation": [
+      0,
+      0,
+      0
+    ],
+    "unit": "m",
+    "normalMethod": "area-weighted",
+    "geometry": "original triangles preserved; DBCLS source already reduced 99%",
+    "tool": "prepare-bodyparts3d-skeleton.mjs --manifest; Node.js 24"
+  },
+  "output": {
+    "directory": "public/assets/models/anatomy/nervous-system/",
+    "materials": [
+      {
+        "name": "Lobos frontais",
+        "color": [
+          0.51,
+          0.34,
+          0.42
+        ],
+        "roughness": 0.82,
+        "metallic": 0
+      },
+      {
+        "name": "Lobos parietais",
+        "color": [
+          0.55,
+          0.38,
+          0.29
+        ],
+        "roughness": 0.82,
+        "metallic": 0
+      },
+      {
+        "name": "Lobos temporais",
+        "color": [
+          0.47,
+          0.38,
+          0.57
+        ],
+        "roughness": 0.82,
+        "metallic": 0
+      },
+      {
+        "name": "Lobos occipitais",
+        "color": [
+          0.35,
+          0.46,
+          0.63
+        ],
+        "roughness": 0.82,
+        "metallic": 0
+      },
+      {
+        "name": "Ínsulas",
+        "color": [
+          0.32,
+          0.51,
+          0.41
+        ],
+        "roughness": 0.82,
+        "metallic": 0
+      },
+      {
+        "name": "Cerebelo",
+        "color": [
+          0.64,
+          0.46,
+          0.38
+        ],
+        "roughness": 0.82,
+        "metallic": 0
+      },
+      {
+        "name": "Tronco encefálico",
+        "color": [
+          0.56,
+          0.47,
+          0.62
+        ],
+        "roughness": 0.82,
+        "metallic": 0
+      },
+      {
+        "name": "Estruturas internas",
+        "color": [
+          0.38,
+          0.51,
+          0.6
+        ],
+        "roughness": 0.82,
+        "metallic": 0
+      },
+      {
+        "name": "Cavidades ventriculares",
+        "color": [
+          0.2,
+          0.54,
+          0.69
+        ],
+        "roughness": 0.82,
+        "metallic": 0
+      },
+      {
+        "name": "Nervos e ramos periféricos",
+        "color": [
+          0.75,
+          0.48,
+          0.11
+        ],
+        "roughness": 0.82,
+        "metallic": 0
+      },
+      {
+        "name": "Gânglios ciliares",
+        "color": [
+          0.19,
+          0.52,
+          0.45
+        ],
+        "roughness": 0.82,
+        "metallic": 0
+      }
+    ],
+    "generator": "BioScale BodyParts3D 4.0 neuroanatomy OBJ → GLB v1",
+    "copyright": "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. Adaptation: axes and units, normals, illustrative colors and grouping."
+  },
+  "regions": [
+    {
+      "id": "left-hemisphere",
+      "label": "Hemisfério cerebral esquerdo",
+      "file": "bp3d-neuro-left-hemisphere.v1.glb",
+      "sha256": "eb6b9a51347fa3334d13cae8624da6442802e9569ee2af542c19609aa6fc4ee6",
+      "bytes": 878320,
+      "structures": 4,
+      "vertices": 25389,
+      "triangles": 44222
+    },
+    {
+      "id": "right-hemisphere",
+      "label": "Hemisfério cerebral direito",
+      "file": "bp3d-neuro-right-hemisphere.v1.glb",
+      "sha256": "55e71fd26c634899979f580de7905162c7bf962882288e81ad560f390220bddc",
+      "bytes": 893380,
+      "structures": 4,
+      "vertices": 25868,
+      "triangles": 44816
+    },
+    {
+      "id": "cerebellum",
+      "label": "Cerebelo",
+      "file": "bp3d-neuro-cerebellum.v1.glb",
+      "sha256": "1af22bec084c599f690223d35ccc9cf2f752e80912d92ff50959b9877808fe88",
+      "bytes": 871212,
+      "structures": 1,
+      "vertices": 24324,
+      "triangles": 47700
+    },
+    {
+      "id": "brainstem",
+      "label": "Tronco encefálico",
+      "file": "bp3d-neuro-brainstem.v1.glb",
+      "sha256": "5c9619c8e4cbdd8eab348720741687f785dee2966813808eb0890f6a12da99be",
+      "bytes": 915560,
+      "structures": 3,
+      "vertices": 26627,
+      "triangles": 45654
+    },
+    {
+      "id": "deep",
+      "label": "Estruturas internas",
+      "file": "bp3d-neuro-deep.v1.glb",
+      "sha256": "5e9682e4ef49b7b36db0eb170c846b60524042d5f621439ee48a954a532f2380",
+      "bytes": 1480924,
+      "structures": 16,
+      "vertices": 41804,
+      "triangles": 77696
+    },
+    {
+      "id": "ventricles",
+      "label": "Sistema ventricular",
+      "file": "bp3d-neuro-ventricles.v1.glb",
+      "sha256": "1413b125217f163544c3fe424bcd9f3f62345836f53fd82fcf464ef4d49e6030",
+      "bytes": 860640,
+      "structures": 5,
+      "vertices": 23868,
+      "triangles": 47312
+    },
+    {
+      "id": "orbit-left",
+      "label": "Órbita esquerda",
+      "file": "bp3d-neuro-orbit-left.v1.glb",
+      "sha256": "8ed1b14fe11bd0a14da1004083f298c32f193b36288cce01cc241685cdbb6124",
+      "bytes": 350320,
+      "structures": 15,
+      "vertices": 9795,
+      "triangles": 17418
+    },
+    {
+      "id": "orbit-right",
+      "label": "Órbita direita",
+      "file": "bp3d-neuro-orbit-right.v1.glb",
+      "sha256": "41e536870c900b7fbdea4c513001969aec52d80fd140a7f1486a0da80629ad82",
+      "bytes": 350036,
+      "structures": 15,
+      "vertices": 9783,
+      "triangles": 17414
+    },
+    {
+      "id": "orbit-ciliary",
+      "label": "Ramos ciliares curtos",
+      "file": "bp3d-neuro-orbit-ciliary.v1.glb",
+      "sha256": "0459aeea6b54489ef9dd0e818a3faf95da9e70d79dc8d8dc6dbadc1cb8d1df30",
+      "bytes": 31164,
+      "structures": 1,
+      "vertices": 937,
+      "triangles": 1240
+    }
+  ],
+  "structures": [
+    {
+      "region": "left-hemisphere",
+      "name": "Lobo frontal esquerdo",
+      "nodeId": "left-frontal-lobe",
+      "fma": "FMA:72970",
+      "en": "left frontal lobe",
+      "side": "left",
+      "kind": "central",
+      "objectName": "FMA_72970",
+      "representation": "BP10527",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ1744",
+          "name": "FJ1744.obj",
+          "sha256": "0039b8b9fdcd497eb987cff4534c7b8a03c916c5cf7493352ac0c60e037b7987"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ1787",
+          "name": "FJ1787.obj",
+          "sha256": "9edfb12b960916c14f10abc1d0499940b4f37302d9bf91e0a754f52009ff2ba1"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ1800",
+          "name": "FJ1800.obj",
+          "sha256": "ac9c66d1adf9e7f442a7607b0d4076c31f4bcdf5aab15ba7c1a6b5c58f9700cc"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ1833",
+          "name": "FJ1833.obj",
+          "sha256": "f27dd7cd7ec51acaf7e1f022be285cb9faf4e442c0eb08d7d09e1c1ad7e0092f"
+        }
+      ],
+      "material": 0
+    },
+    {
+      "region": "right-hemisphere",
+      "name": "Lobo frontal direito",
+      "nodeId": "right-frontal-lobe",
+      "fma": "FMA:72969",
+      "en": "right frontal lobe",
+      "side": "right",
+      "kind": "central",
+      "objectName": "FMA_72969",
+      "representation": "BP10514",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ1745",
+          "name": "FJ1745.obj",
+          "sha256": "416f770d8392524a7d29eb63231a6f30a22023e203e226e203f2bc84b324267c"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ1788",
+          "name": "FJ1788.obj",
+          "sha256": "3e75c9b7cfbd258781c64d66653bf8ffdc4892ff89b4d4c4af802cb056cd9c89"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ1801",
+          "name": "FJ1801.obj",
+          "sha256": "0d60136dae4f32a984f5eb2af65c58e880b3ac72b9e0d833bd2ac2598338f472"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ1834",
+          "name": "FJ1834.obj",
+          "sha256": "5bff5a683bfadcf66523bf2f89977f58ba1e3e45c619d427552c0582e7251517"
+        }
+      ],
+      "material": 0
+    },
+    {
+      "region": "left-hemisphere",
+      "name": "Lobo parietal esquerdo",
+      "nodeId": "left-parietal-lobe",
+      "fma": "FMA:72974",
+      "en": "left parietal lobe",
+      "side": "left",
+      "kind": "central",
+      "objectName": "FMA_72974",
+      "representation": "BP10507",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ1732",
+          "name": "FJ1732.obj",
+          "sha256": "2df790dfdbac221717dc33d717490ade1087da75e53ba0a5021ca6a1028d82e8"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ1797",
+          "name": "FJ1797.obj",
+          "sha256": "43b825597964418d168a7923671bf0bf88a782bede5671c1bc2adbc4725c8c93"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ1835",
+          "name": "FJ1835.obj",
+          "sha256": "e7622f2e55ca0a2119f4e17077f7ba4a7bdfade0ca56b3d814f0e171320d8977"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ1841",
+          "name": "FJ1841.obj",
+          "sha256": "1004cf497865253fb7b9c95ee37b22a0c3ac9952a1d6a5498c56fd6f8a000963"
+        }
+      ],
+      "material": 1
+    },
+    {
+      "region": "right-hemisphere",
+      "name": "Lobo parietal direito",
+      "nodeId": "right-parietal-lobe",
+      "fma": "FMA:72973",
+      "en": "right parietal lobe",
+      "side": "right",
+      "kind": "central",
+      "objectName": "FMA_72973",
+      "representation": "BP10537",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ1733",
+          "name": "FJ1733.obj",
+          "sha256": "1cc602e809b2dff5f6bc141cd668a50c89038d526a79623e33ce4b836c3311ac"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ1798",
+          "name": "FJ1798.obj",
+          "sha256": "96033a6562aea6171755e4da4025dae0fcaf6777d1ae4422fe717088bcc0028a"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ1836",
+          "name": "FJ1836.obj",
+          "sha256": "38432520ece4b7fd9f6c3834ff27de8a0d6ec3a1e48cdac561fe598ec11fea36"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ1842",
+          "name": "FJ1842.obj",
+          "sha256": "6bc5a699336181dce9a47c8141500ff9d9d3c0ccc83813668d07729e1ba6657b"
+        }
+      ],
+      "material": 1
+    },
+    {
+      "region": "left-hemisphere",
+      "name": "Lobo temporal esquerdo",
+      "nodeId": "left-temporal-lobe",
+      "fma": "FMA:72972",
+      "en": "left temporal lobe",
+      "side": "left",
+      "kind": "central",
+      "objectName": "FMA_72972",
+      "representation": "BP10505",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ1746",
+          "name": "FJ1746.obj",
+          "sha256": "e26f5fcd28d6c7aea42811cb8bcae080a88cbed103fc6934efc25232e9d702b5"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ1783",
+          "name": "FJ1783.obj",
+          "sha256": "14f36730f862b5bc872f006f1e0501b746d992d435f323f3079d427f74a06304"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ1785",
+          "name": "FJ1785.obj",
+          "sha256": "169ddfc738e74dd747d07ca248d224accf8a182aa44577c3d8e9af3a47885cbf"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ1789",
+          "name": "FJ1789.obj",
+          "sha256": "c61f288b654a5ba061444d88e70b955e14a3e21b4a44694326dca4b88e79b37d"
+        }
+      ],
+      "material": 2
+    },
+    {
+      "region": "right-hemisphere",
+      "name": "Lobo temporal direito",
+      "nodeId": "right-temporal-lobe",
+      "fma": "FMA:72971",
+      "en": "right temporal lobe",
+      "side": "right",
+      "kind": "central",
+      "objectName": "FMA_72971",
+      "representation": "BP10519",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ1747",
+          "name": "FJ1747.obj",
+          "sha256": "451a227284113b2b805d546fed5a78c031d369413bc628048c26afa464da8ab4"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ1784",
+          "name": "FJ1784.obj",
+          "sha256": "a0d10a6fe79c39cf13ce9e54d60f117f23021c169ffdaf7a1a67aa7a622d728e"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ1786",
+          "name": "FJ1786.obj",
+          "sha256": "320f59335744fa175886a8fd370a138d9e0f42bfd005726f8bc524a0462e3771"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ1790",
+          "name": "FJ1790.obj",
+          "sha256": "6ac753fb6057799fd4237fb25c256a59d7628c6d49104ff686d6c3b39498c714"
+        }
+      ],
+      "material": 2
+    },
+    {
+      "region": "left-hemisphere",
+      "name": "Lobo occipital esquerdo",
+      "nodeId": "left-occipital-lobe",
+      "fma": "FMA:72976",
+      "en": "left occipital lobe",
+      "side": "left",
+      "kind": "central",
+      "objectName": "FMA_72976",
+      "representation": "BP10550",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ1791",
+          "name": "FJ1791.obj",
+          "sha256": "c644cd3bed2f398cc13ea8f637995fa338257b81c31c8729a3284b099ca6942c"
+        }
+      ],
+      "material": 3
+    },
+    {
+      "region": "right-hemisphere",
+      "name": "Lobo occipital direito",
+      "nodeId": "right-occipital-lobe",
+      "fma": "FMA:72975",
+      "en": "right occipital lobe",
+      "side": "right",
+      "kind": "central",
+      "objectName": "FMA_72975",
+      "representation": "BP10509",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ1792",
+          "name": "FJ1792.obj",
+          "sha256": "17e9f293efde2b0be9429fa0b9c87d14677a483721211ff223126accf605a142"
+        }
+      ],
+      "material": 3
+    },
+    {
+      "region": "deep",
+      "name": "Ínsula esquerda",
+      "nodeId": "left-insula",
+      "fma": "FMA:72978",
+      "en": "left insula",
+      "side": "left",
+      "kind": "central",
+      "objectName": "FMA_72978",
+      "representation": "BP10554",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ1748",
+          "name": "FJ1748.obj",
+          "sha256": "66188525b5e6f382d02d7618183671d9bb02ae5b5e6ec2c8a6620559ce633713"
+        }
+      ],
+      "material": 4
+    },
+    {
+      "region": "deep",
+      "name": "Ínsula direita",
+      "nodeId": "right-insula",
+      "fma": "FMA:72977",
+      "en": "right insula",
+      "side": "right",
+      "kind": "central",
+      "objectName": "FMA_72977",
+      "representation": "BP10549",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ1749",
+          "name": "FJ1749.obj",
+          "sha256": "3f1a83716d7da26f787237b192f22df8291c26400e2891dbc2d92a5c937c20bf"
+        }
+      ],
+      "material": 4
+    },
+    {
+      "region": "cerebellum",
+      "name": "Cerebelo",
+      "nodeId": "cerebellum",
+      "fma": "FMA:67944",
+      "en": "cerebellum",
+      "side": "median",
+      "kind": "central",
+      "objectName": "FMA_67944",
+      "representation": "BP6702",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ1781",
+          "name": "FJ1781.obj",
+          "sha256": "616ea127aa4e3823517dfba0b4b02e9dfe843d7a5910901761bfc7152fd0e9d4"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ1830",
+          "name": "FJ1830.obj",
+          "sha256": "9fd32b019da7987ef5345776006484e26aeba4652e0f9dff2295f1b0764de36d"
+        }
+      ],
+      "material": 5
+    },
+    {
+      "region": "brainstem",
+      "name": "Mesencéfalo",
+      "nodeId": "midbrain",
+      "fma": "FMA:61993",
+      "en": "midbrain",
+      "side": "median",
+      "kind": "central",
+      "objectName": "FMA_61993",
+      "representation": "BP5695",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ1770",
+          "name": "FJ1770.obj",
+          "sha256": "4bc59d59ff795a6a29e3807c1bb7f8bf020e3fe5e722a78e5f9b98d53a2573ef"
+        },
+        {
+          "archive": "isa",
+          "element": "FJ1817",
+          "name": "FJ1817.obj",
+          "sha256": "69cfe39127460c8fc94b92a602a027e63135b2635be12bd18d9aed646de581e9"
+        }
+      ],
+      "material": 6
+    },
+    {
+      "region": "brainstem",
+      "name": "Ponte",
+      "nodeId": "pons",
+      "fma": "FMA:67943",
+      "en": "pons",
+      "side": "median",
+      "kind": "central",
+      "objectName": "FMA_67943",
+      "representation": "BP6703",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ1775",
+          "name": "FJ1775.obj",
+          "sha256": "05f094f18289677ab1e84b9b1d867bd37e78cf1d95c7467a7364fcdfd7dae592"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ1822",
+          "name": "FJ1822.obj",
+          "sha256": "a7bf5802b079f45e60962305f2d587a8a586e08784e14ffb98a5850483e9db61"
+        }
+      ],
+      "material": 6
+    },
+    {
+      "region": "brainstem",
+      "name": "Bulbo (medula oblonga)",
+      "nodeId": "medulla-oblongata",
+      "fma": "FMA:62004",
+      "en": "medulla oblongata",
+      "side": "median",
+      "kind": "central",
+      "objectName": "FMA_62004",
+      "representation": "BP6704",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ1769",
+          "name": "FJ1769.obj",
+          "sha256": "6c539a97c49d86636cf27190c13318b138b31f3b6afa0841c9aad94a635577f9"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ1831",
+          "name": "FJ1831.obj",
+          "sha256": "15fd76ca89a98ba08ee4dd0cea0989df1fe6a24471fdf79bf76edc1baeb0af9a"
+        }
+      ],
+      "material": 6
+    },
+    {
+      "region": "deep",
+      "name": "Tálamo esquerdo",
+      "nodeId": "left-thalamus",
+      "fma": "FMA:258716",
+      "en": "left thalamus",
+      "side": "left",
+      "kind": "central",
+      "objectName": "FMA_258716",
+      "representation": "BP10487",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ1782",
+          "name": "FJ1782.obj",
+          "sha256": "efcd98ce8934596d92efc304cdf75f01e2b63f5a5101f732b34143d5ae683e02"
+        }
+      ],
+      "material": 7
+    },
+    {
+      "region": "deep",
+      "name": "Tálamo direito",
+      "nodeId": "right-thalamus",
+      "fma": "FMA:258714",
+      "en": "right thalamus",
+      "side": "right",
+      "kind": "central",
+      "objectName": "FMA_258714",
+      "representation": "BP10434",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ1827",
+          "name": "FJ1827.obj",
+          "sha256": "514058548fbf4dac50c9175be6ee2b2b4f0478a034d33fea065d3b1a6071f5dd"
+        }
+      ],
+      "material": 7
+    },
+    {
+      "region": "deep",
+      "name": "Hipotálamo",
+      "nodeId": "hypothalamus",
+      "fma": "FMA:62008",
+      "en": "hypothalamus",
+      "side": "median",
+      "kind": "central",
+      "objectName": "FMA_62008",
+      "representation": "BP6690",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ1760",
+          "name": "FJ1760.obj",
+          "sha256": "d5e946c907b8d7393749d1a63db52bd84a21913b2dced5a9e6074a4d3a08df37"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ1780",
+          "name": "FJ1780.obj",
+          "sha256": "183f0f8d21ff3bb35c6c3efafd75aa5dc8954a50a58d4ea0f91166896d196003"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ1808",
+          "name": "FJ1808.obj",
+          "sha256": "26e970695e313cd03cbbe163677f040e29ee1f3b03d5e37e7e38556dbb56856e"
+        },
+        {
+          "archive": "partof",
+          "element": "FJ1828",
+          "name": "FJ1828.obj",
+          "sha256": "995f027d6643375d905711938fe33f421d7bc3353b6e9c605ab2abab4e3a86aa"
+        }
+      ],
+      "material": 7
+    },
+    {
+      "region": "deep",
+      "name": "Hipocampo esquerdo",
+      "nodeId": "left-hippocampus",
+      "fma": "FMA:72714",
+      "en": "left hippocampus",
+      "side": "left",
+      "kind": "central",
+      "objectName": "FMA_72714",
+      "representation": "BP10528",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ1759",
+          "name": "FJ1759.obj",
+          "sha256": "d06224e601928e53eca7e1c9696f5987bd9942396c65620db6341cf1e36b9005"
+        }
+      ],
+      "material": 7
+    },
+    {
+      "region": "deep",
+      "name": "Hipocampo direito",
+      "nodeId": "right-hippocampus",
+      "fma": "FMA:72713",
+      "en": "right hippocampus",
+      "side": "right",
+      "kind": "central",
+      "objectName": "FMA_72713",
+      "representation": "BP10499",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ1807",
+          "name": "FJ1807.obj",
+          "sha256": "59dc5730ccd4778e4f678d75d58603d1770c5a2892af3b5aa06c947db57db66c"
+        }
+      ],
+      "material": 7
+    },
+    {
+      "region": "deep",
+      "name": "Amígdala esquerda",
+      "nodeId": "left-amygdala",
+      "fma": "FMA:72833",
+      "en": "left amygdala",
+      "side": "left",
+      "kind": "central",
+      "objectName": "FMA_72833",
+      "representation": "BP10428",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ1753",
+          "name": "FJ1753.obj",
+          "sha256": "2fe251501ea53db9453426441d6c7b745f4480665fee3dde80b5da7df532b21f"
+        }
+      ],
+      "material": 7
+    },
+    {
+      "region": "deep",
+      "name": "Amígdala direita",
+      "nodeId": "right-amygdala",
+      "fma": "FMA:72832",
+      "en": "right amygdala",
+      "side": "right",
+      "kind": "central",
+      "objectName": "FMA_72832",
+      "representation": "BP10478",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ1829",
+          "name": "FJ1829.obj",
+          "sha256": "02f70fa879d3be956cefaf098f45facde10f677e4cf9bdc94c01d0f7ac986775"
+        }
+      ],
+      "material": 7
+    },
+    {
+      "region": "deep",
+      "name": "Núcleo caudado esquerdo",
+      "nodeId": "left-caudate-nucleus",
+      "fma": "FMA:72827",
+      "en": "left caudate nucleus",
+      "side": "left",
+      "kind": "central",
+      "objectName": "FMA_72827",
+      "representation": "BP10482",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ1754",
+          "name": "FJ1754.obj",
+          "sha256": "b0c34d99f7289767a24e4904073dff4d781fea10130abca9e77b2b82a4589a27"
+        }
+      ],
+      "material": 7
+    },
+    {
+      "region": "deep",
+      "name": "Núcleo caudado direito",
+      "nodeId": "right-caudate-nucleus",
+      "fma": "FMA:72826",
+      "en": "right caudate nucleus",
+      "side": "right",
+      "kind": "central",
+      "objectName": "FMA_72826",
+      "representation": "BP10425",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ1802",
+          "name": "FJ1802.obj",
+          "sha256": "737ac60af0555e24e114edb420e9f054abbb36811d3c7a685481b252f8c9aebb"
+        }
+      ],
+      "material": 7
+    },
+    {
+      "region": "deep",
+      "name": "Putâmen esquerdo",
+      "nodeId": "left-putamen",
+      "fma": "FMA:72829",
+      "en": "left putamen",
+      "side": "left",
+      "kind": "central",
+      "objectName": "FMA_72829",
+      "representation": "BP10474",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ1776",
+          "name": "FJ1776.obj",
+          "sha256": "0d446c098023055ea89bd3a72b8fe83e28f952d7afab64f3e0c6cb0dd78a3e55"
+        }
+      ],
+      "material": 7
+    },
+    {
+      "region": "deep",
+      "name": "Putâmen direito",
+      "nodeId": "right-putamen",
+      "fma": "FMA:72828",
+      "en": "right putamen",
+      "side": "right",
+      "kind": "central",
+      "objectName": "FMA_72828",
+      "representation": "BP10426",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ1823",
+          "name": "FJ1823.obj",
+          "sha256": "e5f79c890ba2ff3258921d1389f664334c308af1a19a4e56c1f530de69993fbf"
+        }
+      ],
+      "material": 7
+    },
+    {
+      "region": "deep",
+      "name": "Globo pálido esquerdo",
+      "nodeId": "left-globus-pallidus",
+      "fma": "FMA:72831",
+      "en": "left globus pallidus",
+      "side": "left",
+      "kind": "central",
+      "objectName": "FMA_72831",
+      "representation": "BP10485",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ1757",
+          "name": "FJ1757.obj",
+          "sha256": "8922bf29439bf268dbc69602f93c07848a64d5afe0a70a3fc1dfa4d6aab7bed9"
+        }
+      ],
+      "material": 7
+    },
+    {
+      "region": "deep",
+      "name": "Globo pálido direito",
+      "nodeId": "right-globus-pallidus",
+      "fma": "FMA:72830",
+      "en": "right globus pallidus",
+      "side": "right",
+      "kind": "central",
+      "objectName": "FMA_72830",
+      "representation": "BP10481",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ1805",
+          "name": "FJ1805.obj",
+          "sha256": "7622e95e31b89d73b3616dab466ac4643a4c1cd610110390c94fc53d890ef178"
+        }
+      ],
+      "material": 7
+    },
+    {
+      "region": "deep",
+      "name": "Corpo caloso",
+      "nodeId": "corpus-callosum",
+      "fma": "FMA:86464",
+      "en": "corpus callosum",
+      "side": "median",
+      "kind": "central",
+      "objectName": "FMA_86464",
+      "representation": "BP6576",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ1742",
+          "name": "FJ1742.obj",
+          "sha256": "1704c30206ad8e5c4db6ca947a153da94d653036e8619f45ab2b01d29e0344ea"
+        }
+      ],
+      "material": 7
+    },
+    {
+      "region": "ventricles",
+      "name": "Ventrículo lateral esquerdo",
+      "nodeId": "left-lateral-ventricle",
+      "fma": "FMA:78450",
+      "en": "left lateral ventricle",
+      "side": "left",
+      "kind": "central",
+      "objectName": "FMA_78450",
+      "representation": "BP10543",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ1767",
+          "name": "FJ1767.obj",
+          "sha256": "3ea935288b14eb3b0075cb05a9a880bc49d75d4219c84a49fb12021e4ada6fc0"
+        }
+      ],
+      "material": 8
+    },
+    {
+      "region": "ventricles",
+      "name": "Ventrículo lateral direito",
+      "nodeId": "right-lateral-ventricle",
+      "fma": "FMA:78449",
+      "en": "right lateral ventricle",
+      "side": "right",
+      "kind": "central",
+      "objectName": "FMA_78449",
+      "representation": "BP10503",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ1814",
+          "name": "FJ1814.obj",
+          "sha256": "a32fa9422e6ede239d7388863f31ff127cd1415efa8e0f22f58c9b1c74177846"
+        }
+      ],
+      "material": 8
+    },
+    {
+      "region": "ventricles",
+      "name": "Terceiro ventrículo",
+      "nodeId": "third-ventricle",
+      "fma": "FMA:78454",
+      "en": "third ventricle",
+      "side": "median",
+      "kind": "central",
+      "objectName": "FMA_78454",
+      "representation": "BP6685",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ1730",
+          "name": "FJ1730.obj",
+          "sha256": "84360f3dc79a198fe8b9358a7e5e4766788413cd203c57b8a4a3e915929e5ef3"
+        }
+      ],
+      "material": 8
+    },
+    {
+      "region": "ventricles",
+      "name": "Quarto ventrículo",
+      "nodeId": "fourth-ventricle",
+      "fma": "FMA:78469",
+      "en": "fourth ventricle",
+      "side": "median",
+      "kind": "central",
+      "objectName": "FMA_78469",
+      "representation": "BP6686",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ1731",
+          "name": "FJ1731.obj",
+          "sha256": "bc888d41e7bf1130d7a38e8b18d657901c0ddbc478d56f794cbc38430266fd47"
+        }
+      ],
+      "material": 8
+    },
+    {
+      "region": "ventricles",
+      "name": "Aqueduto cerebral",
+      "nodeId": "cerebral-aqueduct",
+      "fma": "FMA:78467",
+      "en": "cerebral aqueduct",
+      "side": "median",
+      "kind": "central",
+      "objectName": "FMA_78467",
+      "representation": "BP6684",
+      "parts": [
+        {
+          "archive": "partof",
+          "element": "FJ1738",
+          "name": "FJ1738.obj",
+          "sha256": "6285b2f5a5942aeb2b7a1eb87f2076f34b0be7e54e8085f9bdc2fa962e86bc0a"
+        }
+      ],
+      "material": 8
+    },
+    {
+      "region": "orbit-left",
+      "name": "Nervo troclear esquerdo (IV)",
+      "nodeId": "left-trochlear-nerve",
+      "fma": "FMA:50882",
+      "en": "left trochlear nerve",
+      "side": "left",
+      "kind": "nerve",
+      "objectName": "FMA_50882",
+      "representation": "BP4696",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ1330",
+          "name": "FJ1330.obj",
+          "sha256": "56ef104c78870547ba4ea309096a20f9ee5acbe2ca672e00ca33c374397bafbc"
+        }
+      ],
+      "material": 9
+    },
+    {
+      "region": "orbit-right",
+      "name": "Nervo troclear direito (IV)",
+      "nodeId": "right-trochlear-nerve",
+      "fma": "FMA:50881",
+      "en": "right trochlear nerve",
+      "side": "right",
+      "kind": "nerve",
+      "objectName": "FMA_50881",
+      "representation": "BP4695",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ1381",
+          "name": "FJ1381.obj",
+          "sha256": "fbb50565e54e8d92ce5b6e5ba9848f472a2b5704f3af86c1852d634b85863a7e"
+        }
+      ],
+      "material": 9
+    },
+    {
+      "region": "orbit-left",
+      "name": "Ramo superior do nervo oculomotor esquerdo (III)",
+      "nodeId": "left-superior-oculomotor-branch",
+      "fma": "FMA:52575",
+      "en": "superior branch of left oculomotor nerve",
+      "side": "left",
+      "kind": "branch",
+      "objectName": "FMA_52575",
+      "representation": "BP5753",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ1321",
+          "name": "FJ1321.obj",
+          "sha256": "8d0d853e41f41f14e43635419f343c1d801499a5729f23ef4bd21567266181d9"
+        }
+      ],
+      "material": 9
+    },
+    {
+      "region": "orbit-right",
+      "name": "Ramo superior do nervo oculomotor direito (III)",
+      "nodeId": "right-superior-oculomotor-branch",
+      "fma": "FMA:52574",
+      "en": "superior branch of right oculomotor nerve",
+      "side": "right",
+      "kind": "branch",
+      "objectName": "FMA_52574",
+      "representation": "BP5752",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ1372",
+          "name": "FJ1372.obj",
+          "sha256": "abd6339ac009f9f5ccf6363d838e04396e47219984372ff4d47e58cc62df37bb"
+        }
+      ],
+      "material": 9
+    },
+    {
+      "region": "orbit-left",
+      "name": "Ramo inferior do nervo oculomotor esquerdo (III)",
+      "nodeId": "left-inferior-oculomotor-branch",
+      "fma": "FMA:52577",
+      "en": "inferior branch of left oculomotor nerve",
+      "side": "left",
+      "kind": "branch",
+      "objectName": "FMA_52577",
+      "representation": "BP5756",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ1293",
+          "name": "FJ1293.obj",
+          "sha256": "7ba232dbce833e95b6477e04b826f9137c1ca4695c21ec02c4d1e7afe534a9f5"
+        }
+      ],
+      "material": 9
+    },
+    {
+      "region": "orbit-right",
+      "name": "Ramo inferior do nervo oculomotor direito (III)",
+      "nodeId": "right-inferior-oculomotor-branch",
+      "fma": "FMA:52576",
+      "en": "inferior branch of right oculomotor nerve",
+      "side": "right",
+      "kind": "branch",
+      "objectName": "FMA_52576",
+      "representation": "BP5755",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ1344",
+          "name": "FJ1344.obj",
+          "sha256": "82877542e10d155595b0599f1a3d2cec2ecbb3df454b78d7df8f2ad9a6f14c7d"
+        }
+      ],
+      "material": 9
+    },
+    {
+      "region": "orbit-left",
+      "name": "Nervo oftálmico esquerdo (V1)",
+      "nodeId": "left-ophthalmic-nerve",
+      "fma": "FMA:52623",
+      "en": "left ophthalmic nerve",
+      "side": "left",
+      "kind": "division",
+      "objectName": "FMA_52623",
+      "representation": "BP5749",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ1312",
+          "name": "FJ1312.obj",
+          "sha256": "5a7b8372f4a71da58a2bd1aa51d3535fab0ee3256eee170eac3162e21ba4b989"
+        }
+      ],
+      "material": 9
+    },
+    {
+      "region": "orbit-right",
+      "name": "Nervo oftálmico direito (V1)",
+      "nodeId": "right-ophthalmic-nerve",
+      "fma": "FMA:52622",
+      "en": "right ophthalmic nerve",
+      "side": "right",
+      "kind": "division",
+      "objectName": "FMA_52622",
+      "representation": "BP5748",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ1363",
+          "name": "FJ1363.obj",
+          "sha256": "86fd89ffbdb5837df34e21d6add4a4ef58c6b1187308e5a646abd35e159557d1"
+        }
+      ],
+      "material": 9
+    },
+    {
+      "region": "orbit-left",
+      "name": "Nervo lacrimal esquerdo",
+      "nodeId": "left-lacrimal-nerve",
+      "fma": "FMA:52630",
+      "en": "left lacrimal nerve",
+      "side": "left",
+      "kind": "branch",
+      "objectName": "FMA_52630",
+      "representation": "BP5746",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ1300",
+          "name": "FJ1300.obj",
+          "sha256": "15984823a37ad267ab778bf070832a5153934e053f53f0c092d7756974869546"
+        }
+      ],
+      "material": 9
+    },
+    {
+      "region": "orbit-right",
+      "name": "Nervo lacrimal direito",
+      "nodeId": "right-lacrimal-nerve",
+      "fma": "FMA:52629",
+      "en": "right lacrimal nerve",
+      "side": "right",
+      "kind": "branch",
+      "objectName": "FMA_52629",
+      "representation": "BP5745",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ1351",
+          "name": "FJ1351.obj",
+          "sha256": "92509e7e76fad894c3a11e5562625e6d7f509bb8bb8db7bad75130bd3e0a7c96"
+        }
+      ],
+      "material": 9
+    },
+    {
+      "region": "orbit-left",
+      "name": "Nervo frontal esquerdo",
+      "nodeId": "left-frontal-nerve",
+      "fma": "FMA:52640",
+      "en": "left frontal nerve",
+      "side": "left",
+      "kind": "branch",
+      "objectName": "FMA_52640",
+      "representation": "BP5717",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ1290",
+          "name": "FJ1290.obj",
+          "sha256": "8630d610e1943a997a81e157c55e11d280bc879dc19b3fcc10c72ecd681067f8"
+        }
+      ],
+      "material": 9
+    },
+    {
+      "region": "orbit-right",
+      "name": "Nervo frontal direito",
+      "nodeId": "right-frontal-nerve",
+      "fma": "FMA:52639",
+      "en": "right frontal nerve",
+      "side": "right",
+      "kind": "branch",
+      "objectName": "FMA_52639",
+      "representation": "BP5716",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ1341",
+          "name": "FJ1341.obj",
+          "sha256": "47fc378c9654e9661bc698ea99b072075491310dfd40d73d2fa7c535d3293ea2"
+        }
+      ],
+      "material": 9
+    },
+    {
+      "region": "orbit-left",
+      "name": "Nervo supratroclear esquerdo",
+      "nodeId": "left-supratrochlear-nerve",
+      "fma": "FMA:52644",
+      "en": "left supratrochlear nerve",
+      "side": "left",
+      "kind": "branch",
+      "objectName": "FMA_52644",
+      "representation": "BP5737",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ1326",
+          "name": "FJ1326.obj",
+          "sha256": "6d65b791d7dd073648da2c25978736738528633cbc2de6d4f6ccee0c86b59998"
+        }
+      ],
+      "material": 9
+    },
+    {
+      "region": "orbit-right",
+      "name": "Nervo supratroclear direito",
+      "nodeId": "right-supratrochlear-nerve",
+      "fma": "FMA:52643",
+      "en": "right supratrochlear nerve",
+      "side": "right",
+      "kind": "branch",
+      "objectName": "FMA_52643",
+      "representation": "BP5736",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ1377",
+          "name": "FJ1377.obj",
+          "sha256": "2102e75a40dde7fded8f066b7b8f04dcbb023c979607a0ac6c186244cc58461a"
+        }
+      ],
+      "material": 9
+    },
+    {
+      "region": "orbit-left",
+      "name": "Nervo supraorbital esquerdo",
+      "nodeId": "left-supraorbital-nerve",
+      "fma": "FMA:52657",
+      "en": "left supra-orbital nerve",
+      "side": "left",
+      "kind": "branch",
+      "objectName": "FMA_52657",
+      "representation": "BP5740",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ1325",
+          "name": "FJ1325.obj",
+          "sha256": "091bc7b038f6c192ac1d2261c036af87ec7c0f77ab453f3e0c7d9cf5fdc727f9"
+        }
+      ],
+      "material": 9
+    },
+    {
+      "region": "orbit-right",
+      "name": "Nervo supraorbital direito",
+      "nodeId": "right-supraorbital-nerve",
+      "fma": "FMA:52656",
+      "en": "right supra-orbital nerve",
+      "side": "right",
+      "kind": "branch",
+      "objectName": "FMA_52656",
+      "representation": "BP5739",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ1376",
+          "name": "FJ1376.obj",
+          "sha256": "510b19c59310d1d612af5f37ca03acf07fd11652687c81e4c4c4351c3363f42d"
+        }
+      ],
+      "material": 9
+    },
+    {
+      "region": "orbit-left",
+      "name": "Nervo nasociliar esquerdo",
+      "nodeId": "left-nasociliary-nerve",
+      "fma": "FMA:52670",
+      "en": "left nasociliary nerve",
+      "side": "left",
+      "kind": "branch",
+      "objectName": "FMA_52670",
+      "representation": "BP5743",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ1310",
+          "name": "FJ1310.obj",
+          "sha256": "66c8af35c41cb2b394a9fdab50c60eee262717ff03fd03358c09675994bec21a"
+        }
+      ],
+      "material": 9
+    },
+    {
+      "region": "orbit-right",
+      "name": "Nervo nasociliar direito",
+      "nodeId": "right-nasociliary-nerve",
+      "fma": "FMA:52669",
+      "en": "right nasociliary nerve",
+      "side": "right",
+      "kind": "branch",
+      "objectName": "FMA_52669",
+      "representation": "BP5742",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ1361",
+          "name": "FJ1361.obj",
+          "sha256": "4b7dae3cf3c5dfe9f5ff127f10244ce0ea2319e1783574b8a3b1d3c3735e150c"
+        }
+      ],
+      "material": 9
+    },
+    {
+      "region": "orbit-left",
+      "name": "Ramo comunicante com o gânglio ciliar esquerdo",
+      "nodeId": "left-ciliary-communicating-branch",
+      "fma": "FMA:52674",
+      "en": "communicating branch of left nasociliary nerve with left ciliary ganglion",
+      "side": "left",
+      "kind": "branch",
+      "objectName": "FMA_52674",
+      "representation": "BP5731",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ1311",
+          "name": "FJ1311.obj",
+          "sha256": "98a21e2e39e15a5775d19aab517c6456db443e1400d7ce56031f9cdec2bbf3ce"
+        }
+      ],
+      "material": 9
+    },
+    {
+      "region": "orbit-right",
+      "name": "Ramo comunicante com o gânglio ciliar direito",
+      "nodeId": "right-ciliary-communicating-branch",
+      "fma": "FMA:52673",
+      "en": "communicating branch of right nasociliary nerve with right ciliary ganglion",
+      "side": "right",
+      "kind": "branch",
+      "objectName": "FMA_52673",
+      "representation": "BP5730",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ1362",
+          "name": "FJ1362.obj",
+          "sha256": "13aeb4e4460e7d3b2c3690cd5592f5a72fa23bea49b0aad29f638446bbd06204"
+        }
+      ],
+      "material": 9
+    },
+    {
+      "region": "orbit-left",
+      "name": "Nervo etmoidal anterior esquerdo",
+      "nodeId": "left-anterior-ethmoidal-nerve",
+      "fma": "FMA:52677",
+      "en": "left anterior ethmoidal nerve",
+      "side": "left",
+      "kind": "branch",
+      "objectName": "FMA_52677",
+      "representation": "BP5734",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ1283",
+          "name": "FJ1283.obj",
+          "sha256": "16bff45877a2b8c299edc558e79c31d5326295577836ea21c8ad763f3c9e297e"
+        }
+      ],
+      "material": 9
+    },
+    {
+      "region": "orbit-right",
+      "name": "Nervo etmoidal anterior direito",
+      "nodeId": "right-anterior-ethmoidal-nerve",
+      "fma": "FMA:52676",
+      "en": "right anterior ethmoidal nerve",
+      "side": "right",
+      "kind": "branch",
+      "objectName": "FMA_52676",
+      "representation": "BP5733",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ1333",
+          "name": "FJ1333.obj",
+          "sha256": "fb578e52f57af075379c01a479bdfb4de7265d46280539fdfd3b651afe161bbd"
+        }
+      ],
+      "material": 9
+    },
+    {
+      "region": "orbit-left",
+      "name": "Nervo etmoidal posterior esquerdo",
+      "nodeId": "left-posterior-ethmoidal-nerve",
+      "fma": "FMA:52716",
+      "en": "left posterior ethmoidal nerve",
+      "side": "left",
+      "kind": "branch",
+      "objectName": "FMA_52716",
+      "representation": "BP5724",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ1315",
+          "name": "FJ1315.obj",
+          "sha256": "8e2dd3242b18bf4d343cdb631012f04afc85dd691cbcf42f7a3142365888c6f6"
+        }
+      ],
+      "material": 9
+    },
+    {
+      "region": "orbit-right",
+      "name": "Nervo etmoidal posterior direito",
+      "nodeId": "right-posterior-ethmoidal-nerve",
+      "fma": "FMA:52715",
+      "en": "right posterior ethmoidal nerve",
+      "side": "right",
+      "kind": "branch",
+      "objectName": "FMA_52715",
+      "representation": "BP5725",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ1366",
+          "name": "FJ1366.obj",
+          "sha256": "f5d5c0921c4deff780b7cdb9176365ee3b26eae36ec3f75f4e29768d0bba98e8"
+        }
+      ],
+      "material": 9
+    },
+    {
+      "region": "orbit-left",
+      "name": "Nervo infratroclear esquerdo",
+      "nodeId": "left-infratrochlear-nerve",
+      "fma": "FMA:52699",
+      "en": "left infratrochlear nerve",
+      "side": "left",
+      "kind": "branch",
+      "objectName": "FMA_52699",
+      "representation": "BP5728",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ1296",
+          "name": "FJ1296.obj",
+          "sha256": "ada4a65d0ac445d737962520c53493a014a5807c72c724edfdb4816ff508472b"
+        }
+      ],
+      "material": 9
+    },
+    {
+      "region": "orbit-right",
+      "name": "Nervo infratroclear direito",
+      "nodeId": "right-infratrochlear-nerve",
+      "fma": "FMA:52698",
+      "en": "right infratrochlear nerve",
+      "side": "right",
+      "kind": "branch",
+      "objectName": "FMA_52698",
+      "representation": "BP5727",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ1347",
+          "name": "FJ1347.obj",
+          "sha256": "b26a64abd283eb667b25f12424ecf56372384c86541cc7a0fbe4eb13be12d847"
+        }
+      ],
+      "material": 9
+    },
+    {
+      "region": "orbit-left",
+      "name": "Nervo ciliar longo esquerdo (segmento)",
+      "nodeId": "left-long-ciliary-nerve",
+      "fma": "FMA:82735",
+      "en": "left long ciliary nerve",
+      "side": "left",
+      "kind": "branch",
+      "objectName": "FMA_82735",
+      "representation": "BP5722",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ1318",
+          "name": "FJ1318.obj",
+          "sha256": "c11edc4b098ad6188db71eb1ff6661be5b1b3ff81997128ff14f68d48715654e"
+        }
+      ],
+      "material": 9
+    },
+    {
+      "region": "orbit-right",
+      "name": "Nervo ciliar longo direito (segmento)",
+      "nodeId": "right-long-ciliary-nerve",
+      "fma": "FMA:82734",
+      "en": "right long ciliary nerve",
+      "side": "right",
+      "kind": "branch",
+      "objectName": "FMA_82734",
+      "representation": "BP5721",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ1369",
+          "name": "FJ1369.obj",
+          "sha256": "6934d62609e7fd721e97b62a2fef8910ae1257147ebc72dc8b8bc335310537ce"
+        }
+      ],
+      "material": 9
+    },
+    {
+      "region": "orbit-left",
+      "name": "Gânglio ciliar esquerdo",
+      "nodeId": "left-ciliary-ganglion",
+      "fma": "FMA:53550",
+      "en": "left ciliary ganglion",
+      "side": "left",
+      "kind": "ganglion",
+      "objectName": "FMA_53550",
+      "representation": "BP5704",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ1288",
+          "name": "FJ1288.obj",
+          "sha256": "9628d8a864e9e0753531ee676b1a13c7f58d6bc66dc7c1047569aa1800b59d92"
+        }
+      ],
+      "material": 10
+    },
+    {
+      "region": "orbit-right",
+      "name": "Gânglio ciliar direito",
+      "nodeId": "right-ciliary-ganglion",
+      "fma": "FMA:53549",
+      "en": "right ciliary ganglion",
+      "side": "right",
+      "kind": "ganglion",
+      "objectName": "FMA_53549",
+      "representation": "BP5703",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ1339",
+          "name": "FJ1339.obj",
+          "sha256": "044d264ad6ea5d3a06dc7fbafcc63ddbe64c41d871ad3360b29d0c5fb5c98fa6"
+        }
+      ],
+      "material": 10
+    },
+    {
+      "region": "orbit-ciliary",
+      "name": "Nervos ciliares curtos (amostra bilateral)",
+      "nodeId": "short-ciliary-nerves",
+      "fma": "FMA:7041",
+      "en": "short ciliary nerve",
+      "side": "bilateral",
+      "kind": "branch-group",
+      "objectName": "FMA_7041",
+      "representation": "BP6623",
+      "parts": [
+        {
+          "archive": "isa",
+          "element": "FJ1319",
+          "name": "FJ1319.obj",
+          "sha256": "677fd0c6aa1860baf2cbb1df6c85dbf6158652f4d0a07452e84fd10c0449a9f8"
+        },
+        {
+          "archive": "isa",
+          "element": "FJ1370",
+          "name": "FJ1370.obj",
+          "sha256": "23caceb611c277935191e662d1db5b4d1f401562c02d1565afa11b3a4cc7fa9b"
+        }
+      ],
+      "material": 9
+    }
+  ]
+}

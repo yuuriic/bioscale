@@ -212,6 +212,10 @@ const ANATOMICAL_MODELS: Readonly<Record<string, {
   "skeletal-system": { reference: "bodyparts3d", label: "atlas esquelético" },
   "muscular-system": { reference: "bodyparts3d", label: "atlas muscular" },
   "musculoskeletal-system": { reference: "bodyparts3d", label: "composição musculoesquelética", article: "a" },
+  "central-nervous-system": { reference: "hra", label: "sistema nervoso central" },
+  "peripheral-nervous-system": { reference: "bodyparts3d", label: "sistema nervoso periférico" },
+  brain: { reference: "bodyparts3d", label: "encéfalo" },
+  "spinal-cord": { reference: "hra", label: "medula espinal", article: "a" },
 };
 
 /**
@@ -229,13 +233,21 @@ export function describeAnatomicalDestinations(
     ...graph.getOutgoingRelations(currentNodeId).map(({ target }) => target),
     ...graph.getIncomingRelations(currentNodeId).map(({ source }) => source),
   ]);
+  const nervousDivisions = graph.getOutgoingRelations("nervous-system")
+    .filter(({ type }) => type === "has_part").map(({ target }) => target);
+  const humanIncludesNervousSystem = graph.getOutgoingRelations("human")
+    .some(({ target, type }) => target === "nervous-system" && type === "has_part");
+  if (humanIncludesNervousSystem && (currentNodeId === "human" || nervousDivisions.includes(currentNodeId))) {
+    related.add("human");
+    for (const nodeId of nervousDivisions) related.add(nodeId);
+  }
   return Object.entries(ANATOMICAL_MODELS)
     .filter(([nodeId]) => nodeId !== currentNodeId && related.has(nodeId) && scenes.getScene(nodeId) !== undefined)
     .map(([nodeId, model]) => ({
       nodeId,
       label: model.reference !== current.reference
         ? `${nodeId === "human" ? "Ir ao" : "Explorar"} ${model.label} (outro modelo anatômico)`
-        : `Ver ${model.article ?? "o"} ${model.label} (mesmo modelo BodyParts3D)`,
+        : `Ver ${model.article ?? "o"} ${model.label} (${model.reference === "hra" ? "mesmo referencial HRA" : "mesmo modelo BodyParts3D"})`,
     }));
 }
 

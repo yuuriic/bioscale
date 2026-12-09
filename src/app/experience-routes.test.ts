@@ -40,7 +40,7 @@ describe("experience start from a URL", () => {
   });
 
   it("falls back to the start node for nodes without a scene and unknown nodes", () => {
-    for (const nodeId of ["brain", "central-nervous-system", "missing"]) {
+    for (const nodeId of ["trigeminal-nerve", "nervous-system", "missing"]) {
       expect(applicationStartFor({ mode: "explore", nodeId }), nodeId).toEqual({ initialNodeId: INITIAL_NODE_ID, mode: "explore" });
     }
   });
@@ -67,7 +67,7 @@ describe("experience start from a URL", () => {
     expect(applicationStartFor(parseExperiencePath("/guided/do-corpo-ao-neuronio"))).toEqual({ initialNodeId: "human", mode: "guided" });
   });
 
-  it("generates exactly thirteen explore pages and preserves the three journeys", () => {
+  it("generates all sixteen explore pages and preserves the three journeys", () => {
     const { scenes, guided } = createApplicationExperience();
     expect(scenes.scenes.map(({ nodeId }) => explorePath(nodeId))).toEqual([
       "/explore/human",
@@ -83,6 +83,9 @@ describe("experience start from a URL", () => {
       "/explore/skeletal-system",
       "/explore/muscular-system",
       "/explore/musculoskeletal-system",
+      "/explore/central-nervous-system",
+      "/explore/brain",
+      "/explore/peripheral-nervous-system",
     ]);
     expect(guided.experiences.map(({ id }) => guidedPath(id))).toEqual([
       "/guided/do-corpo-ao-neuronio",
@@ -91,6 +94,21 @@ describe("experience start from a URL", () => {
     ]);
     // A nova jornada segue a convenção de slugs das anteriores e começa no corpo.
     expect(applicationStartFor(parseExperiencePath("/guided/do-corpo-ao-dna"))).toEqual({ initialNodeId: "human", mode: "guided" });
+  });
+
+  it("deep links to each new context and restores its default layer configuration", () => {
+    const expected = [
+      ["central-nervous-system", ["cervical", "thoracic", "lumbar", "sacral"]],
+      ["brain", ["left-hemisphere", "right-hemisphere", "cerebellum", "brainstem"]],
+      ["peripheral-nervous-system", ["orbit-left", "orbit-right"]],
+    ] as const;
+    for (const [nodeId, visible] of expected) {
+      const start = applicationStartFor(parseExperiencePath(explorePath(nodeId)));
+      const { runtime, scenes } = createApplicationExperience(start);
+      expect(runtime.navigation.getState()).toEqual({ currentNode: nodeId, history: [], mode: "explore" });
+      expect(runtime.camera.getState().target).toEqual(scenes.getScene(nodeId)?.camera.target);
+      expect(runtime.layers.getState().layers.filter((layer) => layer.visible).map(({ layerId }) => layerId)).toEqual(visible);
+    }
   });
 });
 

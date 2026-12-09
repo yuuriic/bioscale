@@ -151,7 +151,7 @@ describe("ExperienceRenderingBridge", () => {
     composition.prepare = ({ runtime }) => {
       runtime.experience.enter("human");
       // Um nó sem cena é recusado sem mudar nada; o runtime não navega por fora.
-      expect(() => runtime.experience.enter("brain")).toThrow(SceneNotAvailableError);
+      expect(() => runtime.experience.enter("trigeminal-nerve")).toThrow(SceneNotAvailableError);
     };
     const props = renderBridge();
     expect(composition.last?.runtime.navigation.getState().currentNode).toBe("human");

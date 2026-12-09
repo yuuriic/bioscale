@@ -4,6 +4,7 @@ import {
   openStaxAnatomyNervousSystem,
 } from "@/content/references/openstax";
 import { uberonBrain } from "@/content/references/uberon";
+import { brainRegions } from "./neuroanatomy";
 
 // Identidade: o encéfalo inteiro (cérebro, diencéfalo, tronco encefálico e
 // cerebelo). Em inglês científico, "brain" designa exatamente essa estrutura;
@@ -25,5 +26,8 @@ export const brain: BiologicalNode = {
     sources: [openStaxAnatomyCentralNervousSystem, openStaxAnatomyNervousSystem],
     reviewStatus: "pending_review",
   },
-  relations: [{ source: "brain", target: "nervous-tissue", type: "composed_of" }],
+  relations: [
+    { source: "brain", target: "nervous-tissue", type: "composed_of" },
+    ...brainRegions.map((target) => ({ source: "brain", target, type: "has_part" as const })),
+  ],
 };

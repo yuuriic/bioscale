@@ -1386,3 +1386,28 @@ interpretação se aplica ao BioScale, que não tem licença de código definida
 
 **LICENSE REVIEW: PARTIALLY CONFIRMED.** Não distribuir sem decisão do
 proprietário.
+
+
+## Neuroanatomia HRA e BodyParts3D
+
+A medula regional usa [HRA medula masculina v1.1](https://doi.org/10.48539/HBM575.VDJW.494). Crédito a Kristen Browne, Heidi Schlehlein e HRA/HuBMAP, CC BY 4.0, com dados do Visible Human Project por cortesia da U.S. National Library of Medicine. A segmentação regional preserva os buffers geométricos de cada segmento e aplica cores ilustrativas.
+
+O encéfalo e os feixes orbitários vêm da [distribuição oficial BodyParts3D 4.0](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html). BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. BioScale converteu OBJ em GLB, eixos e unidades, recalculou normais e aplicou cores ilustrativas. A licença abrange os OBJ qualificados. [Licença DBCLS](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html).
+
+| Arquivo | Título de crédito | Bytes | Triângulos | SHA-256 |
+| --- | --- | ---: | ---: | --- |
+| public/assets/models/anatomy/nervous-system/hra-spinal-cervical.v1.glb | Medula espinal HRA v1.1 — Região cervical | 83068 | 3960 | 3fd78b4893b32da0687444076b4e5dc7c18bc2de32c3ab92551eb63c24888c23 |
+| public/assets/models/anatomy/nervous-system/hra-spinal-thoracic.v1.glb | Medula espinal HRA v1.1 — Região torácica | 174680 | 8736 | dc1d94bc4e29e5fe8957d55f641ec76adc958097b7e6c4414ed86cda51adaf58 |
+| public/assets/models/anatomy/nervous-system/hra-spinal-lumbar.v1.glb | Medula espinal HRA v1.1 — Região lombar | 43316 | 1980 | 21ce9b71c91d3e876e6758159745805cba9d4d01ca23902270843f54bc7e6531 |
+| public/assets/models/anatomy/nervous-system/hra-spinal-sacral.v1.glb | Medula espinal HRA v1.1 — Região sacral | 37472 | 1682 | 805cfe56dfdba702aacbbbb2a05e7b67292dccc7556eb4a57343c3a3aa42e609 |
+| public/assets/models/anatomy/nervous-system/bp3d-neuro-left-hemisphere.v1.glb | BodyParts3D 4.0, neuroanatomia — Lobos do hemisfério esquerdo | 878320 | 44222 | eb6b9a51347fa3334d13cae8624da6442802e9569ee2af542c19609aa6fc4ee6 |
+| public/assets/models/anatomy/nervous-system/bp3d-neuro-right-hemisphere.v1.glb | BodyParts3D 4.0, neuroanatomia — Lobos do hemisfério direito | 893380 | 44816 | 55e71fd26c634899979f580de7905162c7bf962882288e81ad560f390220bddc |
+| public/assets/models/anatomy/nervous-system/bp3d-neuro-cerebellum.v1.glb | BodyParts3D 4.0, neuroanatomia — Cerebelo | 871212 | 47700 | 1af22bec084c599f690223d35ccc9cf2f752e80912d92ff50959b9877808fe88 |
+| public/assets/models/anatomy/nervous-system/bp3d-neuro-brainstem.v1.glb | BodyParts3D 4.0, neuroanatomia — Tronco encefálico | 915560 | 45654 | 5c9619c8e4cbdd8eab348720741687f785dee2966813808eb0890f6a12da99be |
+| public/assets/models/anatomy/nervous-system/bp3d-neuro-deep.v1.glb | BodyParts3D 4.0, neuroanatomia — Estruturas internas | 1480924 | 77696 | 5e9682e4ef49b7b36db0eb170c846b60524042d5f621439ee48a954a532f2380 |
+| public/assets/models/anatomy/nervous-system/bp3d-neuro-ventricles.v1.glb | BodyParts3D 4.0, neuroanatomia — Sistema ventricular | 860640 | 47312 | 1413b125217f163544c3fe424bcd9f3f62345836f53fd82fcf464ef4d49e6030 |
+| public/assets/models/anatomy/nervous-system/bp3d-neuro-orbit-left.v1.glb | BodyParts3D 4.0, neuroanatomia — Órbita esquerda | 350320 | 17418 | 8ed1b14fe11bd0a14da1004083f298c32f193b36288cce01cc241685cdbb6124 |
+| public/assets/models/anatomy/nervous-system/bp3d-neuro-orbit-right.v1.glb | BodyParts3D 4.0, neuroanatomia — Órbita direita | 350036 | 17414 | 41e536870c900b7fbdea4c513001969aec52d80fd140a7f1486a0da80629ad82 |
+| public/assets/models/anatomy/nervous-system/bp3d-neuro-orbit-ciliary.v1.glb | BodyParts3D 4.0, neuroanatomia — Ramos ciliares curtos bilaterais | 31164 | 1240 | 0459aeea6b54489ef9dd0e818a3faf95da9e70d79dc8d8dc6dbadc1cb8d1df30 |
+
+Cobertura, termos e reprodução no [inventário neuroanatômico](anatomy/NEUROANATOMY.md). O [bloqueio do encéfalo HRA](adr/0004-encefalo-bloqueado-por-licenca.md) mantém-se. Cada artefato foi reproduzido com SHA-256 idêntico e validado via Khronos sem avisos ou erros.

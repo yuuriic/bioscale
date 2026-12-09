@@ -32,6 +32,19 @@ interface MuscleManifest {
 const muscleManifest = JSON.parse(
   readFileSync(fileURLToPath(new URL("../../../docs/anatomy/bodyparts3d-muscles.v1.json", import.meta.url)), "utf8"),
 ) as MuscleManifest;
+const neuralManifest = JSON.parse(
+  readFileSync(fileURLToPath(new URL("../../../docs/anatomy/bodyparts3d-nervous-system.v1.json", import.meta.url)), "utf8"),
+) as { structures: { nodeId: string; fma: string }[] };
+const spinalManifest = JSON.parse(
+  readFileSync(fileURLToPath(new URL("../../../docs/anatomy/hra-spinal-regions.v1.json", import.meta.url)), "utf8"),
+) as { regions: { id: string; segments: { nodeId: string; uberon: string }[] }[] };
+const spinalTerms = spinalManifest.regions.flatMap(({ segments }) => segments);
+const neuralGroups = ["peripheral-nervous-system", "oculomotor-nerve", "trigeminal-nerve", "left-cerebral-hemisphere",
+  "right-cerebral-hemisphere", "diencephalon", "brainstem", "ventricular-system"];
+const NEUROANATOMY = [
+  ...neuralGroups, ...neuralManifest.structures.map(({ nodeId }) => nodeId),
+  ...spinalTerms.map(({ nodeId }) => nodeId), ...spinalManifest.regions.map(({ id }) => `spinal-cord-${id}`),
+];
 
 // Jornada educacional do MVP (ARCHITECTURE.md §29).
 const MVP_JOURNEY = [
@@ -106,8 +119,9 @@ const ids = mvpBiologicalNodes.map((node) => node.id);
 const graph = createBiologicalGraph(mvpBiologicalNodes);
 
 describe("MVP biological dataset", () => {
-  it("contains exactly the legacy scientific dataset and the declared skeletal and muscular coverage", () => {
-    expect([...ids].sort()).toEqual([...MVP_JOURNEY, ...BRANCHES, ...SUBCELLULAR, ...MOLECULAR, ...SKELETAL, ...MUSCULAR, ...MUSCULOSKELETAL].sort());
+  it("contains the full scientific dataset, including the published anatomical coverage", () => {
+    expect([...ids].sort()).toEqual([...MVP_JOURNEY, ...BRANCHES, ...SUBCELLULAR, ...MOLECULAR,
+      ...SKELETAL, ...MUSCULAR, ...MUSCULOSKELETAL, ...NEUROANATOMY].sort());
   });
 
   it("has unique ids", () => {
@@ -116,7 +130,7 @@ describe("MVP biological dataset", () => {
 
   it("is accepted by the BiologicalGraph without validation issues", () => {
     expect(validateBiologicalNodes(mvpBiologicalNodes)).toEqual([]);
-    expect(graph.nodes).toHaveLength(MVP_JOURNEY.length + BRANCHES.length + SUBCELLULAR.length + MOLECULAR.length + SKELETAL.length + MUSCULAR.length + MUSCULOSKELETAL.length);
+    expect(graph.nodes).toHaveLength(816);
   });
 
   it("only declares relations to nodes that exist in the graph", () => {
@@ -242,7 +256,8 @@ describe("node ids", () => {
     for (const id of ids) {
       const segments = id.split("-");
       const embedded = ids.filter((other) => other !== id && segments.includes(other));
-      expect(embedded, id).toEqual([]);
+      // FMA calls these organs' anatomical parts caudate nuclei, distinct from the cell nucleus.
+      expect(embedded, id).toEqual(["left-caudate-nucleus", "right-caudate-nucleus"].includes(id) ? ["nucleus"] : []);
     }
   });
 });
@@ -290,11 +305,15 @@ describe("brain identity", () => {
     ]);
   });
 
-  it("is not labelled as the cerebrum, nor split into cerebrum, cerebellum or brainstem", () => {
+  it("keeps the encephalon distinct from its anatomical parts", () => {
     expect(brain?.name).toBe("Encéfalo");
-    for (const part of ["cerebrum", "cerebellum", "brainstem"]) {
-      expect(ids).not.toContain(part);
-    }
+    expect(graph.getOutgoingRelations("brain").map(({ type, target }) => [type, target])).toEqual([
+      ["composed_of", "nervous-tissue"],
+      ["has_part", "left-cerebral-hemisphere"], ["has_part", "right-cerebral-hemisphere"],
+      ["has_part", "diencephalon"], ["has_part", "brainstem"], ["has_part", "cerebellum"],
+      ["has_part", "ventricular-system"], ["has_part", "corpus-callosum"],
+    ]);
+    expect(ids).not.toContain("cerebrum");
   });
 });
 
@@ -316,6 +335,7 @@ describe("central nervous system", () => {
   it("is not the whole nervous system: the brain is no longer a direct part of it", () => {
     expect(graph.getOutgoingRelations("nervous-system").map((r) => r.target)).toEqual([
       "central-nervous-system",
+      "peripheral-nervous-system",
     ]);
   });
 });
@@ -328,9 +348,11 @@ describe("spinal cord identity", () => {
     expect(spinalCord?.type).toBe("organ");
     expect(graph.getIncomingRelations("spinal-cord")).toEqual([
       { source: "central-nervous-system", target: "spinal-cord", type: "has_part" },
+      { source: "brainstem", target: "spinal-cord", type: "connected_to" },
     ]);
     expect(graph.getOutgoingRelations("spinal-cord")).toEqual([
       { source: "spinal-cord", target: "nervous-tissue", type: "composed_of" },
+      ...spinalManifest.regions.map(({ id }) => ({ source: "spinal-cord", target: `spinal-cord-${id}`, type: "has_part" })),
     ]);
   });
 
@@ -381,7 +403,7 @@ describe("external identifiers", () => {
   };
 
   it("maps exactly the verified structures to their ontology terms", () => {
-    const legacyTerms = mvpBiologicalNodes.filter(({ id }) => !ATLAS.includes(id))
+    const legacyTerms = mvpBiologicalNodes.filter(({ id }) => !ATLAS.includes(id) && !NEUROANATOMY.includes(id))
       .flatMap(({ id, externalIds }) => (externalIds ?? []).map((term) => [id, term.id]));
     expect(Object.fromEntries(legacyTerms)).toEqual(VERIFIED_TERMS);
     expect(legacyTerms).toHaveLength(Object.keys(VERIFIED_TERMS).length);
@@ -391,6 +413,13 @@ describe("external identifiers", () => {
     for (const { nodeId, fma } of muscleManifest.structures) {
       expect(graph.getNode(nodeId)?.externalIds?.map(({ id }) => id), nodeId).toEqual([fma]);
     }
+    for (const { nodeId, fma } of neuralManifest.structures) {
+      expect(graph.getNode(nodeId)?.externalIds?.map(({ id }) => id), nodeId).toEqual([fma]);
+    }
+    for (const { nodeId, uberon } of spinalTerms) {
+      expect(graph.getNode(nodeId)?.externalIds?.map(({ id }) => id), nodeId).toEqual([uberon]);
+    }
+    expect(graph.getNode("peripheral-nervous-system")?.externalIds?.map(({ id }) => id)).toEqual(["UBERON:0000010"]);
     // Sem conceito do músculo inteiro no índice: sem identificador inventado.
     for (const [id] of atlasMuscleParents) expect(graph.getNode(id)?.externalIds, id).toBeUndefined();
   });
@@ -399,11 +428,15 @@ describe("external identifiers", () => {
     for (const node of mvpBiologicalNodes) {
       for (const identifier of node.externalIds ?? []) {
         expect(identifier.id.startsWith(`${identifier.scheme}:`), node.id).toBe(true);
-        if (ATLAS.includes(node.id)) {
+        if (ATLAS.includes(node.id) || (NEUROANATOMY.includes(node.id) && identifier.scheme === "FMA")) {
           expect([
             "https://humanatlas.io/3d-reference-library",
             "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html",
           ]).toContain(identifier.source.url);
+        } else if (node.id === "peripheral-nervous-system") {
+          expect(identifier.source.url).toBe("https://amigo.geneontology.org/amigo/term/UBERON:0000010");
+        } else if (spinalTerms.some(({ nodeId }) => nodeId === node.id)) {
+          expect(identifier.source.doi).toBe("10.48539/HBM575.VDJW.494");
         } else {
           expect(identifier.source.url?.startsWith("https://www.ebi.ac.uk/ols4/"), node.id).toBe(true);
           expect(identifier.source.url, node.id).toContain(identifier.id.replace(":", "_"));

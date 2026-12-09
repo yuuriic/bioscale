@@ -1,0 +1,290 @@
+{
+  "source": {
+    "file": "public/assets/models/anatomy/human/human-spinal-cord.v1.glb",
+    "doi": "https://doi.org/10.48539/HBM575.VDJW.494",
+    "crosswalk": "https://cdn.humanatlas.io/digital-objects/ref-organ/spinal-cord-male/v1.1/assets/crosswalk.csv",
+    "sha256": "b8a2c2a288a8f7af84d5b93900b3c506a7996aa28518e9fb8a3ab9b6db6e6827",
+    "crosswalkSha256": "aae2776684334b299d087f03bb273b824206bf5831fb0481bfddda1db108fd4e",
+    "unit": "m",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "3D Reference Organ for Spinal Cord, Male v1.1, Kristen Browne and Heidi Schlehlein (HRA/HuBMAP), https://doi.org/10.48539/HBM575.VDJW.494, CC BY 4.0. Visible Human Project data courtesy of the U.S. National Library of Medicine. BioScale: split by spinal cord region and indicative colors; geometry unchanged."
+  },
+  "transformation": "identity",
+  "processing": "Copy positions, normals and triangle indices; replace source vertex colors with four illustrative materials",
+  "regions": [
+    {
+      "id": "cervical",
+      "label": "Região cervical",
+      "color": [
+        0.73,
+        0.49,
+        0.2
+      ],
+      "file": "public/assets/models/anatomy/nervous-system/hra-spinal-cervical.v1.glb",
+      "segments": [
+        {
+          "nodeId": "spinal-segment-c1",
+          "objectName": "VH_M_C1_segment_of_cervical_spinal_cord",
+          "uberon": "UBERON:0006469",
+          "en": "C1 segment of cervical spinal cord",
+          "code": "C1"
+        },
+        {
+          "nodeId": "spinal-segment-c2",
+          "objectName": "VH_M_C2_segment_of_cervical_spinal_cord",
+          "uberon": "UBERON:0006489",
+          "en": "C2 segment of cervical spinal cord",
+          "code": "C2"
+        },
+        {
+          "nodeId": "spinal-segment-c3",
+          "objectName": "VH_M_C3_segment_of_cervical_spinal_cord",
+          "uberon": "UBERON:0006488",
+          "en": "C3 segment of cervical spinal cord",
+          "code": "C3"
+        },
+        {
+          "nodeId": "spinal-segment-c4",
+          "objectName": "VH_M_C4_segment_of_cervical_spinal_cord",
+          "uberon": "UBERON:0006490",
+          "en": "C4 segment of cervical spinal cord",
+          "code": "C4"
+        },
+        {
+          "nodeId": "spinal-segment-c5",
+          "objectName": "VH_M_C5_segment_of_cervical_spinal_cord",
+          "uberon": "UBERON:0006491",
+          "en": "C5 segment of cervical spinal cord",
+          "code": "C5"
+        },
+        {
+          "nodeId": "spinal-segment-c6",
+          "objectName": "VH_M_C6_segment_of_cervical_spinal_cord",
+          "uberon": "UBERON:0006492",
+          "en": "C6 segment of cervical spinal cord",
+          "code": "C6"
+        },
+        {
+          "nodeId": "spinal-segment-c7",
+          "objectName": "VH_M_C7_segment_of_cervical_spinal_cord",
+          "uberon": "UBERON:0006493",
+          "en": "C7 segment of cervical spinal cord",
+          "code": "C7"
+        },
+        {
+          "nodeId": "spinal-segment-c8",
+          "objectName": "VH_M_C8_segment_of_cervical_spinal_cord",
+          "uberon": "UBERON:0006470",
+          "en": "C8 segment of cervical spinal cord",
+          "code": "C8"
+        }
+      ],
+      "bytes": 83068,
+      "sha256": "3fd78b4893b32da0687444076b4e5dc7c18bc2de32c3ab92551eb63c24888c23",
+      "vertices": 2200,
+      "triangles": 3960
+    },
+    {
+      "id": "thoracic",
+      "label": "Região torácica",
+      "color": [
+        0.6,
+        0.35,
+        0.27
+      ],
+      "file": "public/assets/models/anatomy/nervous-system/hra-spinal-thoracic.v1.glb",
+      "segments": [
+        {
+          "nodeId": "spinal-segment-t1",
+          "objectName": "VH_M_first_thoracic_spinal_cord_segment",
+          "uberon": "UBERON:0006457",
+          "en": "first thoracic spinal cord segment",
+          "code": "T1"
+        },
+        {
+          "nodeId": "spinal-segment-t2",
+          "objectName": "VH_M_second_thoracic_spinal_cord_segment",
+          "uberon": "UBERON:0006458",
+          "en": "second thoracic spinal cord segment",
+          "code": "T2"
+        },
+        {
+          "nodeId": "spinal-segment-t3",
+          "objectName": "VH_M_third_thoracic_spinal_cord_segment",
+          "uberon": "UBERON:0006459",
+          "en": "third thoracic spinal cord segment",
+          "code": "T3"
+        },
+        {
+          "nodeId": "spinal-segment-t4",
+          "objectName": "VH_M_fourth_thoracic_spinal_cord_segment",
+          "uberon": "UBERON:0006452",
+          "en": "fourth thoracic spinal cord segment",
+          "code": "T4"
+        },
+        {
+          "nodeId": "spinal-segment-t5",
+          "objectName": "VH_M_fifth_thoracic_spinal_cord_segment",
+          "uberon": "UBERON:0006453",
+          "en": "fifth thoracic spinal cord segment",
+          "code": "T5"
+        },
+        {
+          "nodeId": "spinal-segment-t6",
+          "objectName": "VH_M_sixth_thoracic_spinal_cord_segment",
+          "uberon": "UBERON:0006454",
+          "en": "sixth thoracic spinal cord segment",
+          "code": "T6"
+        },
+        {
+          "nodeId": "spinal-segment-t7",
+          "objectName": "VH_M_seventh_thoracic_spinal_cord_segment",
+          "uberon": "UBERON:0006455",
+          "en": "seventh thoracic spinal cord segment",
+          "code": "T7"
+        },
+        {
+          "nodeId": "spinal-segment-t8",
+          "objectName": "VH_M_eighth_thoracic_spinal_cord_segment",
+          "uberon": "UBERON:0006456",
+          "en": "eighth thoracic spinal cord segment",
+          "code": "T8"
+        },
+        {
+          "nodeId": "spinal-segment-t9",
+          "objectName": "VH_M_ninth_thoracic_spinal_cord_segment",
+          "uberon": "UBERON:0006465",
+          "en": "ninth thoracic spinal cord segment",
+          "code": "T9"
+        },
+        {
+          "nodeId": "spinal-segment-t10",
+          "objectName": "VH_M_tenth_thoracic_spinal_cord_segment",
+          "uberon": "UBERON:0006466",
+          "en": "tenth thoracic spinal cord segment",
+          "code": "T10"
+        },
+        {
+          "nodeId": "spinal-segment-t11",
+          "objectName": "VH_M_eleventh_thoracic_spinal_cord_segment",
+          "uberon": "UBERON:0006467",
+          "en": "eleventh thoracic spinal cord segment",
+          "code": "T11"
+        },
+        {
+          "nodeId": "spinal-segment-t12",
+          "objectName": "VH_M_twelfth_thoracic_spinal_cord_segment",
+          "uberon": "UBERON:0006468",
+          "en": "twelfth thoracic spinal cord segment",
+          "code": "T12"
+        }
+      ],
+      "bytes": 174680,
+      "sha256": "dc1d94bc4e29e5fe8957d55f641ec76adc958097b7e6c4414ed86cda51adaf58",
+      "vertices": 4700,
+      "triangles": 8736
+    },
+    {
+      "id": "lumbar",
+      "label": "Região lombar",
+      "color": [
+        0.47,
+        0.36,
+        0.57
+      ],
+      "file": "public/assets/models/anatomy/nervous-system/hra-spinal-lumbar.v1.glb",
+      "segments": [
+        {
+          "nodeId": "spinal-segment-l1",
+          "objectName": "VH_M_first_lumbar_spinal_cord_segment",
+          "uberon": "UBERON:0006448",
+          "en": "first lumbar spinal cord segment",
+          "code": "L1"
+        },
+        {
+          "nodeId": "spinal-segment-l2",
+          "objectName": "VH_M_second_lumbar_spinal_cord_segment",
+          "uberon": "UBERON:0006450",
+          "en": "second lumbar spinal cord segment",
+          "code": "L2"
+        },
+        {
+          "nodeId": "spinal-segment-l3",
+          "objectName": "VH_M_third_lumbar_spinal_cord_segment",
+          "uberon": "UBERON:0006449",
+          "en": "third lumbar spinal cord segment",
+          "code": "L3"
+        },
+        {
+          "nodeId": "spinal-segment-l4",
+          "objectName": "VH_M_fourth_lumbar_spinal_cord_segment",
+          "uberon": "UBERON:0006451",
+          "en": "fourth lumbar spinal cord segment",
+          "code": "L4"
+        },
+        {
+          "nodeId": "spinal-segment-l5",
+          "objectName": "VH_M_fifth_lumbar_spinal_cord_segment",
+          "uberon": "UBERON:0006447",
+          "en": "fifth lumbar spinal cord segment",
+          "code": "L5"
+        }
+      ],
+      "bytes": 43316,
+      "sha256": "21ce9b71c91d3e876e6758159745805cba9d4d01ca23902270843f54bc7e6531",
+      "vertices": 1131,
+      "triangles": 1980
+    },
+    {
+      "id": "sacral",
+      "label": "Região sacral",
+      "color": [
+        0.27,
+        0.47,
+        0.53
+      ],
+      "file": "public/assets/models/anatomy/nervous-system/hra-spinal-sacral.v1.glb",
+      "segments": [
+        {
+          "nodeId": "spinal-segment-s1",
+          "objectName": "VH_M_first_sacral_spinal_cord_segment",
+          "uberon": "UBERON:0006460",
+          "en": "first sacral spinal cord segment",
+          "code": "S1"
+        },
+        {
+          "nodeId": "spinal-segment-s2",
+          "objectName": "VH_M_second_sacral_spinal_cord_segment",
+          "uberon": "UBERON:0006461",
+          "en": "second sacral spinal cord segment",
+          "code": "S2"
+        },
+        {
+          "nodeId": "spinal-segment-s3",
+          "objectName": "VH_M_third_sacral_spinal_cord_segment",
+          "uberon": "UBERON:0006462",
+          "en": "third sacral spinal cord segment",
+          "code": "S3"
+        },
+        {
+          "nodeId": "spinal-segment-s4",
+          "objectName": "VH_M_fourth_sacral_spinal_cord_segment",
+          "uberon": "UBERON:0006463",
+          "en": "fourth sacral spinal cord segment",
+          "code": "S4"
+        },
+        {
+          "nodeId": "spinal-segment-s5",
+          "objectName": "VH_M_fifth_sacral_spinal_cord_segment",
+          "uberon": "UBERON:0006464",
+          "en": "fifth sacral spinal cord segment",
+          "code": "S5"
+        }
+      ],
+      "bytes": 37472,
+      "sha256": "805cfe56dfdba702aacbbbb2a05e7b67292dccc7556eb4a57343c3a3aa42e609",
+      "vertices": 962,
+      "triangles": 1682
+    }
+  ]
+}

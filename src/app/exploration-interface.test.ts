@@ -77,7 +77,7 @@ describe("ExplorationInterface flows", () => {
 
   it("does not navigate to a structure without a scene, and does not throw", () => {
     const { props, runtime } = render();
-    for (const nodeId of ["central-nervous-system", "brain", "missing"]) {
+    for (const nodeId of ["trigeminal-nerve", "nervous-system", "missing"]) {
       expect(() => props.actions.onExplore(nodeId), nodeId).not.toThrow();
     }
     expect(runtime.navigation.getState().currentNode).toBe("human");
@@ -111,6 +111,8 @@ describe("ExplorationInterface flows", () => {
     expect(propsFor(experience).structure).toMatchObject({ nodeId: "spinal-cord", selected: true, exploration: "available" });
 
     runtime.selection.select("central-nervous-system");
+    expect(propsFor(experience).structure).toMatchObject({ exploration: "available" });
+    runtime.selection.select("trigeminal-nerve");
     expect(propsFor(experience).structure).toMatchObject({ exploration: "unavailable" });
 
     propsFor(experience).actions.onClearSelection();

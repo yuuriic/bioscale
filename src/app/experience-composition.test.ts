@@ -194,6 +194,19 @@ describe("application asset catalog", () => {
       "bp3d-muscles-thigh",
       "bp3d-muscles-leg",
       "bp3d-muscles-foot",
+      "hra-spinal-cervical",
+      "hra-spinal-thoracic",
+      "hra-spinal-lumbar",
+      "hra-spinal-sacral",
+      "bp3d-neuro-left-hemisphere",
+      "bp3d-neuro-right-hemisphere",
+      "bp3d-neuro-cerebellum",
+      "bp3d-neuro-brainstem",
+      "bp3d-neuro-deep",
+      "bp3d-neuro-ventricles",
+      "bp3d-neuro-orbit-left",
+      "bp3d-neuro-orbit-right",
+      "bp3d-neuro-orbit-ciliary",
     ]);
     expect(assets.getAsset("nucleosome-1kx5-histones")?.source).toBe(
       "/assets/models/molecular/nucleosome/nucleosome-1kx5-histones.v1.glb",
@@ -492,7 +505,8 @@ describe("complete journey from the human body to DNA (Block 06C)", () => {
       .filter(({ nodeId }) => guided.getExperiencesWithScene(nodeId).length === 0)
       .map(({ nodeId }) => nodeId);
     // Atlas anatômicos: só em exploração (Blocos 07B.1 e 07B.2); nenhuma jornada nova.
-    expect(exploreOnly).toEqual(["skeletal-system", "muscular-system", "musculoskeletal-system"]);
+    expect(exploreOnly).toEqual(["skeletal-system", "muscular-system", "musculoskeletal-system",
+      "central-nervous-system", "brain", "peripheral-nervous-system"]);
   });
 
   it("does not turn condensation or the molecular hand-offs into spatial approaches", () => {
@@ -675,8 +689,9 @@ describe("useExperienceScenes", () => {
     expect(first?.scenes.getScene("human")).toBe(second?.scenes.getScene("human"));
     expect(first?.runtime.navigation.getState().currentNode).toBe("human");
     // Autoridade única: o Engine recusa exatamente os nós sem cena nesse registry.
-    expect(first?.scenes.getScene("brain")).toBeUndefined();
-    expect(() => first?.runtime.experience.enter("brain")).toThrow(SceneNotAvailableError);
+    expect(first?.scenes.getScene("brain")?.assets.every(({ assetId }) => assetId.startsWith("bp3d-neuro-"))).toBe(true);
+    expect(first?.scenes.getScene("trigeminal-nerve")).toBeUndefined();
+    expect(() => first?.runtime.experience.enter("trigeminal-nerve")).toThrow(SceneNotAvailableError);
   });
 
   it("gives each Provider mount its own scenes and runtime", () => {
