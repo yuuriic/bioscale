@@ -47,8 +47,8 @@ export interface VisualLayer {
  * Agrupamento de apresentação e de operações coletivas sobre layers da cena
  * (Bloco 07B.3): um sistema (ex.: esquelético) ou uma região anatômica. Não é
  * identidade científica nem cria estado próprio: as operações coletivas
- * alteram as layers do grupo no LayerController, de uma vez. Dentro de um
- * mesmo `kind`, cada layer pertence a no máximo um grupo.
+ * alteram as layers do grupo no LayerController, de uma vez. As regiões
+ * particionam as camadas. Sistemas podem compartilhar camadas declaradas.
  */
 export interface LayerGroup {
   readonly id: string;
@@ -56,6 +56,10 @@ export interface LayerGroup {
   readonly kind: "system" | "region";
   /** Layers da cena que compõem o grupo, na ordem de apresentação. */
   readonly layerIds: readonly string[];
+  /** Subconjunto oferecido por Mostrar, quando carregar o grupo todo é custoso. */
+  readonly defaultLayerIds?: readonly string[];
+  /** Enquadramento regional opcional, aplicado por ação explícita do usuário. */
+  readonly focus?: Pick<CameraPreset, "position" | "target">;
 }
 
 /**
@@ -151,6 +155,8 @@ export interface SceneDefinition {
   readonly layers: readonly VisualLayer[];
   /** Grupos de layers por sistema e por região; ausente nas cenas sem agrupamento. */
   readonly layerGroups?: readonly LayerGroup[];
+  /** Camadas de sistemas diferentes que atuam sobre a mesma geometria. */
+  readonly sharedSystemLayerIds?: readonly string[];
   readonly capabilities: readonly SceneCapability[];
   /** Obrigatória: toda cena declara se está em escala ou é esquemática. */
   readonly representation: SceneRepresentation;

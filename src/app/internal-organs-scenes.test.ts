@@ -84,7 +84,7 @@ describe("internal anatomical systems", () => {
   });
 
   it("makes all new scenes deep-linkable and leaves all original guided journeys intact", () => {
-    expect(scenes.scenes).toHaveLength(31);
+    expect(scenes.scenes).toHaveLength(32);
     expect(guided.experiences.map(({id}) => id)).toEqual(["do-corpo-ao-neuronio", "do-neuronio-ao-nucleo", "do-corpo-ao-dna"]);
     expect(internalOrgansScenes).toHaveLength(14);
     const newIds = new Set(internalOrgansScenes.map(({nodeId}) => nodeId));

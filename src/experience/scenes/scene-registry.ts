@@ -45,6 +45,7 @@ export type SceneRegistryIssue =
   | { readonly code: "invalid_representation"; readonly nodeId: string }
   | { readonly code: "duplicate_layer_group"; readonly nodeId: string; readonly groupId: string }
   | { readonly code: "invalid_layer_group"; readonly nodeId: string; readonly groupId: string }
+  | { readonly code: "invalid_shared_system_layer"; readonly nodeId: string; readonly layerId: string }
   | {
       readonly code: "overlapping_layer_groups";
       readonly nodeId: string;
@@ -146,15 +147,31 @@ export function validateSceneDefinitions(
         (group.kind === "system" || group.kind === "region") &&
         group.layerIds.length > 0 &&
         group.layerIds.every((layerId) => layerIds.has(layerId)) &&
-        duplicates(group.layerIds).length === 0;
+        duplicates(group.layerIds).length === 0 &&
+        (group.defaultLayerIds === undefined || (group.defaultLayerIds.length > 0 &&
+          duplicates(group.defaultLayerIds).length === 0 &&
+          group.defaultLayerIds.every((layerId) => group.layerIds.includes(layerId)))) &&
+        (group.focus === undefined || (group.kind === "region" && validateCameraPreset(group.focus).length === 0));
       if (!valid) {
         issues.push({ code: "invalid_layer_group", nodeId, groupId: group.id });
       }
     }
+    const sharedLayers = new Set(scene.sharedSystemLayerIds);
+    const repeatedSystems = new Set(duplicates(groups.filter(({ kind }) => kind === "system").flatMap(({ layerIds }) => layerIds)));
+    for (const layerId of sharedLayers) {
+      if (!layerIds.has(layerId) || !repeatedSystems.has(layerId)) {
+        issues.push({ code: "invalid_shared_system_layer", nodeId, layerId });
+      }
+    }
+    for (const layerId of duplicates(scene.sharedSystemLayerIds ?? [])) {
+      issues.push({ code: "invalid_shared_system_layer", nodeId, layerId });
+    }
     for (const kind of ["system", "region"] as const) {
       const members = groups.filter((group) => group.kind === kind).flatMap((group) => group.layerIds);
       for (const layerId of duplicates(members)) {
-        issues.push({ code: "overlapping_layer_groups", nodeId, kind, layerId });
+        if (kind === "region" || !sharedLayers.has(layerId)) {
+          issues.push({ code: "overlapping_layer_groups", nodeId, kind, layerId });
+        }
       }
     }
   }
@@ -280,10 +297,17 @@ function freezeScene(scene: SceneDefinition): SceneDefinition {
     ...(scene.layerGroups === undefined
       ? {}
       : {
-          layerGroups: Object.freeze(scene.layerGroups.map(({ id, label, kind, layerIds }) =>
-            Object.freeze({ id, label, kind, layerIds: Object.freeze([...layerIds]) }),
+          layerGroups: Object.freeze(scene.layerGroups.map(({ id, label, kind, layerIds, defaultLayerIds, focus }) =>
+            Object.freeze({
+              id, label, kind, layerIds: Object.freeze([...layerIds]),
+              ...(defaultLayerIds === undefined ? {} : { defaultLayerIds: Object.freeze([...defaultLayerIds]) }),
+              ...(focus === undefined ? {} : {
+                focus: Object.freeze({ position: freezeVec3(focus.position), target: freezeVec3(focus.target) }),
+              }),
+            }),
           )),
         }),
+    ...(scene.sharedSystemLayerIds === undefined ? {} : { sharedSystemLayerIds: Object.freeze([...scene.sharedSystemLayerIds]) }),
     // Uma declaração ausente ou malformada chega à validação como está.
     representation:
       scene.representation === undefined || !isValidRepresentation(scene.representation)

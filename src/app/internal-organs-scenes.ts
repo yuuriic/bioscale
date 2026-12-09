@@ -175,19 +175,33 @@ export const internalOrgansScenes: readonly SceneDefinition[] = [
     ["accessory", "Glândulas acessórias", ["bp3d-male-accessory"]],
     ["external", "Pênis", ["bp3d-penile"]],
   ]),
-  scene("female-reproductive-system", female +
+  femaleContext(scene("female-reproductive-system", female +
     "Recorte pélvico de útero, tubas e ovários. Paredes uterinas e óstios cervicais são opcionais.",
   { position: [0.054, 0.122, 0.282], target: [-0.014, 0.045, -0.055], fieldOfView: 43 }, [
     ["uterine", "Útero e colo", ["hra-uterus", "hra-uterus-inner"]],
     ["adnexa-left", "Ovário e tuba esquerdos", ["hra-ovary-left", "hra-uterine-tube-left"]],
     ["adnexa-right", "Ovário e tuba direitos", ["hra-ovary-right", "hra-uterine-tube-right"]],
-  ], ["hra-uterus-inner"]),
+  ], ["hra-uterus-inner"])),
 ];
+
+function femaleContext(base: SceneDefinition): SceneDefinition {
+  const ovaries = ["hra-ovary-left", "hra-ovary-right"];
+  return {
+    ...base,
+    sharedSystemLayerIds: ovaries,
+    layerGroups: [
+      { id: "female-reproductive", label: "Reprodutor feminino", kind: "system", layerIds: base.layers.map(({ id }) => id) },
+      { id: "female-endocrine", label: "Endócrino · ovários", kind: "system", layerIds: ovaries },
+      ...(base.layerGroups ?? []),
+    ],
+  };
+}
 
 const bodySystems = [
   ["internal-heart", "Cardiovascular", ["hra-heart-chambers", "hra-heart-valves"]],
   ["internal-airways", "Respiratório", ["hra-lung-left", "hra-lung-right", "hra-larynx", "hra-trachea", "hra-main-bronchi"]],
-  ["internal-digestion", "Digestório e pâncreas endócrino", ["hra-salivary-glands", "hra-liver-surface", "hra-pancreas", "hra-small-intestine"]],
+  ["internal-digestion", "Digestório", ["hra-salivary-glands", "hra-liver-surface", "hra-pancreas", "hra-small-intestine"]],
+  ["internal-endocrine", "Endócrino · pâncreas", ["hra-pancreas"]],
   ["internal-urinary", "Urinário", ["hra-kidney-left", "hra-kidney-right", "hra-ureter-left", "hra-ureter-right", "hra-bladder"]],
   ["internal-lymphatic", "Órgãos linfoides", ["hra-tonsil-left", "hra-tonsil-right", "hra-thymus", "hra-spleen"]],
   ["internal-reproductive", "Reprodutor masculino", ["hra-prostate", "hra-seminal-tract"]],
@@ -198,10 +212,16 @@ const bodyRegions = [
   ["internal-abdomen", "Abdome", ["hra-liver-surface", "hra-pancreas", "hra-small-intestine", "hra-kidney-left", "hra-kidney-right", "hra-spleen"]],
   ["internal-pelvis", "Vias urinárias e pelve", ["hra-ureter-left", "hra-ureter-right", "hra-bladder", "hra-prostate", "hra-seminal-tract"]],
 ] as const satisfies readonly Region[];
-const internalBodyIds = bodySystems.flatMap(([, , ids]) => ids);
+const internalBodyIds = [...new Set(bodySystems.flatMap(([, , ids]) => ids))];
 export const internalBodyLayers = internalBodyIds.map((id) => layer(id, true));
 export const internalBodyComposition = internalBodyIds.map(composition);
+const bodyRegionalFocus: Readonly<Record<(typeof bodyRegions)[number][0], NonNullable<LayerGroup["focus"]>>> = {
+  "internal-head": { position: [0.15, 0.82, 0.61], target: [0, 0.72, 0.045] },
+  "internal-thorax": { position: [0.13, 0.59, 0.78], target: [0, 0.51, 0.01] },
+  "internal-abdomen": { position: [0.13, 0.37, 0.80], target: [0, 0.28, 0.01] },
+  "internal-pelvis": { position: [0.13, 0.22, 0.75], target: [0, 0.13, 0] },
+};
 export const internalBodyGroups: readonly LayerGroup[] = [
   ...bodySystems.map(([id, label, layerIds]): LayerGroup => ({ id, label, kind: "system", layerIds })),
-  ...regions(bodyRegions),
+  ...bodyRegions.map(([id, label, layerIds]): LayerGroup => ({ id, label, layerIds, kind: "region", focus: bodyRegionalFocus[id] })),
 ];

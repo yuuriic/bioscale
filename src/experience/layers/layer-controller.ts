@@ -115,7 +115,8 @@ export class LayerController {
 
   showGroup(groupId: string, includeOptional = false): void {
     const group = this.#group(groupId);
-    const defaults = group.layerIds.filter((id) => this.#configuration.initial.layers[this.#indexOf(id)]!.visible);
+    const defaults = group.defaultLayerIds ??
+      group.layerIds.filter((id) => this.#configuration.initial.layers[this.#indexOf(id)]!.visible);
     this.#updateLayers(!includeOptional && defaults.length > 0 ? defaults : group.layerIds, "visible", true);
   }
 
@@ -243,7 +244,11 @@ function createConfiguration(layers: readonly VisualLayer[], groups: readonly La
         throw new UnknownVisualLayerError(layerId);
       }
     }
-    groupsById.set(group.id, Object.freeze({ ...group, layerIds: Object.freeze([...group.layerIds]) }));
+    groupsById.set(group.id, Object.freeze({
+      ...group,
+      layerIds: Object.freeze([...group.layerIds]),
+      ...(group.defaultLayerIds === undefined ? {} : { defaultLayerIds: Object.freeze([...group.defaultLayerIds]) }),
+    }));
   }
   return { indexById, groupsById, initial };
 }

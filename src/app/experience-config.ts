@@ -27,6 +27,7 @@ import {
 import { muscleAtlasAssets, muscularAtlasScene } from "./muscular-scenes";
 import { musculoskeletalScene } from "./musculoskeletal-scenes";
 import { neuroanatomyAssets, neuroanatomyScenes } from "./neuroanatomy-scenes";
+import { globalAnatomyScene } from "./global-anatomy-scene";
 import { headNeuroanatomyScene } from "./head-neuroanatomy-scene";
 import { internalBodyComposition, internalBodyGroups, internalBodyLayers, internalOrgansAssets, internalOrgansScenes } from "./internal-organs-scenes";
 
@@ -435,7 +436,11 @@ const APPLICATION_SCENES: readonly SceneDefinition[] = [
       ...HRA_SKELETAL_LAYERS,
       ...internalBodyLayers,
     ],
+    sharedSystemLayerIds: ["hra-pancreas"],
     layerGroups: [
+      { id: "body-surface-system", label: "Tegumentar · superfície", kind: "system", layerIds: ["surface"] },
+      { id: "body-nervous-system", label: "Nervoso · medula espinal", kind: "system", layerIds: ["central-nervous-system"] },
+      { id: "body-skeletal-system", label: "Esquelético · amostras HRA", kind: "system", layerIds: HRA_SKELETAL_LAYERS.map(({ id }) => id) },
       { id: "body-reference-group", label: "Superfície e medula", kind: "region", layerIds: ["surface", "central-nervous-system"] },
       { id: "body-bones-group", label: "Estruturas esqueléticas HRA", kind: "region", layerIds: HRA_SKELETAL_LAYERS.map(({ id }) => id) },
       ...internalBodyGroups,
@@ -659,6 +664,7 @@ const APPLICATION_SCENES: readonly SceneDefinition[] = [
   ...neuroanatomyScenes,
   headNeuroanatomyScene,
   ...internalOrgansScenes,
+  globalAnatomyScene,
 ];
 
 /** Ponto sobre a medula, na meia altura (centroide medido; anatomical-scenes.test.ts). */

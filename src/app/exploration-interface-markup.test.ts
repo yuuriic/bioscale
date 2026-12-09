@@ -34,9 +34,9 @@ describe("ExplorationInterface markup", () => {
       expect(text).toContain(label);
     }
     expect(markup.match(/<input type="checkbox"/g)).toHaveLength(52);
-    expect(markup.match(/aria-pressed="false"[^>]*>Isolar</g)).toHaveLength(38);
+    expect(markup.match(/aria-pressed="false"[^>]*>Isolar</g)).toHaveLength(42);
     // As camadas esqueléticas do HRA começam ocultas: isolá-las não mostraria nada.
-    expect(markup.match(/disabled=""[^>]*aria-pressed="false"[^>]*>Isolar</g)).toHaveLength(35);
+    expect(markup.match(/disabled=""[^>]*aria-pressed="false"[^>]*>Isolar</g)).toHaveLength(37);
     expect(text).toContain("Restaurar camadas");
   });
 

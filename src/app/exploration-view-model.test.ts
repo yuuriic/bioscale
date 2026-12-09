@@ -132,6 +132,7 @@ describe("describeDirectDestination", () => {
 describe("describeAnatomicalDestinations", () => {
   const ATLAS_SCENES = ["skeletal-system", "muscular-system", "musculoskeletal-system",
     "central-nervous-system", "brain", "peripheral-nervous-system", "head-neuroanatomy"];
+  const globalDestination = { nodeId: "anatomy", label: "Ver o atlas integrado BodyParts3D (outra composição BodyParts3D)" };
   const headDestination = {
     nodeId: "head-neuroanatomy", label: "Ver a neuroanatomia da cabeça (outra composição BodyParts3D)",
   };
@@ -141,6 +142,7 @@ describe("describeAnatomicalDestinations", () => {
 
   it("links the HRA body to anatomical atlas scenes and declares the reference", () => {
     expect(describeAnatomicalDestinations(graph, scenes, "human")?.filter(({nodeId}) => !internalOrgansScenes.some(scene => scene.nodeId === nodeId))).toEqual([
+      { nodeId: "anatomy", label: "Explorar atlas integrado BodyParts3D (outro referencial)" },
       { nodeId: "skeletal-system", label: "Explorar atlas esquelético (outro modelo anatômico)" },
       { nodeId: "muscular-system", label: "Explorar atlas muscular (outro modelo anatômico)" },
       { nodeId: "musculoskeletal-system", label: "Explorar composição musculoesquelética (outro modelo anatômico)" },
@@ -153,16 +155,19 @@ describe("describeAnatomicalDestinations", () => {
   it("links the two atlases as the same BodyParts3D model, through the declared association", () => {
     expect(describeAnatomicalDestinations(graph, scenes, "skeletal-system")).toEqual([
       { nodeId: "human", label: "Ir ao corpo humano (outro modelo anatômico)" },
+      globalDestination,
       { nodeId: "muscular-system", label: "Ver o atlas muscular (mesmo modelo BodyParts3D)" },
       { nodeId: "musculoskeletal-system", label: "Ver a composição musculoesquelética (mesmo modelo BodyParts3D)" },
     ]);
     expect(describeAnatomicalDestinations(graph, scenes, "muscular-system")).toEqual([
       { nodeId: "human", label: "Ir ao corpo humano (outro modelo anatômico)" },
+      globalDestination,
       { nodeId: "skeletal-system", label: "Ver o atlas esquelético (mesmo modelo BodyParts3D)" },
       { nodeId: "musculoskeletal-system", label: "Ver a composição musculoesquelética (mesmo modelo BodyParts3D)" },
     ]);
     expect(describeAnatomicalDestinations(graph, scenes, "musculoskeletal-system")).toEqual([
       { nodeId: "human", label: "Ir ao corpo humano (outro modelo anatômico)" },
+      globalDestination,
       { nodeId: "skeletal-system", label: "Ver o atlas esquelético (mesmo modelo BodyParts3D)" },
       { nodeId: "muscular-system", label: "Ver o atlas muscular (mesmo modelo BodyParts3D)" },
       headDestination,
@@ -181,12 +186,14 @@ describe("describeAnatomicalDestinations", () => {
       { nodeId: "spinal-cord", label: "Ver a medula espinal (mesmo referencial HRA)" },
     ]);
     expect(describeAnatomicalDestinations(graph, scenes, "brain")).toEqual([
+      globalDestination,
       { nodeId: "central-nervous-system", label: "Explorar sistema nervoso central (outro modelo anatômico)" },
       headDestination,
       tissueDestination,
     ]);
     expect(describeAnatomicalDestinations(graph, scenes, "peripheral-nervous-system")).toEqual([
       { nodeId: "human", label: "Ir ao corpo humano (outro modelo anatômico)" },
+      globalDestination,
       { nodeId: "central-nervous-system", label: "Explorar sistema nervoso central (outro modelo anatômico)" },
       headDestination,
       tissueDestination,
@@ -196,6 +203,7 @@ describe("describeAnatomicalDestinations", () => {
   it("labels a change of regional composition separately from a change of anatomical reference", () => {
     expect(describeAnatomicalDestinations(graph, scenes, "head-neuroanatomy")).toEqual([
       { nodeId: "human", label: "Ir ao corpo humano (outro modelo anatômico)" },
+      globalDestination,
       { nodeId: "musculoskeletal-system", label: "Ver a composição musculoesquelética (outra composição BodyParts3D)" },
       { nodeId: "peripheral-nervous-system", label: "Ver o sistema nervoso periférico (outra composição BodyParts3D)" },
       { nodeId: "brain", label: "Ver o encéfalo (outra composição BodyParts3D)" },
@@ -203,7 +211,7 @@ describe("describeAnatomicalDestinations", () => {
   });
 
   it("offers nothing in the other scenes", () => {
-    for (const { nodeId } of scenes.scenes.filter(({ nodeId }) => nodeId !== "human" && nodeId !== "spinal-cord" && !ATLAS_SCENES.includes(nodeId) && !internalOrgansScenes.some(scene => scene.nodeId === nodeId))) {
+    for (const { nodeId } of scenes.scenes.filter(({ nodeId }) => nodeId !== "human" && nodeId !== "spinal-cord" && nodeId !== "anatomy" && !ATLAS_SCENES.includes(nodeId) && !internalOrgansScenes.some(scene => scene.nodeId === nodeId))) {
       expect(describeAnatomicalDestinations(graph, scenes, nodeId), nodeId).toEqual([]);
     }
   });

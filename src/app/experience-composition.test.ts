@@ -513,7 +513,7 @@ describe("complete journey from the human body to DNA (Block 06C)", () => {
     // Atlas anatômicos: só em exploração (Blocos 07B.1 e 07B.2); nenhuma jornada nova.
     expect(exploreOnly).toEqual(["skeletal-system", "muscular-system", "musculoskeletal-system",
       "central-nervous-system", "brain", "peripheral-nervous-system", "head-neuroanatomy",
-      ...internalOrgansScenes.map(({ nodeId }) => nodeId)]);
+      ...internalOrgansScenes.map(({ nodeId }) => nodeId), "anatomy"]);
   });
 
   it("does not turn condensation or the molecular hand-offs into spatial approaches", () => {

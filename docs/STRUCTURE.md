@@ -339,3 +339,7 @@ fora do escopo desta fundação.
 ## Sistemas internos
 
 O módulo `src/app/internal-organs-scenes.ts` compõe as 14 cenas e as camadas opcionais do corpo a partir de `src/content/nodes/anatomy/internal-organs-data.ts`, projeção compacta dos manifestos em `docs/anatomy/` conferida por teste. O cadastro científico e as relações ficam em `src/content/nodes/anatomy/internal-organs.ts`. O preparo compartilha `scripts/assets/hra-placement.mjs` com o pipeline HRA e reutiliza o conversor OBJ do BodyParts3D. Os GLBs versionados ficam em `public/assets/models/anatomy/internal-organs/`; modelos de origem e evidências operacionais permanecem locais. [Reprodução](anatomy/INTERNAL-ORGANS.md).
+
+## Integração anatômica global
+
+O arquivo src/app/global-anatomy-scene.ts declara a composição BodyParts3D e seus presets. O nó científico fica em src/content/nodes/anatomy/anatomy.ts. O [inventário global](anatomy/global-inventory.v1.json) mapeia o catálogo, as cenas e o referencial.

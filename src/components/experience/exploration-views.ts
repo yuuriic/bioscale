@@ -53,6 +53,7 @@ export interface LayerGroupView {
   readonly canHide: boolean;
   /** Isolar só faz sentido com alguma layer visível (ou para desfazer o isolamento). */
   readonly canIsolate: boolean;
+  readonly canFocus?: boolean;
 }
 
 export interface LayersView {

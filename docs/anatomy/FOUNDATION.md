@@ -207,3 +207,7 @@ A composição pública da cabeça confirma o reuso regional BodyParts3D no [ADR
 ## Continuidade do inventário de órgãos
 
 Os 24 objetos HRA selecionados, os elementos DBCLS qualificados, as matrizes de compatibilidade, os recortes disponíveis e suas lacunas estão no [inventário do Bloco 07D](INTERNAL-ORGANS.md). A [preparação da integração global](PREPARACAO-07E.md) mantém referências masculinas, femininas e BodyParts3D independentes.
+
+## Integração anatômica global
+
+A [integração global](./GLOBAL-ANATOMY.md) preserva as três referências anatômicas e documenta cobertura, controles e limites. O [inventário global](./global-inventory.v1.json) distingue uso em cena de identidade geométrica.

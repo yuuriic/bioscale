@@ -1,4 +1,5 @@
 import type { BiologicalNode } from "@/biology/graph/biological-node";
+import { anatomicalOrganization } from "./anatomy/anatomy";
 import { brain } from "./anatomy/brain";
 import { centralNervousSystem } from "./anatomy/central-nervous-system";
 import { head } from "./anatomy/head";
@@ -79,4 +80,5 @@ export const mvpBiologicalNodes: readonly BiologicalNode[] = [
   ...neuralAnatomyNodes,
   head,
   ...internalOrganNodes,
+  anatomicalOrganization,
 ];

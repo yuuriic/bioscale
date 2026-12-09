@@ -87,6 +87,7 @@ const { graph, scenes } = createApplicationExperience();
 const sceneIds = graph.nodes.map(({ id }) => id).filter((id) => scenes.getScene(id)?.layerGroups !== undefined);
 
 describe("structure list keyboard navigation", () => {
+  // Cenários com centenas de opções renderizam a marcação SSR por tecla, inclusive nas duas direções.
   it.each(sceneIds)("walks every structure of %s in order, without returning to the first one", (sceneId) => {
     const scene = scenes.getScene(sceneId)!;
     const lists = [...describeLayerStructures(graph, scene)!];
@@ -118,7 +119,7 @@ describe("structure list keyboard navigation", () => {
       expect(press(show(selected), "End"), `${layerId}: End`).toBe(expected.at(-1));
       expect(press(show(expected.at(-1)), "Home"), `${layerId}: Home`).toBe(expected[0]);
     }
-  });
+  }, 20_000);
 });
 
 describe("structure list and the current selection", () => {

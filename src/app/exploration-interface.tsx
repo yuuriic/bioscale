@@ -72,6 +72,11 @@ export function ExplorationInterface() {
         groupId === undefined ? runtime.layers.clearIsolation() : runtime.layers.isolateGroup(groupId),
       onResetLayers: () => runtime.layers.reset(),
       onResetCamera: () => runtime.camera.reset(),
+      onFocusGroup: (groupId) => {
+        const { currentNode } = runtime.navigation.getState();
+        const focus = scenes.getScene(currentNode)?.layerGroups?.find(({ id }) => id === groupId)?.focus;
+        if (focus !== undefined) runtime.camera.setPositionAndTarget(focus.position, focus.target);
+      },
     }),
     [runtime, scenes],
   );

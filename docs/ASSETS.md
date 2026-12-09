@@ -1502,3 +1502,7 @@ A composição regional usa `bp3d-skull.v1.glb`, `bp3d-muscles-head.v1.glb` e os
 | public/assets/models/anatomy/internal-organs/bp3d-male-accessory.v1.glb | BodyParts3D 4.0 · Próstata e vesículas seminais | 25736 | 1172 | 71c04663a2dfe4387264278340aa7ca0cd22e9d1bc8e57a84779007019a49515 |
 | public/assets/models/anatomy/internal-organs/bp3d-male-ducts.v1.glb | BodyParts3D 4.0 · Ductos deferentes e uretra | 65816 | 2494 | 832d190ed312f0f88799c9bf2b075b7184be7f2250f8d29275b8c19a65b02a14 |
 | public/assets/models/anatomy/internal-organs/bp3d-penile.v1.glb | BodyParts3D 4.0 · Corpos erécteis e glande | 71616 | 3222 | 4a81bc4f10a8517074ab4b75b5e5dd7bb8c4c4764cef36d2a0c6ff91bb3c1a72 |
+
+## Integração anatômica global
+
+A cena global reutiliza 50 GLBs BodyParts3D. O [inventário global](anatomy/global-inventory.v1.json) registra 115 GLBs ativos e um histórico. As atribuições e os manifestos de origem continuam vinculados aos assets.

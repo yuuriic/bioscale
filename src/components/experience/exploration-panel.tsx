@@ -27,6 +27,7 @@ export interface ExplorationActions {
   readonly onIsolateGroup: (groupId: string | undefined) => void;
   readonly onResetLayers: () => void;
   readonly onResetCamera: () => void;
+  readonly onFocusGroup?: (groupId: string) => void;
 }
 
 export interface InteractionHints {
@@ -458,6 +459,12 @@ function GroupControls({
           disabled={!group.canRestore} onClick={() => actions.onResetGroup(group.id)}>
           Restaurar
         </button>
+        {group.canFocus !== undefined && actions.onFocusGroup ? (
+          <button type="button" className={styles.button} aria-label={`Enquadrar ${group.label}`}
+            disabled={!group.canFocus} onClick={() => actions.onFocusGroup?.(group.id)}>
+            Enquadrar
+          </button>
+        ) : null}
       </div>
     </div>
   );

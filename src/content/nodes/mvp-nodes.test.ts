@@ -125,7 +125,7 @@ const graph = createBiologicalGraph(mvpBiologicalNodes);
 describe("MVP biological dataset", () => {
   it("contains the full scientific dataset, including the published anatomical coverage", () => {
     expect([...ids].sort()).toEqual([...MVP_JOURNEY, ...BRANCHES, ...SUBCELLULAR, ...MOLECULAR,
-      ...SKELETAL, ...MUSCULAR, ...MUSCULOSKELETAL, ...NEUROANATOMY, HEAD_REGION, ...internalIds].sort());
+      ...SKELETAL, ...MUSCULAR, ...MUSCULOSKELETAL, ...NEUROANATOMY, HEAD_REGION, ...internalIds, "anatomy"].sort());
   });
 
   it("has unique ids", () => {
@@ -134,7 +134,7 @@ describe("MVP biological dataset", () => {
 
   it("is accepted by the BiologicalGraph without validation issues", () => {
     expect(validateBiologicalNodes(mvpBiologicalNodes)).toEqual([]);
-    expect(graph.nodes).toHaveLength(1018);
+    expect(graph.nodes).toHaveLength(1019);
   });
 
   it("only declares relations to nodes that exist in the graph", () => {
@@ -178,6 +178,7 @@ describe("MVP journey", () => {
     const declared = graph.nodes.flatMap((n) => graph.getOutgoingRelations(n.id));
     expect(declared.filter((r) => r.type === "part_of")).toEqual([
       { source: HEAD_REGION, target: "human", type: "part_of" },
+      { source: "anatomy", target: "human", type: "part_of" },
     ]);
   });
 

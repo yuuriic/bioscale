@@ -19,3 +19,7 @@ registra o contexto, a decisão e as alternativas de uma escolha específica.
 | [0011](./0011-exploracao-esqueletica-duas-referencias.md) | Exploração esquelética com duas referências anatômicas, sem sobreposição | aceita |
 | [0012](./0012-atlas-muscular-bodyparts3d.md) | Atlas muscular no mesmo modelo do atlas esquelético, com contagem e profundidade pelo FMA | aceita |
 | [0013](./0013-composicao-musculoesqueletica.md) | Composição integrada dos atlas BodyParts3D | aceita |
+| [0014](./0014-exploracao-neuroanatomica.md) | Referências e exploração do sistema nervoso | aceita |
+| [0015](./0015-integracao-neuroanatomica-regional.md) | Composição neuroanatômica regional | aceita |
+| [0016](./0016-referenciais-dos-sistemas-internos.md) | Referenciais dos sistemas internos | aceita |
+| [0017](./0017-integracao-anatomica-global.md) | Composição global por referencial e compartilhamento de camadas | aceita |

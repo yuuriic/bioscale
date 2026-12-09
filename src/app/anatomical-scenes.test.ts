@@ -296,7 +296,7 @@ describe("selectable objects declared by the scenes", () => {
     const integratedHead = declared.filter(({ sceneId }) => sceneId === "head-neuroanatomy");
     expect(declared.filter((binding) => !hra.includes(binding) && !atlas.includes(binding) &&
       !muscles.includes(binding) && !integrated.includes(binding) && !integratedHead.includes(binding)
-      && !NEURAL_SCENES.includes(binding.sceneId) && !INTERNAL_SCENES.has(binding.sceneId) && !INTERNAL_ASSET_IDS.has(binding.assetId))
+      && binding.sceneId !== "anatomy" && !NEURAL_SCENES.includes(binding.sceneId) && !INTERNAL_SCENES.has(binding.sceneId) && !INTERNAL_ASSET_IDS.has(binding.assetId))
       .map(({ sceneId, name, nodeId }) => [sceneId, name, nodeId])).toEqual([
       ["human", "VH_M_spinal_cord", "spinal-cord"],
       ["spinal-cord", "VH_M_spinal_cord", "spinal-cord"],

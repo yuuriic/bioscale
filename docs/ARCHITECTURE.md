@@ -2557,3 +2557,7 @@ A cena da cabeça `head-neuroanatomy` combina quatro recortes BodyParts3D compat
 ## Sistemas internos
 
 [ADR 0016](adr/0016-referenciais-dos-sistemas-internos.md) aplica os contratos de composição, catálogo e camadas ao recorte de órgãos internos. A composição masculina HRA do corpo e as cenas dedicadas compartilham IDs e URLs de GLB. O pâncreas conserva a mesma identidade científica e a mesma geometria nas duas funções. A exploração feminina HRA e as cinco cenas BodyParts3D (grandes vasos, trato gastrointestinal, suprarrenais, hipófise e pineal, órgãos genitais masculinos) usam seus referenciais próprios. O recorte profundo do encéfalo já publicado é reutilizado como contexto opcional da hipófise e da pineal. Relações científicas e dobras de navegação documentadas permitem consultar esses destinos sem transição espacial. A cena corporal conserva seu conjunto inicial de assets. [Inventário e referencial](anatomy/INTERNAL-ORGANS.md).
+
+## Integração anatômica global
+
+A cena natomy reúne as representações BodyParts3D qualificadas. Os grupos com camadas compartilhadas conservam a ação mais recente por camada e a câmera regional é acionada explicitamente. [ADR 0017](adr/0017-integracao-anatomica-global.md).

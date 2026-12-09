@@ -107,3 +107,7 @@ Chrome headless, WebGL 2 ANGLE D3D11 na NVIDIA RTX 3050 Laptop, viewport 1440 ×
 | Reprodutor feminino | 5 | 906.088 | 771.625 | 13 | 48.799 | 697 | 1.017 / 1.576 |
 
 Com todas as camadas internas do corpo ativas e a pele transparente, a cena teve 129 draw calls e 981.645 triângulos. Em sete cenas novas, a submissão de CPU por quadro durante a rotação teve p95 de 0,3 a 0,5 ms e a GPU, por query EXT, p95 de 0,11 a 1,49 ms. A mediana do intervalo entre quadros desenhados ficou perto de 49 ms porque acompanha o ritmo dos eventos enviados pelo ensaio, e por isso não estima a taxa contínua de renderização. O raycast diagnóstico ficou entre 0 e 5 ms nas cenas novas. Logs e capturas são operacionais e permanecem fora do Git.
+
+## Integração anatômica global
+
+A [integração global](./GLOBAL-ANATOMY.md) conserva a abertura e as 22 camadas internas opcionais do corpo HRA masculino. O pâncreas e os ovários mantêm uma camada por GLB, com estado compartilhado nos grupos aplicáveis.

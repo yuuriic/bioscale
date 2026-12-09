@@ -13,6 +13,8 @@ import type {
   NavigationView,
   StructureView,
 } from "@/components/experience/exploration-views";
+import { ANATOMY_NODE_ID } from "@/content/nodes/anatomy/anatomy";
+import { anatomySourceScenes } from "./global-anatomy-scene";
 import { HEAD_NODE_ID } from "@/content/nodes/anatomy/head";
 import type { LayerControllerState } from "@/experience/layers/layer-state";
 import type { NavigationState } from "@/experience/navigation/navigation-state";
@@ -169,7 +171,7 @@ function describeLayerGroup(
 ): LayerGroupView {
   const members = group.layerIds.map((id) => layers.find((layer) => layer.id === id)!);
   const hiddenByDefault = new Set(scene.layers.filter(({ initiallyHidden }) => initiallyHidden).map(({ id }) => id));
-  const defaults = members.filter(({ id }) => !hiddenByDefault.has(id));
+  const defaults = members.filter(({ id }) => group.defaultLayerIds?.includes(id) ?? !hiddenByDefault.has(id));
   const showable = defaults.length > 0 ? defaults : members;
   const visibleCount = members.filter(({ visible }) => visible).length;
   const visibleOutsideGroup = layers.some(({ id, visible }) => visible && !group.layerIds.includes(id));
@@ -185,11 +187,16 @@ function describeLayerGroup(
     transparent: transparentCount === 0 ? false : transparentCount === members.length ? true : "mixed",
     isolated,
     canShow: showable.some(({ visible }) => !visible),
-    canIncludeOptional: defaults.length > 0 && members.some(({ id, visible }) => !visible && hiddenByDefault.has(id)),
-    canRestore: (visibleOutsideGroup || visibleCount === 0 || defaults.length > 0)
+    canIncludeOptional: defaults.length > 0 && members.some((member) => !member.visible && !defaults.includes(member)),
+    canRestore: (visibleOutsideGroup || visibleCount === 0 || members.some(({ id }) => !hiddenByDefault.has(id)))
       && members.some(({ id, visible, transparent }) => transparent || visible === hiddenByDefault.has(id)),
     canHide: visibleCount > 0 && visibleOutsideGroup,
     canIsolate: isolated || visibleCount > 0,
+    ...(group.focus === undefined ? {} : {
+      canFocus: members.some(({ id, visible }) => visible &&
+        (state.isolatedLayerId === undefined || state.isolatedLayerId === id) &&
+        (state.isolatedGroup === undefined || state.isolatedGroup.layerIds.includes(id))),
+    }),
   };
 }
 
@@ -229,6 +236,7 @@ const ANATOMICAL_MODELS: Readonly<Record<string, {
   readonly article?: "a" | "as" | "os";
 }>> = {
   human: { reference: "hra", label: "corpo humano" },
+  [ANATOMY_NODE_ID]: { reference: "bodyparts3d", label: "atlas integrado BodyParts3D" },
   "skeletal-system": { reference: "bodyparts3d", label: "atlas esquelético" },
   "muscular-system": { reference: "bodyparts3d", label: "atlas muscular" },
   "musculoskeletal-system": { reference: "bodyparts3d", label: "composição musculoesquelética", article: "a" },
@@ -295,15 +303,21 @@ export function describeAnatomicalDestinations(
     if (currentNodeId === systemId) related.add(sceneId);
     if (currentNodeId === sceneId) related.add(systemId);
   }
+  // Destinos editoriais entre cenas de referência. As relações do grafo não dependem destas rotas.
+  const integratedContexts = ["human", "female-reproductive-system", ...anatomySourceScenes];
+  if (currentNodeId === ANATOMY_NODE_ID) integratedContexts.forEach((nodeId) => related.add(nodeId));
+  else if (integratedContexts.includes(currentNodeId)) related.add(ANATOMY_NODE_ID);
   const destinations = Object.entries(ANATOMICAL_MODELS)
     .filter(([nodeId]) => nodeId !== currentNodeId && related.has(nodeId) && scenes.getScene(nodeId) !== undefined)
     .map(([nodeId, model]) => ({
       nodeId,
-      label: model.reference !== current.reference
+      label: nodeId === ANATOMY_NODE_ID && model.reference !== current.reference
+        ? "Explorar atlas integrado BodyParts3D (outro referencial)"
+        : model.reference !== current.reference
         ? `${nodeId === "human" ? "Ir ao" : "Explorar"} ${model.label} (${model.reference === "hra-female" ? "referência feminina HRA"
           : current.reference === "hra-female" && model.reference === "hra" ? "referência masculina HRA" : "outro modelo anatômico"})`
         : `Ver ${model.article ?? "o"} ${model.label} (${model.reference === "hra" ? "mesmo referencial HRA"
-          : currentNodeId === HEAD_NODE_ID || nodeId === HEAD_NODE_ID ? "outra composição BodyParts3D" : "mesmo modelo BodyParts3D"})`,
+          : [HEAD_NODE_ID, ANATOMY_NODE_ID].some((id) => id === currentNodeId || id === nodeId) ? "outra composição BodyParts3D" : "mesmo modelo BodyParts3D"})`,
     }));
   const hasNervousTissue = graph.getOutgoingRelations(currentNodeId)
     .some(({ type, target }) => type === "composed_of" && target === "nervous-tissue");

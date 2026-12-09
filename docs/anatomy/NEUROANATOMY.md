@@ -141,3 +141,7 @@ A variante regional abre com 2.472.056 bytes descomprimidos, abaixo do orçament
 | Z-Anatomy | UNCERTAIN por peça e exceções de terceiros | BLOCKED para estas malhas |
 
 Continuam ausentes os plexos cervical, braquial, lombar e sacral, nervos e raízes espinais, gânglios dorsais, nervos radial, mediano, ulnar, femoral, isquiático, tibial, fibular comum, vago e frênico, e componentes autonômicos fora da órbita. O grupo bilateral de ciliares curtos continua uma seleção, não dois nervos completos. Zero GLBs novos e zero estruturas periféricas adicionais. Uma futura adaptação BY-SA deve manter a licença, a autoria, a origem e as notas de alteração no asset; a obrigação se refere ao material adaptado. [Registro institucional AnatomyTOOL](https://edusources.nl/en/materials/oai:anatomytool.org:63974), [Ana3D, membro superior](https://ana3d.app/en/atlas/o3d-upper-limb/), [HRA-VCCF e crosswalk](https://humanatlas.io/vccf), [Creighton, estudo](https://pmc.ncbi.nlm.nih.gov/articles/PMC12961632/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/legalcode.en).
+
+## Integração anatômica global
+
+A [integração global](./GLOBAL-ANATOMY.md) acrescenta um contexto BodyParts3D de corpo inteiro com encéfalo e SNP orbitário opcionais. A cena dedicada da cabeça preserva sua configuração e a medula HRA continua em contexto independente.
