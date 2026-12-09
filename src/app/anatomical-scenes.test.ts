@@ -288,8 +288,10 @@ describe("selectable objects declared by the scenes", () => {
     const atlas = declared.filter(({ sceneId }) => sceneId === "skeletal-system");
     const muscles = declared.filter(({ sceneId }) => sceneId === "muscular-system");
     const integrated = declared.filter(({ sceneId }) => sceneId === "musculoskeletal-system");
+    const integratedHead = declared.filter(({ sceneId }) => sceneId === "head-neuroanatomy");
     expect(declared.filter((binding) => !hra.includes(binding) && !atlas.includes(binding) &&
-      !muscles.includes(binding) && !integrated.includes(binding) && !NEURAL_SCENES.includes(binding.sceneId))
+      !muscles.includes(binding) && !integrated.includes(binding) && !integratedHead.includes(binding)
+      && !NEURAL_SCENES.includes(binding.sceneId))
       .map(({ sceneId, name, nodeId }) => [sceneId, name, nodeId])).toEqual([
       ["human", "VH_M_spinal_cord", "spinal-cord"],
       ["spinal-cord", "VH_M_spinal_cord", "spinal-cord"],
@@ -346,6 +348,13 @@ describe("selectable objects declared by the scenes", () => {
       [...atlas, ...muscles].map(({ assetId, name, nodeId }) => [assetId, name, nodeId]),
     );
     expect(new Set(integrated.map(({ nodeId }) => nodeId)).size).toBe(596);
+    const mappings = (rows: typeof declared) => rows.map(({ assetId, name, nodeId }) => [assetId, name, nodeId]);
+    expect(mappings(integratedHead)).toEqual(mappings([
+      ...atlas.filter(({ assetId }) => assetId === "bp3d-skull"),
+      ...muscles.filter(({ assetId }) => assetId === "bp3d-muscles-head"),
+      ...declared.filter(({ sceneId }) => sceneId === "brain" || sceneId === "peripheral-nervous-system"),
+    ]));
+    expect(new Set(integratedHead.map(({ nodeId }) => nodeId)).size).toBe(138);
   });
 
   it("binds each of the 94 new selectable structures to its authoritative object exactly once", () => {

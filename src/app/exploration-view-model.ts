@@ -13,6 +13,7 @@ import type {
   NavigationView,
   StructureView,
 } from "@/components/experience/exploration-views";
+import { HEAD_NODE_ID } from "@/content/nodes/anatomy/head";
 import type { LayerControllerState } from "@/experience/layers/layer-state";
 import type { NavigationState } from "@/experience/navigation/navigation-state";
 import type { LayerGroup, SceneDefinition } from "@/experience/scenes/scene-definition";
@@ -165,6 +166,7 @@ function describeLayerGroup(
   const defaults = members.filter(({ id }) => !hiddenByDefault.has(id));
   const showable = defaults.length > 0 ? defaults : members;
   const visibleCount = members.filter(({ visible }) => visible).length;
+  const visibleOutsideGroup = layers.some(({ id, visible }) => visible && !group.layerIds.includes(id));
   const transparentCount = members.filter(({ transparent }) => transparent).length;
   const isolated = state.isolatedGroup?.id === group.id;
   return {
@@ -178,8 +180,9 @@ function describeLayerGroup(
     isolated,
     canShow: showable.some(({ visible }) => !visible),
     canIncludeOptional: defaults.length > 0 && members.some(({ id, visible }) => !visible && hiddenByDefault.has(id)),
-    canRestore: members.some(({ id, visible, transparent }) => transparent || visible === hiddenByDefault.has(id)),
-    canHide: visibleCount > 0,
+    canRestore: (visibleOutsideGroup || visibleCount === 0 || defaults.length > 0)
+      && members.some(({ id, visible, transparent }) => transparent || visible === hiddenByDefault.has(id)),
+    canHide: visibleCount > 0 && visibleOutsideGroup,
     canIsolate: isolated || visibleCount > 0,
   };
 }
@@ -203,6 +206,7 @@ export function describeDirectDestination(
  * os atlas esquelético e muscular e a composição dos dois, do mesmo modelo de corpo inteiro do BodyParts3D
  * (ADR 0011, 0012 e 0013).
  */
+const HEAD_ATLAS_LINKS = ["musculoskeletal-system", "peripheral-nervous-system"] as const;
 const ANATOMICAL_MODELS: Readonly<Record<string, {
   readonly reference: "hra" | "bodyparts3d";
   readonly label: string;
@@ -216,6 +220,7 @@ const ANATOMICAL_MODELS: Readonly<Record<string, {
   "peripheral-nervous-system": { reference: "bodyparts3d", label: "sistema nervoso periférico" },
   brain: { reference: "bodyparts3d", label: "encéfalo" },
   "spinal-cord": { reference: "hra", label: "medula espinal", article: "a" },
+  [HEAD_NODE_ID]: { reference: "bodyparts3d", label: "neuroanatomia da cabeça", article: "a" },
 };
 
 /**
@@ -241,14 +246,32 @@ export function describeAnatomicalDestinations(
     related.add("human");
     for (const nodeId of nervousDivisions) related.add(nodeId);
   }
-  return Object.entries(ANATOMICAL_MODELS)
+  // Estas cenas reutilizam recortes da composição regional. O vínculo é de
+  // apresentação e não cria uma relação anatômica entre sistemas completos.
+  if (currentNodeId === HEAD_NODE_ID) {
+    HEAD_ATLAS_LINKS.forEach((nodeId) => related.add(nodeId));
+  } else if (HEAD_ATLAS_LINKS.some((nodeId) => nodeId === currentNodeId)) {
+    related.add(HEAD_NODE_ID);
+  }
+  const destinations = Object.entries(ANATOMICAL_MODELS)
     .filter(([nodeId]) => nodeId !== currentNodeId && related.has(nodeId) && scenes.getScene(nodeId) !== undefined)
     .map(([nodeId, model]) => ({
       nodeId,
       label: model.reference !== current.reference
         ? `${nodeId === "human" ? "Ir ao" : "Explorar"} ${model.label} (outro modelo anatômico)`
-        : `Ver ${model.article ?? "o"} ${model.label} (${model.reference === "hra" ? "mesmo referencial HRA" : "mesmo modelo BodyParts3D"})`,
+        : `Ver ${model.article ?? "o"} ${model.label} (${model.reference === "hra" ? "mesmo referencial HRA"
+          : currentNodeId === HEAD_NODE_ID || nodeId === HEAD_NODE_ID ? "outra composição BodyParts3D" : "mesmo modelo BodyParts3D"})`,
     }));
+  const hasNervousTissue = graph.getOutgoingRelations(currentNodeId)
+    .some(({ type, target }) => type === "composed_of" && target === "nervous-tissue");
+  if ((currentNodeId === "brain" || currentNodeId === "peripheral-nervous-system")
+    && hasNervousTissue && scenes.getScene("nervous-tissue")?.representation.kind === "schematic") {
+    destinations.push({
+      nodeId: "nervous-tissue",
+      label: "Comparar com tecido nervoso (esquema do SNC, fora de escala)",
+    });
+  }
+  return destinations;
 }
 
 /**

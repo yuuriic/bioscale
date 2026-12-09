@@ -2549,3 +2549,7 @@ O objetivo final não é apenas mostrar estruturas 3D.
 O registro de cenas oferece três composições anatômicas no mesmo `Experience Engine`. A aplicação expõe links com indicação de referencial. O SNC apresenta os segmentos medulares HRA e aponta para o encéfalo segmentado BodyParts3D em contexto próprio. O SNP apresenta a amostra orbitária BodyParts3D. As relações do grafo preservam a anatomia e as propriedades de representação ficam no catálogo e no registro. A composição não aplica transformações entre referenciais.
 
 Camadas partilhadas dentro de cada cena reutilizam seleção semântica por teclado, transparência, isolamento, carregamento seletivo e descarte. A resolução do raycast mantém o bloqueio de estruturas atrás de superfícies opacas. A geometria anatômica continua sendo a geometria de picking. A navegação convencional à medula na jornada mantém sua transição original. [Inventário neuroanatômico](anatomy/NEUROANATOMY.md).
+
+## Integração neuroanatômica regional
+
+A cena da cabeça `head-neuroanatomy` combina quatro recortes BodyParts3D compatíveis usando os mesmos `SceneAsset` das cenas dedicadas. O nó representa uma região anatômica e os grupos de camadas expressam escolhas de apresentação. A navegação distingue referencial, composição e comparação multiescalar. A autoridade continua no Experience Engine. [ADR 0015](adr/0015-integracao-neuroanatomica-regional.md).

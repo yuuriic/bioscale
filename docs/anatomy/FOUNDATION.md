@@ -199,3 +199,7 @@ O heap ficou em 150 MB após a coleta.
 ## Base neuroanatômica
 
 A [cobertura neuroanatômica](NEUROANATOMY.md) acrescenta SNC medular no referencial HRA e os recortes encefálico e orbitário BodyParts3D. Os inventários declarativos distinguem níveis medulares, estruturas macroscópicas, cavidades e ramos. O mesmo referencial BodyParts3D permite avaliar futuramente relações espaciais com os atlas esquelético e muscular. A passagem entre HRA e BodyParts3D usa navegação explícita. O encéfalo HRA permanece bloqueado pelo processo de licenciamento.
+
+## Continuidade anatômica
+
+A composição pública da cabeça confirma o reuso regional BodyParts3D no [ADR 0015](../adr/0015-integracao-neuroanatomica-regional.md). Os itens do encéfalo HRA permanecem bloqueados. O [planejamento do Bloco 07D](PREPARACAO-07D.md) reúne fontes documentadas e critérios de qualificação de órgãos por sistema e referencial.

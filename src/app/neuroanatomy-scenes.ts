@@ -65,55 +65,57 @@ function dbclsComposition(layers: readonly { readonly id: string }[]): readonly 
 const capabilities = ["rotate", "zoom", "select", "transparent", "isolate"] as const;
 const sceneUnit = { value: 1, unit: "m" } as const;
 
-export const neuroanatomyScenes: readonly SceneDefinition[] = [
-  {
-    nodeId: "central-nervous-system",
-    assets: cordLayers.map(({ id }) => ({
-      assetId: hraAssetId(id), layerId: id,
-      objects: spinalSegments.filter((entry) => entry[2] === id).map(([nodeId, name]) => ({ nodeId, name })),
-    })),
-    layers: cordLayers,
-    layerGroups: [
-      { id: "spinal-segmentation", kind: "system", label: "Medula espinal", layerIds: cordLayers.map(({ id }) => id) },
-      ...cordLayers.map(({ id, label }) => ({ id: `spinal-group-${id}`, kind: "region" as const, label, layerIds: [id] })),
-    ],
-    camera: { position: [0.527, 0.517, 0.488], target: [-0.003, 0.517, -0.042] },
-    capabilities,
-    representation: {
-      kind: "reference-model", sceneUnit,
-      origin: "medula espinal masculina HRA v1.1, com 30 segmentos medulares, da região cervical à sacral. As cores distinguem regiões. O encéfalo BodyParts3D é explorado em outro referencial",
-    },
+const centralScene: SceneDefinition = {
+  nodeId: "central-nervous-system",
+  assets: cordLayers.map(({ id }) => ({
+    assetId: hraAssetId(id), layerId: id,
+    objects: spinalSegments.filter((entry) => entry[2] === id).map(([nodeId, name]) => ({ nodeId, name })),
+  })),
+  layers: cordLayers,
+  layerGroups: [
+    { id: "spinal-segmentation", kind: "system", label: "Medula espinal", layerIds: cordLayers.map(({ id }) => id) },
+    ...cordLayers.map(({ id, label }) => ({ id: `spinal-group-${id}`, kind: "region" as const, label, layerIds: [id] })),
+  ],
+  camera: { position: [0.527, 0.517, 0.488], target: [-0.003, 0.517, -0.042] },
+  capabilities,
+  representation: {
+    kind: "reference-model", sceneUnit,
+    origin: "medula espinal masculina HRA v1.1, com 30 segmentos medulares, da região cervical à sacral. As cores distinguem regiões. O encéfalo BodyParts3D é explorado em outro referencial",
   },
-  {
-    nodeId: "brain",
-    assets: dbclsComposition(brainLayers),
-    layers: brainLayers,
-    layerGroups: [
-      { id: "cerebral-lobes", kind: "region", label: "Lobos cerebrais", layerIds: ["left-hemisphere", "right-hemisphere"] },
-      { id: "posterior-fossa", kind: "region", label: "Cerebelo e tronco", layerIds: ["cerebellum", "brainstem"] },
-      { id: "deep-brain", kind: "region", label: "Regiões internas e cavidades", layerIds: ["deep", "ventricles"] },
-    ],
-    camera: { position: [0.22, 1.64, 0.366], target: [0, 1.5475, 0.0797], fieldOfView: 44 },
-    capabilities,
-    representation: {
-      kind: "reference-model", sceneUnit,
-      origin: "encéfalo humano BodyParts3D 4.0 em 33 estruturas selecionáveis. Modelo independente da medula HRA. As cavidades ventriculares são volumes. Cores ilustrativas",
-    },
+};
+
+export const brainScene: SceneDefinition = {
+  nodeId: "brain",
+  assets: dbclsComposition(brainLayers),
+  layers: brainLayers,
+  layerGroups: [
+    { id: "cerebral-lobes", kind: "region", label: "Lobos cerebrais", layerIds: ["left-hemisphere", "right-hemisphere"] },
+    { id: "posterior-fossa", kind: "region", label: "Cerebelo e tronco", layerIds: ["cerebellum", "brainstem"] },
+    { id: "deep-brain", kind: "region", label: "Regiões internas e cavidades", layerIds: ["deep", "ventricles"] },
+  ],
+  camera: { position: [0.22, 1.64, 0.366], target: [0, 1.5475, 0.0797], fieldOfView: 44 },
+  capabilities,
+  representation: {
+    kind: "reference-model", sceneUnit,
+    origin: "encéfalo humano BodyParts3D 4.0 em 33 estruturas selecionáveis. Modelo independente da medula HRA. As cavidades ventriculares são volumes. Cores ilustrativas",
   },
-  {
-    nodeId: "peripheral-nervous-system",
-    assets: dbclsComposition(orbitLayers),
-    layers: orbitLayers,
-    layerGroups: [
-      { id: "orbit-left-region", kind: "region", label: "Órbita esquerda", layerIds: ["orbit-left"] },
-      { id: "orbit-right-region", kind: "region", label: "Órbita direita", layerIds: ["orbit-right"] },
-      { id: "bilateral-ciliary", kind: "region", label: "Ramos ciliares curtos", layerIds: ["orbit-ciliary"] },
-    ],
-    camera: { position: [0.044, 1.735, 0.305], target: [0, 1.5332, 0.1286], fieldOfView: 36 },
-    capabilities,
-    representation: {
-      kind: "reference-model", sceneUnit,
-      origin: "amostra orbitária bilateral do BodyParts3D 4.0 com 31 estruturas selecionáveis, incluindo nervos trocleares, ramos dos nervos III e V1 e gânglios ciliares. A espessura vem da malha original. Cores ilustrativas",
-    },
+};
+
+export const peripheralScene: SceneDefinition = {
+  nodeId: "peripheral-nervous-system",
+  assets: dbclsComposition(orbitLayers),
+  layers: orbitLayers,
+  layerGroups: [
+    { id: "orbit-left-region", kind: "region", label: "Órbita esquerda", layerIds: ["orbit-left"] },
+    { id: "orbit-right-region", kind: "region", label: "Órbita direita", layerIds: ["orbit-right"] },
+    { id: "bilateral-ciliary", kind: "region", label: "Ramos ciliares curtos", layerIds: ["orbit-ciliary"] },
+  ],
+  camera: { position: [0.044, 1.735, 0.305], target: [0, 1.5332, 0.1286], fieldOfView: 36 },
+  capabilities,
+  representation: {
+    kind: "reference-model", sceneUnit,
+    origin: "amostra orbitária bilateral do BodyParts3D 4.0 com 31 estruturas selecionáveis, incluindo nervos trocleares, ramos dos nervos III e V1 e gânglios ciliares. A espessura vem da malha original. Cores ilustrativas",
   },
-];
+};
+
+export const neuroanatomyScenes: readonly SceneDefinition[] = [centralScene, brainScene, peripheralScene];

@@ -27,6 +27,7 @@ import {
 import { muscleAtlasAssets, muscularAtlasScene } from "./muscular-scenes";
 import { musculoskeletalScene } from "./musculoskeletal-scenes";
 import { neuroanatomyAssets, neuroanatomyScenes } from "./neuroanatomy-scenes";
+import { headNeuroanatomyScene } from "./head-neuroanatomy-scene";
 
 /** Nó padrão para a raiz e para rotas sem uma cena inicial. */
 export const INITIAL_NODE_ID = "human";
@@ -458,7 +459,10 @@ const APPLICATION_SCENES: readonly SceneDefinition[] = [
       { id: "axons", label: "Axônios da substância branca" },
     ],
     capabilities: ["rotate", "zoom", "select", "isolate", "transparent"],
-    representation: { kind: "schematic" },
+    representation: {
+      kind: "schematic",
+      note: "Ilustra células e fibras do sistema nervoso central. A cena do neurônio usa uma reconstrução experimental da medula de um rato",
+    },
   },
   {
     nodeId: "neuron",
@@ -644,6 +648,7 @@ const APPLICATION_SCENES: readonly SceneDefinition[] = [
   muscularAtlasScene,
   musculoskeletalScene,
   ...neuroanatomyScenes,
+  headNeuroanatomyScene,
 ];
 
 /** Ponto sobre a medula, na meia altura (centroide medido; anatomical-scenes.test.ts). */

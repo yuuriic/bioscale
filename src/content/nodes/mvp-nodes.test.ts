@@ -45,6 +45,7 @@ const NEUROANATOMY = [
   ...neuralGroups, ...neuralManifest.structures.map(({ nodeId }) => nodeId),
   ...spinalTerms.map(({ nodeId }) => nodeId), ...spinalManifest.regions.map(({ id }) => `spinal-cord-${id}`),
 ];
+const HEAD_REGION = "head-neuroanatomy";
 
 // Jornada educacional do MVP (ARCHITECTURE.md §29).
 const MVP_JOURNEY = [
@@ -121,7 +122,7 @@ const graph = createBiologicalGraph(mvpBiologicalNodes);
 describe("MVP biological dataset", () => {
   it("contains the full scientific dataset, including the published anatomical coverage", () => {
     expect([...ids].sort()).toEqual([...MVP_JOURNEY, ...BRANCHES, ...SUBCELLULAR, ...MOLECULAR,
-      ...SKELETAL, ...MUSCULAR, ...MUSCULOSKELETAL, ...NEUROANATOMY].sort());
+      ...SKELETAL, ...MUSCULAR, ...MUSCULOSKELETAL, ...NEUROANATOMY, HEAD_REGION].sort());
   });
 
   it("has unique ids", () => {
@@ -130,7 +131,7 @@ describe("MVP biological dataset", () => {
 
   it("is accepted by the BiologicalGraph without validation issues", () => {
     expect(validateBiologicalNodes(mvpBiologicalNodes)).toEqual([]);
-    expect(graph.nodes).toHaveLength(816);
+    expect(graph.nodes).toHaveLength(817);
   });
 
   it("only declares relations to nodes that exist in the graph", () => {
@@ -172,7 +173,9 @@ describe("MVP journey", () => {
       expect(sources).toContain(MVP_JOURNEY[i - 1]);
     }
     const declared = graph.nodes.flatMap((n) => graph.getOutgoingRelations(n.id));
-    expect(declared.some((r) => r.type === "part_of")).toBe(false);
+    expect(declared.filter((r) => r.type === "part_of")).toEqual([
+      { source: HEAD_REGION, target: "human", type: "part_of" },
+    ]);
   });
 
   it("does not encode interface navigation as biological transitions", () => {
@@ -302,6 +305,7 @@ describe("brain identity", () => {
     expect(brain?.type).toBe("organ");
     expect(graph.getIncomingRelations("brain")).toEqual([
       { source: "central-nervous-system", target: "brain", type: "has_part" },
+      { source: HEAD_REGION, target: "brain", type: "contains" },
     ]);
   });
 
@@ -378,6 +382,7 @@ describe("external identifiers", () => {
     "nervous-system": "UBERON:0001016",
     "central-nervous-system": "UBERON:0001017",
     brain: "UBERON:0000955",
+    [HEAD_REGION]: "UBERON:0000033",
     "spinal-cord": "UBERON:0002240",
     "nervous-tissue": "UBERON:0003714",
     neuron: "CL:0000540",
@@ -435,6 +440,8 @@ describe("external identifiers", () => {
           ]).toContain(identifier.source.url);
         } else if (node.id === "peripheral-nervous-system") {
           expect(identifier.source.url).toBe("https://amigo.geneontology.org/amigo/term/UBERON:0000010");
+        } else if (node.id === HEAD_REGION) {
+          expect(identifier.source.url).toBe("https://amigo.geneontology.org/amigo/term/UBERON:0000033");
         } else if (spinalTerms.some(({ nodeId }) => nodeId === node.id)) {
           expect(identifier.source.doi).toBe("10.48539/HBM575.VDJW.494");
         } else {

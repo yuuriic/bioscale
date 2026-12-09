@@ -1411,3 +1411,7 @@ O encéfalo e os feixes orbitários vêm da [distribuição oficial BodyParts3D 
 | public/assets/models/anatomy/nervous-system/bp3d-neuro-orbit-ciliary.v1.glb | BodyParts3D 4.0, neuroanatomia — Ramos ciliares curtos bilaterais | 31164 | 1240 | 0459aeea6b54489ef9dd0e818a3faf95da9e70d79dc8d8dc6dbadc1cb8d1df30 |
 
 Cobertura, termos e reprodução no [inventário neuroanatômico](anatomy/NEUROANATOMY.md). O [bloqueio do encéfalo HRA](adr/0004-encefalo-bloqueado-por-licenca.md) mantém-se. Cada artefato foi reproduzido com SHA-256 idêntico e validado via Khronos sem avisos ou erros.
+
+## Reutilização na cena da cabeça
+
+A composição regional usa `bp3d-skull.v1.glb`, `bp3d-muscles-head.v1.glb` e os nove `bp3d-neuro-*.v1.glb` existentes. Atribuição CC BY 4.0 BodyParts3D de cada descriptor e hashes originais preservados. São 63 GLBs sob versionamento, 62 ativos no catálogo e a superfície HRA v2 histórica. Nenhum asset foi adicionado neste bloco. [Cobertura e evidência geométrica](anatomy/NEUROANATOMY.md).

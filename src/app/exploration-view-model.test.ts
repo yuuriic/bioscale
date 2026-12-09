@@ -83,8 +83,10 @@ describe("describeRepresentation", () => {
     expect(nucleus).toContain("Núcleo em intérfase");
     expect(nucleus).toContain("não há cromossomos individualizados");
     expect(nucleus).toContain("corte ilustrativo");
-    // O esquema do tecido continua sem nota, como antes.
-    expect(describeRepresentation(scenes.getScene("nervous-tissue"))).toBe("Representação esquemática do BioScale, fora de escala.");
+    const tissue = describeRepresentation(scenes.getScene("nervous-tissue"));
+    expect(tissue).toMatch(/^Representação esquemática do BioScale, fora de escala\./);
+    expect(tissue).toContain("sistema nervoso central");
+    expect(tissue).toContain("reconstrução experimental da medula de um rato");
   });
 
   it("tells experimental molecular structures apart from schematics, saying what is measured and what is drawn (Block 06B)", () => {
@@ -126,7 +128,13 @@ describe("describeDirectDestination", () => {
 
 describe("describeAnatomicalDestinations", () => {
   const ATLAS_SCENES = ["skeletal-system", "muscular-system", "musculoskeletal-system",
-    "central-nervous-system", "brain", "peripheral-nervous-system"];
+    "central-nervous-system", "brain", "peripheral-nervous-system", "head-neuroanatomy"];
+  const headDestination = {
+    nodeId: "head-neuroanatomy", label: "Ver a neuroanatomia da cabeça (outra composição BodyParts3D)",
+  };
+  const tissueDestination = {
+    nodeId: "nervous-tissue", label: "Comparar com tecido nervoso (esquema do SNC, fora de escala)",
+  };
 
   it("links the HRA body to anatomical atlas scenes and declares the reference", () => {
     expect(describeAnatomicalDestinations(graph, scenes, "human")).toEqual([
@@ -135,6 +143,7 @@ describe("describeAnatomicalDestinations", () => {
       { nodeId: "musculoskeletal-system", label: "Explorar composição musculoesquelética (outro modelo anatômico)" },
       { nodeId: "central-nervous-system", label: "Ver o sistema nervoso central (mesmo referencial HRA)" },
       { nodeId: "peripheral-nervous-system", label: "Explorar sistema nervoso periférico (outro modelo anatômico)" },
+      { nodeId: "head-neuroanatomy", label: "Explorar neuroanatomia da cabeça (outro modelo anatômico)" },
     ]);
   });
 
@@ -153,6 +162,7 @@ describe("describeAnatomicalDestinations", () => {
       { nodeId: "human", label: "Ir ao corpo humano (outro modelo anatômico)" },
       { nodeId: "skeletal-system", label: "Ver o atlas esquelético (mesmo modelo BodyParts3D)" },
       { nodeId: "muscular-system", label: "Ver o atlas muscular (mesmo modelo BodyParts3D)" },
+      headDestination,
     ]);
   });
 
@@ -169,10 +179,23 @@ describe("describeAnatomicalDestinations", () => {
     ]);
     expect(describeAnatomicalDestinations(graph, scenes, "brain")).toEqual([
       { nodeId: "central-nervous-system", label: "Explorar sistema nervoso central (outro modelo anatômico)" },
+      headDestination,
+      tissueDestination,
     ]);
     expect(describeAnatomicalDestinations(graph, scenes, "peripheral-nervous-system")).toEqual([
       { nodeId: "human", label: "Ir ao corpo humano (outro modelo anatômico)" },
       { nodeId: "central-nervous-system", label: "Explorar sistema nervoso central (outro modelo anatômico)" },
+      headDestination,
+      tissueDestination,
+    ]);
+  });
+
+  it("labels a change of regional composition separately from a change of anatomical reference", () => {
+    expect(describeAnatomicalDestinations(graph, scenes, "head-neuroanatomy")).toEqual([
+      { nodeId: "human", label: "Ir ao corpo humano (outro modelo anatômico)" },
+      { nodeId: "musculoskeletal-system", label: "Ver a composição musculoesquelética (outra composição BodyParts3D)" },
+      { nodeId: "peripheral-nervous-system", label: "Ver o sistema nervoso periférico (outra composição BodyParts3D)" },
+      { nodeId: "brain", label: "Ver o encéfalo (outra composição BodyParts3D)" },
     ]);
   });
 

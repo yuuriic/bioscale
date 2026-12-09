@@ -331,3 +331,7 @@ fora do escopo desta fundação.
 - `src/content/nodes/anatomy/neuroanatomy-data.ts` contém o mapeamento declarativo de identidades. `neuroanatomy.ts` contém conteúdo científico e relações do grafo.
 - `docs/anatomy/NEUROANATOMY.md` e os manifestos `bodyparts3d-nervous-system.v1.json` e `hra-spinal-regions.v1.json` registram cobertura, direitos, entradas, transformação e hashes.
 - `scripts/assets/prepare-hra-spinal-regions.mjs` particiona a medula HRA existente. A preparação BodyParts3D usa o exportador OBJ de anatomia já presente.
+
+## Neuroanatomia integrada
+
+`src/app/head-neuroanatomy-scene.ts` declara os sistemas, as regiões e os assets reutilizados, com teste de composição no mesmo diretório. `src/content/nodes/anatomy/head.ts` declara o nó da cabeça. O pacote de validação reutiliza os manifestos esquelético, muscular e neuroanatômico. [Preparação para órgãos internos](anatomy/PREPARACAO-07D.md).

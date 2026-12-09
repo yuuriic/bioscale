@@ -120,7 +120,10 @@ export class LayerController {
   }
 
   hideGroup(groupId: string): void {
-    this.#updateLayers(this.#group(groupId).layerIds, "visible", false);
+    const { layerIds } = this.#group(groupId);
+    if (this.#state.layers.some(({ layerId, visible }) => visible && !layerIds.includes(layerId))) {
+      this.#updateLayers(layerIds, "visible", false);
+    }
   }
 
   setGroupTransparent(groupId: string, transparent: boolean): void {
@@ -134,7 +137,8 @@ export class LayerController {
       const initial = this.#configuration.initial.layers[i]!;
       return members.has(layer.layerId) && (layer.visible !== initial.visible || layer.transparent) ? initial : layer;
     });
-    if (nextLayers.some((layer, i) => layer !== layers[i])) this.#commitLayers(nextLayers);
+    const keepsVisibleLayer = nextLayers.some(({ visible }) => visible) || !layers.some(({ visible }) => visible);
+    if (keepsVisibleLayer && nextLayers.some((layer, i) => layer !== layers[i])) this.#commitLayers(nextLayers);
   }
 
   isolateGroup(groupId: string): void {

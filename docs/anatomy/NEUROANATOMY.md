@@ -89,7 +89,7 @@ Fontes primárias. [DBCLS, downloads e índices](https://dbarchive.biosciencedbc
 | BodyParts3D com Open 3D Model / AnatomyTOOL | UNKNOWN | Não há matriz de registro ou recorte de origem qualificado |
 | Medula HRA com tecido, neurônio e escalas inferiores | INDEPENDENT_REFERENCE | Contextos didáticos de representações diferentes. A reconstrução NeuroMorpho.Org é um motoneurônio de rato |
 
-Não existe fusão pública neuro-musculoesquelética. Para o 07C.3, verificar limites e trajetos orbitários usando landmarks, incluir os custos de transparência e de picking em malhas finas e qualificar a cobertura periférica adicional antes de ampliar a composição. Proximidade espacial não estabelece inervação.
+O 07C.3 disponibiliza composição pública regional da cabeça. A sobreposição BodyParts3D de corpo inteiro foi avaliada em prova local. Proximidade espacial não estabelece inervação.
 
 - [Manifesto DBCLS](bodyparts3d-nervous-system.v1.json). O pipeline usa o empacotador OBJ existente. As entradas necessárias são os 90 membros listados exclusivamente nos ZIPs oficiais. Extraia-os para o diretório de origem usando o nome listado e confirme o SHA-256 de cada arquivo. `node scripts/assets/prepare-bodyparts3d-skeleton.mjs <diretório-dos-OBJ> --manifest docs/anatomy/bodyparts3d-nervous-system.v1.json [--check]`. Transformação em metros `[X,Z,-Y]/1000`. Não há normalização por objeto. Cores e normais foram preparadas para visualização. Os triângulos da distribuição, já reduzida pelo DBCLS, foram preservados.
 - [Manifesto HRA](hra-spinal-regions.v1.json). `node scripts/assets/prepare-hra-spinal-regions.mjs [--check]`. Asset fonte rastreado no repositório com hash, crosswalk oficial pinado, transformação identidade. Posições, normais e índices são copiados sem transformação. As cores por região substituem as cores de vértice originais. Os 50 GLBs anteriores preservam suas URLs.
@@ -110,3 +110,34 @@ O recorte mantém os assets novos fora das cenas anteriores. Para a abertura fri
 Medição local em Next.js de produção, Chrome e WebGL 2 via NVIDIA RTX 3050 Laptop, 1440 × 900. O atlas periférico transferiu zero bytes de GLB ao recarregar com cache HTTP. As amostras de repouso sem interação registraram zero novos frames em 1,5 s. O custo da rotação periférica, medido em 29 quadros durante entrada CDP, teve p95 de 0,90 ms de submissão CPU e 2,23 ms de GPU. O espaçamento p95 de 47,5 ms inclui a cadência do ensaio. Uma alternância de transparência observou 61,7 ms de CPU em uma única amostra. Os resultados descritos não caracterizam a distribuição de latência entre dispositivos.
 
 O ensaio mínimo pós-aquecimento mediu 400 trocas. O heap V8 foi de 13.089.796 para 14.167.804 bytes, com pico intermediário de 15.079.176 bytes seguido de redução. O armazenamento de buffers variou −381 bytes no mesmo intervalo. Os snapshots não mostraram nós destacados do DOM. A atribuição causal do crescimento residual permanece inconclusiva. O teste de toque mostrou que acertar o nervo troclear pode exigir tentar outra parte da malha em tela pequena. A lista semântica continua disponível após abrir a camada correspondente. Os ensaios móveis usaram emulação em Chrome.
+
+## Composição regional da cabeça
+
+A rota `/explore/head-neuroanatomy` reutiliza 11 GLBs BodyParts3D 4.0 e 138 identidades selecionáveis. O recorte reúne 22 ossos, 52 estruturas musculares, 33 estruturas encefálicas e 31 seleções orbitárias. Quatro grupos por sistema controlam crânio, músculos da cabeça, SNC encefálico e SNP orbitário. Três grupos por região organizam crânio e regiões externas, estruturas internas e cavidades, e órbitas e músculos da cabeça. As cores permanecem ilustrativas.
+
+A referência comum é `SAME_REFERENCE` para os onze GLBs. As fossas cranianas, paredes orbitárias, base, lateralidade e pares troclear–oblíquo superior foram confrontados no espaço do atlas. Em seis raios ortogonais por centro lobar houve parede craniana em torno dos dois lados. Para cerebelo e tronco, o raio inferior cruza a abertura basal antes de outra parede. A amostragem geométrica encontrou os dois pares orbitários ipsilaterais a menos de 0,04 mm entre superfícies. Este valor descreve a amostra de malhas, sem quantificar a incerteza anatômica ou provar ausência de interpenetração. Foram observadas oclusões sob crânio opaco e sob a musculatura. O forame magno e a fissura orbital superior serviram como referências anatômicas, sem pretensão de validar um trajeto craniano completo. As malhas do atlas são simplificações de origem. [OpenStax, crânio](https://openstax.org/books/anatomy-and-physiology-2e/pages/7-2-the-skull), [NCBI Bookshelf, troclear](https://www.ncbi.nlm.nih.gov/books/NBK537244/).
+
+Os pares cabeça BodyParts3D–corpo HRA e encéfalo BodyParts3D–medula HRA continuam `INDEPENDENT_REFERENCE`. Nenhum registro geométrico foi aplicado. A passagem do encéfalo ou SNP para tecido compara a organização com um esquema do SNC, fora de escala. A etapa neuronal usa um motoneurônio experimental de rato. A associação ipsilateral entre o IV e o oblíquo superior vem da literatura e não depende da proximidade das malhas.
+
+| Prova em Chrome / RTX 3050 Laptop | GLBs | Transferência HTTP local | Draw calls | Triângulos |
+| --- | ---: | ---: | ---: | ---: |
+| A · Crânio e encéfalo completos | 7 | 7.033.630 B | 55 | 434.494 |
+| B · Crânio e órbitas | 4 | 2.724.209 B | 53 | 163.166 |
+| C · Crânio, órbitas, cabeça e pescoço | 6 | 11.267.134 B | 140 | 687.812 |
+| D · Musculoesquelético completo e componentes neurais | 33 | 57.541.630 B | 660 | 3.262.644 |
+| Cena pública, inicial | 4 | 2.023.529 B | 38 | 123.870 |
+| Cena pública, completa | 11 | 14.039.837 B | 138 | 871.376 |
+
+A variante regional abre com 2.472.056 bytes descomprimidos, abaixo do orçamento de 4 MB, e até 17.185.388 bytes com todas as camadas. Os assets iniciais vieram do cache HTTP em recarga sem transferência. Em 10 Mbit/s e 80 ms a cena estabilizou em 3.059 ms na amostra. O clique fino permanece ligado à geometria e tem alternativa de seleção por teclado. O desvio de memória e o tempo de interação são resultados de ensaio local.
+
+### Cobertura periférica complementar
+
+| Candidato | Licenciamento | Disponibilidade para a entrega |
+| --- | --- | --- |
+| BodyParts3D 4.0 | CONFIRMED para os conjuntos oficiais já qualificados | PARTIAL. As correspondências dos índices e dos arquivos OBJ disponíveis preservam a cobertura orbitária. Os nervos do tronco e membros, plexos e raízes solicitados não tiveram malhas qualificadas |
+| AnatomyTOOL, Open 3D Model `63974`, versão julho de 2025 | PARTIALLY_CONFIRMED. Registro institucional identifica autores e indica BY-SA. Precisa vincular os termos, os créditos e a linhagem ao artefato redistribuível específico | BLOCKED. Portal de origem indisponível no ensaio, sem um pacote oficial do plexo com proveniência e hash comprovados. O membro superior derivado no Ana3D é unilateral e usa referencial independente |
+| HRA / NIH 3D (coleção HRA) | CONFIRMED para a medula publicada, por versão | PARTIAL. Crosswalk SNP–órgãos descreve relações e não fornece trajetos 3D. Nenhum GLB das raízes ou plexos foi qualificado |
+| Modelo didático Creighton 2026 | CONFIRMED para o artigo CC BY 4.0 | UNAVAILABLE como asset segmentado redistribuível verificado. O artigo descreve a fabricação e a avaliação |
+| Z-Anatomy | UNCERTAIN por peça e exceções de terceiros | BLOCKED para estas malhas |
+
+Continuam ausentes os plexos cervical, braquial, lombar e sacral, nervos e raízes espinais, gânglios dorsais, nervos radial, mediano, ulnar, femoral, isquiático, tibial, fibular comum, vago e frênico, e componentes autonômicos fora da órbita. O grupo bilateral de ciliares curtos continua uma seleção, não dois nervos completos. Zero GLBs novos e zero estruturas periféricas adicionais. Uma futura adaptação BY-SA deve manter a licença, a autoria, a origem e as notas de alteração no asset; a obrigação se refere ao material adaptado. [Registro institucional AnatomyTOOL](https://edusources.nl/en/materials/oai:anatomytool.org:63974), [Ana3D, membro superior](https://ana3d.app/en/atlas/o3d-upper-limb/), [HRA-VCCF e crosswalk](https://humanatlas.io/vccf), [Creighton, estudo](https://pmc.ncbi.nlm.nih.gov/articles/PMC12961632/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/legalcode.en).

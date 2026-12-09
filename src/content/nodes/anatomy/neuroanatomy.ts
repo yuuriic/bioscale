@@ -17,6 +17,12 @@ const orbitalSource: ScientificReference = {
   url: "https://www.ncbi.nlm.nih.gov/books/NBK531490/",
   accessedOn: "2026-12-09",
 };
+const trochlearSource: ScientificReference = {
+  id: "ncbi-trochlear-nerve",
+  citation: "StatPearls. Neuroanatomy, Cranial Nerve 4 (Trochlear).",
+  url: "https://www.ncbi.nlm.nih.gov/books/NBK537244/",
+  accessedOn: "2026-12-09",
+};
 const hraSpinal: ScientificReference = {
   id: "hra-spinal-cord-segments",
   citation: "Browne K, Schlehlein H. 3D Reference Organ for Spinal Cord, Male v1.1. HRA/HuBMAP.",
@@ -114,7 +120,10 @@ export const neuralAnatomyNodes: readonly BiologicalNode[] = [
   {
     ...structure(peripheralSystemId, "Sistema nervoso periférico",
       "Nervos, gânglios e outras estruturas neurais ligam o sistema nervoso central aos tecidos. O atlas mostra uma amostra orbitária bilateral.",
-      [peripheralSource, bodyParts], parts(peripheralSystemId, ["oculomotor-nerve", "trigeminal-nerve", ...childrenOf(peripheralSystemId)])),
+      [peripheralSource, bodyParts], [
+        ...parts(peripheralSystemId, ["oculomotor-nerve", "trigeminal-nerve", ...childrenOf(peripheralSystemId)]),
+        { source: peripheralSystemId, target: "nervous-tissue", type: "composed_of" },
+      ]),
     type: "system",
     externalIds: [{ scheme: "UBERON", id: "UBERON:0000010", source: peripheralTerm }],
   },
@@ -135,6 +144,10 @@ export const neuralAnatomyNodes: readonly BiologicalNode[] = [
     const sources = isCentral ? [centralSource, bodyParts] : [peripheralSource, orbitalSource, bodyParts];
     const links = parts(id, childrenOf(id));
     if (id.endsWith("communicating-branch")) links.push({ source: id, target: `${side}-ciliary-ganglion`, type: "connected_to" });
+    if (id.endsWith("trochlear-nerve")) {
+      links.push({ source: id, target: `${side}-superior-oblique`, type: "associated_with" });
+      sources.push(trochlearSource);
+    }
     return {
       ...structure(id, name, summary, sources, links),
       educationalContent: {
