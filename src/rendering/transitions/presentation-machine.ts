@@ -15,7 +15,8 @@ import {
  * - `approach`: só ao descer de escala; a câmera se aproxima do foco da
  *   transição na cena anterior;
  * - `fade-out`: a cobertura (cor de fundo) chega a opaca;
- * - `loading`: a cena nova é montada sob a cobertura e espera seus assets;
+ * - `loading`: a cena nova é montada sob a cobertura e espera seus assets. Se
+ *   demorarem, abre com os que já chegaram, e os demais aparecem ao chegar;
  * - `fade-in`: a cobertura some; ao subir de escala, a câmera parte do foco e
  *   se afasta até a pose lógica;
  * - `idle`: nada é animado e nenhum frame é pedido.
@@ -25,6 +26,8 @@ export const PRESENTATION_TIMING = Object.freeze({
   fadeOut: 300,
   /** Frames mínimos sob a cobertura para a cena nova montar e informar carregamento. */
   settle: 80,
+  /** Espera máxima por todos os assets, desde que algum já tenha chegado. */
+  cover: 600,
   fadeIn: 450,
   recede: 900,
 });
@@ -160,6 +163,8 @@ export interface PresentationTick {
   readonly transitions: readonly SceneTransition[];
   /** A cena desenhada ainda tem assets carregando. */
   readonly pending: boolean;
+  /** Algum asset da cena chegou desde que ela foi coberta: abri-la não mostra um quadro vazio. */
+  readonly arrived: boolean;
 }
 
 /**
@@ -201,7 +206,7 @@ export function advance(state: Presentation, tick: PresentationTick): Presentati
       };
     }
     case "loading":
-      return elapsed < PRESENTATION_TIMING.settle || tick.pending
+      return elapsed < PRESENTATION_TIMING.settle || (tick.pending && !(tick.arrived && elapsed >= PRESENTATION_TIMING.cover))
         ? state
         : { ...state, phase: "fade-in", startedAt: undefined, fromOpacity: 1 };
     case "fade-in": {

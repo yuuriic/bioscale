@@ -29,6 +29,7 @@ as seções 5, 34 e 35.
 | `src/rendering/assets` | Carregamento, instância própria, transparência, destaque, falha e descarte de um `AssetDescriptor` (`AssetModel`, GLB). |
 | `public/assets/models` | Arquivos de modelo servidos pela aplicação, com nome versionado e cache HTTP imutável; proveniência em `docs/ASSETS.md`. Cópias locais sem autorização de distribuição ficam no `.gitignore`. |
 | `scripts/assets` | Preparação dos assets HRA, simplificação versionada da pele, geração dos esquemas do tecido e intracelulares (corpo celular, núcleo, cromatina e cromossomo), conversão SWC, preparação das estruturas moleculares do PDB (mmCIF) e conversão dos atlas esquelético e muscular BodyParts3D (OBJ → GLB por região, um manifesto por atlas). |
+| `scripts/performance` | Medição reproduzível da abertura das cenas, sem dependências ([PERFORMANCE.md](PERFORMANCE.md)). |
 | `src/content/nodes` | Instâncias de `BiologicalNode` (dataset), organizadas por domínio, e a composição do MVP. |
 | `src/content/references` | Instâncias de `ScientificReference` usadas pelo dataset, inclusive os termos UBERON (`uberon.ts`), CL e GO (`ontology-terms.ts`) o Neuroscience Online (`neuroscience-online.ts`) e literatura revisada com DOI (`literature.ts`). |
 | `src/store` | Estado da aplicação, separado do conhecimento científico. |
@@ -178,9 +179,11 @@ seleção. O LayerController permanece independente de componentes e rendering.
 
 ```text
 src/rendering/
-├── assets/asset-model.tsx           carrega um AssetDescriptor GLB (GLTFLoader + useLoader, Suspense, AssetBoundary)
+├── assets/asset-model.tsx           carrega um AssetDescriptor GLB (AssetLoader + useLoader, Suspense, AssetBoundary)
+├── assets/gltf-loading.ts           AssetLoader: GLTFLoader com Meshopt e download cancelável quando ninguém espera
+├── assets/gltf-loading.test.ts      leitura Meshopt, cancelamento, downloads compartilhados e novas tentativas
 ├── assets/asset-boundary.tsx        error boundary por asset: falha contida, informada ao Canvas
-├── assets/asset-instance.ts         clone por montagem (grafo e materiais), objetos declarados, transparência, destaque e descarte
+├── assets/asset-instance.ts         clone por montagem (grafo e um material por material do arquivo), objetos declarados, transparência, destaque e descarte
 ├── assets/asset-load-state.ts       estado de carregamento/falha (reducer puro) e contrato com o Canvas
 ├── assets/asset-instance.test.ts    clonagem, objetos declarados, transparência, destaque, independência e descarte
 ├── assets/asset-lifecycle.test.ts   reducer, boundary, GLB inválido e mensagem de status
@@ -190,11 +193,21 @@ src/rendering/
 ├── camera/exploration-controls.tsx  OrbitControls: gestos transitórios, pose consolidada ao fim do gesto
 ├── camera/exploration-limits.ts     limites de distância e de alvo relativos ao enquadramento da cena
 ├── camera/exploration-controls.test.ts limites, adoção da pose lógica e estrutura dos controles
+├── camera/move-camera.ts            girar, aproximar e mover a câmera um passo, para os botões do painel
+├── camera/move-camera.test.ts       passos e limites
+├── selection/block-raycast.ts       raycast por blocos de triângulos, com as mesmas interseções do Three.js
+├── selection/block-raycast.test.ts  equivalência com o raycast original
 ├── selection/pick-tags.ts           marcas de picking nas montagens (raiz, transparência, interatividade, nó)
 ├── selection/resolve-pick.ts        política de picking (ocultos, transparentes, oclusão) e clique × arraste
 ├── selection/resolve-pick.test.ts   raycasts reais contra montagens de teste
 ├── selection/selection-highlight.ts cor e intensidade do destaque; contrato de seleção do AssetModel
 ├── canvas/experience-canvas.tsx     Canvas R3F persistente (frameloop="demand"); cena, câmera, layers, catálogo, seleção e interação por props
+├── canvas/pointer-events.ts         eventos do R3F: raycast só no clique
+├── canvas/pointer-events.test.ts
+├── canvas/context-recovery.ts       novo quadro quando o navegador devolve o contexto WebGL
+├── canvas/context-recovery.test.ts
+├── canvas/webgl-boundary.tsx        mensagem no lugar do modelo quando o navegador não cria o contexto WebGL
+├── canvas/webgl-boundary.test.ts
 ├── canvas/asset-load-status.tsx     carregamento, falha e "Tentar novamente" no DOM (role="status")
 ├── layers/layer-groups.tsx          um grupo de cena por VisualLayer, com visibilidade derivada e transparência repassada aos assets
 ├── layers/layer-transparency.ts     política de opacidade das layers transparentes (rendering)
@@ -203,7 +216,7 @@ src/rendering/
 ├── scenes/resolve-scene-assets.ts   SceneAsset → AssetDescriptor, na ordem da cena
 ├── scenes/scene-manager.tsx         grupo da cena ativa (por nodeId) com assets base e LayerGroups; nada sem cena
 ├── scenes/scene-manager.test.ts     resolução, montagem por layer, visibilidade, transparência e AssetModel
-├── transitions/presentation-machine.ts fases puras, cancelamento e destino mais recente
+├── transitions/presentation-machine.ts fases puras, cancelamento, destino mais recente e limite da cobertura
 ├── transitions/transition-driver.tsx  cobertura e câmera de transição sob demanda
 └── rendering-boundaries.test.ts     fronteiras estruturais da camada
 ```
@@ -226,6 +239,9 @@ src/app/
 ├── experience-config.ts              catálogo (com créditos) e cenas da aplicação, validação cruzada e createApplicationExperience
 ├── skeletal-scenes.ts                layers HRA esqueléticas do corpo, assets e cena do atlas BodyParts3D
 ├── muscular-scenes.ts                camadas, assets e cena do atlas muscular BodyParts3D
+├── delivery-variants.ts              troca a fonte de um asset pela variante Meshopt e registra a modificação no crédito
+├── meshopt-sources.ts               asset → variante Meshopt (gerado por prepare-meshopt-variants.mjs)
+├── delivery-variants.test.ts         variantes × originais: hashes, posições, triângulos, cores, nomes e materiais
 ├── experience-routes.ts              contratos de URL do App Router e fragmentos de etapa
 ├── explore-route.tsx                 sincronização de URL de Explore com o Engine
 ├── guided-journey.tsx                 narrativa, âncoras, créditos e IntersectionObserver
@@ -269,7 +285,11 @@ scripts/assets/prepare-neuromorpho-neuron.mjs SWC de NMO_32021 → GLB com soma,
 scripts/assets/mmcif.mjs             leitor mínimo de mmCIF (loops, pares, aspas, campos ;)
 scripts/assets/molecular-assets.mjs  manifesto: arquivos versionados do wwPDB, hashes, cadeias, pares, saídas
 scripts/assets/prepare-molecular-structure.mjs mmCIF de 1KX5/355D → GLBs do nucleossomo e do DNA
+scripts/assets/prepare-meshopt-variants.mjs variantes de entrega Meshopt e manifesto (--check)
+scripts/performance/measure-scenes.mjs abertura, transferência e desenho de cada cena, no Chrome ou no Edge
+scripts/assets/glb-reader.mjs        leitor mínimo de GLB: JSON, acessores e gzip
 scripts/assets/prepare-bodyparts3d-skeleton.mjs OBJ do BodyParts3D 4.0 → GLBs regionais (--check, --report, --manifest)
+docs/assets/meshopt-variants.v1.json original, variante e SHA-256 de cada entrega Meshopt
 docs/anatomy/bodyparts3d-skeleton.v1.json manifesto do atlas: fonte, regiões, ossos, termos FMA, elementos e SHA-256
 docs/anatomy/bodyparts3d-muscles.v1.json manifesto do atlas muscular: seleção, camadas, estruturas, natureza, termos FMA, elementos e SHA-256
 public/assets/models/anatomy/human/
@@ -285,6 +305,9 @@ public/assets/models/anatomy/skeleton/
 public/assets/models/anatomy/muscles/
 └── bp3d-muscles-<camada>.v1.glb (15) CC BY 4.0 (BodyParts3D 4.0, DBCLS); atlas muscular, 398 estruturas
 ```
+
+Ao lado dos 79 GLBs mais pesados fica a variante `<nome>.meshopt.vN.glb`, que é a que a
+aplicação baixa; o original continua versionado como fonte.
 
 O encéfalo do HRA não está no repositório (licenciamento bloqueado,
 `docs/ASSETS.md`).
@@ -343,3 +366,9 @@ O módulo `src/app/internal-organs-scenes.ts` compõe as 14 cenas e as camadas o
 ## Integração anatômica global
 
 O arquivo src/app/global-anatomy-scene.ts declara a composição BodyParts3D e seus presets. O nó científico fica em src/content/nodes/anatomy/anatomy.ts. O [inventário global](anatomy/global-inventory.v1.json) mapeia o catálogo, as cenas e o referencial.
+
+## Documentos transversais
+
+- [PERFORMANCE.md](PERFORMANCE.md): método, orçamentos, medidas, técnicas adotadas e rejeitadas.
+- [ACCESSIBILITY.md](ACCESSIBILITY.md): auditoria, compatibilidade e roteiros de teste manual.
+- [PREPARACAO-08.md](PREPARACAO-08.md): ponto de partida da identidade visual e da experiência de produto.

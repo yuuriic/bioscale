@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FocusEvent } from "react";
 import type {
+  CameraMoveView,
   CreditView,
   LayerGroupView,
   LayersView,
@@ -27,6 +28,8 @@ export interface ExplorationActions {
   readonly onIsolateGroup: (groupId: string | undefined) => void;
   readonly onResetLayers: () => void;
   readonly onResetCamera: () => void;
+  /** Alternativa por botões aos gestos de girar, aproximar e mover. */
+  readonly onMoveCamera?: (move: CameraMoveView) => void;
   readonly onFocusGroup?: (groupId: string) => void;
 }
 
@@ -58,8 +61,9 @@ export function ExplorationPanel({
   credits,
   actions,
 }: ExplorationPanelProps) {
+  const keptFocus = useKeptFocus();
   return (
-    <aside className={styles.panel} aria-label="Exploração">
+    <aside className={styles.panel} aria-label="Exploração" {...keptFocus}>
       <NavigationSection navigation={navigation} actions={actions} />
       {structure ? <StructureSection structure={structure} actions={actions} /> : null}
       {layers.layers.length > 0 ? (
@@ -73,6 +77,35 @@ export function ExplorationPanel({
       <CreditsSection credits={credits} />
     </aside>
   );
+}
+
+/**
+ * Um comando pode remover ou desabilitar o próprio controle ("Limpar seleção",
+ * "Ocultar", "Voltar" na primeira cena), e o navegador larga o foco no início
+ * da página. Ele passa ao comando vizinho, se o controle ainda existe, ou ao
+ * título da estrutura exibida.
+ */
+function useKeptFocus() {
+  const focused = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    const last = focused.current;
+    if (last === null || (last.isConnected && !last.matches(":disabled"))) {
+      return;
+    }
+    const neighbour = last.isConnected ? last.parentElement?.querySelector<HTMLElement>("button:enabled") : undefined;
+    (neighbour ?? document.getElementById("exploration-structure"))?.focus();
+  });
+  return {
+    onFocus: ({ target }: FocusEvent<HTMLElement>) => {
+      focused.current = target;
+    },
+    onBlur: ({ target }: FocusEvent<HTMLElement>) => {
+      // O foco perdido por remoção ou desabilitação continua a ser deste painel.
+      if (target.isConnected && !target.matches(":disabled")) {
+        focused.current = null;
+      }
+    },
+  };
 }
 
 function NavigationSection({
@@ -141,7 +174,7 @@ function StructureSection({
   return (
     <section className={styles.section} aria-labelledby="exploration-structure" aria-live="polite">
       <p className={styles.eyebrow}>{structure.selected ? "Estrutura selecionada" : "Você está explorando"}</p>
-      <h2 id="exploration-structure" className={styles.heading}>
+      <h2 id="exploration-structure" className={styles.heading} tabIndex={-1}>
         {structure.name}
       </h2>
       <p className={styles.meta}>{structure.level}</p>
@@ -237,7 +270,9 @@ function LayersSection({
   const { groups } = layers;
   return (
     <details className={styles.section} open>
-      <summary className={styles.heading}>Camadas</summary>
+      <summary className={styles.heading}>
+        <h2>Camadas</h2>
+      </summary>
       {groups === undefined ? (
         <ul className={styles.layers}>
           {layers.layers.map((layer) => (
@@ -306,7 +341,7 @@ function LayerRow({
         <input
           type="checkbox"
           checked={layer.visible}
-          aria-label={layers.groups ? `Visibilidade de ${layer.label}` : undefined}
+          aria-label={`Visível: ${layer.label}`}
           onChange={(event) => actions.onSetVisibility(layer.id, event.target.checked)}
         />{" "}
         Visível
@@ -316,7 +351,7 @@ function LayerRow({
           <input
             type="checkbox"
             checked={layer.transparent}
-            aria-label={layers.groups ? `Transparência de ${layer.label}` : undefined}
+            aria-label={`Transparente: ${layer.label}`}
             onChange={(event) => actions.onSetTransparent(layer.id, event.target.checked)}
           />{" "}
           Transparente
@@ -329,7 +364,7 @@ function LayerRow({
           // Isolar uma layer oculta não a mostra (ARCHITECTURE.md §17.4): só esconderia as demais.
           disabled={!layer.visible && !layer.isolated}
           aria-pressed={layer.isolated}
-          aria-label={layers.groups ? `${layer.isolated ? "Sair do isolamento de" : "Isolar"} ${layer.label}` : undefined}
+          aria-label={layer.isolated ? `Mostrar todas (sair do isolamento de ${layer.label})` : `Isolar ${layer.label}`}
           onClick={() => actions.onIsolate(layer.isolated ? undefined : layer.id)}
         >
           {layer.isolated ? "Mostrar todas" : "Isolar"}
@@ -437,7 +472,7 @@ function GroupControls({
             type="button"
             className={styles.button}
             aria-pressed={group.transparent}
-            aria-label={`Transparência de ${group.label}`}
+            aria-label={`Transparente: ${group.label}`}
             onClick={() => actions.onSetGroupTransparent(group.id, group.transparent !== true)}
           >
             Transparente
@@ -470,6 +505,31 @@ function GroupControls({
   );
 }
 
+const directions = (verb: string, move: (x: number, y: number) => CameraMoveView) => [
+  { text: "Esquerda", name: `${verb} para a esquerda`, move: move(-1, 0) },
+  { text: "Direita", name: `${verb} para a direita`, move: move(1, 0) },
+  { text: "Cima", name: `${verb} para cima`, move: move(0, 1) },
+  { text: "Baixo", name: `${verb} para baixo`, move: move(0, -1) },
+];
+
+/** Os mesmos movimentos dos gestos, um passo por vez (WCAG 2.1.1, 2.5.1 e 2.5.7). */
+const CAMERA_MOVES: readonly {
+  readonly label: string;
+  readonly needs: "rotate" | "zoom";
+  readonly steps: readonly { readonly text: string; readonly name: string; readonly move: CameraMoveView }[];
+}[] = [
+  { label: "Girar", needs: "rotate", steps: directions("Girar", (x, y) => ({ turn: [x, y] })) },
+  {
+    label: "Zoom",
+    needs: "zoom",
+    steps: [
+      { text: "Aproximar", name: "Aproximar", move: { zoom: 1 } },
+      { text: "Afastar", name: "Afastar", move: { zoom: -1 } },
+    ],
+  },
+  { label: "Mover", needs: "rotate", steps: directions("Mover", (x, y) => ({ shift: [x, y] })) },
+];
+
 function CameraSection({
   hints,
   canMakeTransparent,
@@ -486,6 +546,7 @@ function CameraSection({
     hints.rotate ? "arraste com o botão direito ou com dois dedos para reposicionar" : undefined,
     hints.select ? "clique ou toque numa estrutura para selecioná-la" : undefined,
   ].filter((text): text is string => text !== undefined);
+  const moves = CAMERA_MOVES.filter(({ needs }) => hints[needs]);
   return (
     <section className={styles.section} aria-labelledby="exploration-camera">
       <h2 id="exploration-camera" className={styles.heading}>
@@ -498,6 +559,22 @@ function CameraSection({
       <button type="button" className={styles.button} onClick={actions.onResetCamera}>
         Restaurar visualização
       </button>
+      {actions.onMoveCamera && moves.length > 0 ? (
+        <details className={styles.details}>
+          <summary>Girar, aproximar e mover com botões</summary>
+          {moves.map(({ label, steps }) => (
+            <div key={label} role="group" aria-label={label} className={styles.actions}>
+              <span className={styles.moveName} aria-hidden="true">{label}</span>
+              {steps.map(({ text, name, move }) => (
+                <button key={name} type="button" className={styles.button} aria-label={name}
+                  onClick={() => actions.onMoveCamera?.(move)}>
+                  {text}
+                </button>
+              ))}
+            </div>
+          ))}
+        </details>
+      ) : null}
     </section>
   );
 }
@@ -505,7 +582,9 @@ function CameraSection({
 export function CreditsSection({ credits }: { readonly credits: readonly CreditView[] }) {
   return (
     <details className={styles.section}>
-      <summary className={styles.heading}>Créditos dos modelos 3D</summary>
+      <summary className={styles.heading}>
+        <h2>Créditos dos modelos 3D</h2>
+      </summary>
       <ul className={styles.list}>
         {credits.map((credit) => (
           <li key={credit.title} className={styles.credit}>

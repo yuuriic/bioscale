@@ -64,3 +64,23 @@ O lint ainda usa ESLint 9.39.5, versão marcada como depreciada pelo npm. O inst
 ## Bloco 07D
 
 O bloco preserva o package.json e o lockfile do checkpoint a5df135. A auditoria inicial de ambos os recortes retornou zero ocorrências. O ensaio em clone instalou a resolução bloqueada com npm ci; ambiente, versões, avisos e auditoria final constam do registro operacional.
+
+## Bloco 07F
+
+Uma dependência de desenvolvimento passou a ser direta: `meshoptimizer` 1.1.1 (MIT), na versão exata que o lockfile já
+resolvia por `@types/three`. O lockfile não ganhou nenhum pacote. A ferramenta só roda em
+`scripts/assets/prepare-meshopt-variants.mjs`, para gerar e conferir as variantes; não entra no site.
+
+O decodificador que o navegador executa é o `meshopt_decoder.module.js` distribuído com o Three.js 0.186.1, que já era
+dependência de produção. É um WebAssembly embutido no próprio arquivo: nada é buscado em CDN nem em outro servidor, e
+ele roda na página, sem workers. Se o navegador não permitir WebAssembly, os modelos comprimidos falham com a
+mensagem e o botão "Tentar novamente" dos demais erros de carregamento, e o texto continua acessível.
+
+As variantes são arquivos gerados neste repositório a partir dos originais versionados. O manifesto guarda o SHA-256
+da fonte e do resultado, e `--check` refaz cada arquivo e compara os bytes.
+
+Foram avaliadas e não instaladas: `three-mesh-bvh` e o decodificador Draco ([ADR 0018](adr/0018-entrega-comprimida-meshopt.md),
+[ADR 0019](adr/0019-clique-e-materiais.md)).
+
+`npm audit` e `npm audit --omit=dev` retornaram zero ocorrências em 10/12/2026, em clone com `npm ci`. O resultado vale
+para os avisos publicados até essa data e não certifica a segurança do sistema.

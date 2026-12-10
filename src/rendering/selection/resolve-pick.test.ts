@@ -7,6 +7,7 @@ import {
   Raycaster,
   Scene,
   Vector2,
+  Vector3,
   type Object3D,
 } from "three";
 import { describe, expect, it } from "vitest";
@@ -164,6 +165,27 @@ describe("isOccludedOnRay", () => {
     scene.skinLayer.visible = true;
     setAssetInteractive(scene.skin, true);
     expect(isOccludedOnRay(raycaster.ray, scene.scene, 4.75)).toBe(false);
+  });
+});
+
+describe("raycast of an asset instance", () => {
+  const rayAt = (root: Object3D) => new Raycaster(new Vector3(0, 0, 5), new Vector3(0, 0, -1)).intersectObject(root, true);
+
+  it("skips the geometry of hidden and transparent instances, which picks ignore anyway", () => {
+    const { cord, cordLayer } = fixture();
+    expect(rayAt(cord.root).length).toBeGreaterThan(0);
+    cordLayer.visible = false;
+    expect(rayAt(cord.root)).toEqual([]);
+    expect(rayAt(cordLayer)).toEqual([]);
+    cordLayer.visible = true;
+    setAssetTransparency(cord, true);
+    expect(rayAt(cord.root)).toEqual([]);
+    setAssetTransparency(cord, false);
+    expect(rayAt(cord.root).length).toBeGreaterThan(0);
+  });
+
+  it("keeps the geometry of objects that are not asset instances", () => {
+    expect(rayAt(asset("Plain", 1)).length).toBeGreaterThan(0);
   });
 });
 

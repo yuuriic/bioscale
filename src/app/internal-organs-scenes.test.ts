@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { Box3, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import { dbclsOrganAssets, dbclsOrganStructures, hraOrganAssets, hraOrganSources, hraOrganStructures } from "@/content/nodes/anatomy/internal-organs-data";
+import { originalSource } from "./delivery-variants";
 import { applicationStartFor, createApplicationExperience } from "./experience-config";
 import { describeAnatomicalDestinations, describeLayers, describeLayerStructures } from "./exploration-view-model";
 import { explorePath, parseExperiencePath } from "./experience-routes";
@@ -54,7 +55,7 @@ describe("internal anatomical systems", () => {
       const binary = readFileSync(new URL(file, publicPath));
       expect(binary.length, file).toBe(bytes);
       expect(createHash("sha256").update(binary).digest("hex"), file).toBe(sha256);
-      expect(assets.getAsset(id)?.source).toBe("/assets/models/anatomy/internal-organs/" + file);
+      expect(originalSource(assets.getAsset(id)!.source)).toBe("/assets/models/anatomy/internal-organs/" + file);
       expect(assets.getAsset(id)?.credit.license?.label).toBe("CC BY 4.0");
     }
   });

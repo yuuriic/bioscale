@@ -1,0 +1,129 @@
+# Acessibilidade e compatibilidade
+
+Estado em 10/12/2026, ao fim do Bloco 07F. A referência é a WCAG 2.2, nível AA.
+
+**O que este documento não afirma.** Não há conformidade integral com a WCAG: a auditoria foi
+automática, com inspeção visual, e nenhum teste foi feito com leitor de tela nem com pessoas com
+deficiência. Também não há compatibilidade comprovada com aparelhos físicos, Firefox ou Safari.
+
+## O que foi verificado
+
+| Critério | Como | Resultado |
+| --- | --- | --- |
+| Teclado (2.1.1, 2.1.2) | teclas reais em todas as listas de estruturas de todas as cenas | 178 listas, em desktop, celular emulado e Edge |
+| Alternativa ao gesto (2.5.1, 2.5.7) | botões de girar, aproximar e mover | todos movem a câmera, por teclado e toque |
+| Ordem e permanência do foco (2.4.3) | cada comando que remove o próprio controle | o foco vai ao vizinho ou ao título |
+| Foco visível e não encoberto (2.4.7, 2.4.11) | 36 páginas em cinco condições, com zoom de 400% | nenhum foco encoberto |
+| Contraste (1.4.3) | axe e medida de pixels sobre o modelo | mínimo de 5,5:1 no cabeçalho, sobre o modelo |
+| Alvo (2.5.8) | todo controle de 36 páginas | nenhum abaixo de 24 px sem exceção prevista |
+| Nome, função e valor (4.1.2, 2.5.3) | axe e nome calculado | todos com nome, que começa pelo texto visível |
+| Reflow e espaçamento de texto (1.4.10, 1.4.12) | 320 px de largura e espaçamento da norma | sem rolagem horizontal nem corte |
+| Mensagens de estado (4.1.3) | `role="status"` e `aria-live` | carregamento, falha, etapa e estrutura |
+| Movimento (2.3.3) | `prefers-reduced-motion` | trocas imediatas |
+| Conteúdo sem o modelo (1.1.1) | WebGL desligado | painel, textos e jornadas funcionam |
+
+O axe aponta em todas as páginas só `region`, que é recomendação e não critério da WCAG: o estado
+de carregamento fica fora de um marco.
+
+### Corrigido no Bloco 07F
+
+Alvos pequenos; nomes acessíveis que não continham o texto do botão; cabeçalho ilegível sobre o
+modelo no celular; foco perdido em Voltar, Ocultar, Mostrar, Limpar seleção e Explorar; câmera
+acessível só por gesto; cartão rolável sem foco; Canvas sem nome; página inteira perdida sem WebGL;
+listas que passavam da borda do painel com texto espaçado; topo do modelo escondido pelo cabeçalho no
+celular em pé; modelo que sumia depois de uma falha da placa de vídeo, até a próxima interação; e, na
+página 404, texto desatualizado e ilegível sobre o modelo.
+
+### Limitações conhecidas
+
+- O botão de isolar muda de nome e também marca `aria-pressed`: o estado pode ser anunciado duas vezes.
+- Um erro inesperado fora do Canvas cai na página padrão do Next.js, em inglês.
+- O modelo 3D não tem descrição por imagem: o equivalente é o texto da estrutura e da cena.
+- No celular, o painel ocupa 42% da altura, e o conteúdo longo exige rolar bastante.
+
+## Navegadores e ambientes
+
+| Ambiente | Situação |
+| --- | --- |
+| Chrome 158, Windows 11, RTX 3050 Laptop | verificado em tudo o que este documento descreve |
+| Edge 158, mesma máquina | fluxos, listas e cenas verificados |
+| Firefox | **não verificado**: não está instalado na máquina |
+| Safari (macOS e iOS) | **não verificado**: não há equipamento Apple |
+| Chrome em Android | **não verificado** em aparelho; só emulação de tela, toque e CPU |
+| NVDA, VoiceOver, TalkBack | **não verificados** |
+| Narrador do Windows | instalado, **não verificado**: exige ouvir a fala, o que a automação não faz |
+
+Nada no site depende de um navegador específico: usa WebGL 2, WebAssembly e módulos, presentes em
+todos os atuais. Isso é expectativa, não resultado de teste.
+
+### Ambientes restritos
+
+Emulados na mesma máquina, com o Chrome. Servem para achar falhas, não para prever o tempo num
+aparelho real. Em todos, o modelo abriu, e onde foi testada, a seleção funcionou.
+
+| Rede, corpo humano | Painel e texto | Controles | Primeiro modelo | Completo |
+| --- | ---: | ---: | ---: | ---: |
+| 1,6 Mbit/s, 300 ms | 0,4 s | 3,5 s | 5,1 s | 15,3 s |
+| 400 kbit/s, 400 ms | 0,5 s | 11,3 s | 16,3 s | 56,5 s |
+| 10 Mbit/s, 1.000 ms | 1,1 s | 3,7 s | 5,0 s | 6,7 s |
+
+Durante a carga, a mensagem aparece e o teclado funciona. Sair de uma cena no meio da carga, na rede
+de 400 kbit/s, leva 4,4 s até a seguinte.
+
+| Equipamento, atlas | Resultado |
+| --- | --- |
+| CPU 6 vezes mais lenta | pronto em 3,2 s; abrir as 50 camadas leva 4,7 s |
+| CPU 10 vezes mais lenta | pronto em 8,4 s; abrir as 50 camadas leva 7,0 s |
+| GPU integrada (Iris Xe) | 4,4 ms por quadro |
+| Sem GPU, por software (WARP e SwiftShader) | 19 e 70 ms por quadro |
+| Heap do JavaScript limitado a 134 MB | oito cenas pesadas em sequência, sem falha |
+| Aviso de pouca memória do sistema | nada se perde |
+| Queda do processo de vídeo | o modelo volta sozinho em cerca de um segundo |
+
+## Roteiros de teste manual
+
+Cada roteiro leva cerca de 20 minutos. Registre aparelho, sistema, navegador, versão, data, o
+que aconteceu em cada passo e, se possível, um vídeo. O resultado é "passou", "passou com
+ressalva" ou "falhou"; "não testado" também é resposta.
+
+### Leitor de tela
+
+NVDA com Firefox ou Chrome; Narrador com Edge; VoiceOver com Safari; TalkBack com Chrome.
+
+1. Abra `/`. O leitor diz o título da página, "Explore a vida em todas as escalas" e o nome da visualização 3D?
+2. Percorra por títulos. Dá para chegar a "Cena atual", "Corpo humano", "Camadas" e "Visualização"?
+3. Percorra por marcos. Existem conteúdo principal, "Exploração" e "Percurso"?
+4. Abra "Explorar sistemas anatômicos" e entre em "Sistemas anatômicos humanos". A troca de cena é anunciada? O leitor diz que é outro modelo?
+5. Em "Camadas", marque e desmarque "Visível" e "Transparente". O leitor diz a que camada se referem e o novo estado?
+6. Use "Isolar" num sistema e desfaça. O estado é dito uma vez, e de forma compreensível?
+7. Abra "Selecionar estrutura" e escolha uma com as setas e Enter. O nome da estrutura e o resumo são anunciados?
+8. Ative "Limpar seleção". O leitor continua num lugar que faz sentido?
+9. Use os botões de girar e aproximar. O leitor diz o nome de cada um?
+10. Abra uma jornada, avance três etapas pelos links e volte. O leitor diz "Etapa 2 de 11" e o título?
+11. Desligue a rede, abra outra cena. A falha é anunciada? "Tentar novamente" é alcançável e, com a rede de volta, funciona?
+12. Use "Voltar" do painel e o do navegador.
+
+### Celular e tablet
+
+iPhone com Safari, Android com Chrome, e um tablet, se houver. Se possível, um aparelho de entrada, com 3 ou 4 GB de memória.
+
+1. Abra `/` em 4G. Anote o tempo até o corpo aparecer e se a tela responde nesse meio-tempo.
+2. Gire com um dedo, aproxime com dois, mova com dois. O modelo segue o dedo sem atraso nem salto?
+3. Toque numa estrutura. Ela é destacada? O painel mostra o nome certo?
+4. Role o painel até o fim. A página atrás fica parada?
+5. Gire o aparelho e volte. A cena continua, sem corte nem espaço vazio?
+6. Em `/explore/anatomy`, abra todas as camadas. O aparelho aguenta? Anote travamento, aquecimento ou recarga da página.
+7. Passe por dez cenas seguidas. Alguma deixa de abrir?
+8. Saia para outro aplicativo por dois minutos e volte. O modelo ainda está lá?
+9. Bloqueie a tela e desbloqueie.
+10. Faça a jornada "Do corpo humano ao DNA" inteira por rolagem. As etapas trocam na hora certa?
+11. Aumente a fonte do sistema ao máximo e repita 3 e 4.
+12. Ative o modo de economia de energia e repita 2.
+
+### Firefox e Safari no computador
+
+1. As 32 cenas abrem? (a lista está em [global-inventory.v1.json](anatomy/global-inventory.v1.json))
+2. Clique, arraste, roda, gesto do touchpad e teclado funcionam no corpo, no atlas e no DNA?
+3. Transparência, isolamento e restauração têm a mesma aparência do Chrome?
+4. O histórico do navegador (voltar e avançar) e a recarga mantêm a cena?
+5. O console fica sem erros?

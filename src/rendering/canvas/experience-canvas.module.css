@@ -13,3 +13,10 @@
     bottom: 42svh;
   }
 }
+
+/* Em pé, o modelo começa abaixo do cabeçalho, que tem fundo e o cobriria. */
+@media (max-width: 640px) and (orientation: portrait) {
+  .viewport[data-layout="explore"] {
+    top: 13svh;
+  }
+}

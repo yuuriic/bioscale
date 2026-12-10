@@ -1,4 +1,4 @@
-import { Color, type Material, type Object3D } from "three";
+import { Color, Mesh, type Material, type Object3D } from "three";
 import type { SceneObject } from "@/experience/scenes/scene-definition";
 import {
   resolveMaterialAppearance,
@@ -11,6 +11,8 @@ import {
   tagInstanceRoot,
   tagObjectNode,
 } from "@/rendering/selection/pick-tags";
+import { raycastByBlocks } from "@/rendering/selection/block-raycast";
+import { isPickable } from "@/rendering/selection/resolve-pick";
 import {
   SELECTION_EMISSIVE_COLOR,
   SELECTION_EMISSIVE_INTENSITY,
@@ -18,11 +20,11 @@ import {
 
 type EmissiveMaterial = Material & { emissive: Color; emissiveIntensity: number };
 
-/** Material destacável de um objeto declarado, com o emissive original. */
-export interface HighlightableMaterial {
-  readonly material: EmissiveMaterial;
-  readonly color: number;
-  readonly intensity: number;
+/** Objeto que representa um BiologicalNode, com o material normal e o de destaque. */
+export interface HighlightableObject {
+  readonly object: ObjectWithMaterial;
+  readonly normal: Material | Material[];
+  readonly highlighted: Material | Material[];
 }
 
 /**
@@ -35,10 +37,12 @@ export interface HighlightableMaterial {
  *   montagens simultâneas não podem compartilhar o original);
  * - `materials`: clones próprios dos materiais, com a aparência original de
  *   cada um, para que transparência e destaque de uma montagem não alcancem
- *   outras nem o cache. Os clones são separados por objeto declarado: malhas
- *   que compartilham um material e o mesmo BiologicalNode (ou nenhum)
- *   compartilham o clone, e o destaque de um nó não alcança outro;
- * - `highlights`: os materiais destacáveis de cada BiologicalNode declarado.
+ *   outras nem o cache. Malhas que compartilham um material no arquivo
+ *   compartilham o clone: trocar de material custa mais CPU por quadro do que
+ *   desenhar a malha seguinte (ADR 0019). Cada clone usado por um objeto
+ *   declarado tem uma versão destacada, com a mesma aparência;
+ * - `highlights`: os objetos de cada BiologicalNode declarado. Destacar um nó
+ *   troca o material dos seus objetos, e o destaque não alcança outro nó.
  *
  * Geometrias (e texturas) continuam compartilhadas com o cache, somente
  * leitura.
@@ -46,7 +50,7 @@ export interface HighlightableMaterial {
 export interface AssetInstance {
   readonly root: Object3D;
   readonly materials: ReadonlyMap<Material, MaterialAppearance>;
-  readonly highlights: ReadonlyMap<string, readonly HighlightableMaterial[]>;
+  readonly highlights: ReadonlyMap<string, readonly HighlightableObject[]>;
 }
 
 /** A cena declara um objeto que não existe no arquivo do asset. */
@@ -66,6 +70,13 @@ function hasMaterial(object: Object3D): object is ObjectWithMaterial {
   return "material" in object;
 }
 
+function mapMaterials(
+  material: Material | Material[],
+  map: (material: Material) => Material,
+): Material | Material[] {
+  return Array.isArray(material) ? material.map(map) : map(material);
+}
+
 function isEmissive(material: Material): material is EmissiveMaterial {
   return "emissive" in material && material.emissive instanceof Color;
 }
@@ -81,6 +92,8 @@ export function createAssetInstance(
 ): AssetInstance {
   const root = source.clone(true);
   tagInstanceRoot(root);
+  // `false` poda o raycast dos descendentes (three.js): nada muda na seleção (§17.7).
+  root.raycast = () => (isPickable(root) ? undefined : false);
   for (const { name, nodeId } of objects) {
     const object = root.getObjectByName(name);
     if (object === undefined) {
@@ -89,42 +102,44 @@ export function createAssetInstance(
     tagObjectNode(object, nodeId);
   }
 
-  const clones = new Map<string, Material>();
-  const owners = new Map<Material, string | undefined>();
+  const materials = new Map<Material, MaterialAppearance>();
+  const clones = new Map<Material, Material>();
+  const highlightedClones = new Map<Material, Material>();
+  const highlights = new Map<string, HighlightableObject[]>();
+  const clone = (material: Material, cache: Map<Material, Material>): Material => {
+    let own = cache.get(material);
+    if (own === undefined) {
+      own = material.clone();
+      cache.set(material, own);
+      const { transparent, opacity, depthWrite } = own;
+      materials.set(own, Object.freeze({ transparent, opacity, depthWrite }));
+    }
+    return own;
+  };
+  const highlight = (material: Material): Material => {
+    if (!isEmissive(material)) {
+      return material;
+    }
+    const highlighted = clone(material, highlightedClones) as EmissiveMaterial;
+    highlighted.emissive.setHex(SELECTION_EMISSIVE_COLOR);
+    highlighted.emissiveIntensity = SELECTION_EMISSIVE_INTENSITY;
+    return highlighted;
+  };
   root.traverse((object) => {
     if (!hasMaterial(object)) {
       return;
     }
-    const nodeId = boundNodeOf(object, root);
-    const own = (material: Material): Material => {
-      const key = `${nodeId ?? ""}\u0000${material.uuid}`;
-      let clone = clones.get(key);
-      if (clone === undefined) {
-        clone = material.clone();
-        clones.set(key, clone);
-        owners.set(clone, nodeId);
-      }
-      return clone;
-    };
-    object.material = Array.isArray(object.material)
-      ? object.material.map(own)
-      : own(object.material);
-  });
-
-  const materials = new Map<Material, MaterialAppearance>();
-  const highlights = new Map<string, HighlightableMaterial[]>();
-  for (const [material, nodeId] of owners) {
-    const { transparent, opacity, depthWrite } = material;
-    materials.set(material, Object.freeze({ transparent, opacity, depthWrite }));
-    if (nodeId !== undefined && isEmissive(material)) {
-      const entry = Object.freeze({
-        material,
-        color: material.emissive.getHex(),
-        intensity: material.emissiveIntensity,
-      });
-      highlights.set(nodeId, [...(highlights.get(nodeId) ?? []), entry]);
+    if (object instanceof Mesh && object !== root) {
+      object.raycast = raycastByBlocks;
     }
-  }
+    const normal = mapMaterials(object.material, (material) => clone(material, clones));
+    object.material = normal;
+    const nodeId = boundNodeOf(object, root);
+    if (nodeId !== undefined) {
+      const highlighted = mapMaterials(normal, highlight);
+      highlights.set(nodeId, [...(highlights.get(nodeId) ?? []), Object.freeze({ object, normal, highlighted })]);
+    }
+  });
   return Object.freeze({ root, materials, highlights });
 }
 
@@ -149,16 +164,15 @@ export function setAssetTransparency(instance: AssetInstance, transparent: boole
 }
 
 /**
- * Destaca os objetos que representam `nodeId` e restaura o emissive original
- * de todos os demais. Idempotente e sem alocações; não altera opacidade nem
- * transparência, então convive com a transparência da layer.
+ * Destaca os objetos que representam `nodeId` e devolve o material normal a
+ * todos os demais. Idempotente e sem alocações; a versão destacada acompanha
+ * a transparência da layer, como os demais materiais da montagem.
  */
 export function setAssetHighlight(instance: AssetInstance, nodeId: string | undefined): void {
   for (const [boundNodeId, entries] of instance.highlights) {
     const selected = boundNodeId === nodeId;
-    for (const { material, color, intensity } of entries) {
-      material.emissive.setHex(selected ? SELECTION_EMISSIVE_COLOR : color);
-      material.emissiveIntensity = selected ? SELECTION_EMISSIVE_INTENSITY : intensity;
+    for (const { object, normal, highlighted } of entries) {
+      object.material = selected ? highlighted : normal;
     }
   }
 }

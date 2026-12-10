@@ -13,6 +13,21 @@
   padding: 12px 0 24px;
 }
 
+/* Entre o celular e o desktop, o modelo fica atrás do texto de entrada, que ganha o fundo dos cartões. */
+@media (min-width: 641px) and (max-width: 1280px) {
+  .introText {
+    margin-left: -16px;
+    padding: 4px 16px 8px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18);
+  }
+
+  .intro {
+    margin-left: 32px;
+  }
+}
+
 .brand {
   margin: 0;
   font-weight: 700;
@@ -38,6 +53,17 @@
 .steps {
   margin: 8px 0;
   padding-left: 20px;
+}
+
+.steps a,
+.actions a,
+.outro summary {
+  padding: 2px 0;
+}
+
+.steps a,
+.actions a {
+  display: inline-block;
 }
 
 .steps a[aria-current="step"] {

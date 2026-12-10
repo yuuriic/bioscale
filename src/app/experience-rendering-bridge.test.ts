@@ -85,6 +85,10 @@ describe("ExperienceRenderingBridge", () => {
     expect(props?.assets).toBe(experience.assets);
   });
 
+  it("names the 3D view after the structure of the scene", () => {
+    expect(renderBridge()?.presentation.label).toBe("Visualização 3D: Corpo humano");
+  });
+
   it("derives the interaction policy from the capabilities of the active scene", () => {
     const props = renderBridge();
     expect(props?.interaction).toMatchObject({ select: true, rotate: true, zoom: true });

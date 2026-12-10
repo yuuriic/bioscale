@@ -225,13 +225,14 @@ describe("rendering layer boundaries", () => {
     const loaders = sourceFiles("")
       .filter((file) => !file.endsWith(".test.ts"))
       .filter((file) => /\buseLoader\b|\bGLTFLoader\b/.test(read(file)));
-    expect(loaders).toEqual(["rendering/assets/asset-model.tsx"]);
+    // A configuração do loader (ADR 0018) não carrega nada: só o asset-model usa `useLoader`.
+    expect(loaders).toEqual(["rendering/assets/asset-model.tsx", "rendering/assets/gltf-loading.ts"]);
+    expect(read("rendering/assets/gltf-loading.ts")).not.toMatch(/useLoader\(|new GLTFLoader|\.load(Async)?\(/);
 
     const file = "rendering/assets/asset-model.tsx";
     expect(importsOf(file)).toEqual([
       "@react-three/fiber",
       "react",
-      "three/examples/jsm/loaders/GLTFLoader.js",
       "@/assets/registry/asset-catalog",
       "@/experience/scenes/scene-definition",
       "@/rendering/selection/resolve-pick",
@@ -239,6 +240,7 @@ describe("rendering layer boundaries", () => {
       "./asset-boundary",
       "./asset-instance",
       "./asset-load-state",
+      "./gltf-loading",
     ]);
     expect(read(file)).toMatch(
       /<AssetBoundary key=\{loading\.attempt\}[^>]*>\s*<Suspense fallback=\{<AssetPending /,
@@ -279,9 +281,14 @@ describe("rendering layer boundaries", () => {
   it("adds no cache, preload, queue or retry machinery of its own", () => {
     for (const file of sourceFiles("rendering").filter((f) => !f.endsWith(".test.ts"))) {
       expect(read(file), file).not.toMatch(
-        /\b(useLoader\.preload|DefaultLoadingManager|LoadingManager|setTimeout|setInterval|new Map\(\)\s*;?\s*\/\/\s*cache|DRACOLoader|MeshoptDecoder|KTX2Loader)\b/,
+        /\b(useLoader\.preload|DefaultLoadingManager|LoadingManager|setTimeout|setInterval|new Map\(\)\s*;?\s*\/\/\s*cache|DRACOLoader|KTX2Loader)\b/,
       );
     }
+    // ADR 0018: um só decodificador, o Meshopt, configurado num só lugar.
+    const decoders = sourceFiles("rendering")
+      .filter((f) => !f.endsWith(".test.ts"))
+      .filter((file) => /MeshoptDecoder/.test(read(file)));
+    expect(decoders).toEqual(["rendering/assets/gltf-loading.ts"]);
     const clears = sourceFiles("rendering")
       .filter((f) => !f.endsWith(".test.ts"))
       .filter((file) => /useLoader\.clear\(/.test(read(file)));

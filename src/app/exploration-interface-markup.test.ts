@@ -2,6 +2,7 @@ import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ExplorationPanel } from "@/components/experience/exploration-panel";
+import { MESHOPT_MODIFICATION } from "./delivery-variants";
 import { ExperienceRuntimeProvider } from "./experience-runtime-provider";
 import { ExplorationInterface } from "./exploration-interface";
 
@@ -40,6 +41,27 @@ describe("ExplorationInterface markup", () => {
     expect(text).toContain("Restaurar camadas");
   });
 
+  it("names every layer control with its visible text and the layer it applies to", () => {
+    // WCAG 2.5.3: quem usa comando de voz diz o que está escrito no controle.
+    const boxes = [...markup.matchAll(/<label><input([^>]*)\/>\s*(?:<!-- -->)?([^<]+)<\/label>/g)];
+    expect(boxes).toHaveLength(52);
+    for (const [, attributes, visible] of boxes) {
+      expect(attributes).toMatch(new RegExp(`aria-label="${visible}: [^"]+"`));
+    }
+    for (const [, name, visible] of markup.matchAll(/<button[^>]*aria-label="([^"]*)"[^>]*>([^<]+)<\/button>/g)) {
+      expect(name!.toLowerCase()).toContain(visible!.toLowerCase());
+    }
+  });
+
+  it("offers buttons for every camera gesture", () => {
+    for (const name of [
+      "Girar para a esquerda", "Girar para a direita", "Girar para cima", "Girar para baixo", "Aproximar", "Afastar",
+      "Mover para a esquerda", "Mover para a direita", "Mover para cima", "Mover para baixo",
+    ]) {
+      expect(markup).toContain(`aria-label="${name}"`);
+    }
+  });
+
   it("names the direct spinal cord destination as a navigation button, with a gender-neutral label", () => {
     // O rótulo anterior ("Ir à cena da …") só concordava com nomes femininos;
     // as novas descidas levam ao corpo celular e ao núcleo.
@@ -72,7 +94,9 @@ describe("ExplorationInterface markup", () => {
     expect(text.match(/são recursos de visualização, não estruturas biológicas/g)).toHaveLength(9);
     expect(text).toContain("Kristen Browne, Heidi Schlehlein");
     expect(text).toContain("Modificações do BioScale: Material de visualização substituído");
-    expect(text).toContain("Arquivo original, sem modificações do BioScale.");
+    // Os arquivos oficiais em uso chegam comprimidos, e a modificação é declarada (ADR 0018).
+    expect(text).not.toContain("Arquivo original, sem modificações do BioScale.");
+    expect(text.split(MESHOPT_MODIFICATION)).toHaveLength(1 + 79);
     expect(text.match(/Courtesy of the U\.S\. National Library of Medicine/g)).toHaveLength(46);
   });
 

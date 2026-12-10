@@ -259,7 +259,7 @@ describe("AssetModel", () => {
     descriptor: AssetDescriptor;
     report: AssetLoading["report"];
     children: ReactElement<{
-      fallback: ReactElement<{ assetId: string; report: AssetLoading["report"] }>;
+      fallback: ReactElement<{ descriptor: AssetDescriptor; report: AssetLoading["report"] }>;
       children: ReactElement<{
         source: string;
         objects: unknown;
@@ -285,8 +285,8 @@ describe("AssetModel", () => {
     expect(element.props.report).toBe(loading.report);
 
     const suspense = element.props.children;
-    // O fallback não desenha nada; apenas informa o carregamento deste asset.
-    expect(suspense.props.fallback.props).toEqual({ assetId: "skin", report: loading.report });
+    // O fallback não desenha nada; informa o carregamento deste asset e pode desistir dele.
+    expect(suspense.props.fallback.props).toEqual({ descriptor: descriptor("skin"), report: loading.report });
     expect(suspense.props.children.props).toEqual({
       source: "/fixtures/skin.glb",
       objects,

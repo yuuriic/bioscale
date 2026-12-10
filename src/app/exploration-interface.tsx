@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { memo, useMemo } from "react";
 import {
   ExplorationPanel,
   type ExplorationActions,
@@ -22,6 +22,8 @@ import {
   describeNavigation,
   describeStructure,
 } from "./exploration-view-model";
+import type { ExperienceSnapshot } from "@/experience/engine/experience-snapshot";
+import { moveCamera } from "@/rendering/camera/move-camera";
 import { useExperienceSnapshot } from "./use-experience-snapshot";
 
 /**
@@ -37,9 +39,20 @@ import { useExperienceSnapshot } from "./use-experience-snapshot";
  *
  * Quando nada está selecionado, o painel mostra a estrutura da cena atual.
  * Só existe em Explore Mode; em Guided Mode, a jornada tem a sua interface.
+ *
+ * O painel não depende da câmera: os estados que ele lê mantêm a referência
+ * quando só a pose muda, e um passo do zoom não o renderiza de novo.
  */
 export function ExplorationInterface() {
   const { navigation, selection, layers } = useExperienceSnapshot();
+  return <ExplorationContent navigation={navigation} selection={selection} layers={layers} />;
+}
+
+const ExplorationContent = memo(function ExplorationContent({
+  navigation,
+  selection,
+  layers,
+}: Pick<ExperienceSnapshot, "navigation" | "selection" | "layers">) {
   const runtime = useExperienceRuntime();
   const scenes = useExperienceScenes();
   const graph = useBiologicalGraph();
@@ -72,6 +85,13 @@ export function ExplorationInterface() {
         groupId === undefined ? runtime.layers.clearIsolation() : runtime.layers.isolateGroup(groupId),
       onResetLayers: () => runtime.layers.reset(),
       onResetCamera: () => runtime.camera.reset(),
+      onMoveCamera: (move) => {
+        const preset = scenes.getScene(runtime.navigation.getState().currentNode)?.camera;
+        if (preset !== undefined) {
+          const { position, target } = moveCamera(runtime.camera.getState(), preset, move);
+          runtime.camera.setPositionAndTarget(position, target);
+        }
+      },
       onFocusGroup: (groupId) => {
         const { currentNode } = runtime.navigation.getState();
         const focus = scenes.getScene(currentNode)?.layerGroups?.find(({ id }) => id === groupId)?.focus;
@@ -118,4 +138,4 @@ export function ExplorationInterface() {
       actions={actions}
     />
   );
-}
+});

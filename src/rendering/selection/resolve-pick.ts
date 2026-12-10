@@ -29,6 +29,15 @@ export function isEffectivelyVisible(object: Object3D): boolean {
 }
 
 /**
+ * Montagem que um clique pode atingir: visível e fora de uma layer
+ * transparente. As demais são atravessadas por `resolvePick`, e o seu
+ * raycast seria descartado; a raiz o interrompe antes de testar triângulos.
+ */
+export function isPickable(root: Object3D): boolean {
+  return !isInstanceTransparent(root) && isEffectivelyVisible(root);
+}
+
+/**
  * Política inicial de picking anatômico (ARCHITECTURE.md §17.7), aplicada às
  * interseções em ordem de distância:
  * - objetos ocultos (layer invisível ou fora do isolamento) são ignorados;

@@ -8,7 +8,7 @@ O BioScale explora sistemas parciais em três referências anatômicas. O catál
 | Atlas BodyParts3D 4.0 | `/explore/anatomy` | 50 | 50 | 10 | 10 | 727 |
 | Região reprodutiva HRA feminina | `/explore/female-reproductive-system` | 6 | 6 | 2 | 3 | 17 |
 
-O [inventário global](./global-inventory.v1.json) vincula cena, asset, nó selecionável, referencial, tamanho e SHA-256. A contagem por referencial usa a união de IDs semânticos dos assets em uso, com 158 no HRA masculino, 17 no HRA feminino e 727 no BodyParts3D. Um órgão pode ter vários segmentos com seleção. Uma geometria pode ter vários contextos de uso. As contagens de ossos, músculos, nervos, vasos e ductos seguem os critérios dos respectivos [inventários](./FOUNDATION.md). Há 115 GLBs ativos e um histórico, com zero alterações nos binários neste bloco.
+O [inventário global](./global-inventory.v1.json) vincula cena, asset, nó selecionável, referencial, tamanho e SHA-256. A contagem por referencial usa a união de IDs semânticos dos assets em uso, com 158 no HRA masculino, 17 no HRA feminino e 727 no BodyParts3D. Um órgão pode ter vários segmentos com seleção. Uma geometria pode ter vários contextos de uso. As contagens de ossos, músculos, nervos, vasos e ductos seguem os critérios dos respectivos [inventários](./FOUNDATION.md). Há 115 GLBs ativos e um histórico, com zero alterações nos binários do Bloco 07E. Desde o Bloco 07F, 79 deles chegam ao navegador por uma variante comprimida, com as mesmas posições e estruturas ([ADR 0018](../adr/0018-entrega-comprimida-meshopt.md)).
 
 ## Referencial e limites
 
@@ -37,6 +37,8 @@ Os controles de sistema e de região registram ações sobre as mesmas camadas. 
 Quando há um subconjunto de abertura, **Mostrar** usa esse subconjunto e **Mostrar todas as camadas** inclui as opcionais. **Isolar** filtra a visibilidade efetiva, sem duplicar malhas ou descartar a configuração subjacente. **Restaurar camadas** recupera as condições iniciais. **Enquadrar** aplica um preset regional apenas sob solicitação. **Restaurar visualização** devolve a câmera à pose inicial. As estruturas ocultas saem da lista de seleção efetiva. Transparência facilita a exploração interna, com as regras de oclusão e picking existentes. As cores dos atlas são ilustrativas. [ADR 0017](../adr/0017-integracao-anatomica-global.md)
 
 ## Custo e limites operacionais
+
+Os números abaixo são do Bloco 07E. Os atuais estão em [PERFORMANCE.md](../PERFORMANCE.md).
 
 O orçamento de abertura do atlas integrado é 5 MB de GLBs descomprimidos, aproximadamente 70 primitivas na abertura e nenhum asset opcional antecipado. Foram observados sete GLBs com 4.967.336 bytes, 69 draw calls e 246.316 triângulos. Em Chrome com RTX 3050 Laptop e rede emulada de 10 Mbit/s com 40 ms, a abertura transferiu 4.123.450 bytes HTTP de GLBs, com primeiro quadro em 1,80 s e cena pronta em 4,52 s no ensaio. O máximo verificável de 50 GLBs tem 79.480.952 bytes, 727 draw calls e 3.415.252 triângulos na configuração medida. Seu uso depende do equipamento e da rede. Regiões e grupos opcionais limitam o carregamento inicial.
 

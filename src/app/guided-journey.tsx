@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CreditsSection } from "@/components/experience/exploration-panel";
 import { applyGuidedStep, stepSubject } from "@/experience/guided/guided-experience";
 import { explorePath, guidedPath, guidedStepIdFromHash } from "./experience-routes";
@@ -126,28 +126,30 @@ export function GuidedJourney({ experienceId }: { readonly experienceId: string 
         Etapa {currentStep + 1} de {total}. {experience.steps[currentStep]?.title}
       </p>
       <header ref={introRef} className={styles.intro}>
-        <p className={styles.brand}>
-          <Link href="/">BioScale</Link> · Jornada guiada
-        </p>
-        <h1 className={styles.title}>{experience.title}</h1>
-        <p>{experience.description}</p>
-        {preceding ? (
-          <p className={styles.meta}>
-            Continuação da jornada <Link href={guidedPath(preceding.id)}>{preceding.title}</Link>.
+        <div className={styles.introText}>
+          <p className={styles.brand}>
+            <Link href="/">BioScale</Link> · Jornada guiada
           </p>
-        ) : null}
-        <nav aria-label="Etapas da jornada">
-          <ol className={styles.steps}>
-            {experience.steps.map((step, index) => (
-              <li key={step.id}>
-                <a href={`#${step.id}`} aria-current={index === currentStep ? "step" : undefined}>
-                  {step.title}
-                </a>
-              </li>
-            ))}
-          </ol>
-        </nav>
-        <p className={styles.hint}>Role para avançar ou escolha uma etapa da lista.</p>
+          <h1 className={styles.title}>{experience.title}</h1>
+          <p>{experience.description}</p>
+          {preceding ? (
+            <p className={styles.meta}>
+              Continuação da jornada <Link href={guidedPath(preceding.id)}>{preceding.title}</Link>.
+            </p>
+          ) : null}
+          <nav aria-label="Etapas da jornada">
+            <ol className={styles.steps}>
+              {experience.steps.map((step, index) => (
+                <li key={step.id}>
+                  <a href={`#${step.id}`} aria-current={index === currentStep ? "step" : undefined}>
+                    {step.title}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+          <p className={styles.hint}>Role para avançar ou escolha uma etapa da lista.</p>
+        </div>
       </header>
 
       {experience.steps.map((step, index) => {
@@ -165,7 +167,7 @@ export function GuidedJourney({ experienceId }: { readonly experienceId: string 
             aria-labelledby={`${step.id}-title`}
           >
             <article className={styles.card}>
-              <div className={styles.cardContent}>
+              <StepText titleId={`${step.id}-title`}>
                 <p className={styles.eyebrow}>
                   Etapa {index + 1} de {total}
                 </p>
@@ -181,7 +183,7 @@ export function GuidedJourney({ experienceId }: { readonly experienceId: string 
                 {structure?.scale ? <p className={styles.meta}>{structure.scale}</p> : null}
                 <p className={styles.meta}>{describeRepresentation(scenes.getScene(step.sceneNodeId))}</p>
                 {structure ? <p className={styles.meta}>Conteúdo: {structure.reviewStatus}.</p> : null}
-              </div>
+              </StepText>
               <p className={styles.actions}>
                 {previous ? <a href={`#${previous.id}`} aria-label={`Etapa anterior, ${previous.title}`}>Anterior</a> : null}
                 {next ? <a href={`#${next.id}`} aria-label={`Próxima etapa, ${next.title}`}>Próxima</a> : null}
@@ -206,5 +208,32 @@ export function GuidedJourney({ experienceId }: { readonly experienceId: string 
         <CreditsSection credits={describeCredits(assets)} />
       </footer>
     </main>
+  );
+}
+
+/**
+ * Texto de uma etapa. No celular ele rola dentro do cartão, e só então recebe
+ * foco, para poder ser rolado pelo teclado.
+ */
+function StepText({ titleId, children }: { readonly titleId: string; readonly children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [scrolls, setScrolls] = useState(false);
+  useEffect(() => {
+    const element = ref.current;
+    if (element === null) {
+      return;
+    }
+    const observer = new ResizeObserver(() => setScrolls(element.scrollHeight > element.clientHeight));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <div
+      ref={ref}
+      className={styles.cardContent}
+      {...(scrolls ? { tabIndex: 0, role: "group", "aria-labelledby": titleId } : {})}
+    >
+      {children}
+    </div>
   );
 }

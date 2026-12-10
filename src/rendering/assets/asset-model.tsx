@@ -1,6 +1,5 @@
 import { useLoader, useThree, type ThreeEvent } from "@react-three/fiber";
 import { Suspense, useEffect, useLayoutEffect, useMemo } from "react";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { AssetDescriptor } from "@/assets/registry/asset-catalog";
 import type { SceneObject } from "@/experience/scenes/scene-definition";
 import {
@@ -18,6 +17,7 @@ import {
   setAssetTransparency,
 } from "./asset-instance";
 import type { AssetLoadEvent, AssetLoading } from "./asset-load-state";
+import { AssetLoader, awaitDownload } from "./gltf-loading";
 
 const NO_OBJECTS: readonly SceneObject[] = [];
 
@@ -42,12 +42,14 @@ export interface AssetModelProps {
  * - uma falha (rede, recurso inexistente, GLB inválido, objeto declarado
  *   ausente) é contida pelo `AssetBoundary`: só este asset deixa de ser
  *   desenhado;
- * - uma nova tentativa (`loading.attempt`) remonta o boundary.
+ * - uma nova tentativa (`loading.attempt`) remonta o boundary;
+ * - sair de cena durante o download o cancela, se nenhum outro asset montado
+ *   esperar pelo mesmo arquivo.
  */
 export function AssetModel({ descriptor, objects, transparent, loading, selection }: AssetModelProps) {
   return (
     <AssetBoundary key={loading.attempt} descriptor={descriptor} report={loading.report}>
-      <Suspense fallback={<AssetPending assetId={descriptor.assetId} report={loading.report} />}>
+      <Suspense fallback={<AssetPending descriptor={descriptor} report={loading.report} />}>
         <GlbModel
           source={descriptor.source}
           objects={objects ?? NO_OBJECTS}
@@ -64,21 +66,26 @@ export function AssetModel({ descriptor, objects, transparent, loading, selectio
  * a próxima montagem o carregue de novo.
  */
 export function clearLoadedAsset(descriptor: AssetDescriptor): void {
-  useLoader.clear(GLTFLoader, descriptor.source);
+  useLoader.clear(AssetLoader, descriptor.source);
 }
 
-/** Fallback do Suspense: não desenha nada e informa o carregamento em curso. */
+/**
+ * Fallback do Suspense: não desenha nada, informa o carregamento em curso e,
+ * se sair de cena antes do fim, desiste do download.
+ */
 function AssetPending({
-  assetId,
+  descriptor,
   report,
 }: {
-  readonly assetId: string;
+  readonly descriptor: AssetDescriptor;
   readonly report: (event: AssetLoadEvent) => void;
 }) {
+  const { assetId } = descriptor;
   useEffect(() => {
     report({ type: "loading", assetId, active: true });
     return () => report({ type: "loading", assetId, active: false });
   }, [assetId, report]);
+  useEffect(() => awaitDownload(descriptor.source, () => clearLoadedAsset(descriptor)), [descriptor]);
   return null;
 }
 
@@ -103,7 +110,7 @@ function GlbModel({
   readonly transparent: boolean;
   readonly selection: AssetSelection;
 }) {
-  const gltf = useLoader(GLTFLoader, source);
+  const gltf = useLoader(AssetLoader, source);
   const invalidate = useThree((state) => state.invalidate);
   const scene = useThree((state) => state.scene);
   const instance = useMemo(() => createAssetInstance(gltf.scene, objects), [gltf, objects]);

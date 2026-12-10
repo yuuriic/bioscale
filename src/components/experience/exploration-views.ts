@@ -56,6 +56,16 @@ export interface LayerGroupView {
   readonly canFocus?: boolean;
 }
 
+/**
+ * Passo de câmera pedido por um botão, no sentido em que o modelo se move na
+ * tela: positivo para a direita, para cima e para perto.
+ */
+export interface CameraMoveView {
+  readonly turn?: readonly [horizontal: number, vertical: number];
+  readonly zoom?: number;
+  readonly shift?: readonly [horizontal: number, vertical: number];
+}
+
 export interface LayersView {
   readonly layers: readonly LayerView[];
   /** Grupos da cena; ausente nas cenas sem agrupamento. */

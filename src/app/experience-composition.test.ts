@@ -15,6 +15,7 @@ import type { ExperienceRuntime } from "@/experience/engine/create-experience";
 import { SceneNotAvailableError } from "@/experience/engine/experience-controller";
 import type { SceneDefinition } from "@/experience/scenes/scene-definition";
 import { createSceneRegistry, type SceneRegistry } from "@/experience/scenes/scene-registry";
+import { MESHOPT_MODIFICATION, originalSource } from "./delivery-variants";
 import {
   assertSceneAssetsInCatalog,
   createApplicationExperience,
@@ -215,20 +216,20 @@ describe("application asset catalog", () => {
       ...[...hraOrganAssets, ...dbclsOrganAssets].map(([id]) => id),
     ]);
     expect(assets.getAsset("nucleosome-1kx5-histones")?.source).toBe(
-      "/assets/models/molecular/nucleosome/nucleosome-1kx5-histones.v1.glb",
+      "/assets/models/molecular/nucleosome/nucleosome-1kx5-histones.meshopt.v1.glb",
     );
     expect(assets.getAsset("dna-355d-strand-b")?.source).toBe("/assets/models/molecular/dna/dna-355d-strand-b.v1.glb");
     expect(assets.getAsset("nucleus-chromatin")?.source).toBe(
-      "/assets/models/cellular/nucleus/nucleus-chromatin.schematic.v1.glb",
+      "/assets/models/cellular/nucleus/nucleus-chromatin.schematic.meshopt.v1.glb",
     );
     expect(assets.getAsset("rat-spinal-motoneuron")?.source).toBe(
-      "/assets/models/cellular/neuron/rat-spinal-motoneuron-nmo32021.v1.glb",
+      "/assets/models/cellular/neuron/rat-spinal-motoneuron-nmo32021.meshopt.v1.glb",
     );
     expect(assets.getAsset("human-body-surface")?.source).toBe(
-      "/assets/models/anatomy/human/human-body-surface.v3.glb",
+      "/assets/models/anatomy/human/human-body-surface.meshopt.v3.glb",
     );
     expect(assets.getAsset("human-spinal-cord")?.source).toBe(
-      "/assets/models/anatomy/human/human-spinal-cord.v1.glb",
+      "/assets/models/anatomy/human/human-spinal-cord.meshopt.v1.glb",
     );
     expect(Object.isFrozen(assets)).toBe(true);
   });
@@ -246,13 +247,14 @@ describe("application asset catalog", () => {
     expect(credits["human-body-surface"]?.modifications).toEqual([
       expect.stringContaining("material neutro e opaco"),
       expect.stringContaining("referencial original do HRA"),
+      MESHOPT_MODIFICATION,
     ]);
     expect(credits["human-spinal-cord"]).toMatchObject({
       title: "3D Reference Organ for Spinal Cord, Male v1.1",
       creators: ["Kristen Browne", "Heidi Schlehlein"],
       source: { url: "https://doi.org/10.48539/HBM575.VDJW.494" },
       license: { label: "CC BY 4.0" },
-      modifications: [],
+      modifications: [MESHOPT_MODIFICATION],
     });
     for (const assetId of ["human-body-surface", "human-spinal-cord"]) {
       expect(credits[assetId]?.notices, assetId).toEqual([
@@ -291,7 +293,7 @@ describe("application asset catalog", () => {
     const subcellular = assets.assets.filter(({ source }) => /\/cellular\/(neuronal-cell-body|nucleus)\//.test(source));
     expect(subcellular).toHaveLength(9);
     for (const { assetId, source, credit } of subcellular) {
-      expect(source, assetId).toMatch(/\.schematic\.v1\.glb$/);
+      expect(originalSource(source), assetId).toMatch(/\.schematic\.v1\.glb$/);
       expect(credit.origin, assetId).toBe("bioscale");
       expect(credit, assetId).not.toHaveProperty("license");
       expect(credit.source.url, assetId).toBe(
@@ -356,8 +358,10 @@ describe("application asset catalog", () => {
     const molecular = createApplicationExperience().assets.assets.filter(({ source }) => source.startsWith("/assets/models/molecular/") && !source.includes("chromosome"));
     expect(molecular).toHaveLength(4);
     for (const { source } of molecular) {
-      const hash = createHash("sha256").update(readFileSync(`${PUBLIC}${source}`)).digest("hex");
-      expect(manifest, source).toContain(`file: "public${source}",
+      // O pipeline molecular gera o original; a variante de entrega deriva dele (ADR 0018).
+      const original = originalSource(source);
+      const hash = createHash("sha256").update(readFileSync(`${PUBLIC}${original}`)).digest("hex");
+      expect(manifest, source).toContain(`file: "public${original}",
         sha256: "${hash}",`);
     }
   });
@@ -390,7 +394,7 @@ describe("application asset catalog", () => {
     const descriptor = assets.getAsset(entry?.assetId ?? "");
 
     expect(new Set(["human", entry?.assetId, entry?.layerId, descriptor?.source]).size).toBe(4);
-    expect(descriptor?.source.endsWith("/human-body-surface.v3.glb")).toBe(true);
+    expect(descriptor?.source.endsWith("/human-body-surface.meshopt.v3.glb")).toBe(true);
   });
 
   it("points every source at a GLB file served from public/", () => {
@@ -407,6 +411,8 @@ describe("application asset catalog", () => {
       const hash = createHash("sha256").update(readFileSync(`${PUBLIC}${source}`)).digest("hex");
       expect(docs, source).toContain(`public${source}`);
       expect(docs, source).toContain(hash);
+      // A variante de entrega não substitui o registro do seu original.
+      expect(docs, source).toContain(`public${originalSource(source)}`);
     }
   });
 

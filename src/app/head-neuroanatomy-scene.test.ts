@@ -34,7 +34,8 @@ describe("regional head composition", () => {
       const source = assets.getAsset(assetId)!.source;
       return total + statSync(fileURLToPath(new URL(`../../public${source}`, import.meta.url))).size;
     }, 0);
-    expect(bytes).toBe(2_472_056);
+    // 2.472.056 B nos originais; a entrega usa as variantes comprimidas (ADR 0018).
+    expect(bytes).toBe(966_864);
     expect(bytes).toBeLessThan(4_000_000);
   });
 

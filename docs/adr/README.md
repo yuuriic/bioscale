@@ -23,3 +23,6 @@ registra o contexto, a decisão e as alternativas de uma escolha específica.
 | [0015](./0015-integracao-neuroanatomica-regional.md) | Composição neuroanatômica regional | aceita |
 | [0016](./0016-referenciais-dos-sistemas-internos.md) | Referenciais dos sistemas internos | aceita |
 | [0017](./0017-integracao-anatomica-global.md) | Composição global por referencial e compartilhamento de camadas | aceita |
+| [0018](./0018-entrega-comprimida-meshopt.md) | Entrega comprimida dos modelos com Meshopt, com posições idênticas | aceita |
+| [0019](./0019-clique-e-materiais.md) | Clique por blocos de triângulos e materiais compartilhados | aceita |
+| [0020](./0020-carregamento-cancelavel.md) | Carregamento cancelável e espera limitada na troca de cena | aceita |

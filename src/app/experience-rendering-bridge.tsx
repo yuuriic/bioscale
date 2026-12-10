@@ -8,6 +8,7 @@ import {
   type CanvasPresentation,
 } from "@/rendering/canvas/experience-canvas";
 import {
+  useBiologicalGraph,
   useExperienceAssets,
   useExperienceRuntime,
   useExperienceScenes,
@@ -47,6 +48,7 @@ export function ExperienceRenderingBridge() {
   const runtime = useExperienceRuntime();
   const transitions = useSceneTransitions();
   const reducedMotion = useReducedMotion();
+  const name = useBiologicalGraph().getNode(navigation.currentNode)?.name;
   const guided = navigation.mode === "guided";
   const capabilities = guided ? NO_CAPABILITIES : (scene?.capabilities ?? NO_CAPABILITIES);
 
@@ -67,8 +69,13 @@ export function ExperienceRenderingBridge() {
     [capabilities, runtime],
   );
   const presentation = useMemo<CanvasPresentation>(
-    () => ({ reducedMotion, animateCamera: guided, layout: navigation.mode }),
-    [reducedMotion, guided, navigation.mode],
+    () => ({
+      reducedMotion,
+      animateCamera: guided,
+      layout: navigation.mode,
+      label: name === undefined ? "Visualização 3D" : `Visualização 3D: ${name}`,
+    }),
+    [reducedMotion, guided, navigation.mode, name],
   );
 
   return (

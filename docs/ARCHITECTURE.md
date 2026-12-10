@@ -1344,7 +1344,7 @@ O progresso de transição pertence ao rendering: fade, progresso de explode, pr
 
 **Em aberto**
 
-- preload, cache próprio e extensões do descritor (LOD, variantes, compressão).
+- LOD e preload, avaliados e não adotados no Bloco 07F ([PERFORMANCE.md](./PERFORMANCE.md)).
 
 ## 17.6 Visual Layers e ciclo de vida de assets
 
@@ -1360,11 +1360,19 @@ O `useLoader` do R3F guarda em cache, por URL e durante toda a sessão, o result
 
 | Recurso | Dono | Descarte |
 | --- | --- | --- |
-| GLTF carregado: cena original, geometrias, materiais originais, texturas | cache do `useLoader` | nenhum nesta etapa (vive a sessão); nunca é alterado |
+| GLTF carregado: cena original, geometrias, materiais originais, texturas | cache do `useLoader` | nenhum: vive a sessão e nunca é alterado. O parser, com a cópia do arquivo, é solto ao fim da leitura |
+| Arquivo baixado | cache HTTP do navegador, imutável por um ano | do navegador |
+| Download em curso | `AssetLoader` | cancelado quando nenhum asset montado espera por ele ([ADR 0020](./adr/0020-carregamento-cancelavel.md)) |
 | Clone do grafo de cena de cada montagem | `AssetModel` (`createAssetInstance`) | coletado com a montagem; geometrias compartilhadas com o cache |
-| Clones dos materiais de cada montagem | `AssetModel` | `material.dispose()` ao desmontar (`disposeAssetInstance`) |
+| Clones dos materiais de cada montagem, normais e destacados | `AssetModel` | `material.dispose()` ao desmontar (`disposeAssetInstance`) |
+| Programas de GPU | Three.js, por contagem de uso | quando o último material que os usa é descartado; a cena seguinte os recompila (~7 ms) |
+| Caixas do clique por geometria | `block-raycast.ts`, em `WeakMap` | com a geometria |
+| Decodificador Meshopt | módulo, um por sessão | nenhum: um só WebAssembly, sem workers |
+| Contexto WebGL e Canvas | `ExperienceCanvas` | nunca remontados; perdido o contexto, o Three.js o restaura e `context-recovery.ts` pede o quadro que devolve o modelo à tela |
 
-- As transformações de material acontecem só nos clones da montagem (`asset-instance.ts`). Duas montagens do mesmo asset são independentes, e o GLB original nunca é alterado. Malhas que compartilhavam um material compartilham o mesmo clone: as 254 regiões do primeiro asset tinham um único material.
+O cache por sessão é uma decisão: nada é despejado dele. Depois de abrir as 32 cenas, ocupa 71 MB de buffers e deixa de crescer ([PERFORMANCE.md](./PERFORMANCE.md#memória)). Despejar por cena trocaria essa memória por novos downloads a cada volta.
+
+- As transformações de material acontecem só nos clones da montagem (`asset-instance.ts`), um por material do arquivo ([ADR 0019](./adr/0019-clique-e-materiais.md)). Duas montagens do mesmo asset são independentes, e o GLB original nunca é alterado. Malhas que compartilhavam um material compartilham o mesmo clone: as 254 regiões do primeiro asset tinham um único material.
 - O R3F nunca descarta objetos montados com `<primitive>`, então o descarte dos clones é explícito. `material.dispose()` só libera recursos de GPU: se um efeito rodar de novo em Strict Mode, o material é recompilado no próximo uso.
 
 ### Carregamento e falhas
@@ -1374,7 +1382,8 @@ O `useLoader` do R3F guarda em cache, por URL e durante toda a sessão, o result
 - **Recuperação:** a nova tentativa remove do cache do `useLoader` as URLs que falharam (`useLoader.clear`, pois o cache guarda o erro) e remonta os boundaries (`key` = tentativa), que carregam de novo.
 - O estado de carregamento (`AssetLoadState`: em carregamento e falhas) é estado transitório do rendering, mantido no `ExperienceCanvas` por um reducer puro, e não entra no Engine.
 - O R3F registra erros capturados por boundaries com `reportError`. O console mostra a falha como erro, embora ela tenha sido contida.
-- Fora de escopo: cache próprio, preload, filas, retry automático, CDN, streaming, Draco, Meshopt, KTX2 e LOD.
+- **Sem WebGL:** o Canvas fica dentro de um `WebGLBoundary`. Se o navegador não cria o contexto, uma mensagem com `role="alert"` ocupa o lugar do modelo, e o painel, os textos e a navegação continuam.
+- Compressão Meshopt: [ADR 0018](./adr/0018-entrega-comprimida-meshopt.md). Fora de escopo: preload, filas, retry automático, CDN, streaming, Draco, KTX2 e LOD.
 
 ### Layers inicialmente ocultas (Bloco 07B.1)
 
@@ -1402,7 +1411,7 @@ ExperienceSnapshot.selection → ponte → selectedNodeId → setAssetHighlight
 
 **Identidade.** O vínculo é por nome do objeto no arquivo, declarado pela cena; o nome nunca é a fonte do conteúdo científico (§11.3). Um clique em qualquer descendente do objeto declarado (ex.: os 30 segmentos da medula, que não são nós do grafo) resolve para o nó do ancestral declarado mais próximo (`boundNodeOf`). O mapeamento é verificado contra o crosswalk oficial do HRA pelo termo UBERON (§7, `src/app/anatomical-scenes.test.ts`).
 
-**Quem é interativo.** Só montagens com objetos declarados, numa cena com a capacidade `select`. A superfície do corpo não é selecionável: o grafo não tem nó de pele, e ligá-la a `human` confundiria a superfície com o organismo. Montagens não interativas ficam fora dos eventos do R3F, que intersecta os objetos com handlers a cada pressionar, soltar, clique e rolagem: o raycast contra a superfície (829 mil triângulos) custou 24,6 ms por raio, medido em Node.
+**Quem é interativo.** Só montagens com objetos declarados, numa cena com a capacidade `select`. A superfície do corpo não é selecionável: o grafo não tem nó de pele, e ligá-la a `human` confundiria a superfície com o organismo. Montagens não interativas ficam fora dos eventos do R3F, que por padrão intersecta os objetos com handlers a cada pressionar, soltar, clique e rolagem (desde o Bloco 07F, só no clique: `canvas/pointer-events.ts`, [ADR 0019](./adr/0019-clique-e-materiais.md)): o raycast contra a superfície (829 mil triângulos) custou 24,6 ms por raio, medido em Node.
 
 **Política de picking** (`src/rendering/selection/resolve-pick.ts`), nas interseções em ordem de distância:
 
@@ -1415,7 +1424,7 @@ Consequências: com a superfície opaca, clicar sobre a medula não seleciona na
 
 **Clique × arraste.** O R3F informa `event.delta` (pixels entre pressionar e soltar). Acima de `CLICK_TOLERANCE_PX = 5`, o gesto é dos controles de câmera e não seleciona. Clique ou toque fora de qualquer objeto interativo (`onPointerMissed`, delta ≤ 2) limpa a seleção. Toque gera os mesmos eventos de ponteiro; não há hover.
 
-**Destaque** (`selection-highlight.ts`, `setAssetHighlight`): emissive `0x2f6bff` com intensidade 0,55 nos materiais do nó selecionado; os demais voltam ao emissive original. Sem pós-processamento, sem dependências novas e sem alocação por mudança. Os materiais são clonados por montagem e por (nó declarado, material original), então o destaque de um nó não alcança outro nó nem outra montagem, e convive com a transparência da layer. O destaque é estado visual do rendering, derivado de `selectedNodeId`; não entra no Engine.
+**Destaque** (`selection-highlight.ts`, `setAssetHighlight`): emissive `0x2f6bff` com intensidade 0,55 nos materiais do nó selecionado; os demais voltam ao emissive original. Sem pós-processamento, sem dependências novas e sem alocação por mudança. Cada montagem tem uma cópia de cada material e uma versão destacada dela; destacar um nó troca o material dos seus objetos ([ADR 0019](./adr/0019-clique-e-materiais.md)). O destaque não alcança outro nó nem outra montagem, e convive com a transparência da layer. O destaque é estado visual do rendering, derivado de `selectedNodeId`; não entra no Engine.
 
 **Requisição de frames.** Toda mutação imperativa (transparência, destaque, interatividade, pose) termina em `invalidate()`, porque o Canvas renderiza sob demanda; um teste de fronteira exige isso.
 
@@ -1430,14 +1439,14 @@ Limites conhecidos: a medula tem ~2 cm de largura e ocupa ~6 px na câmera inici
 | Navegação | "Cena atual", percurso (breadcrumbs, `aria-current`) | Voltar → `experience.back`; item do percurso → `experience.returnToBreadcrumb` |
 | Estrutura | selecionada ou, sem seleção, a da cena; nível, resumo, características, escala, relações declaradas, fontes e estado de revisão | Explorar → `experience.enter` (só se a estrutura tem cena); relação → `selection.select` (consulta, sem navegar); Limpar seleção |
 | Camadas | por layer da cena: Visível, Transparente, Isolar/Mostrar todas (`aria-pressed`) | `layers.*`; Restaurar camadas → `layers.reset` |
-| Visualização | instruções derivadas das capacidades da cena | Restaurar visualização → `camera.reset` |
+| Visualização | instruções derivadas das capacidades da cena | Restaurar visualização → `camera.reset`; botões de girar, aproximar e mover → `camera.setPositionAndTarget` (§17.9) |
 | Créditos | por asset do catálogo: título, autoras, publicador, link da fonte (DOI), licença, modificações do BioScale, avisos (NLM) | links externos com `target="_blank"` e `rel="noreferrer"` |
 
 - **Navegação só pelo ExperienceController.** Estruturas sem cena (sistema nervoso central, encéfalo) são exibidas com "Representação visual ainda não disponível para esta estrutura." e sem botão de explorar; nunca lançam erro.
 - **Descida direta e estruturas sem cena própria (Bloco 05).** A seção de navegação oferece "Ver mais de perto: <estrutura>" para a primeira transição declarada que parte da cena atual (§15), no lugar do caso especial corpo → medula; o rótulo não depende de gênero gramatical. Uma estrutura desenhada como objeto da cena atual, mas sem cena própria (ex.: cromatina na cena do núcleo), aparece como `represented`: "Esta estrutura aparece nesta cena, mas ainda não tem cena própria para explorar.", sem ação de exploração.
 - **Troca de modelo anatômico (Blocos 07B.1 e 07B.2).** Entre o corpo HRA e os atlas BodyParts3D não há `SceneTransition`: são indivíduos e referenciais diferentes. A navegação oferece atalhos (`describeAnatomicalDestinations`, uma lista derivada das relações declaradas `human has_part skeletal-system`, `human has_part muscular-system` e `muscular-system associated_with skeletal-system`, lidas nos dois sentidos) com rótulos que dizem se o modelo muda: "Explorar atlas esquelético (outro modelo anatômico)", "Explorar atlas muscular (outro modelo anatômico)", "Ir ao corpo humano (outro modelo anatômico)" e, entre os dois atlas, "Ver o atlas muscular (mesmo modelo BodyParts3D)" e "Ver o atlas esquelético (mesmo modelo BodyParts3D)". A entrada usa `experience.enter`, com breadcrumbs, histórico e movimento reduzido como nas demais trocas. [ADR 0011](./adr/0011-exploracao-esqueletica-duas-referencias.md) · [ADR 0012](./adr/0012-atlas-muscular-bodyparts3d.md)
 - **Isolar uma layer oculta.** O botão Isolar fica desabilitado numa layer oculta que não está isolada: isolá-la só esconderia as demais (§17.4).
-- **Acessibilidade (§28).** O conteúdo científico existe no DOM: região `aside` rotulada, seções com títulos, `aria-live="polite"` na estrutura, controles nativos (botões, checkboxes, `details`) operáveis por teclado. Validado com Enter no botão Explorar.
+- **Acessibilidade (§28, [ACCESSIBILITY.md](./ACCESSIBILITY.md)).** Cada controle de camada diz no nome a que camada se aplica, começando pelo texto visível ("Visível: Ossos · Crânio"). Se um comando remove ou desabilita o próprio controle, o foco passa ao vizinho ou ao título da estrutura. O conteúdo científico existe no DOM: região `aside` rotulada, seções com títulos, `aria-live="polite"` na estrutura, controles nativos (botões, checkboxes, `details`) operáveis por teclado. Validado com Enter no botão Explorar.
 - **Layout.** Painel de 360 px à direita no desktop; folha inferior rolável (até 42% da altura) em telas de até 640 px. É interface mínima, não o design final.
 - **Créditos** vêm do `AssetDescriptor.credit` (§21), validado pelo catálogo (URLs https, sem campos vazios) e conferido contra `docs/ASSETS.md` por teste.
 
@@ -1455,6 +1464,7 @@ entrada direta na cena da medula, com a seleção 3D ainda sujeita à oclusão.
 - **Propriedade (opção A, §17.5).** Durante o gesto, a pose é transitória: o evento `change` só pede frames (`invalidate`). No evento `end`, a pose final vai à aplicação (`onCameraChange`), que a grava com `runtime.camera.setPositionAndTarget`. O Engine nunca é escrito por frame; sem amortecimento nem rotação automática, nada roda por frame.
 - **Adoção do estado lógico.** Quando o CameraState muda (gesto consolidado, reset, troca de cena), o CameraAdapter aplica a pose e os controles adotam só o alvo, sem `controls.update()`. A atualização reposicionaria a câmera dentro dos limites ativos e afastaria a câmera renderizada do estado lógico sem consolidá-lo. Antes dessa correção, voltar da cena da medula deixava a câmera a 2,249 SU (3 × 0,7495, o limite da cena anterior) enquanto o estado lógico dizia 3 SU, e o picking errava o alvo; o teste `exploration-controls.test.ts` reproduz a armadilha.
 - **Limites** (`exploration-limits.ts`), relativos ao enquadramento da cena (distância d do preset): distância entre 0,15 d e 3 d; alvo a no máximo 0,5 d do alvo do preset, corrigido junto com a câmera para preservar a direção de visão. Configurados antes da adoção do alvo.
+- **Alternativa por botões** (`rendering/camera/move-camera.ts`). O painel oferece os mesmos movimentos um passo por vez (15° por giro, 25% por aproximação), pelo teclado ou com um toque, dentro dos mesmos limites dos gestos.
 - O OrbitControls é criado, conectado e descartado num único efeito de layout; o restante o configura. A pose aplicada continua sendo a do CameraAdapter.
 
 ---
@@ -1464,6 +1474,8 @@ entrada direta na cena da medula, com a seleção 3D ainda sujeita à oclusão.
 `ExperienceCanvas` e a máquina pura de apresentação mantêm o grupo visível.
 A sequência é aproximação quando prevista, cobertura, montagem do destino,
 espera pelos assets e abertura. A subida usa afastamento no destino.
+A espera tem limite: depois de 600 ms, a cobertura abre se algum asset já
+chegou, e os demais aparecem ao chegar ([ADR 0020](./adr/0020-carregamento-cancelavel.md)).
 `TransitionDriver` aplica opacidade e câmera com `useFrame` e aguarda os eventos
 de carregamento sem pedir frames continuamente. React recebe as mudanças de
 fase e de cena. O status de falha e a nova tentativa permanecem acessíveis
@@ -1968,6 +1980,8 @@ simultaneamente sem necessidade.
 
 Carregar apenas o necessário para a experiência atual e preparar antecipadamente a próxima transição quando apropriado.
 
+As estratégias adotadas, rejeitadas e medidas no Bloco 07F, com os orçamentos em vigor, estão em [PERFORMANCE.md](./PERFORMANCE.md). As seções abaixo guardam as medições históricas.
+
 ### Baseline medida (2026-12-07)
 
 Primeira referência para os próximos milestones de performance. Não é meta. Medida com Chrome 158 headless, WebGL por SwiftShader (software) e servidor local, então tempos de rede e de GPU não representam dispositivos reais.
@@ -2132,6 +2146,8 @@ Isso permitirá:
 - SEO;
 - fallback sem WebGL;
 - acesso ao conteúdo textual.
+
+A auditoria, as limitações e os roteiros de teste manual estão em [ACCESSIBILITY.md](./ACCESSIBILITY.md).
 
 ---
 
@@ -2560,4 +2576,8 @@ A cena da cabeça `head-neuroanatomy` combina quatro recortes BodyParts3D compat
 
 ## Integração anatômica global
 
-A cena natomy reúne as representações BodyParts3D qualificadas. Os grupos com camadas compartilhadas conservam a ação mais recente por camada e a câmera regional é acionada explicitamente. [ADR 0017](adr/0017-integracao-anatomica-global.md).
+A cena `anatomy` reúne as representações BodyParts3D qualificadas. Os grupos com camadas compartilhadas conservam a ação mais recente por camada e a câmera regional é acionada explicitamente. [ADR 0017](adr/0017-integracao-anatomica-global.md).
+
+## Desempenho, entrega e acessibilidade globais
+
+O Bloco 07F não acrescentou cenas nem conteúdo. Entrega os modelos mais pesados comprimidos, sem mover vértices ([ADR 0018](adr/0018-entrega-comprimida-meshopt.md)); faz do clique um único raycast por blocos e compartilha materiais ([ADR 0019](adr/0019-clique-e-materiais.md)); cancela downloads que ninguém espera e limita a espera nas trocas de cena ([ADR 0020](adr/0020-carregamento-cancelavel.md)). Medidas, orçamentos e técnicas rejeitadas: [PERFORMANCE.md](PERFORMANCE.md). Auditoria de acessibilidade e compatibilidade: [ACCESSIBILITY.md](ACCESSIBILITY.md). Próxima fase: [PREPARACAO-08.md](PREPARACAO-08.md).

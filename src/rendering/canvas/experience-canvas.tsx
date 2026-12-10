@@ -1,7 +1,7 @@
 "use client";
 
 import { Canvas } from "@react-three/fiber";
-import { useMemo, useReducer, useRef, useState } from "react";
+import { memo, useMemo, useReducer, useRef, useState } from "react";
 import type { AssetCatalog } from "@/assets/registry/asset-catalog";
 import type { CameraState } from "@/experience/camera/camera-state";
 import type { LayerControllerState } from "@/experience/layers/layer-state";
@@ -15,12 +15,21 @@ import {
 import { clearLoadedAsset } from "@/rendering/assets/asset-model";
 import { CameraAdapter } from "@/rendering/camera/camera-adapter";
 import { ExplorationControls } from "@/rendering/camera/exploration-controls";
-import { SceneManager } from "@/rendering/scenes/scene-manager";
+import { SceneManager as SceneComposition } from "@/rendering/scenes/scene-manager";
 import { initialPresentation, retarget } from "@/rendering/transitions/presentation-machine";
 import { TransitionDriver } from "@/rendering/transitions/transition-driver";
 import type { AssetSelection } from "@/rendering/selection/selection-highlight";
 import { AssetLoadStatus } from "./asset-load-status";
+import { redrawOnContextRestored } from "./context-recovery";
+import { WebGLBoundary } from "./webgl-boundary";
+import { pointerEvents } from "./pointer-events";
 import styles from "./experience-canvas.module.css";
+
+/**
+ * A cena montada não depende da câmera: um passo do zoom ou um gesto, que só
+ * mudam a pose, não reconcilia de novo os assets da cena.
+ */
+const SceneManager = memo(SceneComposition);
 
 /**
  * Interações que a cena atual permite, decididas pela aplicação a partir das
@@ -45,6 +54,8 @@ export interface CanvasPresentation {
   readonly animateCamera: boolean;
   /** Define o espaço reservado para o painel ou a narrativa em telas estreitas. */
   readonly layout: "guided" | "explore";
+  /** Nome acessível da visualização 3D. */
+  readonly label: string;
 }
 
 export interface ExperienceCanvasProps {
@@ -92,7 +103,7 @@ export function ExperienceCanvas({
   selectedNodeId,
   interaction,
   transitions,
-  presentation: { reducedMotion, animateCamera, layout },
+  presentation: { reducedMotion, animateCamera, layout, label },
 }: ExperienceCanvasProps) {
   const [loadState, report] = useReducer(reduceAssetLoadState, INITIAL_ASSET_LOAD_STATE);
   const [attempt, setAttempt] = useState(0);
@@ -131,44 +142,50 @@ export function ExperienceCanvas({
   return (
     <>
       <div className={styles.viewport} data-layout={layout}>
-        <Canvas
-          frameloop="demand"
-          onPointerMissed={() => {
-            // Clique sem estrutura interativa sob o ponteiro: nada selecionável.
-            if (select) {
-              onSelect(undefined);
-            }
-          }}
-        >
-          <CameraAdapter camera={camera} suspended={!idle} animate={animateCamera && !reducedMotion} appliedRef={appliedRef} />
-          <TransitionDriver
-            presentation={presentation}
-            onAdvance={setPresentation}
-            scene={scene}
-            layers={layers}
-            camera={camera}
-            transitions={transitions}
-            pending={loadState.loading.size > 0}
-            overlayRef={overlayRef}
-            appliedRef={appliedRef}
-          />
-          <ExplorationControls
-            camera={camera}
-            preset={presentation.displayed?.camera}
-            rotate={rotate}
-            zoom={zoom}
-            onChange={onCameraChange}
-          />
-          <ambientLight intensity={0.4} />
-          <directionalLight position={[3, 5, 4]} intensity={1.2} />
-          <SceneManager
-            scene={presentation.displayed}
-            layers={presentation.displayedLayers}
-            assets={assets}
-            loading={loading}
-            selection={selection}
-          />
-        </Canvas>
+        <WebGLBoundary>
+          <Canvas
+            frameloop="demand"
+            events={pointerEvents}
+            onCreated={redrawOnContextRestored}
+            role="img"
+            aria-label={label}
+            onPointerMissed={() => {
+              // Clique sem estrutura interativa sob o ponteiro: nada selecionável.
+              if (select) {
+                onSelect(undefined);
+              }
+            }}
+          >
+            <CameraAdapter camera={camera} suspended={!idle} animate={animateCamera && !reducedMotion} appliedRef={appliedRef} />
+            <TransitionDriver
+              presentation={presentation}
+              onAdvance={setPresentation}
+              scene={scene}
+              layers={layers}
+              camera={camera}
+              transitions={transitions}
+              pending={loadState.loading.size}
+              overlayRef={overlayRef}
+              appliedRef={appliedRef}
+            />
+            <ExplorationControls
+              camera={camera}
+              preset={presentation.displayed?.camera}
+              rotate={rotate}
+              zoom={zoom}
+              onChange={onCameraChange}
+            />
+            <ambientLight intensity={0.4} />
+            <directionalLight position={[3, 5, 4]} intensity={1.2} />
+            <SceneManager
+              scene={presentation.displayed}
+              layers={presentation.displayedLayers}
+              assets={assets}
+              loading={loading}
+              selection={selection}
+            />
+          </Canvas>
+        </WebGLBoundary>
         {/* Cobertura da troca de cena: opacidade aplicada pelo TransitionDriver, sem render do React. */}
         <div
           ref={overlayRef}

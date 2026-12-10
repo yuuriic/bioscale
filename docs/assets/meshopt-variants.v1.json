@@ -1,0 +1,726 @@
+{
+  "version": 1,
+  "tool": "meshoptimizer 1.1.1",
+  "script": "scripts/assets/prepare-meshopt-variants.mjs",
+  "extension": "EXT_meshopt_compression",
+  "selection": "Assets whose gzip transfer drops by at least 100000 bytes.",
+  "positions": "float32, bit-identical",
+  "normals": {
+    "encoding": "octahedral",
+    "bits": 12,
+    "maxErrorDegrees": 0.1
+  },
+  "variants": [
+    {
+      "assetId": "human-body-surface",
+      "source": "public/assets/models/anatomy/human/human-body-surface.v3.glb",
+      "sourceSha256": "d628928534b625f3e7a71cea973edb8c47a6d66f9ba56fd0aec3527f048fa16b",
+      "sourceBytes": 8957028,
+      "output": "public/assets/models/anatomy/human/human-body-surface.meshopt.v3.glb",
+      "bytes": 2432544,
+      "sha256": "60bbb341aa3dfaaeafe4204762661c62470354df29b65411a411b28457bf6aca"
+    },
+    {
+      "assetId": "human-intervertebral-disks",
+      "source": "public/assets/models/anatomy/human/human-intervertebral-disks-hra.v1.glb",
+      "sourceSha256": "0888ec6eea5a434345c01920247a5473b8e1c759283e66ee6bcadd009ae6cf74",
+      "sourceBytes": 19567220,
+      "output": "public/assets/models/anatomy/human/human-intervertebral-disks-hra.meshopt.v1.glb",
+      "bytes": 5855072,
+      "sha256": "f46dde3e05ee75464b89709849db1937b9004251a452b7baf8bce6fdb72478df"
+    },
+    {
+      "assetId": "human-left-knee",
+      "source": "public/assets/models/anatomy/human/human-left-knee-hra.v1.glb",
+      "sourceSha256": "2f15b825da044aafef760ab62aa2e9111f63d674efaa4c3d96ddb04f9b1ef6aa",
+      "sourceBytes": 440020,
+      "output": "public/assets/models/anatomy/human/human-left-knee-hra.meshopt.v1.glb",
+      "bytes": 190600,
+      "sha256": "c09c474cf45de6a084656c94348e03b761d9ac8941387aee88ca3e3eb9f7b314"
+    },
+    {
+      "assetId": "human-pelvis-reference",
+      "source": "public/assets/models/anatomy/human/human-pelvis-hra.v1.glb",
+      "sourceSha256": "5bfd2c34b62a7224796d50002bcdf9ded60ea11485a118351dfd1f19c6853e77",
+      "sourceBytes": 1348340,
+      "output": "public/assets/models/anatomy/human/human-pelvis-hra.meshopt.v1.glb",
+      "bytes": 540920,
+      "sha256": "a2e89959263119cea6adcb8e19f9a380ea1256f071db57595c2896d7c607bc17"
+    },
+    {
+      "assetId": "human-right-knee",
+      "source": "public/assets/models/anatomy/human/human-right-knee-hra.v1.glb",
+      "sourceSha256": "668b23ebdd01d8140a5fe32d4092fe53c541ba413f30159c48369653798f5100",
+      "sourceBytes": 440080,
+      "output": "public/assets/models/anatomy/human/human-right-knee-hra.meshopt.v1.glb",
+      "bytes": 190932,
+      "sha256": "fb8c990832813293b1d56ba3cc170449e499b5a128b60b8a1762a8eadb9f528a"
+    },
+    {
+      "assetId": "human-spinal-cord",
+      "source": "public/assets/models/anatomy/human/human-spinal-cord.v1.glb",
+      "sourceSha256": "b8a2c2a288a8f7af84d5b93900b3c506a7996aa28518e9fb8a3ab9b6db6e6827",
+      "sourceBytes": 490652,
+      "output": "public/assets/models/anatomy/human/human-spinal-cord.meshopt.v1.glb",
+      "bytes": 182300,
+      "sha256": "a835777a6b8061fb562a71b7b85d388727cd01aded972f81a48d16fbfcbaad67"
+    },
+    {
+      "assetId": "bp3d-coronary-arteries",
+      "source": "public/assets/models/anatomy/internal-organs/bp3d-coronary-arteries.v1.glb",
+      "sourceSha256": "64ef505d663a47ff7cbdba0da7d8cc9e2d88c88db6598b615563cc66fece26a0",
+      "sourceBytes": 587968,
+      "output": "public/assets/models/anatomy/internal-organs/bp3d-coronary-arteries.meshopt.v1.glb",
+      "bytes": 217676,
+      "sha256": "bb9dbac0ecf38bbcc4d17cb2f52df51d31efdac3cef4db1600250710e3089409"
+    },
+    {
+      "assetId": "bp3d-arteries",
+      "source": "public/assets/models/anatomy/internal-organs/bp3d-great-arteries.v1.glb",
+      "sourceSha256": "853bb7dc152e2c7dfe3149cfb7b819b0a208cac5bcd75b330a3fa48e0b667ef3",
+      "sourceBytes": 333412,
+      "output": "public/assets/models/anatomy/internal-organs/bp3d-great-arteries.meshopt.v1.glb",
+      "bytes": 126164,
+      "sha256": "cad101ae10f08723da5c81628a16bf6ad596c11f29e565087a77aa7dda3f0c5d"
+    },
+    {
+      "assetId": "bp3d-large-intestine",
+      "source": "public/assets/models/anatomy/internal-organs/bp3d-large-intestine.v1.glb",
+      "sourceSha256": "e3558700552341d887217224b44f6916e6950333955369096c9fc5f7cbb16dbc",
+      "sourceBytes": 294920,
+      "output": "public/assets/models/anatomy/internal-organs/bp3d-large-intestine.meshopt.v1.glb",
+      "bytes": 117784,
+      "sha256": "0d8dda0fb3969e6bba0a69ab3dd0a1f0834570508d1c396510f8e51b9f3c7cce"
+    },
+    {
+      "assetId": "bp3d-regional-veins",
+      "source": "public/assets/models/anatomy/internal-organs/bp3d-regional-veins.v1.glb",
+      "sourceSha256": "d906121351bbd733d78374ffa687166885ef4ac0ca6b048f87748d50fd46bbb9",
+      "sourceBytes": 431676,
+      "output": "public/assets/models/anatomy/internal-organs/bp3d-regional-veins.meshopt.v1.glb",
+      "bytes": 154876,
+      "sha256": "c27e7b42280c6e26be15f0969ba5906d58839651be970a211b8cbd79b9aaee9d"
+    },
+    {
+      "assetId": "bp3d-renal-vessels",
+      "source": "public/assets/models/anatomy/internal-organs/bp3d-renal-vessels.v1.glb",
+      "sourceSha256": "88506e2e647cbdf39fff6ac91be20b4e40ce19cf5b80c0011f47313b85d01d5f",
+      "sourceBytes": 370140,
+      "output": "public/assets/models/anatomy/internal-organs/bp3d-renal-vessels.meshopt.v1.glb",
+      "bytes": 144060,
+      "sha256": "a2529437b196d2b638da9dca96939ce6f0109a1202efa2179cd104ea82854b02"
+    },
+    {
+      "assetId": "bp3d-small-intestine",
+      "source": "public/assets/models/anatomy/internal-organs/bp3d-small-intestine.v1.glb",
+      "sourceSha256": "f2348b20416003cfa205d1f0b31aa18c17e211da5811c852ab71550847f36409",
+      "sourceBytes": 300752,
+      "output": "public/assets/models/anatomy/internal-organs/bp3d-small-intestine.meshopt.v1.glb",
+      "bytes": 118672,
+      "sha256": "af3e980e3ee323e7197bd42a19a2edb2d6d7e08c693a56b401a8072c8f6225e5"
+    },
+    {
+      "assetId": "hra-collecting-left",
+      "source": "public/assets/models/anatomy/internal-organs/hra-collecting-left.v1.glb",
+      "sourceSha256": "eb84e29bea64c895e33e8aca9e5b66d8ff8da66fc09f7e3a308018d022835647",
+      "sourceBytes": 343628,
+      "output": "public/assets/models/anatomy/internal-organs/hra-collecting-left.meshopt.v1.glb",
+      "bytes": 135488,
+      "sha256": "cf6954f4990c09492c9cb161698686777898d70e990c94f14bb0c9d0e01dc053"
+    },
+    {
+      "assetId": "hra-collecting-right",
+      "source": "public/assets/models/anatomy/internal-organs/hra-collecting-right.v1.glb",
+      "sourceSha256": "b7c7dfdd2e7679c9aabf66ca322ae51f986454bdb474bf888276df79fbcd87e0",
+      "sourceBytes": 348636,
+      "output": "public/assets/models/anatomy/internal-organs/hra-collecting-right.meshopt.v1.glb",
+      "bytes": 139540,
+      "sha256": "8206c49297b5d406db1b5244bf98c640dbd3e8c03ce7671dc404cfa400223de1"
+    },
+    {
+      "assetId": "hra-heart-chambers",
+      "source": "public/assets/models/anatomy/internal-organs/hra-heart-chambers.v1.glb",
+      "sourceSha256": "8f647fa945938d54bf24c01d3c7e9cd326518d23496a183259067367d6dd166d",
+      "sourceBytes": 2291988,
+      "output": "public/assets/models/anatomy/internal-organs/hra-heart-chambers.meshopt.v1.glb",
+      "bytes": 823020,
+      "sha256": "2d525298546df8c41dbe3f6becb4d74dd9df38aed7fd77359d142b26302be7eb"
+    },
+    {
+      "assetId": "hra-heart-valves",
+      "source": "public/assets/models/anatomy/internal-organs/hra-heart-valves.v1.glb",
+      "sourceSha256": "006d2c1dd2bf147aa000b3236c9ae10fdd1bfc665d8bb6ca559aad8c885a2bc1",
+      "sourceBytes": 632976,
+      "output": "public/assets/models/anatomy/internal-organs/hra-heart-valves.meshopt.v1.glb",
+      "bytes": 230444,
+      "sha256": "2c274c4b3aaf74e462d18421b3dd1c4426da5cc5beccb2015163b5e8e6dfab7d"
+    },
+    {
+      "assetId": "hra-kidney-inner-left",
+      "source": "public/assets/models/anatomy/internal-organs/hra-kidney-inner-left.v1.glb",
+      "sourceSha256": "15bf81554ee262ca6f17148eecf30fd8435b66d0286745ac7bf7fb69aece5ea5",
+      "sourceBytes": 1246924,
+      "output": "public/assets/models/anatomy/internal-organs/hra-kidney-inner-left.meshopt.v1.glb",
+      "bytes": 467164,
+      "sha256": "96bd483d267ee23851659ecbfee712ab8e836c37384444ecd3fd13a61bfb0866"
+    },
+    {
+      "assetId": "hra-kidney-inner-right",
+      "source": "public/assets/models/anatomy/internal-organs/hra-kidney-inner-right.v1.glb",
+      "sourceSha256": "9fa8b1c5955d841ffac99e863546508ecda8feea854936c91d66049347cd2571",
+      "sourceBytes": 1260916,
+      "output": "public/assets/models/anatomy/internal-organs/hra-kidney-inner-right.meshopt.v1.glb",
+      "bytes": 480804,
+      "sha256": "b012d1f25f89c8ff318f8b3eeff612902a102a3f0c94fc885f082412edaaa3b8"
+    },
+    {
+      "assetId": "hra-kidney-left",
+      "source": "public/assets/models/anatomy/internal-organs/hra-kidney-left.v1.glb",
+      "sourceSha256": "c0bbdcb21f0ae0b61d0c14a3efb509ee756ea3740e5e17d93413a79d6dbc68ba",
+      "sourceBytes": 286452,
+      "output": "public/assets/models/anatomy/internal-organs/hra-kidney-left.meshopt.v1.glb",
+      "bytes": 106480,
+      "sha256": "f3f601ee20d799c55cb25b3a2e613566239ebd4d7d9d3e58292a917c291485ca"
+    },
+    {
+      "assetId": "hra-kidney-right",
+      "source": "public/assets/models/anatomy/internal-organs/hra-kidney-right.v1.glb",
+      "sourceSha256": "d79964dcc19ec66447c2081a3c30d023bc2fd8f54ca342f387dbd5491356a731",
+      "sourceBytes": 282464,
+      "output": "public/assets/models/anatomy/internal-organs/hra-kidney-right.meshopt.v1.glb",
+      "bytes": 107064,
+      "sha256": "9830078e009d9b1d1fd03c514397d4818f6a3aeaeddd6bec7bf0f27f93172868"
+    },
+    {
+      "assetId": "hra-larynx",
+      "source": "public/assets/models/anatomy/internal-organs/hra-larynx.v1.glb",
+      "sourceSha256": "0acbf2cb52e740b05b96b9568c20443420020b68d5aefe90c3eb18c7bbe853eb",
+      "sourceBytes": 248252,
+      "output": "public/assets/models/anatomy/internal-organs/hra-larynx.meshopt.v1.glb",
+      "bytes": 99732,
+      "sha256": "9eb196f1b8bf278a2c16adb690b4498d8a54f9e267935a6fae84d3e0aa8cf5cf"
+    },
+    {
+      "assetId": "hra-liver-lobes",
+      "source": "public/assets/models/anatomy/internal-organs/hra-liver-lobes.v1.glb",
+      "sourceSha256": "daa4c3bdfc8ebd53df5080c904c2b0a05e8a4a8cfce4d13ced0208c429f557d2",
+      "sourceBytes": 326408,
+      "output": "public/assets/models/anatomy/internal-organs/hra-liver-lobes.meshopt.v1.glb",
+      "bytes": 134452,
+      "sha256": "b0a3aa3bd854c23e2dd44a46d22d0b4754fb218a49e0d64e06e570f0517c058a"
+    },
+    {
+      "assetId": "hra-liver-surface",
+      "source": "public/assets/models/anatomy/internal-organs/hra-liver-surface.v1.glb",
+      "sourceSha256": "3497762b6ace220349cd910f1cbb75b293b47ff6206edcc1564fe7b9e2e253b8",
+      "sourceBytes": 517148,
+      "output": "public/assets/models/anatomy/internal-organs/hra-liver-surface.meshopt.v1.glb",
+      "bytes": 193520,
+      "sha256": "64ecd0e60c8270efc3f6800c86c8396a45268f9d1e10d5f818c43f97badcedbb"
+    },
+    {
+      "assetId": "hra-pancreas",
+      "source": "public/assets/models/anatomy/internal-organs/hra-pancreas.v1.glb",
+      "sourceSha256": "3da81daab299b5447101f4c6bbb97c1fdb241fdd161e3eead5110bedc28ad3ad",
+      "sourceBytes": 2109644,
+      "output": "public/assets/models/anatomy/internal-organs/hra-pancreas.meshopt.v1.glb",
+      "bytes": 758036,
+      "sha256": "78af9bd8f1f4aac66a2fa4e6f77ca69236df299007da71e755c222c0cf0ecd3b"
+    },
+    {
+      "assetId": "hra-prostate",
+      "source": "public/assets/models/anatomy/internal-organs/hra-prostate.v1.glb",
+      "sourceSha256": "ad82e9acde5d19242b40998fd7261abbb664cd71098430ab540dcf5b31e4427c",
+      "sourceBytes": 297184,
+      "output": "public/assets/models/anatomy/internal-organs/hra-prostate.meshopt.v1.glb",
+      "bytes": 131796,
+      "sha256": "5315864e8b09679321be36200135a3bf8e4e0e10b32f657c8f1c65631eafd0f4"
+    },
+    {
+      "assetId": "hra-salivary-glands",
+      "source": "public/assets/models/anatomy/internal-organs/hra-salivary-glands.v1.glb",
+      "sourceSha256": "929337f6b21a200ed15ffc7ae2974b3c3ddb74a5286b6cf5eb42eaee7b3bce54",
+      "sourceBytes": 742872,
+      "output": "public/assets/models/anatomy/internal-organs/hra-salivary-glands.meshopt.v1.glb",
+      "bytes": 261616,
+      "sha256": "534636d33135f1f58143b7b4879059e0d2e4f04a66b490922352888a3229942c"
+    },
+    {
+      "assetId": "hra-seminal-tract",
+      "source": "public/assets/models/anatomy/internal-organs/hra-seminal-tract.v1.glb",
+      "sourceSha256": "6e43a6bdfa930f2d24b8f6f6e5b53c54b8042660bf1b18f288ec0387a0221f1c",
+      "sourceBytes": 1488928,
+      "output": "public/assets/models/anatomy/internal-organs/hra-seminal-tract.meshopt.v1.glb",
+      "bytes": 518680,
+      "sha256": "f247a3da12a6d2eaeef096f2213d349030fdcd5da882330b2d1dd1242c37445a"
+    },
+    {
+      "assetId": "hra-small-intestine",
+      "source": "public/assets/models/anatomy/internal-organs/hra-small-intestine.v1.glb",
+      "sourceSha256": "6f971b912e34fe9906d4e5f8650d464bd116ca2895421ada7257949d5a0ed515",
+      "sourceBytes": 583168,
+      "output": "public/assets/models/anatomy/internal-organs/hra-small-intestine.meshopt.v1.glb",
+      "bytes": 230488,
+      "sha256": "9794381dab9661d2c95910b7bbf5b245fee9fa3c1dc4a1b7cb11c0c76e695232"
+    },
+    {
+      "assetId": "hra-spleen",
+      "source": "public/assets/models/anatomy/internal-organs/hra-spleen.v1.glb",
+      "sourceSha256": "c71ceba0c56ef94473534961fbee9daa82d35bbee52d2688df7541190c1343e4",
+      "sourceBytes": 321748,
+      "output": "public/assets/models/anatomy/internal-organs/hra-spleen.meshopt.v1.glb",
+      "bytes": 120856,
+      "sha256": "519a4c98b6977499a943ed1123c4999ccc7eef3c1d7c6f08f3ac65913af647ec"
+    },
+    {
+      "assetId": "hra-tonsil-left",
+      "source": "public/assets/models/anatomy/internal-organs/hra-tonsil-left.v1.glb",
+      "sourceSha256": "6e53b4175fde989b018dbaf6c88c023823f0eedd103bd5c7da55f046181fa415",
+      "sourceBytes": 311052,
+      "output": "public/assets/models/anatomy/internal-organs/hra-tonsil-left.meshopt.v1.glb",
+      "bytes": 107512,
+      "sha256": "10d66352e1868559201f08164fc60009d018bd8e965918639fb084dfba7d36b7"
+    },
+    {
+      "assetId": "hra-tonsil-right",
+      "source": "public/assets/models/anatomy/internal-organs/hra-tonsil-right.v1.glb",
+      "sourceSha256": "313a0c7259fcb151ce341191ef1a5fed1307c1204838d5670acc6d794a0b12dd",
+      "sourceBytes": 222024,
+      "output": "public/assets/models/anatomy/internal-organs/hra-tonsil-right.meshopt.v1.glb",
+      "bytes": 77224,
+      "sha256": "731b50ed3304c81d9a0b93c55560d751c538e7a5defb20ad69196b88a6606c23"
+    },
+    {
+      "assetId": "hra-trachea",
+      "source": "public/assets/models/anatomy/internal-organs/hra-trachea.v1.glb",
+      "sourceSha256": "3485857a0905a5e621c64f51bdd4b72976485250a93ec88de107d9cbf6589ab8",
+      "sourceBytes": 825092,
+      "output": "public/assets/models/anatomy/internal-organs/hra-trachea.meshopt.v1.glb",
+      "bytes": 313296,
+      "sha256": "3d1f9f6838a079de06397a532f8f10608f65b70fc2d08e5311b81f34e6c837ae"
+    },
+    {
+      "assetId": "hra-ureter-left",
+      "source": "public/assets/models/anatomy/internal-organs/hra-ureter-left.v1.glb",
+      "sourceSha256": "2ee16beb951562cc92919fbdf48da7aaeafe5697022c94e8ab46d61d4e620187",
+      "sourceBytes": 233772,
+      "output": "public/assets/models/anatomy/internal-organs/hra-ureter-left.meshopt.v1.glb",
+      "bytes": 86240,
+      "sha256": "abd3ef30393a5a0ebab7fccd355f93146e5395669696d12e68aa7e5766ab2319"
+    },
+    {
+      "assetId": "hra-ureter-right",
+      "source": "public/assets/models/anatomy/internal-organs/hra-ureter-right.v1.glb",
+      "sourceSha256": "9ea39361024ae20215b2dada8dfea5f5ec4636b2c77a2d4006b158408e389347",
+      "sourceBytes": 190568,
+      "output": "public/assets/models/anatomy/internal-organs/hra-ureter-right.meshopt.v1.glb",
+      "bytes": 71156,
+      "sha256": "3458e651e03ca5d179b506728b99b3626dbed918bbcc25afe91b0a1688b9003e"
+    },
+    {
+      "assetId": "hra-uterine-tube-left",
+      "source": "public/assets/models/anatomy/internal-organs/hra-uterine-tube-left.v1.glb",
+      "sourceSha256": "ba35a97a589d5f69c83f49edfd3a2a0cb3c608476cc63d250ee3167b80565c2f",
+      "sourceBytes": 336168,
+      "output": "public/assets/models/anatomy/internal-organs/hra-uterine-tube-left.meshopt.v1.glb",
+      "bytes": 120640,
+      "sha256": "68dd5633cb860e0bfb65529d46801f1eaa2e02b1d4b24363df3f4f05e33a3172"
+    },
+    {
+      "assetId": "hra-uterine-tube-right",
+      "source": "public/assets/models/anatomy/internal-organs/hra-uterine-tube-right.v1.glb",
+      "sourceSha256": "f1292f4bb016387c18b240a981fe708b8c57f2d65c1341b1b8efd56beb1bf15a",
+      "sourceBytes": 326948,
+      "output": "public/assets/models/anatomy/internal-organs/hra-uterine-tube-right.meshopt.v1.glb",
+      "bytes": 116484,
+      "sha256": "7209fc04bab6723ccc095974d8a096761c539b6feaa6ae43e39c99ac84e41599"
+    },
+    {
+      "assetId": "hra-uterus-inner",
+      "source": "public/assets/models/anatomy/internal-organs/hra-uterus-inner.v1.glb",
+      "sourceSha256": "9d720c18749a37b5d20e91c0e6cd473ef230e36fa93077793e2b5e9cbde4d530",
+      "sourceBytes": 436932,
+      "output": "public/assets/models/anatomy/internal-organs/hra-uterus-inner.meshopt.v1.glb",
+      "bytes": 160984,
+      "sha256": "2262882e7144de0e0a985133b0e93d52a47ab78ff622b264a206b822139bd1e9"
+    },
+    {
+      "assetId": "hra-uterus",
+      "source": "public/assets/models/anatomy/internal-organs/hra-uterus.v1.glb",
+      "sourceSha256": "4fec0a6ce769d1a0a923412e0558ac209187b6464725c65f40ee26067f381d58",
+      "sourceBytes": 225212,
+      "output": "public/assets/models/anatomy/internal-organs/hra-uterus.meshopt.v1.glb",
+      "bytes": 87212,
+      "sha256": "93045fbb631734779ce6ded988415cdb4044b5df355f8b371afe9d8ac2481450"
+    },
+    {
+      "assetId": "bp3d-muscles-back-deep",
+      "source": "public/assets/models/anatomy/muscles/bp3d-muscles-back-deep.v1.glb",
+      "sourceSha256": "4f9caf0c19b5032ac71dcd5826db10be373ce616c630a99d170aaeb68fba10e3",
+      "sourceBytes": 2727028,
+      "output": "public/assets/models/anatomy/muscles/bp3d-muscles-back-deep.meshopt.v1.glb",
+      "bytes": 1097608,
+      "sha256": "77367e1a90ab378010ce5cedf399871a325722d5325a85ed8ad140555188a454"
+    },
+    {
+      "assetId": "bp3d-muscles-back-extrinsic",
+      "source": "public/assets/models/anatomy/muscles/bp3d-muscles-back-extrinsic.v1.glb",
+      "sourceSha256": "463b9242cbbb2aca8545ce3419ccd1e1e2ed081b504b45b4b735474aa4a60da1",
+      "sourceBytes": 2673908,
+      "output": "public/assets/models/anatomy/muscles/bp3d-muscles-back-extrinsic.meshopt.v1.glb",
+      "bytes": 1076720,
+      "sha256": "10ace16456da2a2709b27b7575f6c9b95f31241094594834f0917142f281fb7d"
+    },
+    {
+      "assetId": "bp3d-muscles-back-postvertebral",
+      "source": "public/assets/models/anatomy/muscles/bp3d-muscles-back-postvertebral.v1.glb",
+      "sourceSha256": "c92804de257cd04f7b20514056df460b08195e07cfcc130049c7dd2cf4cdb792",
+      "sourceBytes": 3978760,
+      "output": "public/assets/models/anatomy/muscles/bp3d-muscles-back-postvertebral.meshopt.v1.glb",
+      "bytes": 1596656,
+      "sha256": "c248412709aae24c10866011616fa31ab98e790cdaa29dac548ada78f818a662"
+    },
+    {
+      "assetId": "bp3d-muscles-foot",
+      "source": "public/assets/models/anatomy/muscles/bp3d-muscles-foot.v1.glb",
+      "sourceSha256": "5aae9d421c5f7076ede475b5698d9d4d04be2d53fed6afd41326dbda18afa80f",
+      "sourceBytes": 1068868,
+      "output": "public/assets/models/anatomy/muscles/bp3d-muscles-foot.meshopt.v1.glb",
+      "bytes": 464212,
+      "sha256": "fe665356d1a425a01b475a4dca1efe40ec571a6abf5e59835c79c65e50710c23"
+    },
+    {
+      "assetId": "bp3d-muscles-forearm-deep",
+      "source": "public/assets/models/anatomy/muscles/bp3d-muscles-forearm-deep.v1.glb",
+      "sourceSha256": "c51dc80a101ef0d87bcb70006ec11fb0b8f9c201bde81d129147201340f46ab2",
+      "sourceBytes": 897548,
+      "output": "public/assets/models/anatomy/muscles/bp3d-muscles-forearm-deep.meshopt.v1.glb",
+      "bytes": 354092,
+      "sha256": "c9ff2fc7d570c206f732ca55896788202fad75c5375e179808b746bb8c38fa2f"
+    },
+    {
+      "assetId": "bp3d-muscles-forearm-superficial",
+      "source": "public/assets/models/anatomy/muscles/bp3d-muscles-forearm-superficial.v1.glb",
+      "sourceSha256": "2367a2df0e696d3d499dac6892a24e49afafb28dc664d43f78db5e5514e9ce53",
+      "sourceBytes": 2099000,
+      "output": "public/assets/models/anatomy/muscles/bp3d-muscles-forearm-superficial.meshopt.v1.glb",
+      "bytes": 808080,
+      "sha256": "fd3a12d76c6bf410a2b98a40de50e82976dde2f0f21fea74dd580f8976c564a1"
+    },
+    {
+      "assetId": "bp3d-muscles-hand",
+      "source": "public/assets/models/anatomy/muscles/bp3d-muscles-hand.v1.glb",
+      "sourceSha256": "a9b53d698a0994df29c82fd69f5614547c16391daa882e269763ac6a8966820a",
+      "sourceBytes": 851844,
+      "output": "public/assets/models/anatomy/muscles/bp3d-muscles-hand.meshopt.v1.glb",
+      "bytes": 341516,
+      "sha256": "2a7ea4df825a134bc50089a7b5ebc46ddf8cceab13bcfbfcb25d2b1500da8c34"
+    },
+    {
+      "assetId": "bp3d-muscles-head",
+      "source": "public/assets/models/anatomy/muscles/bp3d-muscles-head.v1.glb",
+      "sourceSha256": "bf5bcb434ae479d756d7a6c2b6cb8c5c870e728a476404365cfb4544edd382d4",
+      "sourceBytes": 7963352,
+      "output": "public/assets/models/anatomy/muscles/bp3d-muscles-head.meshopt.v1.glb",
+      "bytes": 2865196,
+      "sha256": "c4c9a61d3f2b4bf281a995aefbcb6dff988409bd443fffa582760c3ef163c2c9"
+    },
+    {
+      "assetId": "bp3d-muscles-leg",
+      "source": "public/assets/models/anatomy/muscles/bp3d-muscles-leg.v1.glb",
+      "sourceSha256": "0e053e788fc3765d8e8cf11cd4773fc56fcc83e2710e26496d94fa977d273cd6",
+      "sourceBytes": 2300152,
+      "output": "public/assets/models/anatomy/muscles/bp3d-muscles-leg.meshopt.v1.glb",
+      "bytes": 933600,
+      "sha256": "cce3ff140745714955abcf2406588ee259ca1464130b86ebe3c8ecacb79f820b"
+    },
+    {
+      "assetId": "bp3d-muscles-neck",
+      "source": "public/assets/models/anatomy/muscles/bp3d-muscles-neck.v1.glb",
+      "sourceSha256": "be9bc803d437bd08c5b84eb6d9d48d717362c438df9b3c575403a31842466b94",
+      "sourceBytes": 2635684,
+      "output": "public/assets/models/anatomy/muscles/bp3d-muscles-neck.meshopt.v1.glb",
+      "bytes": 1013516,
+      "sha256": "8b0365ee6890cf987d2af92b467ff48353443d4d3aae773b8873d88cfc94c091"
+    },
+    {
+      "assetId": "bp3d-muscles-pelvis-hip",
+      "source": "public/assets/models/anatomy/muscles/bp3d-muscles-pelvis-hip.v1.glb",
+      "sourceSha256": "6dcd6c88ef1a52fb9fbb61de278d8c6fdbbbc0d8300b9f9ad4c6d7996612e75a",
+      "sourceBytes": 2422028,
+      "output": "public/assets/models/anatomy/muscles/bp3d-muscles-pelvis-hip.meshopt.v1.glb",
+      "bytes": 969604,
+      "sha256": "9764a71d00520ce3b8dde6c0aa7d70e78c54dd5814880bff82d1982cc83a2c4e"
+    },
+    {
+      "assetId": "bp3d-muscles-shoulder-arm",
+      "source": "public/assets/models/anatomy/muscles/bp3d-muscles-shoulder-arm.v1.glb",
+      "sourceSha256": "c4c7095fb5babd95232d585ac7dd1aa3985be8e0d2fe7b7705cfea373f7b04bd",
+      "sourceBytes": 1252292,
+      "output": "public/assets/models/anatomy/muscles/bp3d-muscles-shoulder-arm.meshopt.v1.glb",
+      "bytes": 515548,
+      "sha256": "a2bd7d48c7677f66550d4b5fa252e5a5467eabf494f3d9b010cac5ab08b966c4"
+    },
+    {
+      "assetId": "bp3d-muscles-thigh",
+      "source": "public/assets/models/anatomy/muscles/bp3d-muscles-thigh.v1.glb",
+      "sourceSha256": "2fc8c961ee0f0d20708b7f6001882acacc9cc552183c0fb1180687b70b188829",
+      "sourceBytes": 2400592,
+      "output": "public/assets/models/anatomy/muscles/bp3d-muscles-thigh.meshopt.v1.glb",
+      "bytes": 943184,
+      "sha256": "baab364f4fbf83631ccd03580bd5069daa606ca96baa76a2cd7533a074f780a5"
+    },
+    {
+      "assetId": "bp3d-muscles-thoracic-wall",
+      "source": "public/assets/models/anatomy/muscles/bp3d-muscles-thoracic-wall.v1.glb",
+      "sourceSha256": "b1b214b74087554780a9d239c81e6b016fa032df2d5aba61029e6ea0b3a650c0",
+      "sourceBytes": 17796644,
+      "output": "public/assets/models/anatomy/muscles/bp3d-muscles-thoracic-wall.meshopt.v1.glb",
+      "bytes": 5438584,
+      "sha256": "aa2b97d4c8584a6c33c62cda1cd62adc25b3fd3391ea2cd45a14c8983af5be94"
+    },
+    {
+      "assetId": "bp3d-muscles-thorax-abdomen",
+      "source": "public/assets/models/anatomy/muscles/bp3d-muscles-thorax-abdomen.v1.glb",
+      "sourceSha256": "2c0a9e61b91550a58777586daa5072674c2df822ff3d550eca7ea97df900c0af",
+      "sourceBytes": 8662156,
+      "output": "public/assets/models/anatomy/muscles/bp3d-muscles-thorax-abdomen.meshopt.v1.glb",
+      "bytes": 3146432,
+      "sha256": "837f28920243bb18c15fab66c5406aff67ccd0332cab61f753714ba7869280a5"
+    },
+    {
+      "assetId": "bp3d-neuro-brainstem",
+      "source": "public/assets/models/anatomy/nervous-system/bp3d-neuro-brainstem.v1.glb",
+      "sourceSha256": "5c9619c8e4cbdd8eab348720741687f785dee2966813808eb0890f6a12da99be",
+      "sourceBytes": 915560,
+      "output": "public/assets/models/anatomy/nervous-system/bp3d-neuro-brainstem.meshopt.v1.glb",
+      "bytes": 330676,
+      "sha256": "932711849c073ace35406bcdf81c6de0d757f7f40ee39075807531f748ae49c4"
+    },
+    {
+      "assetId": "bp3d-neuro-cerebellum",
+      "source": "public/assets/models/anatomy/nervous-system/bp3d-neuro-cerebellum.v1.glb",
+      "sourceSha256": "1af22bec084c599f690223d35ccc9cf2f752e80912d92ff50959b9877808fe88",
+      "sourceBytes": 871212,
+      "output": "public/assets/models/anatomy/nervous-system/bp3d-neuro-cerebellum.meshopt.v1.glb",
+      "bytes": 314920,
+      "sha256": "c22cd0f4c74e3c4b0b6103a5de0695d072a63cb59ccc680f88a462e260894ed1"
+    },
+    {
+      "assetId": "bp3d-neuro-deep",
+      "source": "public/assets/models/anatomy/nervous-system/bp3d-neuro-deep.v1.glb",
+      "sourceSha256": "5e9682e4ef49b7b36db0eb170c846b60524042d5f621439ee48a954a532f2380",
+      "sourceBytes": 1480924,
+      "output": "public/assets/models/anatomy/nervous-system/bp3d-neuro-deep.meshopt.v1.glb",
+      "bytes": 540264,
+      "sha256": "7e146f6270ccd47e34b1aab30a15f90d674e4076c8874738ba307efb0101a4f2"
+    },
+    {
+      "assetId": "bp3d-neuro-left-hemisphere",
+      "source": "public/assets/models/anatomy/nervous-system/bp3d-neuro-left-hemisphere.v1.glb",
+      "sourceSha256": "eb6b9a51347fa3334d13cae8624da6442802e9569ee2af542c19609aa6fc4ee6",
+      "sourceBytes": 878320,
+      "output": "public/assets/models/anatomy/nervous-system/bp3d-neuro-left-hemisphere.meshopt.v1.glb",
+      "bytes": 342932,
+      "sha256": "8ea37678f482dc7a21751f8dfae86fc02a3cdfc884fe6acab855db99da2434d8"
+    },
+    {
+      "assetId": "bp3d-neuro-orbit-left",
+      "source": "public/assets/models/anatomy/nervous-system/bp3d-neuro-orbit-left.v1.glb",
+      "sourceSha256": "8ed1b14fe11bd0a14da1004083f298c32f193b36288cce01cc241685cdbb6124",
+      "sourceBytes": 350320,
+      "output": "public/assets/models/anatomy/nervous-system/bp3d-neuro-orbit-left.meshopt.v1.glb",
+      "bytes": 138328,
+      "sha256": "cbea3105dbea4eef71032ac4b9ec5863369ad7f2ee99ff7d78b2dfe69bccb487"
+    },
+    {
+      "assetId": "bp3d-neuro-orbit-right",
+      "source": "public/assets/models/anatomy/nervous-system/bp3d-neuro-orbit-right.v1.glb",
+      "sourceSha256": "41e536870c900b7fbdea4c513001969aec52d80fd140a7f1486a0da80629ad82",
+      "sourceBytes": 350036,
+      "output": "public/assets/models/anatomy/nervous-system/bp3d-neuro-orbit-right.meshopt.v1.glb",
+      "bytes": 137708,
+      "sha256": "bfd57f2ca2a788e2715a37347b8a39cd736d62d8c04e8bda989d5e3f1f352ed7"
+    },
+    {
+      "assetId": "bp3d-neuro-right-hemisphere",
+      "source": "public/assets/models/anatomy/nervous-system/bp3d-neuro-right-hemisphere.v1.glb",
+      "sourceSha256": "55e71fd26c634899979f580de7905162c7bf962882288e81ad560f390220bddc",
+      "sourceBytes": 893380,
+      "output": "public/assets/models/anatomy/nervous-system/bp3d-neuro-right-hemisphere.meshopt.v1.glb",
+      "bytes": 347896,
+      "sha256": "bfc9b3ba1c6876b7180f36d4517db3154dbd689a0352cc83174cfc359b79e373"
+    },
+    {
+      "assetId": "bp3d-neuro-ventricles",
+      "source": "public/assets/models/anatomy/nervous-system/bp3d-neuro-ventricles.v1.glb",
+      "sourceSha256": "1413b125217f163544c3fe424bcd9f3f62345836f53fd82fcf464ef4d49e6030",
+      "sourceBytes": 860640,
+      "output": "public/assets/models/anatomy/nervous-system/bp3d-neuro-ventricles.meshopt.v1.glb",
+      "bytes": 305368,
+      "sha256": "677ad0bed150561ab38a8539c91c9efb3fb6354dd5184c3feee8320e8fa0e704"
+    },
+    {
+      "assetId": "bp3d-bony-pelvis",
+      "source": "public/assets/models/anatomy/skeleton/bp3d-bony-pelvis.v1.glb",
+      "sourceSha256": "96453fbd21d9e9406508dd986ba2f9576b724e6ce1fda11fabbf422e457406da",
+      "sourceBytes": 278292,
+      "output": "public/assets/models/anatomy/skeleton/bp3d-bony-pelvis.meshopt.v1.glb",
+      "bytes": 112548,
+      "sha256": "68f57fddc93ca6393d16cde45d2049b377af7397d1ddb58e3947d3ff750e1d58"
+    },
+    {
+      "assetId": "bp3d-foot-bones",
+      "source": "public/assets/models/anatomy/skeleton/bp3d-foot-bones.v1.glb",
+      "sourceSha256": "1c6db3e595700cda42a7a38681d4c9ae818e601174aa25c124f126bab87d373b",
+      "sourceBytes": 654800,
+      "output": "public/assets/models/anatomy/skeleton/bp3d-foot-bones.meshopt.v1.glb",
+      "bytes": 306404,
+      "sha256": "b2bbeed9e7a4b0ba7c919bf2168c5bb2ea9d9fc9afc1bf33bef3722500cf686a"
+    },
+    {
+      "assetId": "bp3d-hand-bones",
+      "source": "public/assets/models/anatomy/skeleton/bp3d-hand-bones.v1.glb",
+      "sourceSha256": "a1472665b0c71c724c3830a47c6c9347ee2db4438e153234acfc1afc371fa363",
+      "sourceBytes": 452268,
+      "output": "public/assets/models/anatomy/skeleton/bp3d-hand-bones.meshopt.v1.glb",
+      "bytes": 222188,
+      "sha256": "5a674cba68dac0b5f9d5f323eae208a3e598288b88daba808afe2e992b72b532"
+    },
+    {
+      "assetId": "bp3d-lower-limb-bones",
+      "source": "public/assets/models/anatomy/skeleton/bp3d-lower-limb-bones.v1.glb",
+      "sourceSha256": "ec18edcbf8ffb640efa0d0dd6c7569905b1fd68b385bee2116dc77f3e3c0d173",
+      "sourceBytes": 236248,
+      "output": "public/assets/models/anatomy/skeleton/bp3d-lower-limb-bones.meshopt.v1.glb",
+      "bytes": 99340,
+      "sha256": "2f3956512c0645852dc7fa8e4941071db45764a93ba1637985047441f6ac721e"
+    },
+    {
+      "assetId": "bp3d-shoulder-girdle",
+      "source": "public/assets/models/anatomy/skeleton/bp3d-shoulder-girdle.v1.glb",
+      "sourceSha256": "eb0c699c187a05e3955d21953a144d588b12be2f80f7dbae0c6d6e9d4a654dd5",
+      "sourceBytes": 1023724,
+      "output": "public/assets/models/anatomy/skeleton/bp3d-shoulder-girdle.meshopt.v1.glb",
+      "bytes": 360220,
+      "sha256": "b3e6bcfe517a5952fbe08e74862b6a23dd2344570dfd34afc5941719ed5445c2"
+    },
+    {
+      "assetId": "bp3d-skull",
+      "source": "public/assets/models/anatomy/skeleton/bp3d-skull.v1.glb",
+      "sourceSha256": "5e6d40c7302820b18d79ae74f50d095433443c8e3224fa3e13c9aee36c074b6f",
+      "sourceBytes": 2590480,
+      "output": "public/assets/models/anatomy/skeleton/bp3d-skull.meshopt.v1.glb",
+      "bytes": 996016,
+      "sha256": "28ab2acc8560daf55e6fad77eea4f1594e29f71d1fcdefff993b962bba797edd"
+    },
+    {
+      "assetId": "bp3d-spine",
+      "source": "public/assets/models/anatomy/skeleton/bp3d-spine.v1.glb",
+      "sourceSha256": "cd406b7324a9b5bbda75bed4e76bf4f909b80b4421be959ff96dd8f4ae2321c5",
+      "sourceBytes": 1241628,
+      "output": "public/assets/models/anatomy/skeleton/bp3d-spine.meshopt.v1.glb",
+      "bytes": 512716,
+      "sha256": "c838c65c6f21bf90d860cd6a5eed469a148c51ae230bbe4f056f34e5c653601a"
+    },
+    {
+      "assetId": "bp3d-thorax",
+      "source": "public/assets/models/anatomy/skeleton/bp3d-thorax.v1.glb",
+      "sourceSha256": "c862b41b5fa686eee4051b973cfc23882570cec953230c4617625809e084a747",
+      "sourceBytes": 3289420,
+      "output": "public/assets/models/anatomy/skeleton/bp3d-thorax.meshopt.v1.glb",
+      "bytes": 1190984,
+      "sha256": "01572f5658360f74fa676b5e895082ef171b72c79f4690189546981ffa06e102"
+    },
+    {
+      "assetId": "bp3d-upper-limb-bones",
+      "source": "public/assets/models/anatomy/skeleton/bp3d-upper-limb-bones.v1.glb",
+      "sourceSha256": "f54ec8fcf95cf2da7a30e5dd4b73a4d9034fbf85d11dcf691500487c3ec354ce",
+      "sourceBytes": 213468,
+      "output": "public/assets/models/anatomy/skeleton/bp3d-upper-limb-bones.meshopt.v1.glb",
+      "bytes": 84992,
+      "sha256": "52e09cf0ddf1bd1b3a205e8112de3897dd7526c611fb7cc05988ec2347f5b52e"
+    },
+    {
+      "assetId": "interphase-chromatin",
+      "source": "public/assets/models/cellular/chromatin/interphase-chromatin.schematic.v1.glb",
+      "sourceSha256": "75e7b9816bcd18deec105b17c2b65c746f5d19e989ebe4001e61efdb09e3dc5d",
+      "sourceBytes": 814592,
+      "output": "public/assets/models/cellular/chromatin/interphase-chromatin.schematic.meshopt.v1.glb",
+      "bytes": 246708,
+      "sha256": "49f7c2ed0bdc5f22cd19d69e324581eaa6309c697779c39f1d961a78f102790f"
+    },
+    {
+      "assetId": "rat-spinal-motoneuron",
+      "source": "public/assets/models/cellular/neuron/rat-spinal-motoneuron-nmo32021.v1.glb",
+      "sourceSha256": "7818400f6ad7ebaf1840cb2f3bccb99b5db9fff7857c4ab77d641a440060fce9",
+      "sourceBytes": 2629320,
+      "output": "public/assets/models/cellular/neuron/rat-spinal-motoneuron-nmo32021.meshopt.v1.glb",
+      "bytes": 722144,
+      "sha256": "60948dc4fd00aae3e8e2c54af402857237a532b661135018597b73e293a06cb0"
+    },
+    {
+      "assetId": "neuronal-soma-rough-er",
+      "source": "public/assets/models/cellular/neuronal-cell-body/neuronal-soma-rough-er.schematic.v1.glb",
+      "sourceSha256": "7cd10b0447e0e25260eb4bf5b20d618b764f12ce551d85772fd0c410debdfb24",
+      "sourceBytes": 707108,
+      "output": "public/assets/models/cellular/neuronal-cell-body/neuronal-soma-rough-er.schematic.meshopt.v1.glb",
+      "bytes": 221640,
+      "sha256": "e161f49188f8344e288fc7a69673e050035a6b677315f7f1a7adb944be9765fa"
+    },
+    {
+      "assetId": "neuronal-soma-surface",
+      "source": "public/assets/models/cellular/neuronal-cell-body/neuronal-soma-surface.schematic.v1.glb",
+      "sourceSha256": "8d6b110dcfd860a9e53283a7290b06f34c4e9e342fa4ea54fec00f47f2f12fad",
+      "sourceBytes": 523936,
+      "output": "public/assets/models/cellular/neuronal-cell-body/neuronal-soma-surface.schematic.meshopt.v1.glb",
+      "bytes": 148380,
+      "sha256": "14104293e6abb5f959ad092211551e57e8b65c3daa5d78f2711f2b5f1606388b"
+    },
+    {
+      "assetId": "nucleus-chromatin",
+      "source": "public/assets/models/cellular/nucleus/nucleus-chromatin.schematic.v1.glb",
+      "sourceSha256": "5cb283baf46f2b0356c77072704ff2c7c702ac79ccb2d72f28b3f99f2f1df3ad",
+      "sourceBytes": 951284,
+      "output": "public/assets/models/cellular/nucleus/nucleus-chromatin.schematic.meshopt.v1.glb",
+      "bytes": 284092,
+      "sha256": "e8a8fa0083c1cb9083978221068a2e08a089d421bee26919b0cd6f14c54ea95d"
+    },
+    {
+      "assetId": "nucleus-envelope",
+      "source": "public/assets/models/cellular/nucleus/nucleus-envelope.schematic.v1.glb",
+      "sourceSha256": "7339d0bfe31c90e9af06c13b64b4f7b85654fb9ff85c3207d67ce8ab9c0e4720",
+      "sourceBytes": 1757388,
+      "output": "public/assets/models/cellular/nucleus/nucleus-envelope.schematic.meshopt.v1.glb",
+      "bytes": 520800,
+      "sha256": "bc5250a94e169a13d12a098e818bc3a7955edb2d66ac8792c8cbaa70f06b5a52"
+    },
+    {
+      "assetId": "condensed-chromosome",
+      "source": "public/assets/models/molecular/chromosome/condensed-chromosome.schematic.v1.glb",
+      "sourceSha256": "243dc37c43157d6e9c6d0df6e95f2dbdc7cc52f4fc8bc51d9c97e453fab4b0fd",
+      "sourceBytes": 605488,
+      "output": "public/assets/models/molecular/chromosome/condensed-chromosome.schematic.meshopt.v1.glb",
+      "bytes": 186100,
+      "sha256": "1fa5e1361312f27cca8957fc8187d2c7e29dfca83bced07f3385529d1d38c58c"
+    },
+    {
+      "assetId": "nucleosome-1kx5-dna",
+      "source": "public/assets/models/molecular/nucleosome/nucleosome-1kx5-dna.v1.glb",
+      "sourceSha256": "9156a2fd7f6721042be8ada2a047fd20a887fd0535989ba20dfd0f1a519a9525",
+      "sourceBytes": 1593928,
+      "output": "public/assets/models/molecular/nucleosome/nucleosome-1kx5-dna.meshopt.v1.glb",
+      "bytes": 528516,
+      "sha256": "e0c061232b5d36d32bce0bdf77828d3fb2d123793b4e2e3f335a80380facef78"
+    },
+    {
+      "assetId": "nucleosome-1kx5-histones",
+      "source": "public/assets/models/molecular/nucleosome/nucleosome-1kx5-histones.v1.glb",
+      "sourceSha256": "88145f28e16bf2e5dcaca369e938ebda4ae1cae91d31ed82791d86d41cedfad1",
+      "sourceBytes": 1511708,
+      "output": "public/assets/models/molecular/nucleosome/nucleosome-1kx5-histones.meshopt.v1.glb",
+      "bytes": 453416,
+      "sha256": "3ef4694a17e03f845c32f744eff2f1f8824552062fe5ac821be1f263c026b70f"
+    }
+  ]
+}

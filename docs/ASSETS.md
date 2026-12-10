@@ -1506,3 +1506,110 @@ A composição regional usa `bp3d-skull.v1.glb`, `bp3d-muscles-head.v1.glb` e os
 ## Integração anatômica global
 
 A cena global reutiliza 50 GLBs BodyParts3D. O [inventário global](anatomy/global-inventory.v1.json) registra 115 GLBs ativos e um histórico. As atribuições e os manifestos de origem continuam vinculados aos assets.
+
+## Variantes de entrega Meshopt · Bloco 07F
+
+A aplicação entrega 79 dos 115 assets por uma variante comprimida com
+`EXT_meshopt_compression` ([ADR 0018](adr/0018-entrega-comprimida-meshopt.md)). São os que
+economizam ao menos 100 kB de transferência (gzip). O original de cada um continua versionado,
+com o SHA-256 das seções acima, e é a fonte da variante. O navegador nunca baixa os dois.
+
+| | Original | Entrega |
+| --- | ---: | ---: |
+| Bytes dos 79 arquivos | 137.404.640 | 47.571.372 |
+| Posições | float32 | float32, idênticas bit a bit |
+| Triângulos, sentido, nomes, nós, materiais e cores | — | idênticos (só a ordem no arquivo muda) |
+| Normais (só iluminação) | float32 | 12 bits; pior desvio 0,06°, tolerância 0,1° |
+
+Não há simplificação, soldagem, recorte nem mudança de escala, referencial ou lateralidade.
+A tolerância das normais é um critério de engenharia, não uma aprovação clínica. A licença e a
+atribuição são as do original, e a compressão aparece nos créditos como modificação do BioScale.
+
+**Reprodução:** `node scripts/assets/prepare-meshopt-variants.mjs --check` gera cada variante de novo,
+com o `meshoptimizer` fixado em 1.1.1, e a compara byte a byte com a versionada. O
+[manifesto](assets/meshopt-variants.v1.json) liga cada variante ao SHA-256 do original.
+`src/app/delivery-variants.test.ts` confere posições, triângulos, sentido, cores, nomes e
+materiais de todas contra os originais, pelo mesmo leitor do navegador. O Khronos glTF Validator
+não aponta erros nem avisos; ele não lê os dados comprimidos, que só esse teste confere.
+
+| Asset | Entrega | Original | Bytes do original | Bytes da entrega | SHA-256 da entrega |
+| --- | --- | --- | ---: | ---: | --- |
+| `human-body-surface` | `public/assets/models/anatomy/human/human-body-surface.meshopt.v3.glb` | `human-body-surface.v3.glb` | 8.957.028 | 2.432.544 | `60bbb341aa3dfaaeafe4204762661c62470354df29b65411a411b28457bf6aca` |
+| `human-intervertebral-disks` | `public/assets/models/anatomy/human/human-intervertebral-disks-hra.meshopt.v1.glb` | `human-intervertebral-disks-hra.v1.glb` | 19.567.220 | 5.855.072 | `f46dde3e05ee75464b89709849db1937b9004251a452b7baf8bce6fdb72478df` |
+| `human-left-knee` | `public/assets/models/anatomy/human/human-left-knee-hra.meshopt.v1.glb` | `human-left-knee-hra.v1.glb` | 440.020 | 190.600 | `c09c474cf45de6a084656c94348e03b761d9ac8941387aee88ca3e3eb9f7b314` |
+| `human-pelvis-reference` | `public/assets/models/anatomy/human/human-pelvis-hra.meshopt.v1.glb` | `human-pelvis-hra.v1.glb` | 1.348.340 | 540.920 | `a2e89959263119cea6adcb8e19f9a380ea1256f071db57595c2896d7c607bc17` |
+| `human-right-knee` | `public/assets/models/anatomy/human/human-right-knee-hra.meshopt.v1.glb` | `human-right-knee-hra.v1.glb` | 440.080 | 190.932 | `fb8c990832813293b1d56ba3cc170449e499b5a128b60b8a1762a8eadb9f528a` |
+| `human-spinal-cord` | `public/assets/models/anatomy/human/human-spinal-cord.meshopt.v1.glb` | `human-spinal-cord.v1.glb` | 490.652 | 182.300 | `a835777a6b8061fb562a71b7b85d388727cd01aded972f81a48d16fbfcbaad67` |
+| `bp3d-coronary-arteries` | `public/assets/models/anatomy/internal-organs/bp3d-coronary-arteries.meshopt.v1.glb` | `bp3d-coronary-arteries.v1.glb` | 587.968 | 217.676 | `bb9dbac0ecf38bbcc4d17cb2f52df51d31efdac3cef4db1600250710e3089409` |
+| `bp3d-arteries` | `public/assets/models/anatomy/internal-organs/bp3d-great-arteries.meshopt.v1.glb` | `bp3d-great-arteries.v1.glb` | 333.412 | 126.164 | `cad101ae10f08723da5c81628a16bf6ad596c11f29e565087a77aa7dda3f0c5d` |
+| `bp3d-large-intestine` | `public/assets/models/anatomy/internal-organs/bp3d-large-intestine.meshopt.v1.glb` | `bp3d-large-intestine.v1.glb` | 294.920 | 117.784 | `0d8dda0fb3969e6bba0a69ab3dd0a1f0834570508d1c396510f8e51b9f3c7cce` |
+| `bp3d-regional-veins` | `public/assets/models/anatomy/internal-organs/bp3d-regional-veins.meshopt.v1.glb` | `bp3d-regional-veins.v1.glb` | 431.676 | 154.876 | `c27e7b42280c6e26be15f0969ba5906d58839651be970a211b8cbd79b9aaee9d` |
+| `bp3d-renal-vessels` | `public/assets/models/anatomy/internal-organs/bp3d-renal-vessels.meshopt.v1.glb` | `bp3d-renal-vessels.v1.glb` | 370.140 | 144.060 | `a2529437b196d2b638da9dca96939ce6f0109a1202efa2179cd104ea82854b02` |
+| `bp3d-small-intestine` | `public/assets/models/anatomy/internal-organs/bp3d-small-intestine.meshopt.v1.glb` | `bp3d-small-intestine.v1.glb` | 300.752 | 118.672 | `af3e980e3ee323e7197bd42a19a2edb2d6d7e08c693a56b401a8072c8f6225e5` |
+| `hra-collecting-left` | `public/assets/models/anatomy/internal-organs/hra-collecting-left.meshopt.v1.glb` | `hra-collecting-left.v1.glb` | 343.628 | 135.488 | `cf6954f4990c09492c9cb161698686777898d70e990c94f14bb0c9d0e01dc053` |
+| `hra-collecting-right` | `public/assets/models/anatomy/internal-organs/hra-collecting-right.meshopt.v1.glb` | `hra-collecting-right.v1.glb` | 348.636 | 139.540 | `8206c49297b5d406db1b5244bf98c640dbd3e8c03ce7671dc404cfa400223de1` |
+| `hra-heart-chambers` | `public/assets/models/anatomy/internal-organs/hra-heart-chambers.meshopt.v1.glb` | `hra-heart-chambers.v1.glb` | 2.291.988 | 823.020 | `2d525298546df8c41dbe3f6becb4d74dd9df38aed7fd77359d142b26302be7eb` |
+| `hra-heart-valves` | `public/assets/models/anatomy/internal-organs/hra-heart-valves.meshopt.v1.glb` | `hra-heart-valves.v1.glb` | 632.976 | 230.444 | `2c274c4b3aaf74e462d18421b3dd1c4426da5cc5beccb2015163b5e8e6dfab7d` |
+| `hra-kidney-inner-left` | `public/assets/models/anatomy/internal-organs/hra-kidney-inner-left.meshopt.v1.glb` | `hra-kidney-inner-left.v1.glb` | 1.246.924 | 467.164 | `96bd483d267ee23851659ecbfee712ab8e836c37384444ecd3fd13a61bfb0866` |
+| `hra-kidney-inner-right` | `public/assets/models/anatomy/internal-organs/hra-kidney-inner-right.meshopt.v1.glb` | `hra-kidney-inner-right.v1.glb` | 1.260.916 | 480.804 | `b012d1f25f89c8ff318f8b3eeff612902a102a3f0c94fc885f082412edaaa3b8` |
+| `hra-kidney-left` | `public/assets/models/anatomy/internal-organs/hra-kidney-left.meshopt.v1.glb` | `hra-kidney-left.v1.glb` | 286.452 | 106.480 | `f3f601ee20d799c55cb25b3a2e613566239ebd4d7d9d3e58292a917c291485ca` |
+| `hra-kidney-right` | `public/assets/models/anatomy/internal-organs/hra-kidney-right.meshopt.v1.glb` | `hra-kidney-right.v1.glb` | 282.464 | 107.064 | `9830078e009d9b1d1fd03c514397d4818f6a3aeaeddd6bec7bf0f27f93172868` |
+| `hra-larynx` | `public/assets/models/anatomy/internal-organs/hra-larynx.meshopt.v1.glb` | `hra-larynx.v1.glb` | 248.252 | 99.732 | `9eb196f1b8bf278a2c16adb690b4498d8a54f9e267935a6fae84d3e0aa8cf5cf` |
+| `hra-liver-lobes` | `public/assets/models/anatomy/internal-organs/hra-liver-lobes.meshopt.v1.glb` | `hra-liver-lobes.v1.glb` | 326.408 | 134.452 | `b0a3aa3bd854c23e2dd44a46d22d0b4754fb218a49e0d64e06e570f0517c058a` |
+| `hra-liver-surface` | `public/assets/models/anatomy/internal-organs/hra-liver-surface.meshopt.v1.glb` | `hra-liver-surface.v1.glb` | 517.148 | 193.520 | `64ecd0e60c8270efc3f6800c86c8396a45268f9d1e10d5f818c43f97badcedbb` |
+| `hra-pancreas` | `public/assets/models/anatomy/internal-organs/hra-pancreas.meshopt.v1.glb` | `hra-pancreas.v1.glb` | 2.109.644 | 758.036 | `78af9bd8f1f4aac66a2fa4e6f77ca69236df299007da71e755c222c0cf0ecd3b` |
+| `hra-prostate` | `public/assets/models/anatomy/internal-organs/hra-prostate.meshopt.v1.glb` | `hra-prostate.v1.glb` | 297.184 | 131.796 | `5315864e8b09679321be36200135a3bf8e4e0e10b32f657c8f1c65631eafd0f4` |
+| `hra-salivary-glands` | `public/assets/models/anatomy/internal-organs/hra-salivary-glands.meshopt.v1.glb` | `hra-salivary-glands.v1.glb` | 742.872 | 261.616 | `534636d33135f1f58143b7b4879059e0d2e4f04a66b490922352888a3229942c` |
+| `hra-seminal-tract` | `public/assets/models/anatomy/internal-organs/hra-seminal-tract.meshopt.v1.glb` | `hra-seminal-tract.v1.glb` | 1.488.928 | 518.680 | `f247a3da12a6d2eaeef096f2213d349030fdcd5da882330b2d1dd1242c37445a` |
+| `hra-small-intestine` | `public/assets/models/anatomy/internal-organs/hra-small-intestine.meshopt.v1.glb` | `hra-small-intestine.v1.glb` | 583.168 | 230.488 | `9794381dab9661d2c95910b7bbf5b245fee9fa3c1dc4a1b7cb11c0c76e695232` |
+| `hra-spleen` | `public/assets/models/anatomy/internal-organs/hra-spleen.meshopt.v1.glb` | `hra-spleen.v1.glb` | 321.748 | 120.856 | `519a4c98b6977499a943ed1123c4999ccc7eef3c1d7c6f08f3ac65913af647ec` |
+| `hra-tonsil-left` | `public/assets/models/anatomy/internal-organs/hra-tonsil-left.meshopt.v1.glb` | `hra-tonsil-left.v1.glb` | 311.052 | 107.512 | `10d66352e1868559201f08164fc60009d018bd8e965918639fb084dfba7d36b7` |
+| `hra-tonsil-right` | `public/assets/models/anatomy/internal-organs/hra-tonsil-right.meshopt.v1.glb` | `hra-tonsil-right.v1.glb` | 222.024 | 77.224 | `731b50ed3304c81d9a0b93c55560d751c538e7a5defb20ad69196b88a6606c23` |
+| `hra-trachea` | `public/assets/models/anatomy/internal-organs/hra-trachea.meshopt.v1.glb` | `hra-trachea.v1.glb` | 825.092 | 313.296 | `3d1f9f6838a079de06397a532f8f10608f65b70fc2d08e5311b81f34e6c837ae` |
+| `hra-ureter-left` | `public/assets/models/anatomy/internal-organs/hra-ureter-left.meshopt.v1.glb` | `hra-ureter-left.v1.glb` | 233.772 | 86.240 | `abd3ef30393a5a0ebab7fccd355f93146e5395669696d12e68aa7e5766ab2319` |
+| `hra-ureter-right` | `public/assets/models/anatomy/internal-organs/hra-ureter-right.meshopt.v1.glb` | `hra-ureter-right.v1.glb` | 190.568 | 71.156 | `3458e651e03ca5d179b506728b99b3626dbed918bbcc25afe91b0a1688b9003e` |
+| `hra-uterine-tube-left` | `public/assets/models/anatomy/internal-organs/hra-uterine-tube-left.meshopt.v1.glb` | `hra-uterine-tube-left.v1.glb` | 336.168 | 120.640 | `68dd5633cb860e0bfb65529d46801f1eaa2e02b1d4b24363df3f4f05e33a3172` |
+| `hra-uterine-tube-right` | `public/assets/models/anatomy/internal-organs/hra-uterine-tube-right.meshopt.v1.glb` | `hra-uterine-tube-right.v1.glb` | 326.948 | 116.484 | `7209fc04bab6723ccc095974d8a096761c539b6feaa6ae43e39c99ac84e41599` |
+| `hra-uterus-inner` | `public/assets/models/anatomy/internal-organs/hra-uterus-inner.meshopt.v1.glb` | `hra-uterus-inner.v1.glb` | 436.932 | 160.984 | `2262882e7144de0e0a985133b0e93d52a47ab78ff622b264a206b822139bd1e9` |
+| `hra-uterus` | `public/assets/models/anatomy/internal-organs/hra-uterus.meshopt.v1.glb` | `hra-uterus.v1.glb` | 225.212 | 87.212 | `93045fbb631734779ce6ded988415cdb4044b5df355f8b371afe9d8ac2481450` |
+| `bp3d-muscles-back-deep` | `public/assets/models/anatomy/muscles/bp3d-muscles-back-deep.meshopt.v1.glb` | `bp3d-muscles-back-deep.v1.glb` | 2.727.028 | 1.097.608 | `77367e1a90ab378010ce5cedf399871a325722d5325a85ed8ad140555188a454` |
+| `bp3d-muscles-back-extrinsic` | `public/assets/models/anatomy/muscles/bp3d-muscles-back-extrinsic.meshopt.v1.glb` | `bp3d-muscles-back-extrinsic.v1.glb` | 2.673.908 | 1.076.720 | `10ace16456da2a2709b27b7575f6c9b95f31241094594834f0917142f281fb7d` |
+| `bp3d-muscles-back-postvertebral` | `public/assets/models/anatomy/muscles/bp3d-muscles-back-postvertebral.meshopt.v1.glb` | `bp3d-muscles-back-postvertebral.v1.glb` | 3.978.760 | 1.596.656 | `c248412709aae24c10866011616fa31ab98e790cdaa29dac548ada78f818a662` |
+| `bp3d-muscles-foot` | `public/assets/models/anatomy/muscles/bp3d-muscles-foot.meshopt.v1.glb` | `bp3d-muscles-foot.v1.glb` | 1.068.868 | 464.212 | `fe665356d1a425a01b475a4dca1efe40ec571a6abf5e59835c79c65e50710c23` |
+| `bp3d-muscles-forearm-deep` | `public/assets/models/anatomy/muscles/bp3d-muscles-forearm-deep.meshopt.v1.glb` | `bp3d-muscles-forearm-deep.v1.glb` | 897.548 | 354.092 | `c9ff2fc7d570c206f732ca55896788202fad75c5375e179808b746bb8c38fa2f` |
+| `bp3d-muscles-forearm-superficial` | `public/assets/models/anatomy/muscles/bp3d-muscles-forearm-superficial.meshopt.v1.glb` | `bp3d-muscles-forearm-superficial.v1.glb` | 2.099.000 | 808.080 | `fd3a12d76c6bf410a2b98a40de50e82976dde2f0f21fea74dd580f8976c564a1` |
+| `bp3d-muscles-hand` | `public/assets/models/anatomy/muscles/bp3d-muscles-hand.meshopt.v1.glb` | `bp3d-muscles-hand.v1.glb` | 851.844 | 341.516 | `2a7ea4df825a134bc50089a7b5ebc46ddf8cceab13bcfbfcb25d2b1500da8c34` |
+| `bp3d-muscles-head` | `public/assets/models/anatomy/muscles/bp3d-muscles-head.meshopt.v1.glb` | `bp3d-muscles-head.v1.glb` | 7.963.352 | 2.865.196 | `c4c9a61d3f2b4bf281a995aefbcb6dff988409bd443fffa582760c3ef163c2c9` |
+| `bp3d-muscles-leg` | `public/assets/models/anatomy/muscles/bp3d-muscles-leg.meshopt.v1.glb` | `bp3d-muscles-leg.v1.glb` | 2.300.152 | 933.600 | `cce3ff140745714955abcf2406588ee259ca1464130b86ebe3c8ecacb79f820b` |
+| `bp3d-muscles-neck` | `public/assets/models/anatomy/muscles/bp3d-muscles-neck.meshopt.v1.glb` | `bp3d-muscles-neck.v1.glb` | 2.635.684 | 1.013.516 | `8b0365ee6890cf987d2af92b467ff48353443d4d3aae773b8873d88cfc94c091` |
+| `bp3d-muscles-pelvis-hip` | `public/assets/models/anatomy/muscles/bp3d-muscles-pelvis-hip.meshopt.v1.glb` | `bp3d-muscles-pelvis-hip.v1.glb` | 2.422.028 | 969.604 | `9764a71d00520ce3b8dde6c0aa7d70e78c54dd5814880bff82d1982cc83a2c4e` |
+| `bp3d-muscles-shoulder-arm` | `public/assets/models/anatomy/muscles/bp3d-muscles-shoulder-arm.meshopt.v1.glb` | `bp3d-muscles-shoulder-arm.v1.glb` | 1.252.292 | 515.548 | `a2bd7d48c7677f66550d4b5fa252e5a5467eabf494f3d9b010cac5ab08b966c4` |
+| `bp3d-muscles-thigh` | `public/assets/models/anatomy/muscles/bp3d-muscles-thigh.meshopt.v1.glb` | `bp3d-muscles-thigh.v1.glb` | 2.400.592 | 943.184 | `baab364f4fbf83631ccd03580bd5069daa606ca96baa76a2cd7533a074f780a5` |
+| `bp3d-muscles-thoracic-wall` | `public/assets/models/anatomy/muscles/bp3d-muscles-thoracic-wall.meshopt.v1.glb` | `bp3d-muscles-thoracic-wall.v1.glb` | 17.796.644 | 5.438.584 | `aa2b97d4c8584a6c33c62cda1cd62adc25b3fd3391ea2cd45a14c8983af5be94` |
+| `bp3d-muscles-thorax-abdomen` | `public/assets/models/anatomy/muscles/bp3d-muscles-thorax-abdomen.meshopt.v1.glb` | `bp3d-muscles-thorax-abdomen.v1.glb` | 8.662.156 | 3.146.432 | `837f28920243bb18c15fab66c5406aff67ccd0332cab61f753714ba7869280a5` |
+| `bp3d-neuro-brainstem` | `public/assets/models/anatomy/nervous-system/bp3d-neuro-brainstem.meshopt.v1.glb` | `bp3d-neuro-brainstem.v1.glb` | 915.560 | 330.676 | `932711849c073ace35406bcdf81c6de0d757f7f40ee39075807531f748ae49c4` |
+| `bp3d-neuro-cerebellum` | `public/assets/models/anatomy/nervous-system/bp3d-neuro-cerebellum.meshopt.v1.glb` | `bp3d-neuro-cerebellum.v1.glb` | 871.212 | 314.920 | `c22cd0f4c74e3c4b0b6103a5de0695d072a63cb59ccc680f88a462e260894ed1` |
+| `bp3d-neuro-deep` | `public/assets/models/anatomy/nervous-system/bp3d-neuro-deep.meshopt.v1.glb` | `bp3d-neuro-deep.v1.glb` | 1.480.924 | 540.264 | `7e146f6270ccd47e34b1aab30a15f90d674e4076c8874738ba307efb0101a4f2` |
+| `bp3d-neuro-left-hemisphere` | `public/assets/models/anatomy/nervous-system/bp3d-neuro-left-hemisphere.meshopt.v1.glb` | `bp3d-neuro-left-hemisphere.v1.glb` | 878.320 | 342.932 | `8ea37678f482dc7a21751f8dfae86fc02a3cdfc884fe6acab855db99da2434d8` |
+| `bp3d-neuro-orbit-left` | `public/assets/models/anatomy/nervous-system/bp3d-neuro-orbit-left.meshopt.v1.glb` | `bp3d-neuro-orbit-left.v1.glb` | 350.320 | 138.328 | `cbea3105dbea4eef71032ac4b9ec5863369ad7f2ee99ff7d78b2dfe69bccb487` |
+| `bp3d-neuro-orbit-right` | `public/assets/models/anatomy/nervous-system/bp3d-neuro-orbit-right.meshopt.v1.glb` | `bp3d-neuro-orbit-right.v1.glb` | 350.036 | 137.708 | `bfd57f2ca2a788e2715a37347b8a39cd736d62d8c04e8bda989d5e3f1f352ed7` |
+| `bp3d-neuro-right-hemisphere` | `public/assets/models/anatomy/nervous-system/bp3d-neuro-right-hemisphere.meshopt.v1.glb` | `bp3d-neuro-right-hemisphere.v1.glb` | 893.380 | 347.896 | `bfc9b3ba1c6876b7180f36d4517db3154dbd689a0352cc83174cfc359b79e373` |
+| `bp3d-neuro-ventricles` | `public/assets/models/anatomy/nervous-system/bp3d-neuro-ventricles.meshopt.v1.glb` | `bp3d-neuro-ventricles.v1.glb` | 860.640 | 305.368 | `677ad0bed150561ab38a8539c91c9efb3fb6354dd5184c3feee8320e8fa0e704` |
+| `bp3d-bony-pelvis` | `public/assets/models/anatomy/skeleton/bp3d-bony-pelvis.meshopt.v1.glb` | `bp3d-bony-pelvis.v1.glb` | 278.292 | 112.548 | `68f57fddc93ca6393d16cde45d2049b377af7397d1ddb58e3947d3ff750e1d58` |
+| `bp3d-foot-bones` | `public/assets/models/anatomy/skeleton/bp3d-foot-bones.meshopt.v1.glb` | `bp3d-foot-bones.v1.glb` | 654.800 | 306.404 | `b2bbeed9e7a4b0ba7c919bf2168c5bb2ea9d9fc9afc1bf33bef3722500cf686a` |
+| `bp3d-hand-bones` | `public/assets/models/anatomy/skeleton/bp3d-hand-bones.meshopt.v1.glb` | `bp3d-hand-bones.v1.glb` | 452.268 | 222.188 | `5a674cba68dac0b5f9d5f323eae208a3e598288b88daba808afe2e992b72b532` |
+| `bp3d-lower-limb-bones` | `public/assets/models/anatomy/skeleton/bp3d-lower-limb-bones.meshopt.v1.glb` | `bp3d-lower-limb-bones.v1.glb` | 236.248 | 99.340 | `2f3956512c0645852dc7fa8e4941071db45764a93ba1637985047441f6ac721e` |
+| `bp3d-shoulder-girdle` | `public/assets/models/anatomy/skeleton/bp3d-shoulder-girdle.meshopt.v1.glb` | `bp3d-shoulder-girdle.v1.glb` | 1.023.724 | 360.220 | `b3e6bcfe517a5952fbe08e74862b6a23dd2344570dfd34afc5941719ed5445c2` |
+| `bp3d-skull` | `public/assets/models/anatomy/skeleton/bp3d-skull.meshopt.v1.glb` | `bp3d-skull.v1.glb` | 2.590.480 | 996.016 | `28ab2acc8560daf55e6fad77eea4f1594e29f71d1fcdefff993b962bba797edd` |
+| `bp3d-spine` | `public/assets/models/anatomy/skeleton/bp3d-spine.meshopt.v1.glb` | `bp3d-spine.v1.glb` | 1.241.628 | 512.716 | `c838c65c6f21bf90d860cd6a5eed469a148c51ae230bbe4f056f34e5c653601a` |
+| `bp3d-thorax` | `public/assets/models/anatomy/skeleton/bp3d-thorax.meshopt.v1.glb` | `bp3d-thorax.v1.glb` | 3.289.420 | 1.190.984 | `01572f5658360f74fa676b5e895082ef171b72c79f4690189546981ffa06e102` |
+| `bp3d-upper-limb-bones` | `public/assets/models/anatomy/skeleton/bp3d-upper-limb-bones.meshopt.v1.glb` | `bp3d-upper-limb-bones.v1.glb` | 213.468 | 84.992 | `52e09cf0ddf1bd1b3a205e8112de3897dd7526c611fb7cc05988ec2347f5b52e` |
+| `interphase-chromatin` | `public/assets/models/cellular/chromatin/interphase-chromatin.schematic.meshopt.v1.glb` | `interphase-chromatin.schematic.v1.glb` | 814.592 | 246.708 | `49f7c2ed0bdc5f22cd19d69e324581eaa6309c697779c39f1d961a78f102790f` |
+| `rat-spinal-motoneuron` | `public/assets/models/cellular/neuron/rat-spinal-motoneuron-nmo32021.meshopt.v1.glb` | `rat-spinal-motoneuron-nmo32021.v1.glb` | 2.629.320 | 722.144 | `60948dc4fd00aae3e8e2c54af402857237a532b661135018597b73e293a06cb0` |
+| `neuronal-soma-rough-er` | `public/assets/models/cellular/neuronal-cell-body/neuronal-soma-rough-er.schematic.meshopt.v1.glb` | `neuronal-soma-rough-er.schematic.v1.glb` | 707.108 | 221.640 | `e161f49188f8344e288fc7a69673e050035a6b677315f7f1a7adb944be9765fa` |
+| `neuronal-soma-surface` | `public/assets/models/cellular/neuronal-cell-body/neuronal-soma-surface.schematic.meshopt.v1.glb` | `neuronal-soma-surface.schematic.v1.glb` | 523.936 | 148.380 | `14104293e6abb5f959ad092211551e57e8b65c3daa5d78f2711f2b5f1606388b` |
+| `nucleus-chromatin` | `public/assets/models/cellular/nucleus/nucleus-chromatin.schematic.meshopt.v1.glb` | `nucleus-chromatin.schematic.v1.glb` | 951.284 | 284.092 | `e8a8fa0083c1cb9083978221068a2e08a089d421bee26919b0cd6f14c54ea95d` |
+| `nucleus-envelope` | `public/assets/models/cellular/nucleus/nucleus-envelope.schematic.meshopt.v1.glb` | `nucleus-envelope.schematic.v1.glb` | 1.757.388 | 520.800 | `bc5250a94e169a13d12a098e818bc3a7955edb2d66ac8792c8cbaa70f06b5a52` |
+| `condensed-chromosome` | `public/assets/models/molecular/chromosome/condensed-chromosome.schematic.meshopt.v1.glb` | `condensed-chromosome.schematic.v1.glb` | 605.488 | 186.100 | `1fa5e1361312f27cca8957fc8187d2c7e29dfca83bced07f3385529d1d38c58c` |
+| `nucleosome-1kx5-dna` | `public/assets/models/molecular/nucleosome/nucleosome-1kx5-dna.meshopt.v1.glb` | `nucleosome-1kx5-dna.v1.glb` | 1.593.928 | 528.516 | `e0c061232b5d36d32bce0bdf77828d3fb2d123793b4e2e3f335a80380facef78` |
+| `nucleosome-1kx5-histones` | `public/assets/models/molecular/nucleosome/nucleosome-1kx5-histones.meshopt.v1.glb` | `nucleosome-1kx5-histones.v1.glb` | 1.511.708 | 453.416 | `3ef4694a17e03f845c32f744eff2f1f8824552062fe5ac821be1f263c026b70f` |

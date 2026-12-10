@@ -2,9 +2,12 @@ import { createHash } from "node:crypto";
 import { readFileSync, statSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { validateSceneDefinitions } from "@/experience/scenes/scene-registry";
+import { originalSource } from "./delivery-variants";
 import { createApplicationExperience } from "./experience-config";
 import { describeAnatomicalDestinations, describeLayers, describeLayerStructures } from "./exploration-view-model";
 import { anatomySourceScenes } from "./global-anatomy-scene";
+
+interface GlbFile { path: string; bytes: number; sha256: string }
 
 const baseline = createApplicationExperience();
 const globalScene = baseline.scenes.getScene("anatomy")!;
@@ -14,13 +17,18 @@ const visibleIds = (id: string) => baseline.scenes.getScene(id)!.layers.filter(l
 describe("global anatomy", () => {
   it("keeps the published inventory synchronized with the catalog, scenes and actual GLBs", () => {
     const inventory = JSON.parse(readFileSync(new URL("../../docs/anatomy/global-inventory.v1.json", import.meta.url), "utf8")) as {
-      assets: { id: string; reference: string; path: string; bytes: number; sha256: string; selectableNodes: string[] }[];
-      archived: { path: string; bytes: number; sha256: string }[];
+      assets: (GlbFile & { id: string; reference: string; selectableNodes: string[]; original?: GlbFile })[];
+      archived: GlbFile[];
       scenes: { id: string; assets: string[]; references: string[] }[];
     };
     expect(inventory.assets.map(asset => asset.id).sort()).toEqual(baseline.assets.assets.map(asset => asset.assetId).sort());
     expect(inventory.scenes.map(scene => scene.id).sort()).toEqual(baseline.scenes.scenes.map(scene => scene.nodeId).sort());
-    for (const file of [...inventory.assets, ...inventory.archived]) {
+    for (const asset of inventory.assets) {
+      expect(asset.path, asset.id).toBe("public" + baseline.assets.getAsset(asset.id)!.source);
+      // A variante de entrega (ADR 0018) guarda o registro do original que a gerou.
+      expect(asset.original?.path ?? asset.path, asset.id).toBe(originalSource(asset.path));
+    }
+    for (const file of [...inventory.assets, ...inventory.assets.flatMap(({ original }) => original ?? []), ...inventory.archived]) {
       const bytes = readFileSync(new URL("../../" + file.path, import.meta.url));
       expect(bytes.length, file.path).toBe(file.bytes);
       expect(createHash("sha256").update(bytes).digest("hex"), file.path).toBe(file.sha256);
@@ -59,7 +67,8 @@ describe("global anatomy", () => {
       .reduce((sum, { assetId }) => sum + statSync(new URL(
         "../../public" + baseline.assets.getAsset(assetId)!.source, import.meta.url,
       )).size, 0);
-    expect(bytes).toBe(4_967_336);
+    // 4.967.336 B nos originais; a entrega usa as variantes comprimidas (ADR 0018).
+    expect(bytes).toBe(2_005_584);
     expect(visibleIds("human")).toEqual(["surface", "central-nervous-system"]);
     const human = baseline.scenes.getScene("human")!;
     expect(human.layers.map(l => l.id).filter(id => id.startsWith("hra-"))).toHaveLength(22);

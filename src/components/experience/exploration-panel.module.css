@@ -51,6 +51,34 @@ summary.heading {
   cursor: pointer;
 }
 
+summary.heading h2 {
+  display: inline;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+/* Alvos de ao menos 24 px (WCAG 2.5.8). */
+.panel summary,
+.layers label,
+.breadcrumbs .link {
+  min-height: 24px;
+}
+
+.panel summary {
+  padding: 2px 0;
+}
+
+.layers label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.moveName {
+  flex-basis: 100%;
+  font-weight: 600;
+}
+
 .subheading {
   margin: 12px 0 4px;
   font-size: 14px;
@@ -128,7 +156,8 @@ summary.heading {
 
 .button:focus-visible,
 .primary:focus-visible,
-.link:focus-visible {
+.link:focus-visible,
+.heading:focus-visible {
   outline: 2px solid #1f4fd8;
   outline-offset: 2px;
 }
@@ -160,6 +189,11 @@ summary.heading {
 .layerName {
   flex-basis: 100%;
   font-weight: 600;
+}
+
+/* Uma lista com nomes longos quebra ou encolhe dentro do painel, sem passar da borda. */
+.details {
+  max-width: 100%;
 }
 
 .details summary {

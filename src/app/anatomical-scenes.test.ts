@@ -23,9 +23,11 @@ import {
   setAssetInteractive,
   setAssetTransparency,
 } from "@/rendering/assets/asset-instance";
+import { configureGltfLoader } from "@/rendering/assets/gltf-loading";
 import { applyCameraState } from "@/rendering/camera/apply-camera-state";
 import { isOccludedOnRay, resolvePick } from "@/rendering/selection/resolve-pick";
 import { hraDiscNuclei, hraDiscs } from "@/content/nodes/anatomy/hra-discs";
+import { originalSource } from "./delivery-variants";
 import { createApplicationExperience } from "./experience-config";
 
 // Manifesto de proveniência do atlas (docs/anatomy), lido como dado de teste.
@@ -125,13 +127,17 @@ const OBJECT_TERMS: Readonly<Record<string, string>> = {
 const loaded = new Map<string, GLTF>();
 const bounds = new Map<string, Box3>();
 
+function load(source: string): Promise<GLTF> {
+  const bytes = readFileSync(`${PUBLIC}${source}`);
+  const loader = new GLTFLoader();
+  configureGltfLoader(loader);
+  return loader.parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), "");
+}
+
+// Os arquivos entregues ao navegador, comprimidos ou não (ADR 0018).
 beforeAll(async () => {
   for (const { assetId, source } of assets.assets) {
-    const bytes = readFileSync(`${PUBLIC}${source}`);
-    const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
-    const gltf = await new Promise<GLTF>((resolve, reject) => {
-      new GLTFLoader().parse(buffer, "", resolve, reject);
-    });
+    const gltf = await load(source);
     loaded.set(assetId, gltf);
     bounds.set(assetId, new Box3().setFromObject(gltf.scene));
   }
@@ -197,11 +203,13 @@ describe("spinal cord in the shared HRA frame", () => {
 });
 
 describe("neuroanatomical source geometry", () => {
-  it("preserves every HRA segment's vertices, normals, indices and world-space transform", () => {
-    const original = loaded.get("human-spinal-cord")!.scene;
+  it("preserves every HRA segment's vertices, normals, indices and world-space transform", async () => {
+    // Originais: a variante de entrega reordena os vértices (delivery-variants.test.ts).
+    const fromSource = async (assetId: string) => (await load(originalSource(assets.getAsset(assetId)!.source))).scene;
+    const original = await fromSource("human-spinal-cord");
     original.updateMatrixWorld(true);
     for (const { id, segments } of spinalManifest.regions) {
-      const region = loaded.get(`hra-spinal-${id}`)!.scene;
+      const region = await fromSource(`hra-spinal-${id}`);
       region.updateMatrixWorld(true);
       expect(meshesOf(region).map(({ name }) => name).sort()).toEqual(segments.map(({ objectName }) => objectName).sort());
       for (const { objectName } of segments) {

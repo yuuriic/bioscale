@@ -34,11 +34,11 @@ const target = (state: Presentation, to: SceneDefinition, toLayers: LayerControl
   retarget(state, { scene: to, layers: toLayers, previousLayers, transitions: TRANSITIONS, reducedMotion });
 
 /** Avança a máquina em passos de 16 ms até `until`, como os frames do rendering. */
-function run(state: Presentation, from: number, until: number, logical: { scene: SceneDefinition; layers: LayerControllerState }, pending = () => false) {
+function run(state: Presentation, from: number, until: number, logical: { scene: SceneDefinition; layers: LayerControllerState }, pending = () => false, arrived = false) {
   let current = state;
   let opacity = 0;
   for (let now = from; now <= until; now += 16) {
-    current = advance(current, { now, appliedOpacity: opacity, ...logical, transitions: TRANSITIONS, pending: pending() });
+    current = advance(current, { now, appliedOpacity: opacity, ...logical, transitions: TRANSITIONS, pending: pending(), arrived });
     const elapsed = current.startedAt === undefined ? 0 : now - current.startedAt;
     opacity = overlayOpacity(current.phase, current.fromOpacity === "current" ? opacity : current.fromOpacity, elapsed);
   }
@@ -131,9 +131,22 @@ describe("scene presentation", () => {
       layers: L_OUTER,
       transitions: TRANSITIONS,
       pending: false,
+      arrived: false,
     });
     expect(resumed).toMatchObject({ phase: "fade-in", fromOpacity: leaving.opacity, restoreCamera: true });
     expect(leaving.opacity).toBeGreaterThan(0);
+  });
+
+  it("waits for every asset of a scene that loads fast, and opens a slow one with what has arrived", () => {
+    const entering = target(initialPresentation(OUTER, L_OUTER), OTHER, L_OTHER);
+    const logical = { scene: OTHER, layers: L_OTHER };
+    const opened = T.fadeOut + T.cover;
+    const waiting = run(entering, 0, opened - 40, logical, () => true, true);
+    expect(waiting).toMatchObject({ state: { displayed: OTHER, phase: "loading" }, opacity: 1 });
+    expect(run(entering, 0, opened + 80, logical, () => true, true).state.phase).toBe("fade-in");
+    expect(run(entering, 0, opened + T.fadeIn + 120, logical, () => true, true)).toMatchObject({ state: { phase: "idle" }, opacity: 0 });
+    // Com tudo carregado, não espera o limite.
+    expect(run(entering, 0, T.fadeOut + T.settle + 60, logical).state.phase).toBe("fade-in");
   });
 
   it("replaces a loading destination without briefly revealing it", () => {
@@ -150,6 +163,7 @@ describe("scene presentation", () => {
       layers: L_INNER,
       transitions: TRANSITIONS,
       pending: true,
+      arrived: false,
     });
     expect(overlayOpacity(changed.phase, changed.fromOpacity as number, 100)).toBe(1);
   });
@@ -159,7 +173,7 @@ describe("scene presentation", () => {
     expect(fading.state.phase).toBe("fade-in");
     const again = target(fading.state, INNER, L_INNER, L_OTHER);
     expect(again).toMatchObject({ displayed: OTHER, displayedLayers: L_OTHER, phase: "fade-out", fromOpacity: "current" });
-    const resumed = advance(again, { now: 9999, appliedOpacity: fading.opacity, scene: INNER, layers: L_INNER, transitions: TRANSITIONS, pending: false });
+    const resumed = advance(again, { now: 9999, appliedOpacity: fading.opacity, scene: INNER, layers: L_INNER, transitions: TRANSITIONS, pending: false, arrived: false });
     expect(resumed.fromOpacity).toBe(fading.opacity);
   });
 
