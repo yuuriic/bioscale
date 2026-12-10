@@ -7,7 +7,10 @@ as seções 5, 34 e 35.
 | Diretório | Responsabilidade |
 | --- | --- |
 | `src/app` | Rotas, layout e composição da aplicação Next.js, incluindo o `ExperienceRuntimeProvider`. |
-| `src/components/ui` | Componentes de apresentação e controles sem conhecimento de renderização. |
+| `src/app/design-system` | Catálogo do Design System e laboratório do BioWave. São páginas só em desenvolvimento, ou numa build com `BIOSCALE_CATALOG=1`. |
+| `src/app/fonts` | Geist, a fonte da interface, com a licença. |
+| `src/components/ui` | Design System: tokens, tema, marca, ícones, botões, campos, avisos, organização e BioWave. Não importa nada do produto ([ADR 0021](adr/0021-design-system-proprio.md)). |
+| `src/components/science` | Apresentação do que o grafo declara: estrutura, escala, representação, revisão e fontes. |
 | `src/components/experience` | Apresentação da interface de exploração (`ExplorationPanel`) e seus modelos de visualização; sem acesso ao runtime. |
 | `src/experience/engine` | Composição (`createExperience`), coordenação (`ExperienceController`) e leitura (`getExperienceSnapshot`) da experiência. |
 | `src/experience/camera` | Estado lógico da câmera (`CameraController`), centralizado nesta camada. |
@@ -29,6 +32,7 @@ as seções 5, 34 e 35.
 | `src/rendering/assets` | Carregamento, instância própria, transparência, destaque, falha e descarte de um `AssetDescriptor` (`AssetModel`, GLB). |
 | `public/assets/models` | Arquivos de modelo servidos pela aplicação, com nome versionado e cache HTTP imutável; proveniência em `docs/ASSETS.md`. Cópias locais sem autorização de distribuição ficam no `.gitignore`. |
 | `scripts/assets` | Preparação dos assets HRA, simplificação versionada da pele, geração dos esquemas do tecido e intracelulares (corpo celular, núcleo, cromatina e cromossomo), conversão SWC, preparação das estruturas moleculares do PDB (mmCIF) e conversão dos atlas esquelético e muscular BodyParts3D (OBJ → GLB por região, um manifesto por atlas). |
+| `scripts/design` | Geração dos estudos de marca, dos estudos do BioWave e dos wireframes ([design](design/DESIGN-SYSTEM.md)). |
 | `scripts/performance` | Medição reproduzível da abertura das cenas, sem dependências ([PERFORMANCE.md](PERFORMANCE.md)). |
 | `src/content/nodes` | Instâncias de `BiologicalNode` (dataset), organizadas por domínio, e a composição do MVP. |
 | `src/content/references` | Instâncias de `ScientificReference` usadas pelo dataset, inclusive os termos UBERON (`uberon.ts`), CL e GO (`ontology-terms.ts`) o Neuroscience Online (`neuroscience-online.ts`) e literatura revisada com DOI (`literature.ts`). |

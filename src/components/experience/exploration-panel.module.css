@@ -10,12 +10,14 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   box-sizing: border-box;
-  padding: 4px 16px 16px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.95);
-  color: #1f2933;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18);
-  font: 14px/1.45 system-ui, sans-serif;
+  padding: var(--space-1) var(--space-4) var(--space-4);
+  border-radius: var(--radius-panel);
+  background: color-mix(in srgb, var(--color-surface) var(--opacity-overlay), transparent);
+  color: var(--color-text);
+  box-shadow: var(--shadow-panel);
+  font-size: var(--font-size-interface);
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
 }
 
 @media (max-width: 640px) {
@@ -27,13 +29,13 @@
     width: auto;
     max-width: none;
     max-height: 42svh;
-    border-radius: 12px 12px 0 0;
+    border-radius: var(--radius-panel) var(--radius-panel) 0 0;
   }
 }
 
 .section {
-  padding: 12px 0;
-  border-bottom: 1px solid #e3e8ee;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .section:last-child {
@@ -42,8 +44,9 @@
 
 .heading {
   margin: 0 0 6px;
-  font-size: 16px;
-  font-weight: 600;
+  font-size: var(--font-size-title-4);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-tight);
   cursor: default;
 }
 
@@ -61,7 +64,7 @@ summary.heading h2 {
 .panel summary,
 .layers label,
 .breadcrumbs .link {
-  min-height: 24px;
+  min-height: var(--size-target);
 }
 
 .panel summary {
@@ -76,27 +79,27 @@ summary.heading h2 {
 
 .moveName {
   flex-basis: 100%;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 
 .subheading {
-  margin: 12px 0 4px;
-  font-size: 14px;
-  font-weight: 600;
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: var(--font-size-interface);
+  font-weight: var(--font-weight-semibold);
 }
 
 .eyebrow {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--font-size-caption);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: #52606d;
+  letter-spacing: var(--letter-spacing-eyebrow);
+  color: var(--color-text-secondary);
 }
 
 .meta,
 .note {
-  margin: 4px 0;
-  color: #52606d;
+  margin: var(--space-1) 0;
+  color: var(--color-text-secondary);
 }
 
 .list {
@@ -119,54 +122,23 @@ summary.heading h2 {
 
 .breadcrumbs li + li::before {
   content: "›";
-  margin-right: 4px;
-  color: #52606d;
+  margin-right: var(--space-1);
+  color: var(--color-text-secondary);
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  margin-top: 8px;
-}
-
-.button,
-.primary {
-  min-height: 32px;
-  padding: 4px 12px;
-  border: 1px solid #1f2933;
-  border-radius: 999px;
-  background: #ffffff;
-  color: #1f2933;
-  font: inherit;
-  cursor: pointer;
-}
-
-.primary {
-  background: #1f4fd8;
-  border-color: #1f4fd8;
-  color: #ffffff;
-}
-
-.button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.button:focus-visible,
-.primary:focus-visible,
-.link:focus-visible,
-.heading:focus-visible {
-  outline: 2px solid #1f4fd8;
-  outline-offset: 2px;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
 }
 
 .link {
   padding: 0;
   border: none;
   background: none;
-  color: #1f4fd8;
+  color: var(--color-link);
   font: inherit;
   text-decoration: underline;
   cursor: pointer;
@@ -188,7 +160,7 @@ summary.heading h2 {
 
 .layerName {
   flex-basis: 100%;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 
 /* Uma lista com nomes longos quebra ou encolhe dentro do painel, sem passar da borda. */
@@ -213,7 +185,7 @@ summary.heading h2 {
 
 .groups > li {
   padding: 6px 0;
-  border-bottom: 1px solid #eef1f4;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .group {
@@ -222,11 +194,13 @@ summary.heading h2 {
   align-items: center;
   gap: 4px 12px;
 }
+
 .structureSelect {
   max-width: 100%;
   color: inherit;
-  background: #ffffff;
-  border: 1px solid currentColor;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-control);
   padding: 0.4rem;
   scroll-margin-block: 8px;
 }

@@ -1,7 +1,10 @@
 # Preparação do Bloco 08 · Identidade visual e experiência de produto
 
-Este documento descreve o ponto de partida do Bloco 08. Nada dele foi implementado. Todas as
-escolhas de identidade estão em aberto e dependem do proprietário.
+> **Documento histórico.** Descreve o produto antes do Bloco 08. Os Blocos 08A e 08B já estabeleceram a
+> identidade e o Design System ([DESIGN-SYSTEM.md](design/DESIGN-SYSTEM.md)); o próximo passo está em
+> [PREPARACAO-08C.md](design/PREPARACAO-08C.md). Os limites e as oportunidades abaixo continuam valendo.
+
+Este documento descreve o ponto de partida do Bloco 08.
 
 A interface atual se declara provisória no próprio código ("não é o design visual definitivo").
 Foi feita para provar a arquitetura, e é isso que o Bloco 08 substitui.

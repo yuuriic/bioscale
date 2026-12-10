@@ -26,3 +26,6 @@ registra o contexto, a decisão e as alternativas de uma escolha específica.
 | [0018](./0018-entrega-comprimida-meshopt.md) | Entrega comprimida dos modelos com Meshopt, com posições idênticas | aceita |
 | [0019](./0019-clique-e-materiais.md) | Clique por blocos de triângulos e materiais compartilhados | aceita |
 | [0020](./0020-carregamento-cancelavel.md) | Carregamento cancelável e espera limitada na troca de cena | aceita |
+| [0021](./0021-design-system-proprio.md) | Design System próprio, em CSS e HTML nativo | aceita |
+| [0022](./0022-biowave-canvas-2d.md) | BioWave em Canvas 2D, com redesenho por área | aceita |
+| [0023](./0023-temas-por-atributo.md) | Temas por atributo, com o escuro fora do produto | aceita |

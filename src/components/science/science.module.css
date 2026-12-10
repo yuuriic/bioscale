@@ -1,0 +1,122 @@
+.structure {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+
+.name {
+  font-size: var(--font-size-title-3);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-tight);
+  line-height: var(--line-height-tight);
+}
+
+.scientificName,
+.level,
+.accessed {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+.scale {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+/* Trilho de níveis: do todo à parte, com o atual preenchido e em negrito. */
+.levels {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-small);
+  color: var(--color-text-secondary);
+}
+
+.levels li {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: var(--space-5) var(--space-2) 0 0;
+  overflow-wrap: anywhere;
+}
+
+.levels li::before {
+  content: "";
+  position: absolute;
+  top: 7px;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--color-border-strong);
+}
+
+.levels li:last-child::before {
+  right: auto;
+  width: 8px;
+}
+
+.levels li::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 0;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background: var(--color-background);
+}
+
+.levels li[aria-current] {
+  color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
+}
+
+.levels li[aria-current]::after {
+  top: 0;
+  width: 13px;
+  height: 13px;
+  border-color: var(--color-action);
+  background: var(--color-action);
+}
+
+.measure {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.ruler {
+  position: relative;
+  height: 2rem;
+  margin-right: 2rem;
+  border-top: 1px solid var(--color-border-strong);
+}
+
+.interval {
+  position: absolute;
+  top: -4px;
+  min-width: 7px;
+  height: 7px;
+  border-radius: var(--radius-full);
+  background: var(--color-action);
+}
+
+.tick {
+  position: absolute;
+  top: 0;
+  padding: 6px 0 0 4px;
+  border-left: 1px solid var(--color-border-strong);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-caption);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.representation,
+.reference {
+  margin: 0;
+  max-width: var(--size-reading);
+  font-size: var(--font-size-interface);
+}

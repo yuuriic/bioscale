@@ -1,6 +1,6 @@
 # Acessibilidade e compatibilidade
 
-Estado em 10/12/2026, ao fim do Bloco 07F. A referência é a WCAG 2.2, nível AA.
+Estado em 10/12/2026, ao fim do Bloco 08B. A referência é a WCAG 2.2, nível AA.
 
 **O que este documento não afirma.** Não há conformidade integral com a WCAG: a auditoria foi
 automática, com inspeção visual, e nenhum teste foi feito com leitor de tela nem com pessoas com
@@ -14,7 +14,7 @@ deficiência. Também não há compatibilidade comprovada com aparelhos físicos
 | Alternativa ao gesto (2.5.1, 2.5.7) | botões de girar, aproximar e mover | todos movem a câmera, por teclado e toque |
 | Ordem e permanência do foco (2.4.3) | cada comando que remove o próprio controle | o foco vai ao vizinho ou ao título |
 | Foco visível e não encoberto (2.4.7, 2.4.11) | 36 páginas em cinco condições, com zoom de 400% | nenhum foco encoberto |
-| Contraste (1.4.3) | axe e medida de pixels sobre o modelo | mínimo de 5,5:1 no cabeçalho, sobre o modelo |
+| Contraste (1.4.3) | axe e medida de pixels sobre o modelo | mínimo de 5,0:1 no cabeçalho, sobre o modelo |
 | Alvo (2.5.8) | todo controle de 36 páginas | nenhum abaixo de 24 px sem exceção prevista |
 | Nome, função e valor (4.1.2, 2.5.3) | axe e nome calculado | todos com nome, que começa pelo texto visível |
 | Reflow e espaçamento de texto (1.4.10, 1.4.12) | 320 px de largura e espaçamento da norma | sem rolagem horizontal nem corte |
@@ -33,6 +33,27 @@ acessível só por gesto; cartão rolável sem foco; Canvas sem nome; página in
 listas que passavam da borda do painel com texto espaçado; topo do modelo escondido pelo cabeçalho no
 celular em pé; modelo que sumia depois de uma falha da placa de vídeo, até a próxima interação; e, na
 página 404, texto desatualizado e ilegível sobre o modelo.
+
+### Design System e BioWave (Bloco 08B)
+
+O produto recebeu novas cores, letra e botões, com os mesmos textos, nomes acessíveis e ordem de foco.
+Os ensaios da tabela acima foram refeitos.
+
+O catálogo foi verificado à parte, nos dois temas: axe, alvos, foco e reflow em dez tamanhos, de 320 a
+1920 px, com zoom de 400%, celular deitado e espaçamento de texto; e o teclado de cada componente no
+Chrome e no Edge. No alto contraste do Windows, controles, estados e foco continuam visíveis, e o
+BioWave some.
+
+| | Claro | Escuro | Mínimo |
+| --- | ---: | ---: | ---: |
+| Texto, no pior fundo | 7,8 | 6,5 | 4,5 |
+| Texto secundário | 5,3 | 6,7 | 4,5 |
+| Texto sobre a ação principal | 6,0 | 8,0 | 4,5 |
+| Borda de campo e de botão | 3,5 | 4,0 | 3 |
+| Anel de foco | 4,6 | 7,5 | 3 |
+
+O BioWave é decorativo: está fora da árvore de acessibilidade, não recebe foco nem eventos, e fica
+imóvel com movimento reduzido, em telas de toque e com a aba em segundo plano.
 
 ### Limitações conhecidas
 

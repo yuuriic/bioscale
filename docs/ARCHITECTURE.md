@@ -2468,6 +2468,8 @@ Experience Engine
 
 O Experience Engine não depende do rendering (§17.1).
 
+Dentro da UI, `components/ui` é genérica e não importa nada do produto; `components/science` conhece só os contratos do grafo; `components/experience` usa as duas. O ESLint verifica ([ADR 0021](./adr/0021-design-system-proprio.md)).
+
 O domínio científico não deverá depender de:
 
 ```text
@@ -2581,3 +2583,9 @@ A cena `anatomy` reúne as representações BodyParts3D qualificadas. Os grupos 
 ## Desempenho, entrega e acessibilidade globais
 
 O Bloco 07F não acrescentou cenas nem conteúdo. Entrega os modelos mais pesados comprimidos, sem mover vértices ([ADR 0018](adr/0018-entrega-comprimida-meshopt.md)); faz do clique um único raycast por blocos e compartilha materiais ([ADR 0019](adr/0019-clique-e-materiais.md)); cancela downloads que ninguém espera e limita a espera nas trocas de cena ([ADR 0020](adr/0020-carregamento-cancelavel.md)). Medidas, orçamentos e técnicas rejeitadas: [PERFORMANCE.md](PERFORMANCE.md). Auditoria de acessibilidade e compatibilidade: [ACCESSIBILITY.md](ACCESSIBILITY.md). Próxima fase: [PREPARACAO-08.md](PREPARACAO-08.md).
+
+## Identidade visual e Design System
+
+Os Blocos 08A e 08B definiram a identidade provisória (branco gelo, Bio Teal, Geist e a marca Onda) e a base da interface: tokens em CSS, componentes nativos e o BioWave. O Engine, o rendering, o grafo, as cenas e os modelos não mudaram.
+
+O produto já usa os tokens, os botões e a marca, com a mesma disposição e os mesmos textos. O [BioWave](design/BIOWAVE.md) e o tema escuro estão prontos, mas só aparecem no catálogo: levá-los à cena exige mexer em luz, fundo e transparência, que são do 08C ([PREPARACAO-08C.md](design/PREPARACAO-08C.md)). Decisões: [ADR 0021](adr/0021-design-system-proprio.md), [ADR 0022](adr/0022-biowave-canvas-2d.md), [ADR 0023](adr/0023-temas-por-atributo.md). Documentação: [DESIGN-SYSTEM.md](design/DESIGN-SYSTEM.md).

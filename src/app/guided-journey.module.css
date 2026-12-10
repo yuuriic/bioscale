@@ -1,8 +1,8 @@
 /* Jornada guiada sobre o Canvas fixo. Interface mínima, não o design final. */
 .journey {
   position: relative;
-  font: 15px/1.5 system-ui, sans-serif;
-  color: #1f2933;
+  color: var(--color-text);
+  line-height: 1.5;
 }
 
 .intro {
@@ -17,10 +17,10 @@
 @media (min-width: 641px) and (max-width: 1280px) {
   .introText {
     margin-left: -16px;
-    padding: 4px 16px 8px;
-    border-radius: 12px;
-    background: rgba(255, 255, 255, 0.95);
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18);
+    padding: var(--space-1) var(--space-4) var(--space-2);
+    border-radius: var(--radius-panel);
+    background: color-mix(in srgb, var(--color-surface) var(--opacity-overlay), transparent);
+    box-shadow: var(--shadow-panel);
   }
 
   .intro {
@@ -30,13 +30,7 @@
 
 .brand {
   margin: 0;
-  font-weight: 700;
-}
-
-.brand a,
-.steps a,
-.actions a {
-  color: #1d4ed8;
+  font-weight: var(--font-weight-semibold);
 }
 
 .brand a {
@@ -46,8 +40,10 @@
 
 .title {
   margin: 8px 0;
-  font-size: 26px;
-  line-height: 1.2;
+  font-size: var(--font-size-title-1);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-tight);
+  line-height: var(--line-height-tight);
 }
 
 .steps {
@@ -67,14 +63,8 @@
 }
 
 .steps a[aria-current="step"] {
-  font-weight: 700;
-  color: #1f2933;
-}
-
-.journey a:focus-visible,
-.journey summary:focus-visible {
-  outline: 2px solid #1d4ed8;
-  outline-offset: 3px;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
 }
 
 .srOnly {
@@ -89,8 +79,8 @@
 
 .hint,
 .meta {
-  color: #52606d;
-  font-size: 13px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
 }
 
 .step {
@@ -106,27 +96,30 @@
   box-sizing: border-box;
   width: 100%;
   max-width: 400px;
-  padding: 16px 20px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.95);
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-panel);
+  background: color-mix(in srgb, var(--color-surface) var(--opacity-overlay), transparent);
+  box-shadow: var(--shadow-panel);
 }
 
 .eyebrow {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--font-size-caption);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: #52606d;
+  letter-spacing: var(--letter-spacing-eyebrow);
+  color: var(--color-text-secondary);
 }
 
 .stepTitle {
-  margin: 4px 0 8px;
-  font-size: 20px;
+  margin: var(--space-1) 0 var(--space-2);
+  font-size: var(--font-size-title-3);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-tight);
+  line-height: var(--line-height-tight);
 }
 
 .lead {
-  font-size: 16px;
+  font-size: var(--font-size-reading);
 }
 
 .actions {
@@ -145,9 +138,9 @@
   min-height: 40svh;
   max-width: min(440px, calc(100vw - 32px));
   margin: 0 16px;
-  padding: 24px 0;
-  color: #52606d;
-  background: #fff;
+  padding: var(--space-6) 0;
+  color: var(--color-text-secondary);
+  background: var(--color-background);
 }
 
 /* Celular: o cartão fica embaixo, deixando a cena visível acima. */
@@ -155,7 +148,7 @@
   .intro {
     /* O Canvas de Guided ocupa os primeiros 51svh no celular. */
     padding-top: calc(51svh + 12px);
-    background: linear-gradient(transparent 51svh, #fff 51svh);
+    background: linear-gradient(transparent 51svh, var(--color-background) 51svh);
   }
 
   .step {

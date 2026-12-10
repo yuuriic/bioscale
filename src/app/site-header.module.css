@@ -3,12 +3,11 @@
   position: relative;
   width: fit-content;
   max-width: min(520px, calc(100vw - 32px));
-  padding: 12px 16px;
-  font: 15px/1.45 system-ui, sans-serif;
-  color: #1f2933;
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-text);
   /* Em telas pequenas, o modelo passa por trás do cabeçalho: só o texto o cobre, e mantém o contraste. */
-  border-radius: 0 0 12px 0;
-  background: rgba(255, 255, 255, 0.9);
+  border-radius: 0 0 var(--radius-panel) 0;
+  background: color-mix(in srgb, var(--color-background) 90%, transparent);
 }
 
 /* O painel cobre a base da tela (42svh): com muito zoom, o cabeçalho rola em vez de passar por baixo dele. */
@@ -21,9 +20,7 @@
 }
 
 .brand {
-  margin: 0;
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  margin: 0 0 var(--space-1);
 }
 
 .brand a {
@@ -33,20 +30,18 @@
 
 .title {
   margin: 2px 0;
-  font-size: 22px;
+  font-size: var(--font-size-title-2);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-tight);
   line-height: 1.25;
 }
 
 .journey {
-  margin: 4px 0 0;
-}
-
-.journey a {
-  color: #1d4ed8;
+  margin: var(--space-1) 0 0;
 }
 
 .journeys {
-  margin: 4px 0 0;
+  margin: var(--space-1) 0 0;
 }
 
 .journeys summary,
@@ -59,20 +54,10 @@
 .journeys summary {
   display: list-item;
   cursor: pointer;
-  color: #1d4ed8;
-}
-
-.journeys summary:focus-visible,
-.header a:focus-visible {
-  outline: 2px solid #1d4ed8;
-  outline-offset: 2px;
+  color: var(--color-link);
 }
 
 .journeys ul {
-  margin: 4px 0 0;
+  margin: var(--space-1) 0 0;
   padding-left: 20px;
-}
-
-.journeys a {
-  color: #1d4ed8;
 }

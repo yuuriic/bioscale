@@ -1,0 +1,12 @@
+.unavailable {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+}
+
+.unavailable p {
+  max-width: 22.5rem;
+  margin: 0;
+}

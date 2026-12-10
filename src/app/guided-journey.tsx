@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CreditsSection } from "@/components/experience/exploration-panel";
+import { Brand } from "@/components/ui/brand/brand";
 import { applyGuidedStep, stepSubject } from "@/experience/guided/guided-experience";
 import { explorePath, guidedPath, guidedStepIdFromHash } from "./experience-routes";
 import {
@@ -128,7 +129,10 @@ export function GuidedJourney({ experienceId }: { readonly experienceId: string 
       <header ref={introRef} className={styles.intro}>
         <div className={styles.introText}>
           <p className={styles.brand}>
-            <Link href="/">BioScale</Link> · Jornada guiada
+            <Link href="/">
+              <Brand />
+            </Link>{" "}
+            · Jornada guiada
           </p>
           <h1 className={styles.title}>{experience.title}</h1>
           <p>{experience.description}</p>

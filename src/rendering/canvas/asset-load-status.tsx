@@ -1,5 +1,6 @@
-import type { CSSProperties } from "react";
+import { Button } from "@/components/ui/action/button";
 import type { AssetLoadState } from "@/rendering/assets/asset-load-state";
+import styles from "./asset-load-status.module.css";
 
 export interface AssetLoadStatusProps {
   readonly state: AssetLoadState;
@@ -26,54 +27,13 @@ export function assetLoadMessage({ loading, failed }: AssetLoadState): string {
 export function AssetLoadStatus({ state, onRetry }: AssetLoadStatusProps) {
   const message = assetLoadMessage(state);
   return (
-    <div style={overlay}>
-      <p role="status" style={message === "" ? empty : bubble}>
+    <div className={styles.overlay}>
+      <p role="status" className={message === "" ? styles.empty : styles.message}>
         {message}
       </p>
       {state.failed.size > 0 ? (
-        <button type="button" onClick={onRetry} style={button}>
-          Tentar novamente
-        </button>
+        <Button onClick={onRetry}>Tentar novamente</Button>
       ) : null}
     </div>
   );
 }
-
-// No topo, abaixo do título: no celular, o painel de exploração ocupa a base.
-const overlay: CSSProperties = {
-  position: "fixed",
-  zIndex: 1,
-  left: 16,
-  right: 16,
-  top: 112,
-  display: "flex",
-  flexDirection: "column",
-  alignItems: "center",
-  gap: 8,
-  pointerEvents: "none",
-  font: "14px/1.4 system-ui, sans-serif",
-};
-
-const empty: CSSProperties = { margin: 0 };
-
-const bubble: CSSProperties = {
-  margin: 0,
-  maxWidth: "100%",
-  padding: "8px 14px",
-  borderRadius: 999,
-  background: "rgba(255, 255, 255, 0.92)",
-  color: "#1f2933",
-  textAlign: "center",
-  boxShadow: "0 1px 4px rgba(0, 0, 0, 0.18)",
-};
-
-const button: CSSProperties = {
-  pointerEvents: "auto",
-  padding: "8px 16px",
-  borderRadius: 999,
-  border: "1px solid #1f2933",
-  background: "#ffffff",
-  color: "#1f2933",
-  font: "inherit",
-  cursor: "pointer",
-};

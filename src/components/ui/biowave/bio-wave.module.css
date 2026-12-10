@@ -1,0 +1,20 @@
+/* Superfície decorativa: preenche o ancestral posicionado e nunca recebe eventos. */
+.wave {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Sem utilidade em alto contraste imposto pelo sistema e na impressão. */
+@media (forced-colors: active), print {
+  .wave {
+    display: none;
+  }
+}

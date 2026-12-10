@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FocusEvent } from "react";
+import { Button } from "@/components/ui/action/button";
 import type {
   CameraMoveView,
   CreditView,
@@ -117,9 +118,9 @@ function NavigationSection({
 }) {
   const { directDestination, relatedDestinations = [] } = navigation;
   const destinationButtons = relatedDestinations.map(({ nodeId, label }) => (
-    <button key={nodeId} type="button" className={styles.button} onClick={() => actions.onExplore(nodeId)}>
+    <Button key={nodeId} onClick={() => actions.onExplore(nodeId)}>
       {label}
-    </button>
+    </Button>
   ));
   const manyDestinations = relatedDestinations.length > 6;
   return (
@@ -144,13 +145,13 @@ function NavigationSection({
         </ol>
       </nav>
       <div className={styles.actions}>
-        <button type="button" className={styles.button} disabled={!navigation.canGoBack} onClick={actions.onBack}>
+        <Button disabled={!navigation.canGoBack} onClick={actions.onBack}>
           Voltar
-        </button>
+        </Button>
         {directDestination ? (
-          <button type="button" className={styles.button} onClick={() => actions.onExplore(directDestination.nodeId)}>
+          <Button onClick={() => actions.onExplore(directDestination.nodeId)}>
             Ver mais de perto: {directDestination.name}
-          </button>
+          </Button>
         ) : null}
         {manyDestinations ? null : destinationButtons}
       </div>
@@ -190,9 +191,9 @@ function StructureSection({
 
       <div className={styles.actions}>
         {structure.exploration === "available" ? (
-          <button type="button" className={styles.primary} onClick={() => actions.onExplore(structure.nodeId)}>
+          <Button variant="primary" onClick={() => actions.onExplore(structure.nodeId)}>
             Explorar {structure.name}
-          </button>
+          </Button>
         ) : null}
         {structure.exploration === "represented" ? (
           <p className={styles.note}>Esta estrutura aparece nesta cena, mas ainda não tem cena própria para explorar.</p>
@@ -201,9 +202,9 @@ function StructureSection({
           <p className={styles.note}>Representação visual ainda não disponível para esta estrutura.</p>
         ) : null}
         {structure.selected ? (
-          <button type="button" className={styles.button} onClick={actions.onClearSelection}>
+          <Button onClick={actions.onClearSelection}>
             Limpar seleção
-          </button>
+          </Button>
         ) : null}
       </div>
 
@@ -316,9 +317,9 @@ function LayersSection({
           </ul>
         </>
       )}
-      <button type="button" className={styles.button} onClick={actions.onResetLayers}>
+      <Button onClick={actions.onResetLayers}>
         Restaurar camadas
-      </button>
+      </Button>
     </details>
   );
 }
@@ -358,9 +359,7 @@ function LayerRow({
         </label>
       ) : null}
       {layers.canIsolate ? (
-        <button
-          type="button"
-          className={styles.button}
+        <Button
           // Isolar uma layer oculta não a mostra (ARCHITECTURE.md §17.4): só esconderia as demais.
           disabled={!layer.visible && !layer.isolated}
           aria-pressed={layer.isolated}
@@ -368,7 +367,7 @@ function LayerRow({
           onClick={() => actions.onIsolate(layer.isolated ? undefined : layer.id)}
         >
           {layer.isolated ? "Mostrar todas" : "Isolar"}
-        </button>
+        </Button>
       ) : null}
       {layer.structures && layer.structures.length > 0 ? (
         <LayerStructureList
@@ -443,62 +442,54 @@ function GroupControls({
         {group.visibleCount} de {group.total} {group.total === 1 ? "camada visível" : "camadas visíveis"}
       </span>
       <div className={styles.actions}>
-        <button
-          type="button"
-          className={styles.button}
+        <Button
           disabled={!group.canShow}
           aria-label={`Mostrar camadas padrão de ${group.label}`}
           onClick={() => actions.onShowGroup(group.id)}
         >
           Mostrar
-        </button>
+        </Button>
         {group.canIncludeOptional ? (
-          <button type="button" className={styles.button} aria-label={`Mostrar todas as camadas de ${group.label}`}
+          <Button aria-label={`Mostrar todas as camadas de ${group.label}`}
             onClick={() => actions.onShowGroup(group.id, true)}>
             Mostrar todas as camadas
-          </button>
+          </Button>
         ) : null}
-        <button
-          type="button"
-          className={styles.button}
+        <Button
           disabled={!group.canHide}
           aria-label={`Ocultar ${group.label}`}
           onClick={() => actions.onHideGroup(group.id)}
         >
           Ocultar
-        </button>
+        </Button>
         {layers.canMakeTransparent ? (
-          <button
-            type="button"
-            className={styles.button}
+          <Button
             aria-pressed={group.transparent}
             aria-label={`Transparente: ${group.label}`}
             onClick={() => actions.onSetGroupTransparent(group.id, group.transparent !== true)}
           >
             Transparente
-          </button>
+          </Button>
         ) : null}
         {layers.canIsolate ? (
-          <button
-            type="button"
-            className={styles.button}
+          <Button
             disabled={!group.canIsolate}
             aria-pressed={group.isolated}
             aria-label={group.isolated ? `Mostrar todas (sair do isolamento de ${group.label})` : `Isolar ${group.label}`}
             onClick={() => actions.onIsolateGroup(group.isolated ? undefined : group.id)}
           >
             {group.isolated ? "Mostrar todas" : "Isolar"}
-          </button>
+          </Button>
         ) : null}
-        <button type="button" className={styles.button} aria-label={`Restaurar ${group.label}`}
+        <Button aria-label={`Restaurar ${group.label}`}
           disabled={!group.canRestore} onClick={() => actions.onResetGroup(group.id)}>
           Restaurar
-        </button>
+        </Button>
         {group.canFocus !== undefined && actions.onFocusGroup ? (
-          <button type="button" className={styles.button} aria-label={`Enquadrar ${group.label}`}
+          <Button aria-label={`Enquadrar ${group.label}`}
             disabled={!group.canFocus} onClick={() => actions.onFocusGroup?.(group.id)}>
             Enquadrar
-          </button>
+          </Button>
         ) : null}
       </div>
     </div>
@@ -556,9 +547,9 @@ function CameraSection({
       {hints.select && canMakeTransparent ? (
         <p className={styles.meta}>Torne uma camada transparente para selecionar as estruturas que ficam atrás dela.</p>
       ) : null}
-      <button type="button" className={styles.button} onClick={actions.onResetCamera}>
+      <Button onClick={actions.onResetCamera}>
         Restaurar visualização
-      </button>
+      </Button>
       {actions.onMoveCamera && moves.length > 0 ? (
         <details className={styles.details}>
           <summary>Girar, aproximar e mover com botões</summary>
@@ -566,10 +557,10 @@ function CameraSection({
             <div key={label} role="group" aria-label={label} className={styles.actions}>
               <span className={styles.moveName} aria-hidden="true">{label}</span>
               {steps.map(({ text, name, move }) => (
-                <button key={name} type="button" className={styles.button} aria-label={name}
+                <Button key={name} aria-label={name}
                   onClick={() => actions.onMoveCamera?.(move)}>
                   {text}
-                </button>
+                </Button>
               ))}
             </div>
           ))}

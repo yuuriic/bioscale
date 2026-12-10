@@ -55,6 +55,12 @@ const renderingLibrariesGroup = {
   message: "O Experience Engine não pode depender de bibliotecas de renderização.",
 };
 
+// Componentes de interface são DOM e CSS; a cena 3D pertence ao rendering.
+const componentRenderingGroup = {
+  group: ["three", "three/*", "@react-three/*"],
+  message: "Componentes de interface não podem depender de bibliotecas de renderização.",
+};
+
 // O Experience Engine é independente de framework; a composição React vive
 // em `app` (ARCHITECTURE.md §17.2).
 const uiFrameworksGroup = {
@@ -205,6 +211,34 @@ export default defineConfig([
     files: ["src/rendering/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-imports": restrict(layersGroup("app")),
+    },
+  },
+  // Componentes não conhecem o rendering nem a composição da aplicação.
+  {
+    files: ["src/components/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": restrict(componentRenderingGroup, layersGroup("app", "rendering")),
+    },
+  },
+  // O Design System é genérico: não conhece anatomia, cenas, acervo nem estado do produto.
+  {
+    files: ["src/components/ui/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": restrict(
+        componentRenderingGroup,
+        layersGroup("app", "rendering", "experience", "biology", "content", "assets"),
+        { group: ["@/components/*", "!@/components/ui"], message: "O Design System não depende dos componentes do produto." },
+      ),
+    },
+  },
+  // Os componentes científicos conhecem só os contratos do grafo, que apresentam.
+  {
+    files: ["src/components/science/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": restrict(
+        componentRenderingGroup,
+        layersGroup("app", "rendering", "experience", "content", "assets"),
+      ),
     },
   },
   // Testes de integração podem importar content.

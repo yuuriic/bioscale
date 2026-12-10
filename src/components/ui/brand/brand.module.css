@@ -1,0 +1,33 @@
+.brand {
+  color: var(--color-brand);
+}
+
+.mono {
+  color: inherit;
+}
+
+/* O nome dita a linha de base; o símbolo se centra na altura das maiúsculas. */
+.lockup {
+  display: inline-block;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-tight);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.lockup svg {
+  margin-right: 0.4em;
+  vertical-align: -0.33em;
+}
+
+.small {
+  font-size: var(--font-size-reading);
+}
+
+.large {
+  font-size: var(--font-size-title-1);
+}
+
+.display {
+  font-size: clamp(1.75rem, 11vw, 3rem);
+}

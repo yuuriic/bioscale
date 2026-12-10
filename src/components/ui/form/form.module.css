@@ -1,0 +1,201 @@
+.field {
+  display: grid;
+  gap: var(--space-1);
+  max-width: var(--size-reading);
+}
+
+.label {
+  font-size: var(--font-size-interface);
+  font-weight: var(--font-weight-medium);
+}
+
+.required,
+.hint {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-regular);
+}
+
+.hint,
+.error {
+  margin: 0;
+}
+
+.error {
+  color: var(--color-danger);
+  font-size: var(--font-size-small);
+}
+
+.input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 2.5rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-control);
+  color: var(--color-text);
+  background: var(--color-surface);
+  /* 16 px: abaixo disso, o Safari do iPhone aproxima a página ao focar. */
+  font-size: var(--font-size-reading);
+  transition: border-color var(--duration-fast) var(--ease-standard);
+}
+
+.input::placeholder {
+  color: var(--color-text-secondary);
+  opacity: 1;
+}
+
+.input:hover {
+  border-color: var(--color-action);
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--color-danger);
+  box-shadow: inset 0 0 0 1px var(--color-danger);
+}
+
+.input:disabled {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+}
+
+.search,
+.select {
+  position: relative;
+}
+
+.search svg,
+.select svg {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--color-text-secondary);
+  pointer-events: none;
+}
+
+.search svg {
+  left: var(--space-3);
+}
+
+.search .input {
+  padding-left: 2.25rem;
+}
+
+.select svg {
+  right: var(--space-3);
+}
+
+.select .input {
+  appearance: none;
+  padding-right: 2.25rem;
+  text-overflow: ellipsis;
+}
+
+.fieldset {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.fieldset legend {
+  margin-bottom: var(--space-1);
+  padding: 0;
+}
+
+.choice {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-height: var(--size-target);
+  font-size: var(--font-size-interface);
+  cursor: pointer;
+}
+
+.choice:has(input:disabled) {
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
+}
+
+.choice input {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0.125rem 0 0;
+  accent-color: var(--color-action);
+  cursor: inherit;
+}
+
+.choice .switch {
+  appearance: none;
+  position: relative;
+  width: 2.5rem;
+  height: var(--size-target);
+  margin-top: -0.0625rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-sunken);
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.choice .switch::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 2px;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-block: auto;
+  border-radius: var(--radius-full);
+  background: var(--color-border-strong);
+  transition:
+    translate var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
+}
+
+.choice .switch:checked {
+  border-color: var(--color-action);
+  background: var(--color-action);
+}
+
+.choice .switch:checked::before {
+  translate: 1rem 0;
+  background: var(--color-text-on-action);
+}
+
+.choice .switch:disabled {
+  opacity: var(--opacity-disabled);
+}
+
+@media (forced-colors: active) {
+  .choice .switch::before {
+    background: ButtonText;
+  }
+
+  .choice .switch:checked::before {
+    background: Highlight;
+  }
+}
+
+.slider {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 var(--space-3);
+  align-items: baseline;
+}
+
+.slider input {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-height: var(--size-target);
+  margin: 0;
+  accent-color: var(--color-action);
+}
+
+.output {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+  font-variant-numeric: tabular-nums;
+}

@@ -8,8 +8,16 @@ import type { NextConfig } from "next";
  */
 export const IMMUTABLE_MODEL_CACHE_CONTROL = "public, max-age=31536000, immutable";
 
+/**
+ * O catálogo do Design System usa arquivos `*.catalog.tsx` em src/app. Eles só
+ * viram rotas em desenvolvimento, ou numa build feita com BIOSCALE_CATALOG=1;
+ * na build de produção, `/design-system` não existe.
+ */
+const catalog = process.env.NODE_ENV !== "production" || process.env.BIOSCALE_CATALOG === "1";
+
 const nextConfig: NextConfig = {
   agentRules: false,
+  pageExtensions: catalog ? ["catalog.tsx", "tsx", "ts"] : ["tsx", "ts"],
   async headers() {
     return [
       {

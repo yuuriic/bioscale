@@ -1,4 +1,5 @@
 import { Component, type ReactNode } from "react";
+import styles from "./webgl-boundary.module.css";
 
 export interface WebGLBoundaryProps {
   readonly children: ReactNode;
@@ -29,8 +30,8 @@ export class WebGLBoundary extends Component<WebGLBoundaryProps, WebGLBoundarySt
 /** Mensagem no lugar do modelo 3D. */
 export function WebGLUnavailable() {
   return (
-    <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", padding: 16 }}>
-      <p role="alert" style={{ maxWidth: 360, margin: 0, font: "15px/1.45 system-ui, sans-serif", color: "#1f2933" }}>
+    <div className={styles.unavailable}>
+      <p role="alert">
         A visualização 3D não está disponível neste navegador. Os textos, as estruturas e a navegação continuam
         funcionando; para ver os modelos, use um navegador com WebGL 2 e recarregue a página.
       </p>

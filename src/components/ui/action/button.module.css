@@ -1,0 +1,147 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--size-control);
+  padding: var(--space-1) 0.625rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  color: var(--color-text);
+  background: transparent;
+  font: inherit;
+  font-size: var(--font-size-interface);
+  font-weight: var(--font-weight-medium);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.large {
+  min-height: var(--size-control-large);
+  padding: var(--space-2) var(--space-5);
+  font-size: var(--font-size-reading);
+}
+
+.square {
+  width: var(--size-control);
+  height: var(--size-control);
+  flex: none;
+  padding: 0;
+}
+
+/* Primária */
+.primary {
+  color: var(--color-text-on-action);
+  background: var(--color-action);
+}
+
+.primary:hover {
+  background: var(--color-action-hover);
+}
+
+.primary:active {
+  background: var(--color-action-pressed);
+}
+
+/* Secundária */
+.secondary {
+  background: var(--color-surface);
+  border-color: var(--color-border-strong);
+}
+
+.secondary:hover {
+  color: var(--color-action-hover);
+  border-color: var(--color-action);
+  background: var(--color-action-subtle);
+}
+
+.secondary:active {
+  background: var(--color-selection);
+}
+
+/* Discreta */
+.ghost {
+  color: var(--color-link);
+}
+
+.ghost:hover {
+  background: var(--color-action-subtle);
+}
+
+.ghost:active {
+  background: var(--color-selection);
+}
+
+/* Destrutiva */
+.danger {
+  color: var(--color-danger);
+  background: var(--color-surface);
+  border-color: currentColor;
+}
+
+.danger:hover {
+  color: var(--color-danger-hover);
+  background: var(--color-danger-subtle);
+}
+
+/* Pressionada: o estado também está em aria-pressed e no peso do texto. */
+.button[aria-pressed="true"] {
+  color: var(--color-selection-text);
+  background: var(--color-selection);
+  border-color: var(--color-action);
+  font-weight: var(--font-weight-semibold);
+}
+
+.button[aria-pressed="mixed"] {
+  color: var(--color-selection-text);
+  background: var(--color-action-subtle);
+  border-color: var(--color-action);
+  border-style: dashed;
+}
+
+.button:disabled,
+.button:disabled:hover {
+  color: var(--color-text);
+  background: var(--color-surface);
+  border-color: var(--color-border-strong);
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+}
+
+.button[aria-busy="true"] {
+  cursor: progress;
+}
+
+.spinner {
+  width: 1em;
+  height: 1em;
+  flex: none;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: var(--radius-full);
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}
+
+/* Com as cores impostas pelo sistema, o fundo some: o contorno marca o estado. */
+@media (forced-colors: active) {
+  .button[aria-pressed="true"],
+  .button[aria-pressed="mixed"] {
+    border-color: Highlight;
+  }
+}

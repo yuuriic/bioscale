@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Brand } from "@/components/ui/brand/brand";
 import { guidedPath } from "./experience-routes";
 import styles from "./site-header.module.css";
 
@@ -27,7 +28,9 @@ export function SiteHeader({ title, journeys }: { readonly title: string; readon
   return (
     <header className={styles.header}>
       <p className={styles.brand}>
-        <Link href="/">BioScale</Link>
+        <Link href="/">
+          <Brand />
+        </Link>
       </p>
       <h1 className={styles.title}>{title}</h1>
       {journeys.journeys.length === 1 && journeys.scope === "scene" ? (

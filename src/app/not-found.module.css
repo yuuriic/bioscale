@@ -1,0 +1,18 @@
+.main {
+  position: relative;
+  box-sizing: border-box;
+  max-width: 520px;
+  /* Acima do painel de exploração, que no celular cobre a base da tela. */
+  max-height: 56svh;
+  overflow-y: auto;
+  padding: var(--space-3) var(--space-4);
+  /* No celular, o modelo passa por trás: só o texto o cobre, e mantém o contraste. */
+  background: color-mix(in srgb, var(--color-background) 90%, transparent);
+}
+
+.title {
+  margin: 0.67em 0;
+  font-size: var(--font-size-title-2);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-tight);
+}

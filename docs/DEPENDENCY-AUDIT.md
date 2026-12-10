@@ -84,3 +84,14 @@ Foram avaliadas e não instaladas: `three-mesh-bvh` e o decodificador Draco ([AD
 
 `npm audit` e `npm audit --omit=dev` retornaram zero ocorrências em 10/12/2026, em clone com `npm ci`. O resultado vale
 para os avisos publicados até essa data e não certifica a segurança do sistema.
+
+## Blocos 08A e 08B
+
+Nenhuma dependência nova: `package.json` e o lockfile não mudaram. O Design System usa CSS, HTML nativo e o React já
+instalado. Bibliotecas de componentes, de ícones e o Storybook foram avaliados e não instalados
+([ADR 0021](adr/0021-design-system-proprio.md)).
+
+A fonte Geist (Vercel e Basement.studio, SIL Open Font License 1.1) passou a ser distribuída com o projeto, com a
+licença em `src/app/fonts/`. Os ícones, a marca e os desenhos são originais.
+
+`npm audit` e `npm audit --omit=dev` retornaram zero ocorrências em 10/12/2026, em clone com `npm ci`.

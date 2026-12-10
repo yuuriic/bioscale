@@ -190,7 +190,7 @@ export function ExperienceCanvas({
         <div
           ref={overlayRef}
           aria-hidden="true"
-          style={{ position: "absolute", inset: 0, background: "#ffffff", opacity: 0, pointerEvents: "none" }}
+          style={{ position: "absolute", inset: 0, background: "var(--color-background)", opacity: 0, pointerEvents: "none" }}
         />
       </div>
       <AssetLoadStatus state={loadState} onRetry={retry} />
