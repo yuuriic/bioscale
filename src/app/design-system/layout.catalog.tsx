@@ -20,6 +20,8 @@ export default function CatalogLayout({ children }: { readonly children: ReactNo
           <Link href="/design-system">Componentes</Link>
           <Link href="/design-system/biowave">BioWave</Link>
           <Link href="/design-system/environment">Ambiente 3D</Link>
+          <Link href="/design-system/materials">Materiais</Link>
+          <Link href="/design-system/human-surface">Superfície humana</Link>
         </nav>
         <ThemeSwitch />
       </header>

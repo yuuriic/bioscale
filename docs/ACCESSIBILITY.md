@@ -167,3 +167,7 @@ iPhone com Safari, Android com Chrome, e um tablet, se houver. Se possível, um 
 3. Transparência, isolamento e restauração têm a mesma aparência do Chrome?
 4. O histórico do navegador (voltar e avançar) e a recarga mantêm a cena?
 5. O console fica sem erros?
+
+## Controles no catálogo de renderização
+
+Os laboratórios de materiais e superfícies ficam no catálogo de desenvolvimento e reutilizam os botões, seletores e controles de escolha do Design System. A mudança de vista e de acabamento pode ser feita pelo teclado. O interruptor de ondas e a preferência de movimento reduzido permanecem disponíveis.

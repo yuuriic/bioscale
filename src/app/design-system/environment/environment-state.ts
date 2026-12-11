@@ -1,4 +1,5 @@
 import type { BioWavePreset } from "@/components/ui/biowave/parameters";
+import type { MaterialStudy } from "@/app/anatomical-materials";
 import { LIGHTING_STUDIES, type LightingStudyId } from "./lighting-studies";
 
 export type Waves = "off" | BioWavePreset;
@@ -13,6 +14,7 @@ export interface EnvironmentState {
   readonly still: boolean;
   readonly light: LightingStudyId;
   readonly contactShadow: boolean;
+  readonly material: MaterialStudy;
 }
 
 const WAVES: readonly Waves[] = ["off", "subtle", "balanced", "expressive"];
@@ -27,5 +29,6 @@ export function parseEnvironment(query: Readonly<Record<string, string | string[
     still: query.still === "on",
     light: typeof query.light === "string" && Object.hasOwn(LIGHTING_STUDIES, query.light) ? (query.light as LightingStudyId) : "scientific",
     contactShadow: query.shadow !== "off",
+    material: query.material === "original" || query.material === "natural" ? query.material : "scientific",
   };
 }

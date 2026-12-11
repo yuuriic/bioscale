@@ -1613,3 +1613,7 @@ não aponta erros nem avisos; ele não lê os dados comprimidos, que só esse te
 | `condensed-chromosome` | `public/assets/models/molecular/chromosome/condensed-chromosome.schematic.meshopt.v1.glb` | `condensed-chromosome.schematic.v1.glb` | 605.488 | 186.100 | `1fa5e1361312f27cca8957fc8187d2c7e29dfca83bced07f3385529d1d38c58c` |
 | `nucleosome-1kx5-dna` | `public/assets/models/molecular/nucleosome/nucleosome-1kx5-dna.meshopt.v1.glb` | `nucleosome-1kx5-dna.v1.glb` | 1.593.928 | 528.516 | `e0c061232b5d36d32bce0bdf77828d3fb2d123793b4e2e3f335a80380facef78` |
 | `nucleosome-1kx5-histones` | `public/assets/models/molecular/nucleosome/nucleosome-1kx5-histones.meshopt.v1.glb` | `nucleosome-1kx5-histones.v1.glb` | 1.511.708 | 453.416 | `3ef4694a17e03f845c32f744eff2f1f8824552062fe5ac821be1f263c026b70f` |
+
+## Superfície humana e materiais
+
+A superfície padrão segue a origem HRA Skin Male v1.4 CC BY 4.0 e sua variante Meshopt. A v2 histórica qualificada está disponível no catálogo de desenvolvimento. O acabamento usa parâmetros de renderização. [Superfície HRA](./anatomy/HUMAN-SURFACE.md) · [Inventário de materiais](./rendering/MATERIALS.md)

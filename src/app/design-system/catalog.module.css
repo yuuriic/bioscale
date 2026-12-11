@@ -28,6 +28,7 @@
 
 .barLinks {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-5);
   margin-right: auto;
 }

@@ -2606,3 +2606,7 @@ Os Blocos 08C.1 e 08C.2 deram ao visualizador um fundo e uma iluminação própr
 **Sombra de contato.** Um `AssetDescriptor` pode declarar `contactShadows`, que o `AssetModel` desenha sob o modelo. É apresentação: não participa de cliques, de oclusão nem dos limites anatômicos. Só a superfície humana declara. [ADR 0026](adr/0026-sombra-de-contato-sem-mapa.md), [VISUAL-DEPTH.md](rendering/VISUAL-DEPTH.md).
 
 Próxima etapa: [PREPARACAO-08C3.md](rendering/PREPARACAO-08C3.md).
+
+## Acabamento anatômico
+
+A composição declara perfis escalares por asset. O renderer aplica a rugosidade nas cópias de materiais da instância, preservando a fonte em cache. O domínio e o Experience Engine não carregam políticas gráficas. [Materiais](./rendering/MATERIALS.md) · [ADR 0027](./adr/0027-acabamento-anatomico.md)

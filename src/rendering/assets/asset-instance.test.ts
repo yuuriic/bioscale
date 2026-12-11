@@ -76,6 +76,40 @@ const appearance = ({ transparent, opacity, depthWrite }: Material) => ({
 });
 
 describe("createAssetInstance", () => {
+  it("applies finish only to eligible owned materials, including the highlighted clone", () => {
+    const source = loadedScene();
+    const finish = { roughness: 0.82, byMaterial: { extra: 0.94 } };
+    const instance = createAssetInstance(source.root, [{ name: "a", nodeId: "structure" }], finish);
+    const second = createAssetInstance(source.root);
+    const { a, b, c, d } = meshesOf(instance.root);
+    const normal = a.material as MeshStandardMaterial;
+    expect(normal).toBe(b.material);
+    expect(normal.roughness).toBe(0.82);
+    expect(normal.color.equals(source.shared.color)).toBe(true);
+    expect((d.material as MeshStandardMaterial[])[1]!.roughness).toBe(0.94);
+    expect((c.material as MeshStandardMaterial).roughness).toBe(source.blend.roughness);
+    expect((meshesOf(second.root).a.material as MeshStandardMaterial).roughness).toBe(source.shared.roughness);
+    expect(source.shared.roughness).toBe(1);
+    setAssetHighlight(instance, "structure");
+    setAssetTransparency(instance, true);
+    expect(a.material).not.toBe(normal);
+    expect((a.material as MeshStandardMaterial).roughness).toBe(0.82);
+    expect((a.material as Material).transparent).toBe(true);
+    setAssetHighlight(instance, undefined);
+    setAssetTransparency(instance, false);
+    expect(a.material).toBe(normal);
+    expect(normal.transparent).toBe(false);
+    expect(second.root).not.toBe(instance.root);
+  });
+
+  it("leaves materials with vertex color or a nonzero metallic factor as authored", () => {
+    const { root, shared, extra } = loadedScene();
+    shared.vertexColors = true;
+    extra.metalness = 0.2;
+    const instance = createAssetInstance(root, [], { roughness: 0.82 });
+    expect((owned(instance, "shared") as MeshStandardMaterial).roughness).toBe(1);
+    expect((owned(instance, "extra") as MeshStandardMaterial).roughness).toBe(1);
+  });
   it("clones the scene graph and owns cloned materials, sharing the geometry with the cache", () => {
     const source = loadedScene();
     const instance = createAssetInstance(source.root);

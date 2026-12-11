@@ -1,4 +1,5 @@
-import { Color, Mesh, type Material, type Object3D } from "three";
+import { Color, Mesh, MeshStandardMaterial, type Material, type Object3D } from "three";
+import type { AssetSurfaceFinish } from "@/assets/registry/asset-catalog";
 import type { SceneObject } from "@/experience/scenes/scene-definition";
 import {
   resolveMaterialAppearance,
@@ -89,6 +90,7 @@ function isEmissive(material: Material): material is EmissiveMaterial {
 export function createAssetInstance(
   source: Object3D,
   objects: readonly SceneObject[] = [],
+  finish?: AssetSurfaceFinish,
 ): AssetInstance {
   const root = source.clone(true);
   tagInstanceRoot(root);
@@ -110,6 +112,14 @@ export function createAssetInstance(
     let own = cache.get(material);
     if (own === undefined) {
       own = material.clone();
+      if (cache === clones && finish !== undefined && own instanceof MeshStandardMaterial &&
+        own.type === "MeshStandardMaterial" && own.metalness === 0 && !own.roughnessMap &&
+        !own.vertexColors && !own.transparent && own.alphaTest === 0) {
+        const overrides = finish.byMaterial;
+        own.roughness = overrides !== undefined && Object.hasOwn(overrides, material.name)
+          ? overrides[material.name]!
+          : finish.roughness;
+      }
       cache.set(material, own);
       const { transparent, opacity, depthWrite } = own;
       materials.set(own, Object.freeze({ transparent, opacity, depthWrite }));

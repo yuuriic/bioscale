@@ -202,11 +202,11 @@ describe("rendering layer boundaries", () => {
   it("mutates materials only in the per-mount asset instance, never on the loaded cache", () => {
     const productionFiles = sourceFiles("rendering").filter((f) => !f.endsWith(".test.ts"));
     const mutating = productionFiles.filter((file) =>
-      /(?<!style)\.(material|opacity|depthWrite|transparent|needsUpdate)\s*=(?!=)/.test(read(file)),
+      /(?<!style)\.(material|opacity|depthWrite|transparent|needsUpdate|roughness)\s*=(?!=)/.test(read(file)),
     );
     expect(mutating).toEqual(["rendering/assets/asset-instance.ts"]);
     expect(read("rendering/assets/asset-model.tsx")).toMatch(
-      /const instance = useMemo\(\(\) => createAssetInstance\(gltf\.scene, objects\), \[gltf, objects\]\);/,
+      /const instance = useMemo\(\(\) => createAssetInstance\(gltf\.scene, objects, surfaceFinish\), \[gltf, objects, surfaceFinish\]\);/,
     );
     expect(read("rendering/assets/asset-model.tsx")).toMatch(
       /<primitive object=\{instance\.root\} onClick=\{handleClick\} \/>/,

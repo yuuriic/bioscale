@@ -58,6 +58,7 @@ export function AssetModel({ descriptor, objects, transparent, loading, selectio
           transparent={transparent}
           selection={selection}
           contactShadows={descriptor.contactShadows}
+          surfaceFinish={descriptor.surfaceFinish}
         />
       </Suspense>
     </AssetBoundary>
@@ -108,17 +109,19 @@ function GlbModel({
   transparent,
   selection: { selectedNodeId, onPick },
   contactShadows,
+  surfaceFinish,
 }: {
   readonly source: string;
   readonly objects: readonly SceneObject[];
   readonly transparent: boolean;
   readonly selection: AssetSelection;
   readonly contactShadows: AssetDescriptor["contactShadows"];
+  readonly surfaceFinish: AssetDescriptor["surfaceFinish"];
 }) {
   const gltf = useLoader(AssetLoader, source);
   const invalidate = useThree((state) => state.invalidate);
   const scene = useThree((state) => state.scene);
-  const instance = useMemo(() => createAssetInstance(gltf.scene, objects), [gltf, objects]);
+  const instance = useMemo(() => createAssetInstance(gltf.scene, objects, surfaceFinish), [gltf, objects, surfaceFinish]);
   const interactive = objects.length > 0 && onPick !== undefined;
 
   useEffect(() => () => disposeAssetInstance(instance), [instance]);

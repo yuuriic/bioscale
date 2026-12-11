@@ -62,6 +62,13 @@ export interface ContactShadow {
  * contém detalhes de Three.js/R3F. O `assetId` é uma identidade visual
  * lógica, independente de BiologicalNode, de layers e do nome do arquivo.
  */
+/** Parâmetros de apresentação para materiais dielétricos do recurso. */
+export interface AssetSurfaceFinish {
+  readonly roughness: number;
+  /** Variações declaradas pelo nome do material de origem, não pelo nome anatômico do objeto. */
+  readonly byMaterial?: Readonly<Record<string, number>>;
+}
+
 export interface AssetDescriptor extends AssetReference {
   /** Localização do recurso, como a aplicação o servirá. */
   readonly source: string;
@@ -69,12 +76,14 @@ export interface AssetDescriptor extends AssetReference {
   readonly credit: AssetCredit;
   /** Sombra de contato; as manchas se somam. */
   readonly contactShadows?: readonly ContactShadow[];
+  readonly surfaceFinish?: AssetSurfaceFinish;
 }
 
 export type AssetCatalogIssue =
   | { readonly code: "duplicate_asset_id"; readonly assetId: string }
   | { readonly code: "unknown_asset_format"; readonly assetId: string; readonly format: string }
-  | { readonly code: "invalid_credit"; readonly assetId: string; readonly field: string };
+  | { readonly code: "invalid_credit"; readonly assetId: string; readonly field: string }
+  | { readonly code: "invalid_surface_finish"; readonly assetId: string };
 
 export class AssetCatalogValidationError extends Error {
   readonly issues: readonly AssetCatalogIssue[];
@@ -106,13 +115,17 @@ const KNOWN_FORMATS: ReadonlySet<string> = new Set(ASSET_FORMATS);
  */
 export function createAssetCatalog(input: readonly AssetDescriptor[]): AssetCatalog {
   const assets = Object.freeze(
-    input.map(({ assetId, source, format, credit, contactShadows }) =>
+    input.map(({ assetId, source, format, credit, contactShadows, surfaceFinish }) =>
       Object.freeze({
         assetId,
         source,
         format,
         credit: freezeCredit(credit),
         ...(contactShadows === undefined ? {} : { contactShadows: Object.freeze(contactShadows.map(freezeContactShadow)) }),
+        ...(surfaceFinish === undefined ? {} : { surfaceFinish: Object.freeze({
+          roughness: surfaceFinish.roughness,
+          ...(surfaceFinish.byMaterial === undefined ? {} : { byMaterial: Object.freeze({ ...surfaceFinish.byMaterial }) }),
+        }) }),
       }),
     ),
   );
@@ -120,7 +133,7 @@ export function createAssetCatalog(input: readonly AssetDescriptor[]): AssetCata
   const issues: AssetCatalogIssue[] = [];
   const seen = new Set<string>();
   const reported = new Set<string>();
-  for (const { assetId, format, credit } of assets) {
+  for (const { assetId, format, credit, surfaceFinish } of assets) {
     if (seen.has(assetId) && !reported.has(assetId)) {
       issues.push({ code: "duplicate_asset_id", assetId });
       reported.add(assetId);
@@ -131,6 +144,10 @@ export function createAssetCatalog(input: readonly AssetDescriptor[]): AssetCata
     }
     for (const field of creditIssues(credit)) {
       issues.push({ code: "invalid_credit", assetId, field });
+    }
+    if (surfaceFinish !== undefined && [surfaceFinish.roughness, ...Object.values(surfaceFinish.byMaterial ?? {})]
+      .some((value) => !Number.isFinite(value) || value < 0 || value > 1)) {
+      issues.push({ code: "invalid_surface_finish", assetId });
     }
   }
   if (issues.length > 0) {

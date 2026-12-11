@@ -425,3 +425,15 @@ recebe uma resposta de erro, e por isso serve também de verificação rápida d
 | tela em branco após uma queda da GPU | queda provocada do processo de vídeo | `src/rendering/canvas/context-recovery.ts` | `context-recovery.test.ts` | o modelo volta sozinho | ARCHITECTURE §17.6 |
 | câmera só por gesto | auditoria | `src/rendering/camera/move-camera.ts`, painel | `move-camera.test.ts` | botões e teclado | [ACCESSIBILITY.md](ACCESSIBILITY.md) |
 | cabeçalho cobria o modelo no celular | matriz visual | `experience-canvas.module.css` | inspeção em 360 e 390 px | modelo inteiro à vista | [ACCESSIBILITY.md](ACCESSIBILITY.md) |
+
+## Acabamentos anatômicos
+
+O 08C.3 aplicou a rugosidade às cópias de materiais da instância. Os ensaios usaram a iluminação e os GLBs do 08C.2 nas duas árvores, Chrome 158 com perfil frio, 1440 × 900 e RTX 3050 Laptop. Três repetições por abertura. Medianas da cena pronta em rede emulada de 10 Mbit/s:
+
+| Cena | 08C.2 | 08C.3 | Draw calls |
+| --- | ---: | ---: | ---: |
+| Corpo | 2,80 s | 2,86 s | 34 |
+| Atlas na abertura | 2,40 s | 2,48 s | 69 |
+| Musculoesquelético | 12,40 s | 12,37 s | 500 |
+
+O atlas com todas as camadas fez 727 draw calls e 3,0 ms de CPU de submissão no p95. As rotas transferiram 631 bytes a mais de JavaScript, com o mesmo tráfego de GLBs. A primeira pintura do corpo sem limite de rede ficou em 964,8 e 966,5 ms no protocolo pareado. A bateria prolongada registrou 512 trocas válidas, um Canvas, zero perdas espontâneas de contexto WebGL e zero quadros em repouso. O crescimento de heap ao longo do percurso do painel segue observável, com recursos gráficos estáveis na amostra. [Perfis biológicos](./rendering/BIOLOGICAL-MATERIAL-PROFILES.md)

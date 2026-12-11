@@ -386,3 +386,7 @@ O arquivo src/app/global-anatomy-scene.ts declara a composição BodyParts3D e s
 - [PERFORMANCE.md](PERFORMANCE.md): método, orçamentos, medidas, técnicas adotadas e rejeitadas.
 - [ACCESSIBILITY.md](ACCESSIBILITY.md): auditoria, compatibilidade e roteiros de teste manual.
 - [PREPARACAO-08.md](PREPARACAO-08.md): ponto de partida da identidade visual e da experiência de produto.
+
+## Estudos de renderização
+
+As rotas de desenvolvimento `/design-system/materials` e `/design-system/human-surface` reutilizam o laboratório do catálogo. Os scripts `scripts/assets/audit-materials.mjs` e `scripts/assets/audit-human-surface.mjs` auditaram definições GLB e a superfície HRA.
