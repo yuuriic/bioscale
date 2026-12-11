@@ -140,7 +140,8 @@ Os pontos de implementação pertencem à frente concorrente nesta rodada. A lei
 ## R08 — Checkpoint firmado
 
 - Branch `fix/recovery-blocks-06-08`. Base `7ca4fcf93ccffb1569d71d6dec40c39f89aa021d`.
-- Checkpoint `a registrar no commit documental de verificação`. Assinatura SSH ED25519 a verificar no commit de recuperação.
+- Checkpoint `3d691ff2a29313f3a5af82009f3df9e44f2e29f1`, árvore `672c3b51f092b3093f93f49a3bc40823102c4497`. Assinatura SSH ED25519 verificada localmente por `git verify-commit`, estado `G`, fingerprint `SHA256:RLt75BJkZF2KziftTsp3rvrlGFrW5yTaUcqVTcl5YCI`.
+- Um segundo commit assinado registra este hash e o resultado da verificação.
 - Revisão de diffs, igualdade da árvore e inspeção de segredos/temporários antes do commit. Sem publicação e sem merge em `main`.
 
 ## Parecer por critério e roadmap
