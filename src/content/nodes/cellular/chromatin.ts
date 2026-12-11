@@ -22,10 +22,10 @@ export const chromatin: BiologicalNode = {
     summary:
       "A cromatina é o complexo organizado de DNA e proteínas armazenado no núcleo, que forma os cromossomos.",
     characteristics: [
-      "Enquanto a célula não se prepara para se dividir, os cromossomos não são visíveis nem distinguíveis uns dos outros ao microscópio.",
+      "Na intérfase, a microscopia óptica sem marcação específica não distingue os cromossomos individuais como as estruturas condensadas da mitose.",
       "O DNA se enrola em proteínas chamadas histonas, formando nucleossomos, a unidade mais básica desse empacotamento.",
-      "Durante a intérfase, o DNA nuclear permanece numa configuração de cromatina semicondensada.",
-      "Na intérfase, a cromatina de cada cromossomo ocupa uma região própria do núcleo, o território cromossômico; essa organização foi demonstrada em todos os eucariotos estudados.",
+      "Durante a intérfase, a cromatina tem regiões com diferentes graus de compactação.",
+      "Em células humanas na intérfase, cada cromossomo ocupa preferencialmente uma região do núcleo, chamada território cromossômico. Esses territórios podem ser visualizados por hibridização fluorescente in situ (FISH).",
     ],
     sources: [
       goChromatin,

@@ -623,8 +623,10 @@ describe("chromatin and chromosome content (Block 06A)", () => {
   const chromosomeContent = graph.getNode("chromosome")?.educationalContent;
 
   it("describes interphase chromatin territories with a peer-reviewed source", () => {
-    expect(chromatinContent?.characteristics?.join(" ")).toMatch(/território cromossômico/);
-    expect(chromatinContent?.characteristics?.join(" ")).toMatch(/semicondensada/);
+    const text = chromatinContent?.characteristics?.join(" ") ?? "";
+    expect(text).toMatch(/microscopia óptica sem marcação específica/);
+    expect(text).toMatch(/regiões com diferentes graus de compactação/);
+    expect(text).toMatch(/território cromossômico.*hibridização fluorescente in situ \(FISH\)/);
     expect(chromatinContent?.sources.map((s) => s.id)).toEqual(
       expect.arrayContaining(["cremer-2010-chromosome-territories", "openstax-biology-2e-10-2"]),
     );
@@ -701,6 +703,7 @@ describe("nucleosome and DNA structure (Block 06B)", () => {
     expect(text).toMatch(/partícula central do nucleossomo, 146 a 147 pares de bases/);
     expect(text).toMatch(/DNA de ligação/);
     expect(text).toMatch(/histona H1, chamada histona de ligação, não faz parte do octâmero.*cromatossomo/);
+    expect(text).toMatch(/estudo de Simpson.*160 pares de bases/);
     expect(sourcesOf("nucleosome")).toEqual(
       expect.arrayContaining([
         "go-0000786",
