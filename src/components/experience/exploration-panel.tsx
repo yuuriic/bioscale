@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FocusEvent } from "react";
+import { useEffect, useRef, useState, type FocusEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/action/button";
 import type {
   CameraMoveView,
@@ -47,6 +47,8 @@ export interface ExplorationPanelProps {
   readonly hints: InteractionHints;
   readonly credits: readonly CreditView[];
   readonly actions: ExplorationActions;
+  /** Preferências de aparência, fornecidas pela aplicação. */
+  readonly appearance?: ReactNode;
 }
 
 /**
@@ -61,6 +63,7 @@ export function ExplorationPanel({
   hints,
   credits,
   actions,
+  appearance,
 }: ExplorationPanelProps) {
   const keptFocus = useKeptFocus();
   return (
@@ -75,6 +78,14 @@ export function ExplorationPanel({
         />
       ) : null}
       <CameraSection hints={hints} canMakeTransparent={layers.canMakeTransparent} actions={actions} />
+      {appearance ? (
+        <section className={styles.section} aria-labelledby="exploration-appearance">
+          <h2 id="exploration-appearance" className={styles.heading}>
+            Aparência
+          </h2>
+          {appearance}
+        </section>
+      ) : null}
       <CreditsSection credits={credits} />
     </aside>
   );

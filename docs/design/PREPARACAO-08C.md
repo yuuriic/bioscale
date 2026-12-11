@@ -3,6 +3,11 @@
 O 08C trata do visualizador 3D: luz, materiais, fundo e enquadramento. Nada dele foi iniciado. No
 fim há recomendações para os blocos 08D a 08H, com a mesma ressalva.
 
+> **Situação.** As seções 1 (fundo) e 2 (luz) foram feitas nos Blocos 08C.1 e 08C.2:
+> [BIOWAVE-INTEGRATION.md](BIOWAVE-INTEGRATION.md), [LIGHTING.md](../rendering/LIGHTING.md) e
+> [VISUAL-DEPTH.md](../rendering/VISUAL-DEPTH.md). O restante passou para
+> [PREPARACAO-08C3.md](../rendering/PREPARACAO-08C3.md). O texto abaixo fica como foi escrito.
+
 ## Ponto de partida
 
 | | Situação |

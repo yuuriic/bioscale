@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
+import { ExperienceBackdrop } from "./experience-backdrop";
 import { ExperienceRenderingBridge } from "./experience-rendering-bridge";
 import { ExperienceRuntimeProvider } from "./experience-runtime-provider";
 import { ExplorationInterface } from "./exploration-interface";
@@ -26,8 +27,9 @@ export default function RootLayout({ children }: { readonly children: ReactNode 
     <html lang="pt-BR" className={geist.variable}>
       <body>
         <ExperienceRuntimeProvider>
-          {/* Canvas único e persistente: o layout raiz não é remontado entre páginas. */}
+          {/* Fundo e Canvas únicos e persistentes: o layout raiz não é remontado entre páginas. */}
           <ProductOnly>
+            <ExperienceBackdrop />
             <ExperienceRenderingBridge />
           </ProductOnly>
           <div style={{ position: "relative" }}>{children}</div>

@@ -129,6 +129,16 @@ describe("asset credits", () => {
 });
 
 describe("AssetCatalog immutability", () => {
+  it("copies and freezes the contact shadow, only for the assets that declare one", () => {
+    const shadow = { center: [0, -1, 0], radii: [2, 1], opacity: 0.5 } as const;
+    const catalog = createAssetCatalog([{ ...descriptor("standing"), contactShadows: [shadow] }, descriptor("floating")]);
+    const stored = catalog.getAsset("standing")!.contactShadows!;
+    expect(stored).toEqual([shadow]);
+    expect(stored[0]).not.toBe(shadow);
+    expect([stored, stored[0], stored[0]!.center, stored[0]!.radii].every(Object.isFrozen)).toBe(true);
+    expect(catalog.getAsset("floating")).not.toHaveProperty("contactShadows");
+  });
+
   it("freezes the collection, the catalog and each description", () => {
     const catalog = createAssetCatalog([descriptor("probe-a")]);
     const stored = catalog.getAsset("probe-a")!;

@@ -137,23 +137,37 @@
   box-sizing: border-box;
   min-height: 40svh;
   max-width: min(440px, calc(100vw - 32px));
-  margin: 0 16px;
-  padding: var(--space-6) 0;
+  margin: 0 16px 16px;
+  padding: var(--space-6) var(--space-5);
+  border-radius: var(--radius-panel);
   color: var(--color-text-secondary);
-  background: var(--color-background);
+  background: color-mix(in srgb, var(--color-surface) var(--opacity-overlay), transparent);
+  box-shadow: var(--shadow-panel);
 }
 
 /* Celular: o cartão fica embaixo, deixando a cena visível acima. */
 @media (max-width: 640px) {
   .intro {
-    /* O Canvas de Guided ocupa os primeiros 51svh no celular. */
-    padding-top: calc(51svh + 12px);
-    background: linear-gradient(transparent 51svh, var(--color-background) 51svh);
+    /* O Canvas de Guided ocupa os primeiros 51svh no celular; o texto vem depois, sobre um fundo liso. */
+    max-width: none;
+    margin: 0;
+    padding: calc(51svh + 12px) 16px 24px;
+    background: linear-gradient(
+      transparent calc(51svh - 24px),
+      var(--color-background) 51svh,
+      var(--color-background) calc(100% - 24px),
+      transparent
+    );
   }
 
   .step {
     align-items: flex-end;
     padding: 12px;
+  }
+
+  .outro {
+    max-width: none;
+    margin: 0 12px 12px;
   }
 
   .card {

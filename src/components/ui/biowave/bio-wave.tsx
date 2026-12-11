@@ -16,6 +16,8 @@ export interface BioWaveProps {
   readonly color?: string | undefined;
   /** Recorte da superfície: em geral, uma `mask-image` que desfaz as linhas sob um texto. */
   readonly className?: string | undefined;
+  /** Onde o cursor é observado: no elemento pai ou, para um fundo de página, na página inteira. */
+  readonly pointerArea?: "parent" | "page";
   /** `false`: linhas estáticas. Movimento reduzido e telas sem cursor já são estáticos. */
   readonly interactive?: boolean;
   /** Recebe o controle da superfície ao montar e `null` ao desmontar; usado só para medir. */
@@ -26,8 +28,8 @@ export interface BioWaveProps {
  * BioWave: ondas orgânicas de fundo que cedem ao cursor (docs/design/BIOWAVE.md).
  *
  * Decorativo: fora da árvore de acessibilidade, sem foco e sem eventos. Ocupa
- * o elemento pai, que precisa ser posicionado e é quem observa o cursor; o
- * conteúdo da interface vem depois dele, no mesmo pai.
+ * o elemento pai, que precisa ser posicionado; o conteúdo da interface vem
+ * depois dele.
  */
 export function BioWave({
   variant = RECOMMENDED_VARIANT,
@@ -35,6 +37,7 @@ export function BioWave({
   parameters,
   color,
   className,
+  pointerArea = "parent",
   interactive = true,
   onMount,
 }: BioWaveProps) {
@@ -52,7 +55,8 @@ export function BioWave({
 
   useEffect(() => {
     const element = container.current!;
-    const mounted = mountBioWave(element, canvas.current!, element.parentElement!, JSON.parse(key));
+    const source = pointerArea === "page" ? element.ownerDocument.documentElement : element.parentElement!;
+    const mounted = mountBioWave(element, canvas.current!, source, JSON.parse(key));
     handle.current = mounted;
     applied.current = key;
     onMount?.(mounted);

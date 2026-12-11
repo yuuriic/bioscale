@@ -2,6 +2,7 @@
 
 import { Canvas } from "@react-three/fiber";
 import { memo, useMemo, useReducer, useRef, useState } from "react";
+import { ACESFilmicToneMapping, NeutralToneMapping } from "three";
 import type { AssetCatalog } from "@/assets/registry/asset-catalog";
 import type { CameraState } from "@/experience/camera/camera-state";
 import type { LayerControllerState } from "@/experience/layers/layer-state";
@@ -15,6 +16,8 @@ import {
 import { clearLoadedAsset } from "@/rendering/assets/asset-model";
 import { CameraAdapter } from "@/rendering/camera/camera-adapter";
 import { ExplorationControls } from "@/rendering/camera/exploration-controls";
+import { SCIENTIFIC_LIGHTING, type LightingProfile } from "@/rendering/lighting/lighting-profile";
+import { LightRig } from "@/rendering/lighting/light-rig";
 import { SceneManager as SceneComposition } from "@/rendering/scenes/scene-manager";
 import { initialPresentation, retarget } from "@/rendering/transitions/presentation-machine";
 import { TransitionDriver } from "@/rendering/transitions/transition-driver";
@@ -30,6 +33,12 @@ import styles from "./experience-canvas.module.css";
  * mudam a pose, não reconcilia de novo os assets da cena.
  */
 const SceneManager = memo(SceneComposition);
+
+/** Renderizador: só a curva de tons muda do padrão do R3F, que é a ACES. */
+const RENDERER = {
+  neutral: { toneMapping: NeutralToneMapping },
+  aces: { toneMapping: ACESFilmicToneMapping },
+} as const;
 
 /**
  * Interações que a cena atual permite, decididas pela aplicação a partir das
@@ -56,6 +65,8 @@ export interface CanvasPresentation {
   readonly layout: "guided" | "explore";
   /** Nome acessível da visualização 3D. */
   readonly label: string;
+  /** Iluminação de estudo, só no catálogo; o produto usa a do BioScale. */
+  readonly lighting?: LightingProfile;
 }
 
 export interface ExperienceCanvasProps {
@@ -86,6 +97,8 @@ export interface ExperienceCanvasProps {
  * não tem valores próprios: o CameraAdapter aplica a câmera lógica, e os
  * controles de exploração devolvem a pose ao fim de cada gesto.
  *
+ * O Canvas é transparente: o fundo é o da página, e nada dele é desenhado aqui.
+ *
  * Renderiza sob demanda (`frameloop="demand"`): um frame é desenhado quando o
  * R3F reconcilia mudanças ou quando câmera, controles, transparência e
  * destaque pedem `invalidate`. Nada é desenhado continuamente com a cena
@@ -103,7 +116,7 @@ export function ExperienceCanvas({
   selectedNodeId,
   interaction,
   transitions,
-  presentation: { reducedMotion, animateCamera, layout, label },
+  presentation: { reducedMotion, animateCamera, layout, label, lighting = SCIENTIFIC_LIGHTING },
 }: ExperienceCanvasProps) {
   const [loadState, report] = useReducer(reduceAssetLoadState, INITIAL_ASSET_LOAD_STATE);
   const [attempt, setAttempt] = useState(0);
@@ -120,7 +133,7 @@ export function ExperienceCanvas({
   }
   const idle = presentation.phase === "idle";
   const appliedRef = useRef<CameraState>(camera);
-  const overlayRef = useRef<HTMLDivElement>(null);
+  const viewRef = useRef<HTMLDivElement>(null);
 
   // Nenhuma interação durante a troca: a câmera e a cena desenhada são da apresentação.
   const { onSelect, onCameraChange } = interaction;
@@ -143,55 +156,52 @@ export function ExperienceCanvas({
     <>
       <div className={styles.viewport} data-layout={layout}>
         <WebGLBoundary>
-          <Canvas
-            frameloop="demand"
-            events={pointerEvents}
-            onCreated={redrawOnContextRestored}
-            role="img"
-            aria-label={label}
-            onPointerMissed={() => {
-              // Clique sem estrutura interativa sob o ponteiro: nada selecionável.
-              if (select) {
-                onSelect(undefined);
-              }
-            }}
-          >
-            <CameraAdapter camera={camera} suspended={!idle} animate={animateCamera && !reducedMotion} appliedRef={appliedRef} />
-            <TransitionDriver
-              presentation={presentation}
-              onAdvance={setPresentation}
-              scene={scene}
-              layers={layers}
-              camera={camera}
-              transitions={transitions}
-              pending={loadState.loading.size}
-              overlayRef={overlayRef}
-              appliedRef={appliedRef}
-            />
-            <ExplorationControls
-              camera={camera}
-              preset={presentation.displayed?.camera}
-              rotate={rotate}
-              zoom={zoom}
-              onChange={onCameraChange}
-            />
-            <ambientLight intensity={0.4} />
-            <directionalLight position={[3, 5, 4]} intensity={1.2} />
-            <SceneManager
-              scene={presentation.displayed}
-              layers={presentation.displayedLayers}
-              assets={assets}
-              loading={loading}
-              selection={selection}
-            />
-          </Canvas>
+          {/* Troca de cena: o TransitionDriver esmaece o modelo aqui, sem render do React; o fundo da página fica. */}
+          <div ref={viewRef} className={styles.view}>
+            <Canvas
+              frameloop="demand"
+              gl={RENDERER[lighting.toneMapping]}
+              events={pointerEvents}
+              onCreated={redrawOnContextRestored}
+              role="img"
+              aria-label={label}
+              onPointerMissed={() => {
+                // Clique sem estrutura interativa sob o ponteiro: nada selecionável.
+                if (select) {
+                  onSelect(undefined);
+                }
+              }}
+            >
+              <CameraAdapter camera={camera} suspended={!idle} animate={animateCamera && !reducedMotion} appliedRef={appliedRef} />
+              <TransitionDriver
+                presentation={presentation}
+                onAdvance={setPresentation}
+                scene={scene}
+                layers={layers}
+                camera={camera}
+                transitions={transitions}
+                pending={loadState.loading.size}
+                viewRef={viewRef}
+                appliedRef={appliedRef}
+              />
+              <ExplorationControls
+                camera={camera}
+                preset={presentation.displayed?.camera}
+                rotate={rotate}
+                zoom={zoom}
+                onChange={onCameraChange}
+              />
+              <LightRig fill={lighting.fill} lights={lighting.lights} />
+              <SceneManager
+                scene={presentation.displayed}
+                layers={presentation.displayedLayers}
+                assets={assets}
+                loading={loading}
+                selection={selection}
+              />
+            </Canvas>
+          </div>
         </WebGLBoundary>
-        {/* Cobertura da troca de cena: opacidade aplicada pelo TransitionDriver, sem render do React. */}
-        <div
-          ref={overlayRef}
-          aria-hidden="true"
-          style={{ position: "absolute", inset: 0, background: "var(--color-background)", opacity: 0, pointerEvents: "none" }}
-        />
       </div>
       <AssetLoadStatus state={loadState} onRetry={retry} />
     </>

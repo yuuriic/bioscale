@@ -7,7 +7,7 @@ as seções 5, 34 e 35.
 | Diretório | Responsabilidade |
 | --- | --- |
 | `src/app` | Rotas, layout e composição da aplicação Next.js, incluindo o `ExperienceRuntimeProvider`. |
-| `src/app/design-system` | Catálogo do Design System e laboratório do BioWave. São páginas só em desenvolvimento, ou numa build com `BIOSCALE_CATALOG=1`. |
+| `src/app/design-system` | Catálogo do Design System, laboratório do BioWave e laboratório do ambiente (fundo e luz). São páginas só em desenvolvimento, ou numa build com `BIOSCALE_CATALOG=1`. |
 | `src/app/fonts` | Geist, a fonte da interface, com a licença. |
 | `src/components/ui` | Design System: tokens, tema, marca, ícones, botões, campos, avisos, organização e BioWave. Não importa nada do produto ([ADR 0021](adr/0021-design-system-proprio.md)). |
 | `src/components/science` | Apresentação do que o grafo declara: estrutura, escala, representação, revisão e fontes. |
@@ -27,12 +27,13 @@ as seções 5, 34 e 35.
 | `src/assets/loaders` | Reservado; o carregamento dos recursos é feito pelo rendering (`src/rendering/assets`). |
 | `src/rendering/canvas` | Canvas React Three Fiber persistente (`ExperienceCanvas`) e o estado de carregamento no DOM. |
 | `src/rendering/camera` | Camera Adapter (aplica o `CameraState` lógico à câmera do Canvas) e controles de exploração (OrbitControls, limites da cena). |
-| `src/rendering/transitions` | Máquina pura de apresentação e driver de cobertura, troca, carregamento e câmera. |
+| `src/rendering/transitions` | Máquina pura de apresentação e driver de esmaecimento, troca, carregamento e câmera. |
+| `src/rendering/lighting` | Perfil de iluminação, as luzes do Canvas e a sombra de contato ([LIGHTING.md](rendering/LIGHTING.md)). |
 | `src/rendering/selection` | Picking anatômico (marcas nas montagens, política de seleção, oclusão) e política visual do destaque. |
 | `src/rendering/assets` | Carregamento, instância própria, transparência, destaque, falha e descarte de um `AssetDescriptor` (`AssetModel`, GLB). |
 | `public/assets/models` | Arquivos de modelo servidos pela aplicação, com nome versionado e cache HTTP imutável; proveniência em `docs/ASSETS.md`. Cópias locais sem autorização de distribuição ficam no `.gitignore`. |
 | `scripts/assets` | Preparação dos assets HRA, simplificação versionada da pele, geração dos esquemas do tecido e intracelulares (corpo celular, núcleo, cromatina e cromossomo), conversão SWC, preparação das estruturas moleculares do PDB (mmCIF) e conversão dos atlas esquelético e muscular BodyParts3D (OBJ → GLB por região, um manifesto por atlas). |
-| `scripts/design` | Geração dos estudos de marca, dos estudos do BioWave e dos wireframes ([design](design/DESIGN-SYSTEM.md)). |
+| `scripts/design` | Geração dos estudos de marca, dos estudos do BioWave, dos wireframes e das máscaras do fundo ([design](design/DESIGN-SYSTEM.md)). |
 | `scripts/performance` | Medição reproduzível da abertura das cenas, sem dependências ([PERFORMANCE.md](PERFORMANCE.md)). |
 | `src/content/nodes` | Instâncias de `BiologicalNode` (dataset), organizadas por domínio, e a composição do MVP. |
 | `src/content/references` | Instâncias de `ScientificReference` usadas pelo dataset, inclusive os termos UBERON (`uberon.ts`), CL e GO (`ontology-terms.ts`) o Neuroscience Online (`neuroscience-online.ts`) e literatura revisada com DOI (`literature.ts`). |
@@ -220,8 +221,13 @@ src/rendering/
 ├── scenes/resolve-scene-assets.ts   SceneAsset → AssetDescriptor, na ordem da cena
 ├── scenes/scene-manager.tsx         grupo da cena ativa (por nodeId) com assets base e LayerGroups; nada sem cena
 ├── scenes/scene-manager.test.ts     resolução, montagem por layer, visibilidade, transparência e AssetModel
+├── lighting/lighting-profile.ts     LightingProfile e o perfil científico: intensidades, direções e curva de tons
+├── lighting/lighting-profile.test.ts contrato do perfil
+├── lighting/light-rig.tsx           as luzes, montadas uma vez; principal e preenchimento seguem a câmera
+├── lighting/contact-shadow.tsx      sombra sob o modelo que fica de pé, sem picking
+├── lighting/contact-shadow-geometry.ts disco de borda esfumada
 ├── transitions/presentation-machine.ts fases puras, cancelamento, destino mais recente e limite da cobertura
-├── transitions/transition-driver.tsx  cobertura e câmera de transição sob demanda
+├── transitions/transition-driver.tsx  esmaecimento do Canvas e câmera de transição sob demanda
 └── rendering-boundaries.test.ts     fronteiras estruturais da camada
 ```
 
@@ -255,6 +261,10 @@ src/app/
 ├── experience-snapshot-reader.ts     estabiliza a identidade do snapshot para o React, sem React
 ├── use-experience-snapshot.ts        useExperienceSnapshot: leitura reativa via useSyncExternalStore
 ├── experience-rendering-bridge.tsx   Client Component: deriva a cena ativa e a política de interação; injeta cena, câmera, layers, catálogo e seleção no ExperienceCanvas
+├── experience-backdrop.tsx           Client Component: as ondas atrás do Canvas, com a máscara
+├── backdrop-masks/                   imagens da máscara (geradas por scripts/design/backdrop-masks.mjs)
+├── backdrop-focus.ts                 quanto o fundo recua em cada cena e com camadas transparentes
+├── background-preference.tsx         preferência "Ondas no fundo" e o interruptor
 ├── exploration-interface.tsx         Client Component: container da interface de exploração; comandos só pelo runtime (§17.8)
 ├── exploration-view-model.ts         modelos puros da interface: navegação, estrutura, layers, escala e créditos
 ├── experience-composition.test.ts    Provider, hooks, catálogo (hash, título e DOI documentados, nomes versionados, cache) e fronteiras

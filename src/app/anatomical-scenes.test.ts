@@ -185,6 +185,35 @@ describe("human body surface in Three.js", () => {
   });
 });
 
+describe("contact shadow", () => {
+  it("belongs only to the model that stands, just under its feet: one under each, one around both", () => {
+    const standing = assets.assets.filter(({ contactShadows }) => contactShadows !== undefined);
+    expect(standing.map(({ assetId }) => assetId)).toEqual(["human-body-surface"]);
+    const [around, left, right] = standing[0]!.contactShadows!;
+    const box = bounds.get("human-body-surface")!;
+    const [leftFoot, rightFoot] = [new Box3(), new Box3()];
+    for (const mesh of meshesOf(loaded.get("human-body-surface")!.scene)) {
+      const position = mesh.geometry.getAttribute("position");
+      for (let i = 0; i < position.count; i++) {
+        const vertex = new Vector3().fromBufferAttribute(position, i);
+        if (vertex.y < box.min.y + 0.04) {
+          (vertex.x < 0 ? leftFoot : rightFoot).expandByPoint(vertex);
+        }
+      }
+    }
+    const both = leftFoot.clone().union(rightFoot);
+    for (const [shadow, foot] of [[around!, both], [left!, leftFoot], [right!, rightFoot]] as const) {
+      const [x, y, z] = shadow.center;
+      expect(y).toBeLessThan(box.min.y);
+      expect(y).toBeGreaterThan(box.min.y - 0.005);
+      expect(x - shadow.radii[0]).toBeLessThan(foot.min.x);
+      expect(x + shadow.radii[0]).toBeGreaterThan(foot.max.x);
+      expect(z - shadow.radii[1]).toBeLessThan(foot.min.z);
+      expect(z + shadow.radii[1]).toBeGreaterThan(foot.max.z);
+    }
+  });
+});
+
 describe("spinal cord in the shared HRA frame", () => {
   it("loads the official file unchanged: 30 segment meshes under a single root", () => {
     const gltf = loaded.get("human-spinal-cord")!;

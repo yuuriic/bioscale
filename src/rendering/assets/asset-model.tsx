@@ -2,6 +2,8 @@ import { useLoader, useThree, type ThreeEvent } from "@react-three/fiber";
 import { Suspense, useEffect, useLayoutEffect, useMemo } from "react";
 import type { AssetDescriptor } from "@/assets/registry/asset-catalog";
 import type { SceneObject } from "@/experience/scenes/scene-definition";
+import { TRANSPARENT_LAYER_OPACITY } from "@/rendering/layers/layer-transparency";
+import { ContactShadow } from "@/rendering/lighting/contact-shadow";
 import {
   CLICK_TOLERANCE_PX,
   isOccludedOnRay,
@@ -55,6 +57,7 @@ export function AssetModel({ descriptor, objects, transparent, loading, selectio
           objects={objects ?? NO_OBJECTS}
           transparent={transparent}
           selection={selection}
+          contactShadows={descriptor.contactShadows}
         />
       </Suspense>
     </AssetBoundary>
@@ -104,11 +107,13 @@ function GlbModel({
   objects,
   transparent,
   selection: { selectedNodeId, onPick },
+  contactShadows,
 }: {
   readonly source: string;
   readonly objects: readonly SceneObject[];
   readonly transparent: boolean;
   readonly selection: AssetSelection;
+  readonly contactShadows: AssetDescriptor["contactShadows"];
 }) {
   const gltf = useLoader(AssetLoader, source);
   const invalidate = useThree((state) => state.invalidate);
@@ -135,5 +140,12 @@ function GlbModel({
         }
       : undefined;
 
-  return <primitive object={instance.root} onClick={handleClick} />;
+  return (
+    <>
+      <primitive object={instance.root} onClick={handleClick} />
+      {contactShadows?.map((shadow, index) => (
+        <ContactShadow key={index} {...shadow} strength={transparent ? TRANSPARENT_LAYER_OPACITY : 1} />
+      ))}
+    </>
+  );
 }

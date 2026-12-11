@@ -56,4 +56,4 @@ Com a CPU limitada, o SVG passa de um quadro de 60 Hz; o Canvas, não. O SVG mon
 - As linhas não são texto nem elementos: somem em alto contraste e na impressão, de propósito.
 - O desenho parcial difere do completo em frações de tom na borda do recorte; por isso, ao voltar ao
   repouso, a superfície é desenhada inteira uma vez.
-- Só está no catálogo. Levá-lo ao produto depende do 08C ([BIOWAVE.md](../design/BIOWAVE.md#integração-futura)).
+- Ficou só no catálogo até o Bloco 08C.1 ([ADR 0024](0024-fundo-atras-do-canvas.md)).

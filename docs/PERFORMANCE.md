@@ -6,6 +6,9 @@ Estado ao fim do Bloco 07F, em dezembro de 2026. "Antes" é a versão publicada 
 [0019](adr/0019-clique-e-materiais.md) (clique e materiais) e
 [0020](adr/0020-carregamento-cancelavel.md) (carregamento cancelável).
 
+As ondas e a luz do Bloco 08C vieram depois e são comparadas [à parte](#bloco-08c-ondas-e-luz). Os
+orçamentos abaixo continuam valendo, e elas cabem neles.
+
 **O que este documento não afirma.** Todos os números são de um só notebook com placa dedicada.
 Celular aparece como emulação de tela, rede e processador, e não de um aparelho. Nada aqui promete
 desempenho em equipamento não medido.
@@ -337,6 +340,42 @@ cancelados, o heap foi de 8,2 a 13,2 MB, cada vez mais devagar.
 | Esvaziar o cache por cena (LRU) | rejeitada | — | a memória já se estabiliza; a volta custaria novo download |
 | Evitar recompilar o programa da GPU | adiada | 7 ms por troca, nas duas versões | não se percebe; exige mudar o dono dos materiais |
 | Tirar os originais da publicação | adiada | devolveria 137,4 MB em `public/` | depende do proprietário (ADR 0018) |
+
+## Bloco 08C: ondas e luz
+
+"Antes" é a versão publicada dos Blocos 08A e 08B (`8c64b3a`); "agora" é a do 08C. Mesmas condições,
+versões alternadas.
+
+| | Antes | Agora |
+| --- | ---: | ---: |
+| Corpo pronto, a 10 Mbit/s | 2,78 s | 2,78 s |
+| Atlas pronto, a 10 Mbit/s | 2,38 s | 2,38 s |
+| Esqueleto e músculos prontos, a 10 Mbit/s | 12,34 s | 12,35 s |
+| Soma das 32 cenas, a 10 Mbit/s | 68,4 s | 69,4 s (+1,5%) |
+| Corpo, celular emulado a 4 Mbit/s | 7,33 s | 7,41 s |
+| Corpo: a página aparece, sem limite de rede | 0,48 s | 0,58 s |
+| Corpo pronto, sem limite de rede | 0,95 s | 0,99 s |
+| Corpo pronto, já no cache | 0,49 s | 0,52 s |
+| JavaScript da página | 493,4 KB | 499,4 KB |
+| CSS e imagem da máscara | 4,9 KB | 7,0 KB |
+| Modelos | — | os mesmos bytes |
+| CPU por quadro, atlas completo (mediana / p95) | 2,5 / 3,0 ms | 2,5 / 3,1 ms |
+| Processamento do clique, atlas completo (p95) | 13,9 ms | 12,8 ms |
+| JavaScript na memória após 512 trocas de cena | 16,5 MB | 17,3 MB |
+| Quadros 3D e de ondas em repouso | 0 | 0 |
+
+A estrutura selecionada é a mesma nos 952 pontos de clique comparados. O custo das ondas e do modelo
+juntos está em [BIOWAVE-INTEGRATION.md](design/BIOWAVE-INTEGRATION.md#desempenho); o da luz e das
+técnicas rejeitadas, em [LIGHTING.md](rendering/LIGHTING.md#custo) e
+[VISUAL-DEPTH.md](rendering/VISUAL-DEPTH.md#técnicas-rejeitadas).
+
+**O que ficou mais lento.** Numa visita com o navegador vazio, tudo aparece uns 40 a 100 ms mais
+tarde: a placa prepara a máscara das ondas e um programa de luz maior. Em cenas pesadas, isso some
+dentro do download; nas leves, é quase toda a diferença. A primeira versão custava o dobro, por causa
+de degradês em CSS ([BIOWAVE-INTEGRATION.md](design/BIOWAVE-INTEGRATION.md#máscara)).
+
+**O que o ensaio de memória achou.** A cada cena visitada, o percurso do painel ganha um item: um
+ouvinte e quatro nós, nas duas versões. Já era assim antes, e cresce com a sessão.
 
 ## Custos aceitos
 

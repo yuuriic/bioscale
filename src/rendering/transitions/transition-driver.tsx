@@ -25,8 +25,8 @@ export interface TransitionDriverProps {
   readonly transitions: readonly SceneTransition[];
   /** Quantos assets da cena desenhada ainda estão carregando. */
   readonly pending: number;
-  /** Cobertura no DOM, sobre o Canvas. */
-  readonly overlayRef: RefObject<HTMLDivElement | null>;
+  /** Elemento do DOM que contém o Canvas: a cobertura é a transparência dele. */
+  readonly viewRef: RefObject<HTMLDivElement | null>;
   readonly appliedRef: RefObject<CameraState>;
 }
 
@@ -40,10 +40,10 @@ const IDLE_FRAME = {
 
 /**
  * Executa a apresentação de uma troca de cena (ARCHITECTURE.md §17.10) frame a
- * frame: opacidade da cobertura e câmera (aproximação ao descer, afastamento
- * ao subir). Durante a troca, a câmera é da apresentação; o CameraAdapter fica
- * suspenso. Só pede frames enquanto a fase não é `idle`, e só atualiza o React
- * nas fronteiras de fase.
+ * frame: cobertura do modelo, que se desfaz no fundo da página, e câmera
+ * (aproximação ao descer, afastamento ao subir). Durante a troca, a câmera é da
+ * apresentação; o CameraAdapter fica suspenso. Só pede frames enquanto a fase
+ * não é `idle`, e só atualiza o React nas fronteiras de fase.
  */
 export function TransitionDriver(props: TransitionDriverProps) {
   const threeCamera = useThree((state) => state.camera);
@@ -70,13 +70,13 @@ export function TransitionDriver(props: TransitionDriverProps) {
   }, [presentation, pending, invalidate]);
 
   useFrame(() => {
-    const { presentation: current, onAdvance, scene, layers, camera, transitions, pending, overlayRef, appliedRef } =
+    const { presentation: current, onAdvance, scene, layers, camera, transitions, pending, viewRef, appliedRef } =
       latestRef.current;
-    const overlay = overlayRef.current;
+    const view = viewRef.current;
     const frame = frameRef.current;
     if (current.phase === "idle") {
-      if (frame.opacity !== 0 && overlay) {
-        overlay.style.opacity = "0";
+      if (frame.opacity !== 0 && view) {
+        view.style.opacity = "";
       }
       frameRef.current = IDLE_FRAME;
       return;
@@ -101,8 +101,8 @@ export function TransitionDriver(props: TransitionDriverProps) {
     const elapsed = next.startedAt === undefined ? 0 : now - next.startedAt;
     const from = next.fromOpacity === "current" ? frame.opacity : next.fromOpacity;
     const opacity = overlayOpacity(next.phase, from, elapsed);
-    if (overlay) {
-      overlay.style.opacity = String(opacity);
+    if (view) {
+      view.style.opacity = opacity === 0 ? "" : String(1 - opacity);
     }
 
     let pose: CameraState | undefined;

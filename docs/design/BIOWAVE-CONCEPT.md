@@ -70,7 +70,7 @@ O movimento não se propaga: um ponto só se move se o cursor o alcançar, e nun
 
 O Canvas 3D é transparente, então as linhas podem ficar atrás dele. Mas cada troca de cena passa por
 uma cobertura opaca, e modelos finos e camadas transparentes perdem contraste sobre as linhas. Por
-isso a integração fica para o 08C ([PREPARACAO-08C.md](PREPARACAO-08C.md)), com estas regras:
+isso a integração ficou para o 08C.1 ([como foi feita](BIOWAVE-INTEGRATION.md)), com estas regras:
 
 - as linhas ficam atrás do modelo e se desfazem perto dele;
 - não se movem enquanto a pessoa gira o modelo;

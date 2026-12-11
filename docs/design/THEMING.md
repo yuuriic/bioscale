@@ -38,11 +38,11 @@ em sistemas no modo escuro.
 
 ### O que o 08C precisa entregar
 
-1. Luzes por tema. Hoje há uma ambiente (0,4) e uma direcional (1,2).
+1. Luzes por tema. O 08C.2 deixou o contrato (`LightingProfile`), com um perfil só, o claro.
 2. Cor de destaque da seleção por tema, com contraste sobre ossos claros e músculos escuros.
 3. Verificação das 32 cenas no escuro, uma a uma, começando por neurônio, mielina, nucleossomo e as
    camadas transparentes.
-4. A cobertura usada na troca de cena já usa `--color-background` e acompanha o tema.
+4. A troca de cena já acompanha o tema: desde o 08C.1 o próprio Canvas esmaece, e aparece o fundo.
 5. `ThemeScope` no layout raiz, o seletor de tema num lugar do produto e `color-scheme` no `<html>`.
 
 O Canvas é transparente: a cor atrás do modelo já é a do `<body>`, e mudar de tema não exige recriar

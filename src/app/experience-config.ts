@@ -214,6 +214,12 @@ const APPLICATION_ASSETS: readonly AssetDescriptor[] = [
     source: "/assets/models/anatomy/human/human-body-surface.v3.glb",
     format: "glb",
     credit: HUMAN_BODY_SURFACE_CREDIT,
+    // Uma mancha sob cada pé e outra, larga, em volta, na altura do ponto mais baixo da malha (docs/rendering/VISUAL-DEPTH.md).
+    contactShadows: [
+      { center: [-0.01, -0.914, -0.035], radii: [0.46, 0.27], opacity: 0.2 },
+      { center: [-0.225, -0.914, -0.035], radii: [0.15, 0.21], opacity: 0.42 },
+      { center: [0.206, -0.914, -0.035], radii: [0.15, 0.21], opacity: 0.42 },
+    ],
   },
   {
     assetId: "human-spinal-cord",

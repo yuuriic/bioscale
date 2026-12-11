@@ -1094,8 +1094,8 @@ experience -X→ rendering    proibido (ESLint e testes de fronteira)
 
 - `ExperienceCanvas` é o Canvas React Three Fiber persistente. Existe uma única instância, montada pela ponte da aplicação (§17.4) dentro do layout raiz, que não é remontado entre páginas. As cenas são montadas dentro dele pelo SceneManager (§18); nenhum BiologicalNode ou SceneDefinition cria Canvas próprio.
 - `ExperienceCanvas` é o único Client Component da camada; o layout e as páginas continuam Server Components. O Canvas é pré-renderizado no servidor sem carregamento dinâmico: o contexto WebGL é criado apenas no navegador.
-- O `RenderingProbe` (cubo técnico que comprovou o pipeline Next → React → R3F → Three → WebGL) foi removido quando o primeiro asset real passou a renderizar pelo pipeline (§21). As duas luzes que ele trazia ficaram no Canvas como iluminação técnica.
-- A câmera do Canvas não tem valores próprios: o Camera Adapter aplica a ela o estado lógico do CameraController (§17.5). As luzes continuam técnicas.
+- O `RenderingProbe` (cubo técnico que comprovou o pipeline Next → React → R3F → Three → WebGL) foi removido quando o primeiro asset real passou a renderizar pelo pipeline (§21). As duas luzes que ele trazia deram lugar, no Bloco 08C.2, à iluminação científica ([LIGHTING.md](rendering/LIGHTING.md)).
+- A câmera do Canvas não tem valores próprios: o Camera Adapter aplica a ela o estado lógico do CameraController (§17.5). As luzes são um perfil declarativo do rendering (`src/rendering/lighting`): nenhuma cena, nó ou controller fala de luz.
 - O rendering não lê o ExperienceSnapshot nem o runtime: recebe da aplicação, por props, apenas o estado que interpreta (§17.4). O único Context existente transporta a composição da aplicação: runtime, cenas e catálogo de assets (§17.2).
 
 ## 17.2 Client Experience Composition
@@ -1159,7 +1159,7 @@ useExperienceAssets() ───────────────────�
                                                   ExperienceCanvas (src/rendering)
                                                         ├── CameraAdapter (câmera lógica → câmera do Canvas)
                                                         ├── ExplorationControls (gestos → pose ao fim do gesto, §17.9)
-                                                        ├── luzes técnicas
+                                                        ├── LightRig (luzes do perfil, montadas uma vez)
                                                         ├── SceneManager
                                                         │     └── grupo da cena
                                                         │           ├── assets sem layer
@@ -1255,7 +1255,7 @@ Não deve:
 
 O progresso de transição pertence ao rendering: fade, progresso de explode, progresso da interpolação da câmera, cena que sai e opacidade intermediária.
 
-`LayerController.applyLayers` substitui a configuração lógica quando a cena muda. A apresentação mantém a cena anterior e suas layers até que a cobertura opaca permita trocar a montagem (§17.10).
+`LayerController.applyLayers` substitui a configuração lógica quando a cena muda. A apresentação mantém a cena anterior e suas layers até que a cobertura esteja completa e permita trocar a montagem (§17.10).
 
 ### React, R3F e subscriptions
 
@@ -1480,6 +1480,11 @@ chegou, e os demais aparecem ao chegar ([ADR 0020](./adr/0020-carregamento-cance
 de carregamento sem pedir frames continuamente. React recebe as mudanças de
 fase e de cena. O status de falha e a nova tentativa permanecem acessíveis
 por cima da narrativa.
+
+A cobertura é o próprio Canvas que esmaece: o driver aplica `opacity` ao elemento
+que o contém, e a página atrás, com as ondas, continua à vista. Até o Bloco 08B era
+uma camada da cor do fundo por cima. A máquina e os tempos não mudaram
+([ADR 0024](./adr/0024-fundo-atras-do-canvas.md)).
 
 Durante a troca, a seleção e os gestos manuais ficam suspensos. Um novo destino
 antes da cobertura é usado quando o grupo troca. Se o foco da aproximação
@@ -2588,4 +2593,16 @@ O Bloco 07F não acrescentou cenas nem conteúdo. Entrega os modelos mais pesado
 
 Os Blocos 08A e 08B definiram a identidade provisória (branco gelo, Bio Teal, Geist e a marca Onda) e a base da interface: tokens em CSS, componentes nativos e o BioWave. O Engine, o rendering, o grafo, as cenas e os modelos não mudaram.
 
-O produto já usa os tokens, os botões e a marca, com a mesma disposição e os mesmos textos. O [BioWave](design/BIOWAVE.md) e o tema escuro estão prontos, mas só aparecem no catálogo: levá-los à cena exige mexer em luz, fundo e transparência, que são do 08C ([PREPARACAO-08C.md](design/PREPARACAO-08C.md)). Decisões: [ADR 0021](adr/0021-design-system-proprio.md), [ADR 0022](adr/0022-biowave-canvas-2d.md), [ADR 0023](adr/0023-temas-por-atributo.md). Documentação: [DESIGN-SYSTEM.md](design/DESIGN-SYSTEM.md).
+O produto já usa os tokens, os botões e a marca, com a mesma disposição e os mesmos textos. O tema escuro está pronto, mas só aparece no catálogo; o [BioWave](design/BIOWAVE.md) entrou no produto no Bloco 08C.1. Decisões: [ADR 0021](adr/0021-design-system-proprio.md), [ADR 0022](adr/0022-biowave-canvas-2d.md), [ADR 0023](adr/0023-temas-por-atributo.md). Documentação: [DESIGN-SYSTEM.md](design/DESIGN-SYSTEM.md).
+
+## Fundo, luz e profundidade
+
+Os Blocos 08C.1 e 08C.2 deram ao visualizador um fundo e uma iluminação próprios. As cenas, o grafo, o Engine, os modelos, os materiais e a câmera não mudaram.
+
+**Fundo.** `ExperienceBackdrop` (`src/app`) é irmão do Canvas no layout raiz: um Canvas 2D, atrás, sem eventos. O rendering não o conhece, ele não conhece o rendering, e um teste de fronteira confere. Lê o snapshot só para escolher entre dois recortes, e nunca pede um quadro 3D. Uma preferência da pessoa o desliga. [ADR 0024](adr/0024-fundo-atras-do-canvas.md), [BIOWAVE-INTEGRATION.md](design/BIOWAVE-INTEGRATION.md).
+
+**Luz.** `src/rendering/lighting` guarda um perfil (números) e o `LightRig`, que o monta uma vez dentro do Canvas. A principal e o preenchimento acompanham a câmera, copiando a orientação dela no quadro que já ia ser desenhado: não há ciclo próprio. Um perfil serve às 32 cenas. [ADR 0025](adr/0025-luz-presa-a-camera.md), [LIGHTING.md](rendering/LIGHTING.md).
+
+**Sombra de contato.** Um `AssetDescriptor` pode declarar `contactShadows`, que o `AssetModel` desenha sob o modelo. É apresentação: não participa de cliques, de oclusão nem dos limites anatômicos. Só a superfície humana declara. [ADR 0026](adr/0026-sombra-de-contato-sem-mapa.md), [VISUAL-DEPTH.md](rendering/VISUAL-DEPTH.md).
+
+Próxima etapa: [PREPARACAO-08C3.md](rendering/PREPARACAO-08C3.md).

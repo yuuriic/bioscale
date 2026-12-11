@@ -1,0 +1,30 @@
+.panel {
+  position: fixed;
+  top: calc(var(--bar-height) + var(--space-4));
+  right: var(--space-4);
+  width: 21rem;
+  max-width: calc(100vw - 2 * var(--space-4));
+  max-height: calc(100svh - var(--bar-height) - 2 * var(--space-4));
+  overflow-y: auto;
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-panel);
+  scrollbar-width: thin;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-title-3);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-tight);
+}
+
+@media (max-width: 640px) {
+  .panel {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-width: none;
+    max-height: 42svh;
+  }
+}

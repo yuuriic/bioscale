@@ -1,0 +1,63 @@
+/* Atrás de tudo, na tela inteira. `lvh`: a barra do navegador do celular, ao
+   encolher com a rolagem, não muda a altura e não refaz as ondas. */
+.backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100lvh;
+  pointer-events: none;
+
+  /* Centro e alcance do modelo: os do Canvas (experience-canvas.module.css). */
+  --model-center: 50svh;
+  --model-width: 46%;
+  --model-height: 62svh;
+}
+
+/* As ondas enfraquecem sob o modelo, sem sumir: uma elipse larga, sem borda
+   que se perceba. É uma máscara fixa; a câmera não a move. As imagens são de
+   scripts/design/backdrop-masks.mjs, em que a elipse tem 0,3 de raio. */
+.waves {
+  mask-image: url("./backdrop-masks/standard.png");
+  mask-repeat: no-repeat;
+  mask-position: 50% calc(var(--model-center) - var(--model-height) / 0.6);
+  mask-size: calc(var(--model-width) / 0.3) calc(var(--model-height) / 0.3);
+}
+
+/* Estruturas finas ou transparentes: nenhuma linha pode parecer parte delas. */
+.backdrop[data-focus="quiet"] .waves {
+  mask-image: url("./backdrop-masks/quiet.png");
+}
+
+/* Sem máscara: só para comparar no catálogo. */
+.backdrop[data-focus="none"] .waves {
+  mask-image: none;
+}
+
+/* Abertura da jornada em telas largas: o texto não tem cartão. */
+@media (min-width: 1281px) {
+  .backdrop[data-layout="guided"] {
+    mask: url("./backdrop-masks/text.png") 0 0 / max(100%, 2560px) 100% no-repeat;
+  }
+}
+
+@media (max-width: 640px) {
+  .backdrop {
+    --model-width: 92%;
+    --model-height: 34svh;
+  }
+
+  .backdrop[data-layout="guided"] {
+    --model-center: 25.5svh;
+  }
+
+  .backdrop[data-layout="explore"] {
+    --model-center: 31svh;
+  }
+}
+
+@media (max-width: 640px) and (orientation: portrait) {
+  .backdrop[data-layout="explore"] {
+    --model-center: 35.5svh;
+  }
+}

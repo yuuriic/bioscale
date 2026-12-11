@@ -94,7 +94,7 @@ grande, 44 px. Tudo em rem, então acompanha o tamanho de letra escolhido pela p
 
 ## Custo
 
-Produção, comprimido, em relação à versão anterior:
+Produção, comprimido, no Bloco 08B, em relação à versão anterior:
 
 | | Antes | Agora | Orçamento |
 | --- | --- | --- | --- |
@@ -103,8 +103,7 @@ Produção, comprimido, em relação à versão anterior:
 | CSS | 1,6 a 2,1 KB | 4,7 KB (+2,6 a +3,1 KB) | +30 KB |
 | Fonte | 0 | 29,4 KB | 100 KB |
 
-O BioWave não está nesses números porque ainda não entra no produto. Quando entrar, o catálogo
-indica cerca de 4,5 KB.
+No 08C, o BioWave, a luz nova e o interruptor somaram 6,1 KB de JavaScript, 1,1 KB de CSS e 1,1 KB de imagem.
 
 ## O que migrou para o produto
 
@@ -116,6 +115,7 @@ modo escuro.
 ## Limites
 
 - O tema escuro existe só no catálogo ([THEMING.md](THEMING.md)).
-- O BioWave existe só no catálogo ([BIOWAVE.md](BIOWAVE.md#integração-futura)).
+- O BioWave está no produto desde o 08C.1 ([BIOWAVE-INTEGRATION.md](BIOWAVE-INTEGRATION.md)); os demais componentes
+  novos seguem só no catálogo.
 - Testado no Chrome e no Edge; Firefox, Safari e leitores de tela não
   ([ACCESSIBILITY.md](../ACCESSIBILITY.md)).

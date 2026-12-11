@@ -14,7 +14,8 @@ import {
  * Fases, com duração em milissegundos:
  * - `approach`: só ao descer de escala; a câmera se aproxima do foco da
  *   transição na cena anterior;
- * - `fade-out`: a cobertura (cor de fundo) chega a opaca;
+ * - `fade-out`: a cobertura chega a opaca. Cobrir é esmaecer o Canvas até o
+ *   modelo sumir no fundo da página, que não se move nem se apaga;
  * - `loading`: a cena nova é montada sob a cobertura e espera seus assets. Se
  *   demorarem, abre com os que já chegaram, e os demais aparecem ao chegar;
  * - `fade-in`: a cobertura some; ao subir de escala, a câmera parte do foco e

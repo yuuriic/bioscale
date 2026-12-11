@@ -34,7 +34,9 @@ describe("ExplorationInterface markup", () => {
     for (const label of ["Superfície", "Sistema nervoso central (medula espinal)", "Pelve e joelhos HRA (amostra)", "Discos intervertebrais HRA"]) {
       expect(text).toContain(label);
     }
-    expect(markup.match(/<input type="checkbox"/g)).toHaveLength(52);
+    // Um controle por camada, e o interruptor do fundo.
+    expect(markup.match(/<input type="checkbox"(?! role="switch")/g)).toHaveLength(52);
+    expect(markup.match(/<input type="checkbox" role="switch"/g)).toHaveLength(1);
     expect(markup.match(/aria-pressed="false"[^>]*>Isolar</g)).toHaveLength(42);
     // As camadas esqueléticas do HRA começam ocultas: isolá-las não mostraria nada.
     expect(markup.match(/disabled=""[^>]*aria-pressed="false"[^>]*>Isolar</g)).toHaveLength(37);

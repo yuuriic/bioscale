@@ -60,7 +60,7 @@ describe("rendering layer boundaries", () => {
     expect(canvasCreators).toEqual(["rendering/canvas/experience-canvas.tsx"]);
   });
 
-  it("mounts the ExperienceCanvas once, through the application bridge mounted in the layout", () => {
+  it("mounts the ExperienceCanvas once, through the application bridge mounted in the layout (and in the catalog, where the layout mounts none)", () => {
     const mountsOf = (component: string) =>
       sourceFiles("")
         .filter((file) => !file.endsWith(".test.ts"))
@@ -68,7 +68,10 @@ describe("rendering layer boundaries", () => {
           [...read(file).matchAll(new RegExp(`<${component}\\b`, "g"))].map(() => file),
         );
     expect(mountsOf("ExperienceCanvas")).toEqual(["app/experience-rendering-bridge.tsx"]);
-    expect(mountsOf("ExperienceRenderingBridge")).toEqual(["app/layout.tsx"]);
+    expect(mountsOf("ExperienceRenderingBridge").sort()).toEqual([
+      "app/design-system/environment/environment-lab.tsx",
+      "app/layout.tsx",
+    ]);
   });
 
   it("never imports the application layer", () => {
@@ -170,13 +173,16 @@ describe("rendering layer boundaries", () => {
     ]);
   });
 
-  it("mounts the camera adapter, technical lights and the SceneManager inside the Canvas, leaving layer groups to the SceneManager", () => {
+  it("mounts the camera adapter, the light rig and the SceneManager inside the Canvas, leaving layer groups to the SceneManager", () => {
     const canvas = read("rendering/canvas/experience-canvas.tsx");
     const inside = canvasChildren(canvas);
     expect(inside).toMatch(
       /<SceneManager\s+scene=\{presentation\.displayed\}\s+layers=\{presentation\.displayedLayers\}\s+assets=\{assets\}\s+loading=\{loading\}\s+selection=\{selection\}\s*\/>/,
     );
-    expect(inside).toMatch(/<ambientLight\b[\s\S]*<directionalLight\b/);
+    // Luzes: num só lugar, fora da cena, para não serem refeitas a cada troca.
+    expect(inside).toMatch(/<LightRig fill=\{lighting\.fill\} lights=\{lighting\.lights\} \/>\s*<SceneManager\b/);
+    const lit = sourceFiles("rendering").filter((f) => !f.endsWith(".test.ts") && /<\w+Light\b/.test(read(f)));
+    expect(lit).toEqual(["rendering/lighting/light-rig.tsx"]);
     expect(inside).not.toMatch(/<mesh\b|<AssetModel\b|<AssetLoadStatus\b/);
     expect(canvas).not.toMatch(/<LayerGroups\b/);
     expect(read("rendering/scenes/scene-manager.tsx")).toMatch(
@@ -186,8 +192,10 @@ describe("rendering layer boundaries", () => {
 
   it("presents the asset loading state in the DOM, outside the WebGL scene", () => {
     const canvas = read("rendering/canvas/experience-canvas.tsx");
-    // A cobertura das trocas de cena fica entre o Canvas e o estado de carregamento, que continua visível.
-    expect(canvas).toMatch(/<\/Canvas>[\s\S]*<div\s+ref=\{overlayRef\}\s+aria-hidden="true"[\s\S]*?\/>\s*<\/div>\s*<AssetLoadStatus state=\{loadState\} onRetry=\{retry\} \/>/);
+    // A troca de cena esmaece só o elemento do Canvas; o aviso de WebGL e o estado de carregamento ficam fora dele.
+    expect(canvas).toMatch(
+      /<WebGLBoundary>[\s\S]*<div ref=\{viewRef\} className=\{styles\.view\}>\s*<Canvas\b[\s\S]*<\/Canvas>\s*<\/div>\s*<\/WebGLBoundary>\s*<\/div>\s*<AssetLoadStatus state=\{loadState\} onRetry=\{retry\} \/>/,
+    );
     expect(canvas).toMatch(/useReducer\(reduceAssetLoadState, INITIAL_ASSET_LOAD_STATE\)/);
   });
 
@@ -235,6 +243,8 @@ describe("rendering layer boundaries", () => {
       "react",
       "@/assets/registry/asset-catalog",
       "@/experience/scenes/scene-definition",
+      "@/rendering/layers/layer-transparency",
+      "@/rendering/lighting/contact-shadow",
       "@/rendering/selection/resolve-pick",
       "@/rendering/selection/selection-highlight",
       "./asset-boundary",
@@ -253,12 +263,15 @@ describe("rendering layer boundaries", () => {
     for (const file of productionFiles) {
       expect(read(file), file).not.toMatch(/enableDamping\s*=\s*true|autoRotate\s*=\s*true/);
     }
-    // useFrame só onde há animação com fim: a interpolação de câmera e a troca de cena.
+    // useFrame só onde há animação com fim (a interpolação de câmera e a troca de
+    // cena) e nas luzes, que seguem a câmera nos quadros que outros pediram.
     expect(productionFiles.filter((file) => /\buseFrame\b/.test(read(file))).sort()).toEqual([
       "rendering/camera/camera-adapter.tsx",
+      "rendering/lighting/light-rig.tsx",
       "rendering/transitions/transition-driver.tsx",
     ]);
-    // Nenhum dos dois pede frames quando não há animação em curso.
+    expect(code("rendering/lighting/light-rig.tsx")).not.toMatch(/invalidate|useThree|useState/);
+    // Nenhum dos dois primeiros pede frames quando não há animação em curso.
     expect(code("rendering/camera/camera-adapter.tsx")).toMatch(/if \(motion === null[\s\S]*?\) \{\s*return;\s*\}/);
     expect(code("rendering/camera/camera-adapter.tsx")).toMatch(/if \(t >= 1\) \{\s*motionRef\.current = null;\s*\} else \{\s*invalidate\(\);/);
     expect(code("rendering/transitions/transition-driver.tsx")).toMatch(/if \(current\.phase === "idle"\) \{[\s\S]*?return;\s*\}/);

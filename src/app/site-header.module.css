@@ -5,17 +5,23 @@
   max-width: min(520px, calc(100vw - 32px));
   padding: var(--space-3) var(--space-4);
   color: var(--color-text);
-  /* Em telas pequenas, o modelo passa por trás do cabeçalho: só o texto o cobre, e mantém o contraste. */
-  border-radius: 0 0 var(--radius-panel) 0;
-  background: color-mix(in srgb, var(--color-background) 90%, transparent);
+  /* O modelo e as ondas passam por trás: o fundo mantém o contraste do texto, e a sombra, da mesma cor, o desfaz
+     em volta. Um degradê faria o mesmo, mas atrasaria a primeira pintura (docs/PERFORMANCE.md). */
+  background: var(--veil);
+  box-shadow: 0 0 var(--space-6) var(--space-6) var(--veil);
+
+  --veil: color-mix(in srgb, var(--color-background) 94%, transparent);
 }
 
 /* O painel cobre a base da tela (42svh): com muito zoom, o cabeçalho rola em vez de passar por baixo dele. */
 @media (max-width: 640px) {
   .header {
     box-sizing: border-box;
+    width: auto;
+    max-width: none;
     max-height: 56svh;
     overflow-y: auto;
+    box-shadow: 0 0 var(--space-3) var(--veil);
   }
 }
 

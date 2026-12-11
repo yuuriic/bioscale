@@ -1,12 +1,14 @@
 "use client";
 
 import { useMemo } from "react";
+import type { AssetCatalog } from "@/assets/registry/asset-catalog";
 import type { SceneCapability } from "@/experience/scenes/scene-definition";
 import {
   ExperienceCanvas,
   type CanvasInteraction,
   type CanvasPresentation,
 } from "@/rendering/canvas/experience-canvas";
+import type { LightingProfile } from "@/rendering/lighting/lighting-profile";
 import {
   useBiologicalGraph,
   useExperienceAssets,
@@ -16,6 +18,11 @@ import {
 } from "./experience-runtime-provider";
 import { useExperienceSnapshot } from "./use-experience-snapshot";
 import { useReducedMotion } from "./use-reduced-motion";
+
+export interface ExperienceRenderingBridgeProps {
+  /** Luz e recursos de estudo: só o laboratório do catálogo os informa. */
+  readonly study?: { readonly lighting?: LightingProfile; readonly assets?: AssetCatalog };
+}
 
 const NO_CAPABILITIES: readonly SceneCapability[] = [];
 
@@ -41,13 +48,14 @@ const NO_CAPABILITIES: readonly SceneCapability[] = [];
  * seleção nem gestos no Canvas, e as mudanças de pose são interpoladas. Com
  * `prefers-reduced-motion`, trocas e poses são imediatas.
  */
-export function ExperienceRenderingBridge() {
+export function ExperienceRenderingBridge({ study }: ExperienceRenderingBridgeProps) {
   const { navigation, camera, layers, selection } = useExperienceSnapshot();
   const scene = useExperienceScenes().getScene(navigation.currentNode);
   const assets = useExperienceAssets();
   const runtime = useExperienceRuntime();
   const transitions = useSceneTransitions();
   const reducedMotion = useReducedMotion();
+  const lighting = study?.lighting;
   const name = useBiologicalGraph().getNode(navigation.currentNode)?.name;
   const guided = navigation.mode === "guided";
   const capabilities = guided ? NO_CAPABILITIES : (scene?.capabilities ?? NO_CAPABILITIES);
@@ -74,8 +82,9 @@ export function ExperienceRenderingBridge() {
       animateCamera: guided,
       layout: navigation.mode,
       label: name === undefined ? "Visualização 3D" : `Visualização 3D: ${name}`,
+      ...(lighting === undefined ? {} : { lighting }),
     }),
-    [reducedMotion, guided, navigation.mode, name],
+    [reducedMotion, guided, navigation.mode, name, lighting],
   );
 
   return (
@@ -83,7 +92,7 @@ export function ExperienceRenderingBridge() {
       scene={scene}
       camera={camera}
       layers={layers}
-      assets={assets}
+      assets={study?.assets ?? assets}
       selectedNodeId={selection.selectedNodeId}
       interaction={interaction}
       transitions={transitions}

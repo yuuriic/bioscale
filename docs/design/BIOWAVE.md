@@ -1,7 +1,8 @@
 # BioWave
 
 O fundo de ondas que cede ao cursor. O porquê está em [BIOWAVE-CONCEPT.md](BIOWAVE-CONCEPT.md); aqui,
-como foi feito. Está **só no catálogo**: `/design-system/biowave`.
+como foi feito; em [BIOWAVE-INTEGRATION.md](BIOWAVE-INTEGRATION.md), como está no produto. Laboratório do
+componente: `/design-system/biowave`.
 
 ## Usar
 
@@ -19,9 +20,10 @@ como foi feito. Está **só no catálogo**: `/design-system/biowave`.
 | `parameters` | | ajusta valores soltos |
 | `color` | `--biowave-line-color` | |
 | `interactive` | `true` | `false` deixa as linhas paradas |
+| `pointerArea` | `"parent"` | `"page"` observa o cursor na página inteira |
 | `className` | | em geral, uma `mask-image` que desfaz as linhas sob um texto |
 
-Ocupa o elemento pai, que precisa ser posicionado e é quem observa o cursor. Vem **antes** do
+Ocupa o elemento pai, que precisa ser posicionado e, salvo `pointerArea="page"`, é quem observa o cursor. Vem **antes** do
 conteúdo, e o conteúdo é posicionado para ficar por cima.
 
 ## Parâmetros
@@ -151,37 +153,18 @@ inicial, pixel a pixel, e nenhum quadro fica pendente.
 Cinquenta montagens não mostram crescimento de nós nem de ouvintes. Não provam que ele não exista em
 uso muito mais longo.
 
-## Integração futura
+## Onde está
 
-| Lugar | Situação | O que falta |
-| --- | --- | --- |
-| Catálogo | **ativo** | |
-| Página inicial | pendente | a página, no 08F. É o melhor primeiro lugar: muito vazio, pouco texto sobre as linhas |
-| Explore e viewport 3D | pendente | 08C e 08D, abaixo |
-| Jornadas | pendente | 08E. O texto rola sobre o modelo: as linhas só cabem nas margens |
-| Painéis | **não usar** | texto denso; o painel é branco e opaco |
-| Carregamento e erro | pendente | 08D. Bons lugares: a tela está vazia |
-| 404 | possível já | adiado para entrar junto com o resto |
-
-### Composição com o Canvas 3D
-
-O que se verificou no código:
-
-| Aspecto | Hoje | Consequência |
-| --- | --- | --- |
-| Transparência | o Canvas 3D é transparente; a cor de trás é a do `<body>` | as linhas podem ficar atrás, sem mexer no renderer |
-| Ordem | Canvas, texto e painel, nessa ordem no documento | o BioWave entra antes do Canvas |
-| Eventos | o Canvas 3D ocupa a tela e recebe o cursor | o BioWave observa um ancestral comum aos dois, e vê o movimento sem interferir |
-| Troca de cena | uma cobertura opaca aparece e some por cima do Canvas | esconderia as linhas a cada troca: ou a cobertura passa a ser só do modelo, ou as linhas ficam acima dela |
-| Transparência dos modelos | camadas a 30% misturam com o fundo | as linhas apareceriam **através** dos órgãos |
-| Contraste | neurônio e mielina são finos e claros | competem com as linhas: desfazê-las perto do modelo |
-| Custo | o Canvas 3D só desenha quando algo muda | os dois não se provocam; o custo somado precisa ser medido no atlas |
-| Arraste | girar o modelo é um arraste | o BioWave já ignora botões pressionados |
-
-**Não foi ativado no produto** porque a troca de cena, a transparência e o contraste pedem decisões sobre o pipeline 3D, que é do 08C.
+| Lugar | Situação |
+| --- | --- |
+| Explore e jornadas, atrás do modelo | **ativo** desde o 08C.1 ([BIOWAVE-INTEGRATION.md](BIOWAVE-INTEGRATION.md)) |
+| Carregamento e falha | **ativo**: é o mesmo fundo |
+| Catálogo | **ativo** |
+| Página inicial | pendente, no 08F. Hoje ela é o Explore, e já o mostra |
+| Painéis | **não usar**: texto denso |
 
 ## Limites
 
 - Medido em um computador. Celular só emulado, e lá as linhas são estáticas.
-- O efeito combinado com o 3D não foi medido: ainda não existe.
+- O custo combinado com o 3D está em [BIOWAVE-INTEGRATION.md](BIOWAVE-INTEGRATION.md#desempenho).
 - Firefox e Safari não foram testados. O código usa só Canvas 2D, `ResizeObserver` e `matchMedia`.

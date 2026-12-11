@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CreditsSection } from "@/components/experience/exploration-panel";
 import { Brand } from "@/components/ui/brand/brand";
 import { applyGuidedStep, stepSubject } from "@/experience/guided/guided-experience";
+import { BackgroundSwitch } from "./background-preference";
 import { explorePath, guidedPath, guidedStepIdFromHash } from "./experience-routes";
 import {
   useBiologicalGraph,
@@ -153,6 +154,7 @@ export function GuidedJourney({ experienceId }: { readonly experienceId: string 
             </ol>
           </nav>
           <p className={styles.hint}>Role para avançar ou escolha uma etapa da lista.</p>
+          <BackgroundSwitch />
         </div>
       </header>
 

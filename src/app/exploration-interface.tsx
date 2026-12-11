@@ -23,6 +23,7 @@ import {
   describeStructure,
 } from "./exploration-view-model";
 import type { ExperienceSnapshot } from "@/experience/engine/experience-snapshot";
+import { BackgroundSwitch } from "./background-preference";
 import { moveCamera } from "@/rendering/camera/move-camera";
 import { useExperienceSnapshot } from "./use-experience-snapshot";
 
@@ -136,6 +137,7 @@ const ExplorationContent = memo(function ExplorationContent({
       }}
       credits={credits}
       actions={actions}
+      appearance={<BackgroundSwitch />}
     />
   );
 });

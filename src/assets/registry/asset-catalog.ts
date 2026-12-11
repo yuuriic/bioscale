@@ -44,6 +44,19 @@ export interface AssetCredit {
 }
 
 /**
+ * Mancha de sombra sob um modelo que fica de pé, nas unidades do próprio
+ * arquivo. É apresentação: não descreve a estrutura nem um chão da cena.
+ */
+export interface ContactShadow {
+  /** Centro da mancha, no plano em que o modelo se apoia. */
+  readonly center: readonly [x: number, y: number, z: number];
+  /** Semieixos da elipse, em x e em z. */
+  readonly radii: readonly [x: number, z: number];
+  /** Opacidade no centro, de 0 a 1. */
+  readonly opacity: number;
+}
+
+/**
  * Descrição estática de um recurso visual: sua identidade lógica, onde está,
  * como interpretá-lo e a quem creditá-lo. Não é o recurso carregado nem
  * contém detalhes de Three.js/R3F. O `assetId` é uma identidade visual
@@ -54,6 +67,8 @@ export interface AssetDescriptor extends AssetReference {
   readonly source: string;
   readonly format: AssetFormat;
   readonly credit: AssetCredit;
+  /** Sombra de contato; as manchas se somam. */
+  readonly contactShadows?: readonly ContactShadow[];
 }
 
 export type AssetCatalogIssue =
@@ -91,8 +106,14 @@ const KNOWN_FORMATS: ReadonlySet<string> = new Set(ASSET_FORMATS);
  */
 export function createAssetCatalog(input: readonly AssetDescriptor[]): AssetCatalog {
   const assets = Object.freeze(
-    input.map(({ assetId, source, format, credit }) =>
-      Object.freeze({ assetId, source, format, credit: freezeCredit(credit) }),
+    input.map(({ assetId, source, format, credit, contactShadows }) =>
+      Object.freeze({
+        assetId,
+        source,
+        format,
+        credit: freezeCredit(credit),
+        ...(contactShadows === undefined ? {} : { contactShadows: Object.freeze(contactShadows.map(freezeContactShadow)) }),
+      }),
     ),
   );
 
@@ -141,6 +162,14 @@ function creditIssues(credit: AssetCredit): string[] {
   if (credit.modifications.some(isBlank)) issues.push("modifications");
   if (credit.notices.some(isBlank)) issues.push("notices");
   return issues;
+}
+
+function freezeContactShadow({ center, radii, opacity }: ContactShadow): ContactShadow {
+  return Object.freeze({
+    center: Object.freeze([center[0], center[1], center[2]] as const),
+    radii: Object.freeze([radii[0], radii[1]] as const),
+    opacity,
+  });
 }
 
 function freezeCredit(credit: AssetCredit): AssetCredit {

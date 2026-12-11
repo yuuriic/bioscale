@@ -19,6 +19,7 @@ export default function CatalogLayout({ children }: { readonly children: ReactNo
         <nav aria-label="Catálogo" className={styles.barLinks}>
           <Link href="/design-system">Componentes</Link>
           <Link href="/design-system/biowave">BioWave</Link>
+          <Link href="/design-system/environment">Ambiente 3D</Link>
         </nav>
         <ThemeSwitch />
       </header>

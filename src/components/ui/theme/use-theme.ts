@@ -1,50 +1,28 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { createPreference, usePreference } from "@/components/ui/preference";
 import { DARK_QUERY, DEFAULT_PREFERENCE, parsePreference, resolveTheme, THEME_STORAGE_KEY, type Theme, type ThemePreference } from "./theme";
 
-const listeners = new Set<() => void>();
-/** Sem armazenamento (modo privado, bloqueado), a escolha vale até recarregar. */
-let unsaved: ThemePreference | undefined;
+const themePreference = createPreference(THEME_STORAGE_KEY, DEFAULT_PREFERENCE, parsePreference);
 
 function subscribe(listener: () => void): () => void {
   const media = window.matchMedia(DARK_QUERY);
-  listeners.add(listener);
+  const unsubscribe = themePreference.subscribe(listener);
   media.addEventListener("change", listener);
-  window.addEventListener("storage", listener);
   return () => {
-    listeners.delete(listener);
+    unsubscribe();
     media.removeEventListener("change", listener);
-    window.removeEventListener("storage", listener);
   };
 }
 
-function readPreference(): ThemePreference {
-  if (unsaved !== undefined) {
-    return unsaved;
-  }
-  try {
-    return parsePreference(window.localStorage.getItem(THEME_STORAGE_KEY));
-  } catch {
-    return DEFAULT_PREFERENCE;
-  }
-}
+const readTheme = () => resolveTheme(themePreference.read(), window.matchMedia(DARK_QUERY).matches);
 
-const readTheme = () => resolveTheme(readPreference(), window.matchMedia(DARK_QUERY).matches);
-
-export function setThemePreference(preference: ThemePreference): void {
-  unsaved = undefined;
-  try {
-    window.localStorage.setItem(THEME_STORAGE_KEY, preference);
-  } catch {
-    unsaved = preference;
-  }
-  listeners.forEach((listener) => listener());
-}
+export const setThemePreference = themePreference.write;
 
 /** No servidor e na hidratação, o tema padrão; em seguida, o da pessoa. */
 export function useTheme(): { readonly preference: ThemePreference; readonly theme: Theme } {
-  const preference = useSyncExternalStore(subscribe, readPreference, () => DEFAULT_PREFERENCE);
+  const preference = usePreference(themePreference);
   const theme = useSyncExternalStore(subscribe, readTheme, () => resolveTheme(DEFAULT_PREFERENCE, false));
   return { preference, theme };
 }
