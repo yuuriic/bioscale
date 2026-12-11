@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isLayerRendered } from "./layer-visibility";
+import { isLayerConcealed, isLayerRendered } from "./layer-visibility";
 
 // Estados neutros: não representam camadas científicas.
 const visible = { layerId: "outer", visible: true, transparent: false };
@@ -31,7 +31,38 @@ describe("isLayerRendered", () => {
     expect(isLayerRendered(visible, { isolatedGroup: { id: "other", layerIds: ["inner"] } })).toBe(false);
   });
 
-  it("ignores logical transparency for now", () => {
+  it("ignores the transparency of the layer itself", () => {
     expect(isLayerRendered({ ...visible, transparent: true }, none)).toBe(true);
+  });
+});
+
+describe("a layer inside another", () => {
+  const inside = { layerId: "inside", visible: true, transparent: false, enclosedBy: "outer" };
+  const within = (outer: Partial<typeof visible>, isolation = {}) => ({ layers: [{ ...visible, ...outer }, inside], ...isolation });
+
+  it("is concealed while the enclosing one is shown and opaque, and only then", () => {
+    expect(isLayerConcealed(inside, within({}))).toBe(true);
+    expect(isLayerRendered(inside, within({}))).toBe(false);
+    for (const outer of [{ transparent: true }, { visible: false }]) {
+      expect(isLayerConcealed(inside, within(outer))).toBe(false);
+      expect(isLayerRendered(inside, within(outer))).toBe(true);
+    }
+  });
+
+  it("shows up when it, or its group, is isolated without the enclosing one", () => {
+    expect(isLayerRendered(inside, within({}, { isolatedLayerId: "inside" }))).toBe(true);
+    expect(isLayerRendered(inside, within({}, { isolatedGroup: { id: "system", layerIds: ["inside"] } }))).toBe(true);
+    expect(isLayerRendered(inside, within({}, { isolatedGroup: { id: "region", layerIds: ["outer", "inside"] } }))).toBe(false);
+  });
+
+  it("is hidden, not concealed, when the user hid it", () => {
+    const hiddenInside = { ...inside, visible: false };
+    expect(isLayerConcealed(hiddenInside, within({}))).toBe(false);
+    expect(isLayerRendered(hiddenInside, within({ transparent: true }))).toBe(false);
+  });
+
+  it("does not conceal the enclosing layer itself", () => {
+    expect(isLayerConcealed(visible, within({}))).toBe(false);
+    expect(isLayerRendered(visible, within({}))).toBe(true);
   });
 });

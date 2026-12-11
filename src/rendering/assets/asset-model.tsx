@@ -2,7 +2,6 @@ import { useLoader, useThree, type ThreeEvent } from "@react-three/fiber";
 import { Suspense, useEffect, useLayoutEffect, useMemo } from "react";
 import type { AssetDescriptor } from "@/assets/registry/asset-catalog";
 import type { SceneObject } from "@/experience/scenes/scene-definition";
-import { TRANSPARENT_LAYER_OPACITY } from "@/rendering/layers/layer-transparency";
 import { ContactShadow } from "@/rendering/lighting/contact-shadow";
 import {
   CLICK_TOLERANCE_PX,
@@ -16,7 +15,7 @@ import {
   disposeAssetInstance,
   setAssetHighlight,
   setAssetInteractive,
-  setAssetTransparency,
+  setAssetOpacity,
 } from "./asset-instance";
 import type { AssetLoadEvent, AssetLoading } from "./asset-load-state";
 import { AssetLoader, awaitDownload } from "./gltf-loading";
@@ -27,8 +26,8 @@ export interface AssetModelProps {
   readonly descriptor: AssetDescriptor;
   /** Objetos do arquivo que a cena declara como BiologicalNodes selecionáveis. */
   readonly objects: readonly SceneObject[] | undefined;
-  /** Transparência lógica da layer do asset; conteúdo base nunca é transparente. */
-  readonly transparent: boolean;
+  /** Opacidade da layer do asset, de 0 a 1; conteúdo base é sempre opaco. */
+  readonly opacity: number;
   readonly loading: AssetLoading;
   readonly selection: AssetSelection;
 }
@@ -44,18 +43,18 @@ export interface AssetModelProps {
  * - uma falha (rede, recurso inexistente, GLB inválido, objeto declarado
  *   ausente) é contida pelo `AssetBoundary`: só este asset deixa de ser
  *   desenhado;
- * - uma nova tentativa (`loading.attempt`) remonta o boundary;
+ * - uma nova tentativa remonta o boundary só do asset que falhou;
  * - sair de cena durante o download o cancela, se nenhum outro asset montado
  *   esperar pelo mesmo arquivo.
  */
-export function AssetModel({ descriptor, objects, transparent, loading, selection }: AssetModelProps) {
+export function AssetModel({ descriptor, objects, opacity, loading, selection }: AssetModelProps) {
   return (
-    <AssetBoundary key={loading.attempt} descriptor={descriptor} report={loading.report}>
+    <AssetBoundary key={loading.attempts.get(descriptor.assetId) ?? 0} descriptor={descriptor} report={loading.report}>
       <Suspense fallback={<AssetPending descriptor={descriptor} report={loading.report} />}>
         <GlbModel
           source={descriptor.source}
           objects={objects ?? NO_OBJECTS}
-          transparent={transparent}
+          opacity={opacity}
           selection={selection}
           alternateHighlight={descriptor.alternateHighlight === true}
           contactShadows={descriptor.contactShadows}
@@ -107,7 +106,7 @@ function AssetPending({
 function GlbModel({
   source,
   objects,
-  transparent,
+  opacity,
   selection: { nodeIds, onPick, profile: highlight },
   alternateHighlight,
   contactShadows,
@@ -115,7 +114,7 @@ function GlbModel({
 }: {
   readonly source: string;
   readonly objects: readonly SceneObject[];
-  readonly transparent: boolean;
+  readonly opacity: number;
   readonly selection: AssetSelection;
   readonly alternateHighlight: boolean;
   readonly contactShadows: AssetDescriptor["contactShadows"];
@@ -130,11 +129,11 @@ function GlbModel({
 
   useEffect(() => () => disposeAssetInstance(instance), [instance]);
   useLayoutEffect(() => {
-    setAssetTransparency(instance, transparent);
+    setAssetOpacity(instance, opacity);
     setAssetHighlight(instance, nodeIds);
     setAssetInteractive(instance, interactive);
     invalidate();
-  }, [instance, transparent, nodeIds, interactive, invalidate]);
+  }, [instance, opacity, nodeIds, interactive, invalidate]);
 
   const handleClick =
     interactive && onPick !== undefined
@@ -151,7 +150,7 @@ function GlbModel({
     <>
       <primitive object={instance.root} onClick={handleClick} />
       {contactShadows?.map((shadow, index) => (
-        <ContactShadow key={index} {...shadow} strength={transparent ? TRANSPARENT_LAYER_OPACITY : 1} />
+        <ContactShadow key={index} {...shadow} strength={opacity} />
       ))}
     </>
   );

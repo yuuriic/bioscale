@@ -22,6 +22,8 @@ export interface SegmentedControlProps<T extends string> {
   readonly value: T;
   readonly options: readonly { readonly value: T; readonly label: string }[];
   readonly onChange: (value: T) => void;
+  /** As opções dividem a largura disponível, mais juntas. */
+  readonly fill?: boolean;
 }
 
 /**
@@ -29,9 +31,9 @@ export interface SegmentedControlProps<T extends string> {
  * rádios nativos: setas, Tab e leitores de tela funcionam como em qualquer
  * formulário.
  */
-export function SegmentedControl<T extends string>({ label, name, value, options, onChange }: SegmentedControlProps<T>) {
+export function SegmentedControl<T extends string>({ label, name, value, options, onChange, fill = false }: SegmentedControlProps<T>) {
   return (
-    <fieldset className={styles.segments}>
+    <fieldset className={styles.segments} data-fill={fill || undefined}>
       <legend className={styles.legend}>{label}</legend>
       {options.map((option) => (
         <label key={option.value} className={styles.segment}>

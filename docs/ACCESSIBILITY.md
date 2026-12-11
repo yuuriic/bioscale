@@ -1,6 +1,6 @@
 # Acessibilidade e compatibilidade
 
-Estado em 11/12/2026, ao fim dos Blocos 08C.5 e 08C.6. A referência é a WCAG 2.2, nível AA.
+Estado em 11/12/2026, ao fim do Bloco 09.1. A referência é a WCAG 2.2, nível AA.
 
 **O que este documento não afirma.** Não há conformidade integral com a WCAG: a auditoria foi
 automática, com inspeção visual, e nenhum teste foi feito com leitor de tela nem com pessoas com
@@ -14,12 +14,12 @@ deficiência. Também não há compatibilidade comprovada com aparelhos físicos
 | Alternativa ao gesto (2.5.1, 2.5.7) | botões de girar, aproximar e mover | todos movem a câmera, por teclado e toque |
 | Ordem e permanência do foco (2.4.3) | cada comando que remove o próprio controle | o foco vai ao vizinho ou ao título |
 | Foco visível e não encoberto (2.4.7, 2.4.11) | 36 páginas em cinco condições, com zoom de 400% | nenhum foco encoberto |
-| Contraste (1.4.3) | axe e medida de pixels na imagem da tela | mínimo de 4,9:1 no cabeçalho, com o modelo e as ondas atrás |
+| Contraste (1.4.3) | axe e medida de pixels na imagem da tela | nenhum texto abaixo de 4,5:1, com o modelo atrás |
 | Alvo (2.5.8) | todo controle de 36 páginas | nenhum abaixo de 24 px sem exceção prevista |
 | Nome, função e valor (4.1.2, 2.5.3) | axe e nome calculado | todos com nome, que começa pelo texto visível |
 | Reflow e espaçamento de texto (1.4.10, 1.4.12) | 320 px de largura e espaçamento da norma | sem rolagem horizontal nem corte |
 | Mensagens de estado (4.1.3) | `role="status"` e `aria-live` | carregamento, falha, etapa e estrutura |
-| Movimento (2.3.3) | `prefers-reduced-motion` | trocas imediatas e ondas paradas |
+| Movimento (2.3.3) | `prefers-reduced-motion` | trocas imediatas |
 | Conteúdo sem o modelo (1.1.1) | WebGL desligado | painel, textos e jornadas funcionam |
 
 O axe aponta em todas as páginas só `region`, que é recomendação e não critério da WCAG: o estado
@@ -52,50 +52,52 @@ BioWave some.
 | Borda de campo e de botão | 3,5 | 4,0 | 3 |
 | Anel de foco | 4,6 | 7,5 | 3 |
 
-O BioWave é decorativo: está fora da árvore de acessibilidade, não recebe foco nem eventos, e fica
-imóvel com movimento reduzido, em telas de toque e com a aba em segundo plano.
+Desde o Bloco 09.1, o BioWave só existe no catálogo.
 
-### Ondas e iluminação na experiência (Bloco 08C)
+### Iluminação na experiência (Bloco 08C)
 
-As ondas passaram a ficar atrás do modelo. Continuam decorativas: fora da árvore de acessibilidade, sem
-foco e sem eventos. Novidades para quem usa teclado ou leitor de tela:
+O cabeçalho e os textos da jornada têm um fundo próprio, que se desfaz nas bordas, para não depender do que
+passa atrás. O contraste foi medido na imagem final da tela.
 
-- **Um controle novo: "Ondas no fundo"**, um interruptor nativo (`role="switch"`) em "Aparência", no
-  painel e na abertura das jornadas. Desligá-lo tira as ondas e fica guardado neste navegador.
-- **Movimento reduzido** deixa as ondas paradas, e a mudança da preferência vale na hora.
-- **O cabeçalho e os textos das jornadas** ganharam um fundo próprio, que se desfaz nas bordas, para
-  não depender do que passa atrás.
-
-O contraste foi medido na imagem final da tela, já com o modelo e as ondas, na abertura, com todas as
-camadas e de perto. O método anterior lia só o desenho do modelo e não enxergaria as ondas.
-
-A iluminação nova não muda nenhum texto. No modelo, ela deixa mais claro o contorno em quase todas as
-cenas: a fração da borda com 3:1 contra o fundo caiu de 78% para 73%. Nenhuma informação depende só
-desse contorno, e os nomes estão sempre no painel. Detalhes em
-[VISUAL-DEPTH.md](rendering/VISUAL-DEPTH.md).
+A iluminação não muda nenhum texto. No modelo, ela deixa mais claro o contorno em quase todas as cenas: a
+fração da borda com 3:1 contra o fundo caiu de 78% para 73%. Nenhuma informação depende só desse contorno, e os
+nomes estão sempre no painel. Detalhes em [VISUAL-DEPTH.md](rendering/VISUAL-DEPTH.md).
 
 ### Destaque, câmera e enquadramento (Bloco 08C.5 e 08C.6)
 
 - **A seleção não depende só da cor.** Cor e contorno no modelo; nome, resumo e o que foi destacado no
   painel, numa região viva.
-- **Todo enquadramento tem botão.** "Enquadrar seleção", "Enquadrar modelo", seis vistas, "Voltar à vista
-  de antes" e "Restaurar visualização": botões nativos, com o texto visível como nome.
+- **Todo enquadramento tem botão.** "Enquadrar", seis vistas, "Voltar à vista de antes" e "Restaurar câmera":
+  botões nativos, com nome.
 - **A câmera diz o que fez** (`role="status"`): "Estrutura enquadrada, mas coberta por outras. Torne
   transparente ou oculte uma camada para vê-la."
 - **A vista em palavras.** "Vista anterior e lateral esquerda", para quem não vê a bússola. Uma nota
   explica que esquerda e direita são as do corpo mostrado.
 - **A bússola** é uma imagem com nome, sem foco e sem cliques.
+- **Os quadros de vistas, movimentos e escalas** abrem por Enter, fecham por Esc e devolvem o foco ao botão.
+- **"Ver de perto"**, no rótulo da seleção, leva o foco ao título da estrutura: o rótulo some com a troca.
 - **Movimento reduzido:** todo enquadramento é imediato.
 - **Selecionar não move a câmera**, e mudar camadas também não.
 - **Histórico esgotado:** "Voltar à vista de antes" se desabilita, e o foco vai ao botão vizinho.
 
 Os controles novos foram percorridos com teclas reais no Chrome, em desktop e celular emulado, e no Edge.
 O **zoom real de 400%** do navegador, numa janela de 1280 px, foi verificado em quatro páginas, no Chrome
-e no Edge: sem rolagem horizontal, com o foco à vista, e a vista posterior acionada por teclado. Com 314 por
-233 px úteis, o cabeçalho cobre quase todo o modelo, como antes deste bloco, e a bússola não aparece: ali,
-quem usa o zoom tem o texto e os controles, mas quase não vê o 3D.
+e no Edge: sem rolagem horizontal, com o foco à vista, e a vista posterior acionada por teclado. Com 316 por
+232 px úteis, o modelo aparece inteiro entre o cabeçalho e o painel, que dividem a tela (Bloco 09). A bússola não aparece ali: a vista fica em palavras, em "Vistas e
+movimento".
+
+### Interface consolidada (Bloco 09.1)
+
+- **Busca de estruturas**, uma região `search` com campo rotulado. O total de resultados é anunciado
+  (`role="status"`), Esc limpa, e cada resultado é um botão que diz se a estrutura está em outra cena.
+- **Escolher um resultado** leva o foco à ficha; no celular, também à aba dela.
+- **A ficha** tem títulos na ordem certa, e as seções são `details` nativos.
+- **"Tentar novamente"** tira o próprio botão da tela: o foco passa à mensagem de carregamento.
+- **"Ocultar" e "Isolar"** mantêm o foco no mesmo controle.
+- **Nada se move sozinho** em repouso: sem as ondas, não há animação decorativa.
 
 ### Limitações conhecidas
+
 
 - O botão de isolar muda de nome e também marca `aria-pressed`: o estado pode ser anunciado duas vezes.
 - Um erro inesperado fora do Canvas cai na página padrão do Next.js, em inglês.
@@ -191,4 +193,4 @@ iPhone com Safari, Android com Chrome, e um tablet, se houver. Se possível, um 
 
 ## Controles no catálogo de renderização
 
-Os laboratórios de materiais, superfícies, destaque e câmera ficam no catálogo de desenvolvimento e reutilizam os botões, seletores e controles de escolha do Design System. A mudança de vista e de acabamento pode ser feita pelo teclado. O interruptor de ondas e a preferência de movimento reduzido permanecem disponíveis.
+Os laboratórios de materiais, superfícies, destaque e câmera ficam no catálogo de desenvolvimento e reutilizam os botões, seletores e controles de escolha do Design System. A mudança de vista e de acabamento pode ser feita pelo teclado. A preferência de movimento reduzido vale ali também.

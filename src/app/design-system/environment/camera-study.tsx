@@ -3,7 +3,7 @@ import { useCameraDirector, useExperienceRuntime, useExperienceScenes } from "@/
 import { fitScene, MODEL_FILL, sceneCorners, withFieldOfView } from "@/app/scene-framing";
 import { viewsOf } from "@/app/scene-views";
 import { useExperienceSnapshot } from "@/app/use-experience-snapshot";
-import { EXPLORE_INSETS } from "@/app/use-view-insets";
+import { EXPLORE_INSETS, useViewInsets } from "@/app/use-view-insets";
 import { Button } from "@/components/ui/action/button";
 import { ButtonGroup, SegmentedControl } from "@/components/ui/action/group";
 import { Switch } from "@/components/ui/form/choice";
@@ -22,10 +22,10 @@ const FRAMINGS: readonly { readonly value: Framing; readonly label: string }[] =
 
 /** Tamanhos do Canvas comparados na tabela; nos dois últimos, o painel fica fora dele. */
 const VIEWPORTS: readonly { readonly label: string; readonly area: ViewArea }[] = [
-  { label: "1440 × 900", area: { width: 1440, height: 900, insets: EXPLORE_INSETS } },
-  { label: "1920 × 1080", area: { width: 1920, height: 1080, insets: EXPLORE_INSETS } },
-  { label: "1024 × 768", area: { width: 1024, height: 768, insets: EXPLORE_INSETS } },
-  { label: "768 × 1024", area: { width: 768, height: 1024, insets: EXPLORE_INSETS } },
+  { label: "1440 × 900", area: { width: 1440, height: 900, insets: EXPLORE_INSETS.wide } },
+  { label: "1920 × 1080", area: { width: 1920, height: 1080, insets: EXPLORE_INSETS.wide } },
+  { label: "1024 × 768", area: { width: 1024, height: 768, insets: EXPLORE_INSETS.medium } },
+  { label: "768 × 1024", area: { width: 768, height: 1024, insets: EXPLORE_INSETS.medium } },
   { label: "390 × 844", area: { width: 390, height: 380, insets: NO_INSETS } },
   { label: "360 × 800", area: { width: 360, height: 360, insets: NO_INSETS } },
 ];
@@ -135,16 +135,17 @@ export function FramingGuides({ framing }: { readonly framing: Framing }) {
   const scene = useExperienceScenes().getScene(navigation.currentNode);
   const director = useCameraDirector();
   useSyncExternalStore(director.subscribe, director.getState, director.getState);
+  const insets = useViewInsets(navigation.mode);
   const { viewport } = director;
   if (scene === undefined || viewport === undefined) {
     return null;
   }
-  const { top, right, bottom, left } = EXPLORE_INSETS;
+  const { top, right, bottom, left } = insets;
   const [width, height] = [viewport.width - left - right, viewport.height - top - bottom];
   const margin = (1 - MODEL_FILL) / 2;
   const drawn = projectedBounds(sceneCorners(scene), camera, {
     ...viewport,
-    insets: framing === "original" ? NO_INSETS : EXPLORE_INSETS,
+    insets: framing === "original" ? NO_INSETS : insets,
   });
   return (
     <div className={styles.guides} aria-hidden="true">

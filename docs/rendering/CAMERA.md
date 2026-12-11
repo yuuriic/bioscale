@@ -26,7 +26,7 @@ existe, e o rendering não conhece navegação nem grafo.
 | Entrar numa cena | enquadramento de abertura, sem movimento |
 | Redimensionar a janela | reenquadra, **se** o usuário ainda não mexeu |
 | Selecionar, ocultar, isolar, deixar transparente | **não se move** |
-| Enquadrar modelo, enquadrar seleção, vistas, regiões, voltar, restaurar | movimento curto |
+| Enquadrar, vistas, regiões, voltar, restaurar | movimento curto |
 | Girar, aproximar, mover | segue o gesto |
 | Etapa da narrativa (Guided) | a da narrativa; o diretor não age |
 

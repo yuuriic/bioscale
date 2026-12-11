@@ -13,9 +13,10 @@ export interface BreadcrumbView {
 }
 
 export interface NavigationView {
-  readonly locationName: string;
-  /** Tipo de representação da cena (em escala ou esquemática); ausente sem cena. */
+  /** O que a cena representa, e de onde vem; ausente sem cena. */
   readonly representation?: string | undefined;
+  /** Em poucas palavras, quando não é um modelo anatômico: um esquema nunca parece uma reconstrução. */
+  readonly representationKind?: string | undefined;
   readonly breadcrumbs: readonly BreadcrumbView[];
   readonly canGoBack: boolean;
   readonly directDestination?: { readonly nodeId: string; readonly name: string } | undefined;
@@ -28,8 +29,52 @@ export interface LayerView {
   readonly label: string;
   readonly visible: boolean;
   readonly transparent: boolean;
+  /** Opacidade de quando está à vista, de 0 a 1. */
+  readonly opacity: number;
+  /** Visível, mas dentro de uma camada opaca: só aparece quando ela deixar ver. */
+  readonly concealed: boolean;
   readonly isolated: boolean;
   readonly structures?: readonly { readonly nodeId: string; readonly name: string }[];
+}
+
+/** O quanto de um sistema a cena traz, sempre dito em texto. */
+export interface SystemAvailability {
+  readonly kind: "complete" | "partial";
+  readonly note: string;
+}
+
+/** Sistema do corpo que o modelo da cena não traz. */
+export interface UnavailableSystemView {
+  readonly id: string;
+  readonly label: string;
+  readonly note: string;
+}
+
+/** Estrutura encontrada na busca: nesta cena, em outra (`sceneId`) ou só com informação. */
+export interface StructureSearchEntry {
+  readonly nodeId: string;
+  readonly name: string;
+  readonly sceneId?: string | undefined;
+  readonly kind: "here" | "scene" | "information";
+}
+
+/**
+ * Camada que envolve as demais (a pele): opaca, esconde o que está dentro.
+ * `opacity` vale também enquanto ela está oculta, para voltar ao que era.
+ */
+export interface EnclosingLayerView {
+  readonly id: string;
+  readonly label: string;
+  readonly mode: "opaque" | "transparent" | "hidden";
+  readonly opacity: number;
+}
+
+/** Uma das escalas, do organismo à molécula. `future`: ainda sem cena a partir da atual. */
+export interface ScaleView {
+  readonly label: string;
+  readonly state: "current" | "available" | "future";
+  /** Aonde ela leva; mais de um quando há escolha. */
+  readonly destinations: readonly { readonly nodeId: string; readonly name: string }[];
 }
 
 /**
@@ -44,16 +89,19 @@ export interface LayerGroupView {
   readonly visibleCount: number;
   readonly total: number;
   readonly transparent: boolean | "mixed";
+  /** A maior opacidade entre as layers visíveis do grupo. */
+  readonly opacity: number;
+  /** Cor que identifica o sistema. */
+  readonly color?: string | undefined;
+  readonly availability?: SystemAvailability | undefined;
   readonly isolated: boolean;
   /** Mostrar tornaria visível alguma layer padrão do grupo. */
   readonly canShow: boolean;
-  readonly canIncludeOptional: boolean;
   readonly canRestore: boolean;
   /** Há alguma layer do grupo visível. */
   readonly canHide: boolean;
   /** Isolar só faz sentido com alguma layer visível (ou para desfazer o isolamento). */
   readonly canIsolate: boolean;
-  readonly canFocus?: boolean;
 }
 
 /**
@@ -79,11 +127,21 @@ export interface CameraView {
 export interface LayersView {
   readonly layers: readonly LayerView[];
   /** Grupos da cena; ausente nas cenas sem agrupamento. */
-  readonly groups?: { readonly systems: readonly LayerGroupView[]; readonly regions: readonly LayerGroupView[] } | undefined;
+  readonly groups?: {
+    readonly systems: readonly LayerGroupView[];
+    readonly regions: readonly LayerGroupView[];
+    /** Sistemas que o modelo da cena não traz. */
+    readonly unavailable?: readonly UnavailableSystemView[];
+  } | undefined;
   /** Capabilities da cena que habilitam os controles correspondentes. */
   readonly canIsolate: boolean;
   readonly canMakeTransparent: boolean;
   readonly isolatedLayerId: string | undefined;
+  readonly enclosing?: EnclosingLayerView | undefined;
+  readonly canShowAll: boolean;
+  readonly canHideAll: boolean;
+  /** Nenhuma camada está à vista. */
+  readonly empty: boolean;
   readonly isolatedGroupId?: string;
 }
 
@@ -119,10 +177,15 @@ export interface StructureView {
   readonly selected: boolean;
   /** Nível de organização e domínio, ex.: "Órgão · Anatomia". */
   readonly level: string;
+  /** Sistemas de que faz parte, segundo o grafo. */
+  readonly systems?: string | undefined;
   readonly summary: string | undefined;
+  readonly function?: string | undefined;
   readonly characteristics: readonly string[];
   readonly scale: string | undefined;
   readonly relations: readonly RelationView[];
+  /** As outras escalas que o grafo liga a ela, com cena para explorar. */
+  readonly scales?: readonly ScaleView[] | undefined;
   readonly sources: readonly SourceView[];
   readonly reviewStatus: string | undefined;
   readonly exploration: ExplorationAvailability;
@@ -130,10 +193,10 @@ export interface StructureView {
   readonly highlight?: string | undefined;
   /** Sem geometria nem cena próprias, mas a cena atual mostra parte dela. */
   readonly partlyShown?: boolean | undefined;
-  /** A cena mostra a estrutura selecionada, ou parte dela, e pode enquadrá-la. */
-  readonly canFrame?: boolean | undefined;
-  /** Resultado de enquadrá-la. */
-  readonly framing?: string | undefined;
+  /** A camada opaca que encobre a estrutura selecionada inteira. */
+  readonly concealedBy?: { readonly layerId: string; readonly label: string } | undefined;
+  /** A única camada que a desenha nesta cena, quando pode ser isolada. */
+  readonly layer?: { readonly id: string; readonly isolated: boolean } | undefined;
 }
 
 export interface CreditView {

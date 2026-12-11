@@ -59,5 +59,5 @@ a selecionada, e o clique no modelo, a lista e as relações dão no mesmo estad
 "Sem cena própria" não é "sem geometria": uma estrutura que a cena mostra em parte, como o coração no
 corpo humano, recebe as duas informações, e o painel não a diz indisponível.
 
-Selecionar **não move a câmera**. "Enquadrar seleção" o faz, e só então; ver
+Selecionar **não move a câmera**. "Enquadrar" o faz, e só então; ver
 [INTELLIGENT-FRAMING.md](INTELLIGENT-FRAMING.md).

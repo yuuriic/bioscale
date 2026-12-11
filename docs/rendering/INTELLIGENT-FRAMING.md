@@ -18,25 +18,20 @@ em cima, e o centro da janela não é o centro do que se vê:
 
 ## Área útil
 
-```
-┌──────────────────────────────┬──────────┐
-│          108 px              │          │
-├──────────────────────────────┤  392 px  │
-│                              │          │
-│          área útil           │  painel  │
-│                              │          │
-└──────────────────────────────┴──────────┘
-```
+| Tela | Em cima | Direita | Embaixo | Esquerda |
+| --- | ---: | ---: | ---: | ---: |
+| Larga, a partir de 1180 px | 76 | 376 | 76 | 320 |
+| Média | 108 | 344 | 76 | 0 |
+| Baixa, até 480 px de altura | 56 | 344 | 64 | 0 |
+| Estreita, até 640 px | 0 | 0 | 60 | 0 |
+| Guided, em qualquer uma | 0 | 0 | 0 | 0 |
 
-- Explore, acima de 640 px: 108 px em cima, 392 px à direita.
-- Explore, até 640 px: o Canvas inteiro. O painel já fica abaixo dele.
-- Guided: o Canvas inteiro.
+São as medidas de `explore-layout.css`, e um teste confere que são as mesmas. Na tela estreita, o painel já fica
+abaixo do Canvas.
 
 **A imagem é deslocada, o modelo não.** `camera.setViewOffset` muda só a projeção: o alvo da câmera cai no
 meio da área útil. Nenhuma posição anatômica muda, e o centro de rotação continua sendo o alvo. A área
 útil nunca fica menor que um quarto do Canvas.
-
-As ondas do fundo e a máscara delas seguem o mesmo deslocamento.
 
 ## A conta
 
@@ -72,7 +67,8 @@ o contorno da seleção não contam.
 
 ## Selecionar e enquadrar
 
-Selecionar não move a câmera. "Enquadrar seleção" aparece quando há o que enquadrar:
+Selecionar não move a câmera. "Enquadrar" é um só: com uma estrutura selecionada, enquadra a estrutura; com uma
+região isolada, a região; sem nada, o modelo. Para a estrutura:
 
 | Situação | O que acontece |
 | --- | --- |
@@ -92,7 +88,7 @@ Nos vértices desenhados, e não nas caixas:
 | O que | Casos | Resultado |
 | --- | --- | --- |
 | Abertura | 32 cenas × 7 janelas | nenhuma fora da área útil; nenhum vértice cortado pelo plano próximo |
-| Enquadrar seleção | 2.471 estruturas × 3 janelas | todas dentro da área útil; nenhuma cortada |
+| Enquadrar a seleção | 2.471 estruturas × 3 janelas | todas dentro da área útil; nenhuma cortada |
 | A conta | 216 combinações de forma, direção e janela, nos testes | idem |
 
 ## Limites
@@ -101,6 +97,5 @@ Nos vértices desenhados, e não nas caixas:
   do que poderia. Nunca fora.
 - Estruturas minúsculas (o músculo vocal, o gânglio ciliar) ocupam de 2% a 6% da área: a distância mínima
   impede chegar mais perto, e mais perto só se veria a estrutura, sem contexto.
-- O cabeçalho ocupa só parte da faixa de 108 px, e ela é reservada inteira.
-- Os 392 px acompanham o CSS do painel, e um teste o confere; os 108 px do cabeçalho, não.
+- O cabeçalho ocupa só parte da faixa de cima, e ela é reservada inteira.
 - Enquadrar mantém a direção atual: uma estrutura na face de trás continua atrás até que se gire.

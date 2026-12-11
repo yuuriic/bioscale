@@ -61,10 +61,10 @@ function composition(id: string): SceneAsset {
   return { assetId: id, layerId: id, objects };
 }
 
-function layer(id: string, initiallyHidden: boolean): VisualLayer {
+function layer(id: string): VisualLayer {
   const label = layerLabels.get(id);
   if (label === undefined) throw new Error("Unknown internal anatomy layer: " + id);
-  return { id, label, initiallyHidden };
+  return { id, label };
 }
 
 type Region = readonly [id: string, name: string, ids: readonly string[]];
@@ -79,15 +79,14 @@ const independent = "BodyParts3D 4.0, referência independente do HRA. ";
 const colors = " As cores são ilustrativas";
 
 function scene(
-  nodeId: string, origin: string, camera: CameraPreset, groups: readonly Region[],
-  optional: readonly string[] = [],
+  nodeId: string, origin: string, camera: CameraPreset, groups: readonly Region[], context?: string,
 ): SceneDefinition {
   const ids = groups.flatMap(([, , layers]) => layers);
   return {
     nodeId, camera,
     capabilities: ["rotate", "zoom", "select", "transparent", "isolate"],
     assets: ids.map(composition),
-    layers: ids.map((id) => layer(id, optional.includes(id))),
+    layers: ids.map((id) => (id === context ? { ...layer(id), initiallyTransparent: true } : layer(id))),
     layerGroups: regions(groups),
     representation: { kind: "reference-model", sceneUnit: { value: 1, unit: "m" }, origin: origin + colors },
   };
@@ -99,27 +98,27 @@ export const internalOrgansScenes: readonly SceneDefinition[] = [
   { position: [0.16, 0.526, 0.322], target: [0.019, 0.476, 0.037], fieldOfView: 44 }, [
     ["cardiac-chambers", "Câmaras e septo", ["hra-heart-chambers"]],
     ["cardiac-internal", "Estruturas internas", ["hra-heart-valves", "hra-heart-papillary"]],
-  ], ["hra-heart-valves", "hra-heart-papillary"]),
+  ]),
   scene("great-vessels", independent +
-    "Aorta, cavas e vasos pulmonares. Coronárias, vasos renais e ramos regionais podem ser revelados nas camadas. As malhas descrevem os segmentos disponíveis e não formam uma rede completa. O azul das veias e o vermelho das artérias são uma convenção e não indicam oxigenação.",
+    "Aorta, cavas e vasos pulmonares. Inclui coronárias, vasos renais e ramos regionais. As malhas descrevem os segmentos disponíveis e não formam uma rede completa. O azul das veias e o vermelho das artérias são uma convenção e não indicam oxigenação.",
   { position: [0.205, 1.215, 0.82], target: [0.006, 1.140, 0.105], fieldOfView: 45 }, [
     ["great-arteries", "Artérias", ["bp3d-arteries", "bp3d-coronary-arteries", "bp3d-regional-arteries"]],
     ["great-veins", "Veias", ["bp3d-veins", "bp3d-pulmonary-veins", "bp3d-regional-veins"]],
     ["renal-vascular", "Vasos renais", ["bp3d-renal-vessels"]],
-  ], ["bp3d-coronary-arteries", "bp3d-regional-arteries", "bp3d-regional-veins", "bp3d-renal-vessels"]),
+  ]),
   scene("respiratory-system", male +
     "Cinco lobos pulmonares, cartilagens da laringe, traqueia e brônquios principais e lobares. Os lobos são recortes macroscópicos.",
   { position: [0.12, 0.588, 0.585], target: [0.005, 0.540, 0.002], fieldOfView: 48 }, [
     ["lungs", "Pulmões e lobos", ["hra-lung-left", "hra-lung-right"]],
     ["airways", "Vias aéreas centrais", ["hra-larynx", "hra-trachea", "hra-main-bronchi", "hra-lobar-bronchi"]],
-  ], ["hra-lobar-bronchi"]),
+  ]),
   scene("digestive-system", male +
     "Fígado, pâncreas e intestino delgado. O recorte deixa lacunas no trato, e o cólon masculino do HRA permanece fora. O trato do esôfago ao reto está em uma cena independente.",
   { position: [0.095, 0.340, 0.610], target: [-0.004, 0.277, 0.019], fieldOfView: 48 }, [
     ["hepatic", "Fígado", ["hra-liver-surface", "hra-liver-lobes"]],
     ["pancreatic", "Pâncreas", ["hra-pancreas"]],
     ["intestinal", "Intestino delgado", ["hra-small-intestine"]],
-  ], ["hra-liver-lobes"]),
+  ]),
   scene("gastrointestinal-tract", independent +
     "Esôfago, estômago, intestinos e vias biliares. O ducto pancreático aparece sem o pâncreas. As malhas não formam um tubo contínuo, e a fonte não identifica cólon sigmoide, canal anal nem ducto colédoco.",
   { position: [0.23, 1.165, 1.035], target: [-0.002, 1.093, 0.105], fieldOfView: 45 }, [
@@ -133,12 +132,12 @@ export const internalOrgansScenes: readonly SceneDefinition[] = [
     ["salivary-pairs", "Glândulas salivares", ["hra-salivary-glands"]],
   ]),
   scene("urinary-system", male +
-    "Rins, ureteres e bexiga. Papilas, pirâmides e volumes do sistema coletor podem ser revelados nas camadas. A uretra e os vasos renais estão em atlas independentes.",
+    "Rins, ureteres e bexiga. Inclui papilas, pirâmides e volumes do sistema coletor. A uretra e os vasos renais estão em atlas independentes.",
   { position: [0.091, 0.237, 0.523], target: [0.006, 0.183, -0.007], fieldOfView: 47 }, [
     ["renal-left", "Rim e sistema coletor esquerdos", ["hra-kidney-left", "hra-kidney-inner-left", "hra-collecting-left"]],
     ["renal-right", "Rim e sistema coletor direitos", ["hra-kidney-right", "hra-kidney-inner-right", "hra-collecting-right"]],
     ["lower-urinary", "Ureteres e bexiga", ["hra-ureter-left", "hra-ureter-right", "hra-bladder", "hra-bladder-inner"]],
-  ], ["hra-kidney-inner-left", "hra-kidney-inner-right", "hra-collecting-left", "hra-collecting-right", "hra-bladder-inner"]),
+  ]),
   scene("endocrine-system", male +
     "Pâncreas macroscópico. A função endócrina cabe às ilhotas, tratadas no conteúdo. Hipófise, pineal, suprarrenais, testículos e ovários podem ser consultados em outras referências.",
   { position: [0.067, 0.388, 0.251], target: [0.021, 0.340, 0.009], fieldOfView: 46 }, [
@@ -150,11 +149,11 @@ export const internalOrgansScenes: readonly SceneDefinition[] = [
     ["adrenal-pair", "Suprarrenais", ["bp3d-adrenal"]],
   ]),
   scene("cranial-endocrine-glands", independent +
-    "Hipófise e glândula pineal em sua posição relativa no atlas. As estruturas internas do encéfalo podem ser reveladas como contexto. As malhas mostram apenas superfícies.",
+    "Hipófise e glândula pineal em sua posição relativa no atlas. As estruturas internas do encéfalo aparecem como contexto. As malhas mostram apenas superfícies.",
   { position: [0.115, 1.575, 0.165], target: [0, 1.535, 0.085], fieldOfView: 42 }, [
     ["cranial-endocrine", "Glândulas", ["bp3d-cranial-endocrine"]],
     ["cranial-context", "Contexto encefálico", [DEEP_BRAIN.assetId]],
-  ], [DEEP_BRAIN.assetId]),
+  ], DEEP_BRAIN.assetId),
   scene("lymphatic-system", male +
     "Órgãos linfoides disponíveis: baço, timo e tonsilas palatinas. A rede de vasos, ductos e linfonodos não está desenhada.",
   { position: [0.095, 0.577, 0.737], target: [0.046, 0.525, -0.011], fieldOfView: 49 }, [
@@ -176,12 +175,12 @@ export const internalOrgansScenes: readonly SceneDefinition[] = [
     ["external", "Pênis", ["bp3d-penile"]],
   ]),
   femaleContext(scene("female-reproductive-system", female +
-    "Recorte pélvico de útero, tubas e ovários. Paredes uterinas e óstios cervicais são opcionais.",
+    "Recorte pélvico de útero, tubas e ovários. Inclui paredes uterinas e óstios cervicais.",
   { position: [0.054, 0.122, 0.282], target: [-0.014, 0.045, -0.055], fieldOfView: 43 }, [
     ["uterine", "Útero e colo", ["hra-uterus", "hra-uterus-inner"]],
     ["adnexa-left", "Ovário e tuba esquerdos", ["hra-ovary-left", "hra-uterine-tube-left"]],
     ["adnexa-right", "Ovário e tuba direitos", ["hra-ovary-right", "hra-uterine-tube-right"]],
-  ], ["hra-uterus-inner"])),
+  ])),
 ];
 
 function femaleContext(base: SceneDefinition): SceneDefinition {
@@ -191,7 +190,7 @@ function femaleContext(base: SceneDefinition): SceneDefinition {
     sharedSystemLayerIds: ovaries,
     layerGroups: [
       { id: "female-reproductive", label: "Reprodutor feminino", kind: "system", layerIds: base.layers.map(({ id }) => id) },
-      { id: "female-endocrine", label: "Endócrino · ovários", kind: "system", layerIds: ovaries },
+      { id: "female-endocrine", label: "Endócrino", kind: "system", layerIds: ovaries },
       ...(base.layerGroups ?? []),
     ],
   };
@@ -201,9 +200,9 @@ const bodySystems = [
   ["internal-heart", "Cardiovascular", ["hra-heart-chambers", "hra-heart-valves"]],
   ["internal-airways", "Respiratório", ["hra-lung-left", "hra-lung-right", "hra-larynx", "hra-trachea", "hra-main-bronchi"]],
   ["internal-digestion", "Digestório", ["hra-salivary-glands", "hra-liver-surface", "hra-pancreas", "hra-small-intestine"]],
-  ["internal-endocrine", "Endócrino · pâncreas", ["hra-pancreas"]],
+  ["internal-endocrine", "Endócrino", ["hra-pancreas"]],
   ["internal-urinary", "Urinário", ["hra-kidney-left", "hra-kidney-right", "hra-ureter-left", "hra-ureter-right", "hra-bladder"]],
-  ["internal-lymphatic", "Órgãos linfoides", ["hra-tonsil-left", "hra-tonsil-right", "hra-thymus", "hra-spleen"]],
+  ["internal-lymphatic", "Linfático", ["hra-tonsil-left", "hra-tonsil-right", "hra-thymus", "hra-spleen"]],
   ["internal-reproductive", "Reprodutor masculino", ["hra-prostate", "hra-seminal-tract"]],
 ] as const satisfies readonly Region[];
 const bodyRegions = [
@@ -213,7 +212,10 @@ const bodyRegions = [
   ["internal-pelvis", "Vias urinárias e pelve", ["hra-ureter-left", "hra-ureter-right", "hra-bladder", "hra-prostate", "hra-seminal-tract"]],
 ] as const satisfies readonly Region[];
 const internalBodyIds = [...new Set(bodySystems.flatMap(([, , ids]) => ids))];
-export const internalBodyLayers = internalBodyIds.map((id) => layer(id, true));
+export const internalBodyLayers: readonly VisualLayer[] = internalBodyIds.map((id) => {
+  const { label } = layer(id);
+  return { id, label, enclosedBy: "surface" };
+});
 export const internalBodyComposition = internalBodyIds.map(composition);
 const bodyRegionalFocus: Readonly<Record<(typeof bodyRegions)[number][0], NonNullable<LayerGroup["focus"]>>> = {
   "internal-head": { position: [0.15, 0.82, 0.61], target: [0, 0.72, 0.045] },

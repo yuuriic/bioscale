@@ -1,6 +1,7 @@
 # ADR 0022 — BioWave em Canvas 2D, com redesenho por área
 
-**Estado** Aceita (Bloco 08B).
+**Estado** Aceita (Bloco 08B). Desde o [ADR 0033](0033-interface-consolidada.md), o BioWave só existe no
+catálogo de desenvolvimento.
 
 ## Contexto
 

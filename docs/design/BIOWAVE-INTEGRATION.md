@@ -1,5 +1,9 @@
 # BioWave na experiência
 
+> **Documento histórico.** As ondas saíram do produto no Bloco 09.1, a pedido do proprietário
+> ([ADR 0033](../adr/0033-interface-consolidada.md)). Os arquivos citados abaixo não existem mais; o componente
+> continua no catálogo.
+
 Como as ondas passaram do catálogo para o produto, no Bloco 08C.1. O componente está em
 [BIOWAVE.md](BIOWAVE.md), a decisão em [ADR 0024](../adr/0024-fundo-atras-do-canvas.md) e a luz dos
 modelos em [LIGHTING.md](../rendering/LIGHTING.md).

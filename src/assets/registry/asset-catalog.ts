@@ -67,6 +67,10 @@ export interface AssetSurfaceFinish {
   readonly roughness: number;
   /** Variações declaradas pelo nome do material de origem, não pelo nome anatômico do objeto. */
   readonly byMaterial?: Readonly<Record<string, number>>;
+  /** Envolve o resto do modelo: translúcido, deixa ver o que está dentro e mantém o contorno. */
+  readonly shell?: true;
+  /** Pele vista de perto: espalha a luz e tem relevo miúdo. */
+  readonly skin?: true;
 }
 
 export interface AssetDescriptor extends AssetReference {
@@ -127,6 +131,8 @@ export function createAssetCatalog(input: readonly AssetDescriptor[]): AssetCata
         ...(surfaceFinish === undefined ? {} : { surfaceFinish: Object.freeze({
           roughness: surfaceFinish.roughness,
           ...(surfaceFinish.byMaterial === undefined ? {} : { byMaterial: Object.freeze({ ...surfaceFinish.byMaterial }) }),
+          ...(surfaceFinish.shell === true ? { shell: true } : {}),
+          ...(surfaceFinish.skin === true ? { skin: true } : {}),
         }) }),
         ...(alternateHighlight === true ? { alternateHighlight } : {}),
       }),

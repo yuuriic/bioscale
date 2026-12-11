@@ -5,8 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CreditsSection } from "@/components/experience/exploration-panel";
 import { Brand } from "@/components/ui/brand/brand";
 import { applyGuidedStep, stepSubject } from "@/experience/guided/guided-experience";
-import { BackgroundSwitch } from "./background-preference";
-import { explorePath, guidedPath, guidedStepIdFromHash } from "./experience-routes";
+import { explorePath, guidedStepIdFromHash } from "./experience-routes";
 import {
   useBiologicalGraph,
   useExperienceAssets,
@@ -30,18 +29,21 @@ import styles from "./guided-journey.module.css";
  *   rolagem. A transição visual entre cenas é do rendering.
  * - O fragmento da URL (`#etapa`) acompanha a etapa ativa sem criar entradas
  *   no histórico; abrir a página com um fragmento começa naquela etapa.
- * - "Explorar esta cena" troca para Explore Mode na cena atual, mantendo cena
- *   e pose: o usuário assume a câmera de onde a experiência a deixou.
+ * - "Explorar esta cena", sempre à mão, troca para Explore Mode na cena atual,
+ *   mantendo cena e pose: o usuário assume a câmera de onde a experiência a
+ *   deixou.
  */
-export function GuidedJourney({ experienceId }: { readonly experienceId: string }) {
+export function GuidedJourney({ experienceId, startStepId }: {
+  readonly experienceId: string;
+  /** Etapa em que começar, se o endereço não traz outra. */
+  readonly startStepId?: string | undefined;
+}) {
   const runtime = useExperienceRuntime();
   const graph = useBiologicalGraph();
   const assets = useExperienceAssets();
   const scenes = useExperienceScenes();
   const guided = useGuidedExperiences();
   const experience = guided.getExperience(experienceId);
-  const preceding = guided.getPrecedingExperience(experienceId);
-  const continuation = experience?.continuation === undefined ? undefined : guided.getExperience(experience.continuation);
   const [activeIndex, setActiveIndex] = useState<number | "intro" | null>(null);
   const introRef = useRef<HTMLElement>(null);
   const sectionsRef = useRef<(HTMLElement | null)[]>([]);
@@ -54,13 +56,16 @@ export function GuidedJourney({ experienceId }: { readonly experienceId: string 
       return;
     }
     const id = guidedStepIdFromHash(window.location.hash);
-    const index = experience.steps.findIndex((step) => step.id === id);
+    const linked = experience.steps.findIndex((step) => step.id === id);
+    const index = linked >= 0 ? linked : experience.steps.findIndex((step) => step.id === startStepId);
     if (index >= 0) {
-      sectionsRef.current[index]?.scrollIntoView({ block: "start", behavior: "instant" });
+      const section = sectionsRef.current[index];
+      section?.scrollIntoView({ block: "start", behavior: "instant" });
+      section?.querySelector("h2")?.focus({ preventScroll: true });
     }
     const firstVisible = experience.steps[Math.max(0, index)];
     if (firstVisible !== undefined) applyGuidedStep(runtime, firstVisible);
-  }, [experience, runtime]);
+  }, [experience, runtime, startStepId]);
 
   // rootMargin em porcentagem se refere à largura, inclusive nos lados
   // verticais. Use uma faixa de 1 px no meio da altura do viewport.
@@ -121,12 +126,18 @@ export function GuidedJourney({ experienceId }: { readonly experienceId: string 
   }
   const total = experience.steps.length;
   const currentStep = typeof activeIndex === "number" ? activeIndex : 0;
+  const shownStep = experience.steps[currentStep];
 
   return (
     <main className={styles.journey}>
       <p className={styles.srOnly} role="status">
-        Etapa {currentStep + 1} de {total}. {experience.steps[currentStep]?.title}
+        Etapa {currentStep + 1} de {total}. {shownStep?.title}
       </p>
+      {shownStep ? (
+        <p className={styles.exit}>
+          <Link href={explorePath(shownStep.sceneNodeId)}>Explorar esta cena</Link>
+        </p>
+      ) : null}
       <header ref={introRef} className={styles.intro}>
         <div className={styles.introText}>
           <p className={styles.brand}>
@@ -137,11 +148,6 @@ export function GuidedJourney({ experienceId }: { readonly experienceId: string 
           </p>
           <h1 className={styles.title}>{experience.title}</h1>
           <p>{experience.description}</p>
-          {preceding ? (
-            <p className={styles.meta}>
-              Continuação da jornada <Link href={guidedPath(preceding.id)}>{preceding.title}</Link>.
-            </p>
-          ) : null}
           <nav aria-label="Etapas da jornada">
             <ol className={styles.steps}>
               {experience.steps.map((step, index) => (
@@ -154,7 +160,6 @@ export function GuidedJourney({ experienceId }: { readonly experienceId: string 
             </ol>
           </nav>
           <p className={styles.hint}>Role para avançar ou escolha uma etapa da lista.</p>
-          <BackgroundSwitch />
         </div>
       </header>
 
@@ -177,7 +182,7 @@ export function GuidedJourney({ experienceId }: { readonly experienceId: string 
                 <p className={styles.eyebrow}>
                   Etapa {index + 1} de {total}
                 </p>
-                <h2 id={`${step.id}-title`} className={styles.stepTitle}>
+                <h2 id={`${step.id}-title`} className={styles.stepTitle} tabIndex={-1}>
                   {step.title}
                 </h2>
                 <p className={styles.lead}>{step.lead}</p>
@@ -193,23 +198,13 @@ export function GuidedJourney({ experienceId }: { readonly experienceId: string 
               <p className={styles.actions}>
                 {previous ? <a href={`#${previous.id}`} aria-label={`Etapa anterior, ${previous.title}`}>Anterior</a> : null}
                 {next ? <a href={`#${next.id}`} aria-label={`Próxima etapa, ${next.title}`}>Próxima</a> : null}
-                <Link href={explorePath(step.sceneNodeId)} className={styles.explore}>
-                  Explorar esta cena
-                </Link>
               </p>
             </article>
           </section>
         );
       })}
       <footer ref={outroRef} className={styles.outro}>
-        {continuation ? (
-          <p>
-            Continue na próxima jornada:{" "}
-            <Link href={guidedPath(continuation.id)} className={styles.explore}>
-              {continuation.title}
-            </Link>
-          </p>
-        ) : null}
+        <h2 className={styles.stepTitle}>Fim da jornada</h2>
         {experience.closing ? <p>{experience.closing}</p> : null}
         <CreditsSection credits={describeCredits(assets)} />
       </footer>

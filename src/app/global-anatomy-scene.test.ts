@@ -12,7 +12,9 @@ interface GlbFile { path: string; bytes: number; sha256: string }
 const baseline = createApplicationExperience();
 const globalScene = baseline.scenes.getScene("anatomy")!;
 const layout = (id: string) => createApplicationExperience({ initialNodeId: id, mode: "explore" });
-const visibleIds = (id: string) => baseline.scenes.getScene(id)!.layers.filter(layer => !layer.initiallyHidden).map(layer => layer.id);
+/** Camadas à vista quando a cena abre: nem ocultas nem dentro de outra opaca. */
+const visibleIds = (id: string) => baseline.scenes.getScene(id)!.layers
+  .filter(layer => !layer.initiallyHidden && layer.enclosedBy === undefined).map(layer => layer.id);
 
 describe("global anatomy", () => {
   it("keeps the published inventory synchronized with the catalog, scenes and actual GLBs", () => {
@@ -60,16 +62,16 @@ describe("global anatomy", () => {
       .toEqual(globalScene.layers.map(layer => layer.id).sort());
   });
 
-  it("keeps the opening below 5 MB GLB and leaves both HRA individuals independent", () => {
+  it("opens with every layer showing, and leaves both HRA individuals independent", () => {
     const visible = visibleIds("anatomy");
-    expect(visible).toHaveLength(7);
-    const bytes = globalScene.assets.filter(a => visible.includes(a.layerId!))
+    expect(visible).toEqual(globalScene.layers.map(({ id }) => id));
+    const bytes = globalScene.assets
       .reduce((sum, { assetId }) => sum + statSync(new URL(
         "../../public" + baseline.assets.getAsset(assetId)!.source, import.meta.url,
       )).size, 0);
-    // 4.967.336 B nos originais; a entrega usa as variantes comprimidas (ADR 0018).
-    expect(bytes).toBe(2_005_584);
-    expect(visibleIds("human")).toEqual(["surface", "central-nervous-system"]);
+    // O custo de abrir com tudo ligado, nas variantes comprimidas (ADR 0018 e 0033).
+    expect(bytes).toBe(29_638_788);
+    expect(visibleIds("human")).toEqual(["surface"]);
     const human = baseline.scenes.getScene("human")!;
     expect(human.layers.map(l => l.id).filter(id => id.startsWith("hra-"))).toHaveLength(22);
     expect(human.assets.some(a => /bp3d|ovary|uterus|uterine-tube/.test(a.assetId))).toBe(false);
@@ -90,25 +92,24 @@ describe("global anatomy", () => {
     });
   });
 
-  it("loads group defaults atomically and keeps optional layers operable", () => {
+  it("changes a whole group at once and restores its opening", () => {
     const { runtime, graph, scenes } = layout("anatomy");
     const scene = scenes.getScene("anatomy")!;
     const view = () => describeLayers(scene, runtime.layers.getState(), describeLayerStructures(graph, scene));
     let events = 0;
     runtime.subscribe(() => { events++; });
     const layers = runtime.layers;
-    layers.showGroup("global-muscular");
+    layers.hideGroup("global-muscular");
     expect(events).toBe(1);
     const system = () => view().groups!.systems.find(group => group.id === "global-muscular")!;
-    expect(system().visibleCount).toBe(2);
-    expect(system().canIncludeOptional).toBe(true);
-    layers.showGroup("global-muscular", true);
+    expect(system().visibleCount).toBe(0);
+    layers.showGroup("global-muscular");
     expect(events).toBe(2);
     expect(system().visibleCount).toBe(15);
     layers.setTransparent("shoulder-arm", true);
     expect(system().transparent).toBe("mixed");
     layers.resetGroup("global-muscular");
-    expect(system().visibleCount).toBe(0);
+    expect(system().visibleCount).toBe(15);
     expect(system().transparent).toBe(false);
   });
 
@@ -118,6 +119,8 @@ describe("global anatomy", () => {
     const state = () => describeLayers(scene, runtime.layers.getState());
     const systems = () => state().groups!.systems;
     const pancreas = () => state().layers.find(({ id }) => id === "hra-pancreas")!;
+    runtime.layers.hideGroup("internal-digestion");
+    expect(pancreas().visible).toBe(false);
     runtime.layers.showGroup("internal-endocrine");
     expect(pancreas().visible).toBe(true);
     expect(systems().find(g => g.id === "internal-digestion")?.visibleCount).toBe(1);
@@ -129,7 +132,7 @@ describe("global anatomy", () => {
     expect(pancreas().visible).toBe(false);
     expect(state().isolatedGroupId).toBeUndefined();
     runtime.layers.reset();
-    expect(visibleIds("human")).toEqual(state().layers.filter(l => l.visible).map(l => l.id));
+    expect(state().layers.every(l => l.visible)).toBe(true);
     expect(scene.assets.filter(a => a.assetId === "hra-pancreas")).toHaveLength(1);
   });
 
@@ -145,8 +148,6 @@ describe("global anatomy", () => {
     const visible = projection().layers.filter(layer => (layer.structures?.length ?? 0) > 0);
     expect(visible.length).toBeGreaterThan(1);
     expect(visible.every(layer => regional.layerIds.includes(layer.id))).toBe(true);
-    expect(projection().groups?.regions.find(g => g.id === regional.id)?.canFocus).toBe(true);
-    expect(projection().groups?.regions.find(g => g.id === "global-head")?.canFocus).toBe(false);
     expect(runtime.camera.getState()).toBe(initial);
     runtime.camera.setPositionAndTarget(regional.focus!.position, regional.focus!.target);
     expect(runtime.camera.getState().target).toEqual(regional.focus!.target);
@@ -157,13 +158,13 @@ describe("global anatomy", () => {
   it("links the reference contexts without transitions or changes to the existing journeys", () => {
     const { graph, scenes, guided, transitions } = baseline;
     expect(describeAnatomicalDestinations(graph, scenes, "human")).toContainEqual({
-      nodeId: "anatomy", label: "Explorar atlas integrado BodyParts3D (outro referencial)",
+      nodeId: "anatomy", label: "Atlas integrado (outro modelo anatômico)",
     });
     expect(describeAnatomicalDestinations(graph, scenes, "anatomy")).toContainEqual({
-      nodeId: "female-reproductive-system", label: "Explorar sistema reprodutor feminino (referência feminina HRA)",
+      nodeId: "female-reproductive-system", label: "Sistema reprodutor feminino (referência feminina)",
     });
     expect(describeAnatomicalDestinations(graph, scenes, "anatomy")?.some(d => d.nodeId === "human")).toBe(true);
     expect(transitions.some(t => t.from === "anatomy" || t.to === "anatomy")).toBe(false);
-    expect(guided.experiences.map(j => j.id)).toEqual(["do-corpo-ao-neuronio", "do-neuronio-ao-nucleo", "do-corpo-ao-dna"]);
+    expect(guided.experiences.map(j => j.id)).toEqual(["do-corpo-ao-dna"]);
   });
 });

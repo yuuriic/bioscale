@@ -201,22 +201,61 @@ describe("ExplorationInterface flows", () => {
     expect(runtime.layers.getState()).toEqual({
       layers: [
         { layerId: "surface", visible: true, transparent: true },
-        { layerId: "central-nervous-system", visible: false, transparent: false },
-        { layerId: "skeletal-hra", visible: false, transparent: false },
-        { layerId: "intervertebral-disks-hra", visible: false, transparent: false },
-        ...internalBodyLayers.map(({ id }) => ({ layerId: id, visible: false, transparent: false })),
+        { layerId: "central-nervous-system", visible: false, transparent: false, enclosedBy: "surface" },
+        ...["skeletal-hra", "intervertebral-disks-hra", ...internalBodyLayers.map(({ id }) => id)]
+          .map((layerId) => ({ layerId, visible: true, transparent: false, enclosedBy: "surface" })),
       ],
       isolatedLayerId: "surface",
     });
     props.actions.onIsolate(undefined);
     expect(runtime.layers.getState().isolatedLayerId).toBeUndefined();
-    props.actions.onResetLayers();
-    expect(runtime.layers.getState().layers.filter(({ visible }) => visible).map(({ layerId }) => layerId)).toEqual(["surface", "central-nervous-system"]);
-    expect(runtime.layers.getState().layers.every(({ transparent }) => !transparent)).toBe(true);
 
     runtime.camera.setPositionAndTarget([1, 1, 1], [0, 0.5, 0]);
     props.actions.onResetCamera();
     expect(runtime.camera.getState()).toMatchObject({ position: [0, 0, 3], target: [0, 0, 0] });
+  });
+
+  it("controls the skin in one step, keeping the degree the user chose", () => {
+    const { props, runtime } = render();
+    const skin = () => runtime.layers.getState().layers.find(({ layerId }) => layerId === "surface");
+    props.actions.onSeeThrough("surface");
+    expect(skin()).toEqual({ layerId: "surface", visible: true, transparent: true });
+    props.actions.onSetOpacity("surface", 0.6);
+    props.actions.onSetVisibility("surface", false);
+    props.actions.onSeeThrough("surface");
+    expect(skin()).toEqual({ layerId: "surface", visible: true, transparent: true, opacity: 0.6 });
+    props.actions.onSetOpacity("surface", 0);
+    expect(skin()).toMatchObject({ visible: false });
+    props.actions.onSetOpacity("surface", 1);
+    expect(skin()).toEqual({ layerId: "surface", visible: true, transparent: false });
+  });
+
+  it("shows and hides everything at once, and restores what the scene opened with", () => {
+    const { props, runtime } = render();
+    const opened = { layers: runtime.layers.getState(), camera: runtime.camera.getState() };
+    props.actions.onHideAll();
+    expect(runtime.layers.getState().layers.filter(({ visible }) => visible).map(({ layerId }) => layerId)).toEqual(["surface"]);
+    props.actions.onShowAll();
+    const { layers } = runtime.layers.getState();
+    expect(layers.every(({ visible }) => visible)).toBe(true);
+    expect(layers.filter(({ transparent }) => transparent).map(({ layerId }) => layerId)).toEqual(["surface"]);
+
+    runtime.selection.select("spinal-cord");
+    runtime.layers.isolate("central-nervous-system");
+    runtime.camera.setPositionAndTarget([1, 1, 1], [0, 0.5, 0]);
+    props.actions.onRestore();
+    expect(runtime.layers.getState()).toEqual(opened.layers);
+    expect(runtime.selection.getState()).toEqual({});
+    expect(runtime.camera.getState()).toMatchObject({ position: opened.camera.position, target: opened.camera.target });
+  });
+
+  it("goes to another scale through the path when the scene is in it, and deeper otherwise", () => {
+    const { props, runtime } = render();
+    props.actions.onGoToScale("spinal-cord");
+    props.actions.onGoToScale("nervous-tissue");
+    expect(runtime.navigation.getState()).toMatchObject({ currentNode: "nervous-tissue", history: ["human", "spinal-cord"] });
+    props.actions.onGoToScale("human");
+    expect(runtime.navigation.getState()).toMatchObject({ currentNode: "human", history: [] });
   });
 
   it("derives the interaction hints from the scene capabilities", () => {
@@ -231,25 +270,64 @@ describe("ExplorationInterface flows", () => {
 describe("camera commands", () => {
   it("frames, turns, returns and restores without navigating, selecting or touching the layers", () => {
     const { props, runtime } = render();
+    runtime.layers.isolateGroup("internal-thorax");
     const others = [runtime.navigation.getState(), runtime.layers.getState(), runtime.selection.getState()];
     const opened = runtime.camera.getState();
     props.actions.onShowView!("back");
     expect(runtime.camera.getState().position[2]).toBeCloseTo(-3);
     props.actions.onPreviousView!();
     expect(runtime.camera.getState()).toMatchObject({ position: opened.position, target: opened.target });
-    props.actions.onFocusGroup!("internal-thorax");
+    props.actions.onFrame!();
     expect(runtime.camera.getState().position).not.toEqual(opened.position);
     props.actions.onResetCamera();
     expect(runtime.camera.getState()).toEqual(opened);
     expect([runtime.navigation.getState(), runtime.layers.getState(), runtime.selection.getState()]).toEqual(others);
   });
 
-  it("offers to frame the selected structure", () => {
+  it("offers to see the selected structure through the skin", () => {
     const { props, experience } = render();
-    expect(props.structure?.canFrame).toBeUndefined();
     experience.runtime.selection.select("spinal-cord");
-    expect(propsFor(experience).structure?.canFrame).toBe(true);
-    expect(() => props.actions.onFrameSelection!()).not.toThrow();
+    expect(propsFor(experience).structure).toMatchObject({ concealedBy: { layerId: "surface", label: "pele" } });
+    props.actions.onSeeThrough("surface");
+    expect(propsFor(experience).structure?.concealedBy).toBeUndefined();
+    expect(() => props.actions.onFrame!()).not.toThrow();
+  });
+});
+
+describe("structure search", () => {
+  const find = (experience: ApplicationExperience, query: string) =>
+    propsFor(experience).search(query).find(({ name }) => name.toLowerCase() === query.toLowerCase())!;
+
+  it("shows a structure of the scene without leaving it, changing only the layers that hide it", () => {
+    const { props, experience } = render();
+    const { runtime } = experience;
+    runtime.layers.setVisibility("central-nervous-system", false);
+    const entry = find(experience, "Medula espinal");
+    expect(entry).toMatchObject({ nodeId: "spinal-cord", kind: "here" });
+    props.actions.onFind(entry);
+    expect(runtime.navigation.getState()).toMatchObject({ currentNode: "human", history: [] });
+    expect(runtime.selection.getState().selectedNodeId).toBe("spinal-cord");
+    const state = runtime.layers.getState().layers;
+    expect(state.find(({ layerId }) => layerId === "surface")?.transparent).toBe(true);
+    expect(state.every(({ visible }) => visible)).toBe(true);
+    expect(propsFor(experience).structure?.concealedBy).toBeUndefined();
+  });
+
+  it("goes to the scene that draws a structure of another one, and selects it there", () => {
+    const { props, experience } = render();
+    const entry = propsFor(experience).search("deltoide").find(({ kind }) => kind === "scene")!;
+    props.actions.onFind(entry);
+    expect(experience.runtime.navigation.getState()).toMatchObject({ currentNode: entry.sceneId, history: ["human"] });
+    expect(experience.runtime.selection.getState().selectedNodeId).toBe(entry.nodeId);
+  });
+
+  it("only consults a structure that no scene draws", () => {
+    const { props, experience } = render();
+    const entry = propsFor(experience).search("sistema reprodutor").find(({ kind }) => kind === "information");
+    expect(entry).toBeDefined();
+    props.actions.onFind(entry!);
+    expect(experience.runtime.navigation.getState().currentNode).toBe("human");
+    expect(propsFor(experience).structure).toMatchObject({ nodeId: entry!.nodeId, selected: true });
   });
 });
 

@@ -85,10 +85,9 @@ describe("createApplicationExperience", () => {
     expect(runtime.layers.getState()).toEqual({
       layers: [
         { layerId: "surface", visible: true, transparent: false },
-        { layerId: "central-nervous-system", visible: true, transparent: false },
-        { layerId: "skeletal-hra", visible: false, transparent: false },
-        { layerId: "intervertebral-disks-hra", visible: false, transparent: false },
-        ...internalBodyLayers.map(({ id }) => ({ layerId: id, visible: false, transparent: false })),
+        // O interior está disponível desde o início, dentro da pele.
+        ...["central-nervous-system", "skeletal-hra", "intervertebral-disks-hra", ...internalBodyLayers.map(({ id }) => id)]
+          .map((layerId) => ({ layerId, visible: true, transparent: false, enclosedBy: "surface" })),
       ],
     });
   });
@@ -119,10 +118,10 @@ describe("createApplicationExperience", () => {
       },
     ]);
     expect(scene?.layers).toEqual([
-      { id: "surface", label: "Superfície" },
-      { id: "central-nervous-system", label: "Sistema nervoso central (medula espinal)" },
-      { id: "skeletal-hra", label: "Pelve e joelhos HRA (amostra)", initiallyHidden: true },
-      { id: "intervertebral-disks-hra", label: "Discos intervertebrais HRA", initiallyHidden: true },
+      { id: "surface", label: "Pele" },
+      { id: "central-nervous-system", label: "Sistema nervoso central (medula espinal)", enclosedBy: "surface" },
+      { id: "skeletal-hra", label: "Pelve e joelhos", enclosedBy: "surface" },
+      { id: "intervertebral-disks-hra", label: "Discos intervertebrais", enclosedBy: "surface" },
       ...internalBodyLayers,
     ]);
     expect(scenes.getScene(INITIAL_NODE_ID)).toBe(scene);
@@ -433,70 +432,15 @@ describe("application asset catalog", () => {
   });
 });
 
-describe("application guided experiences", () => {
-  const { guided } = createApplicationExperience();
-  const first = guided.getExperience("do-corpo-ao-neuronio")!;
-  const second = guided.getExperience("do-neuronio-ao-nucleo")!;
-
-  it("keeps the original journey and its steps unchanged", () => {
-    expect(first.steps.map((step) => [step.id, step.sceneNodeId])).toEqual([
-      ["corpo-humano", "human"],
-      ["medula-no-corpo", "human"],
-      ["medula-espinal", "spinal-cord"],
-      ["tecido-nervoso", "nervous-tissue"],
-      ["neuronio", "neuron"],
-    ]);
-  });
-
-  it("continues from the end of the original journey into the subcellular one", () => {
-    expect(first.continuation).toBe("do-neuronio-ao-nucleo");
-    expect(guided.getPrecedingExperience("do-neuronio-ao-nucleo")?.id).toBe("do-corpo-ao-neuronio");
-    // A nova jornada começa na mesma cena em que a anterior termina.
-    expect(second.steps[0]?.sceneNodeId).toBe(first.steps.at(-1)?.sceneNodeId);
-    expect(second.continuation).toBeUndefined();
-    // Etapas intactas; só o encerramento acompanha as cenas de cromatina e
-    // cromossomo (Bloco 06A) e as estruturas moleculares (Bloco 06B).
-    expect(second.closing).toBe(
-      "A partir da cena do núcleo, continue explorando: a cromatina, o cromossomo condensado e, em escala molecular, estruturas experimentais do nucleossomo e do DNA.",
-    );
-  });
-
-  it("descends neuron → cell body → nucleus, covering organization, cell body, interior and nucleus", () => {
-    expect(second.steps.map((step) => [step.id, step.sceneNodeId, step.subjectNodeId ?? step.sceneNodeId, step.highlight ?? null])).toEqual([
-      ["neuronio", "neuron", "neuron", null],
-      ["corpo-celular-reconstruido", "neuron", "neuronal-cell-body", "neuronal-cell-body"],
-      ["corpo-celular", "neuronal-cell-body", "neuronal-cell-body", null],
-      ["organizacao-intracelular", "neuronal-cell-body", "rough-endoplasmic-reticulum", "rough-endoplasmic-reticulum"],
-      ["nucleo", "nucleus", "nucleus", null],
-      ["cromatina-e-nucleolo", "nucleus", "chromatin", "chromatin"],
-    ]);
-  });
-
-  it("says where the model changes from the reconstruction to the schematic, and what is illustrative", () => {
-    const lead = (id: string) => second.steps.find((step) => step.id === id)!.lead;
-    expect(lead("corpo-celular-reconstruido")).toMatch(/registra a forma do neurônio, não o seu interior/);
-    expect(lead("corpo-celular")).toMatch(/esquema do BioScale, fora de escala/);
-    expect(lead("corpo-celular")).toMatch(/Não é o interior do motoneurônio reconstruído/);
-    expect(lead("corpo-celular")).toMatch(/corte ilustrativo/);
-    expect(lead("cromatina-e-nucleolo")).toMatch(/não mostra cromossomos individualizados/);
-  });
-
-  it("frames close-up steps within the exploration limits of their scene (≥ 0.15 of the preset distance)", () => {
-    const { scenes } = createApplicationExperience();
-    const distance = (a: readonly number[], b: readonly number[]) => Math.hypot(...a.map((v, i) => v - b[i]!));
-    for (const step of second.steps.filter((candidate) => candidate.camera !== undefined)) {
-      const preset = scenes.getScene(step.sceneNodeId)!.camera;
-      const presetDistance = distance(preset.position, preset.target);
-      expect(distance(step.camera!.position, step.camera!.target), step.id).toBeGreaterThanOrEqual(0.15 * presetDistance);
-      expect(distance(step.camera!.target, preset.target), step.id).toBeLessThanOrEqual(0.5 * presetDistance);
-    }
-  });
-});
-
 describe("complete journey from the human body to DNA (Block 06C)", () => {
   const { guided, scenes, transitions } = createApplicationExperience();
   const complete = guided.getExperience("do-corpo-ao-dna")!;
   const lead = (id: string) => complete.steps.find((step) => step.id === id)!.lead;
+
+  it("is the only guided journey", () => {
+    expect(guided.experiences).toEqual([complete]);
+    expect(complete.continuation).toBeUndefined();
+  });
 
   it("descends body → cord → tissue → neuron → cell body → nucleus → chromatin → nucleosome → DNA, with the chromosome as a declared detour", () => {
     expect(complete.title).toBe("Do corpo humano ao DNA");
@@ -506,8 +450,11 @@ describe("complete journey from the human body to DNA (Block 06C)", () => {
       ["medula-espinal", "spinal-cord"],
       ["tecido-nervoso", "nervous-tissue"],
       ["neuronio", "neuron"],
+      ["corpo-celular-reconstruido", "neuron"],
       ["corpo-celular", "neuronal-cell-body"],
+      ["organizacao-intracelular", "neuronal-cell-body"],
       ["nucleo", "nucleus"],
+      ["cromatina-e-nucleolo", "nucleus"],
       ["cromatina", "chromatin"],
       ["cromossomo-condensado", "chromosome"],
       ["nucleossomo", "nucleosome"],
@@ -544,20 +491,30 @@ describe("complete journey from the human body to DNA (Block 06C)", () => {
     expect([...new Set(kinds)]).toEqual(["reference-model", "schematic", "reconstruction", "molecular-structure"]);
   });
 
-  it("reuses the shared steps of the earlier journeys without copying their text", () => {
-    const first = guided.getExperience("do-corpo-ao-neuronio")!;
-    const second = guided.getExperience("do-neuronio-ao-nucleo")!;
-    for (const id of ["corpo-humano", "medula-no-corpo", "medula-espinal", "tecido-nervoso"]) {
-      expect(complete.steps.find((step) => step.id === id), id).toEqual(first.steps.find((step) => step.id === id));
+  it("keeps every step of the earlier journeys, with what each one highlights", () => {
+    expect(complete.steps.filter((step) => step.highlight ?? step.subjectNodeId).map((step) => [step.id, step.subjectNodeId, step.highlight ?? null])).toEqual([
+      ["medula-no-corpo", "spinal-cord", "spinal-cord"],
+      ["corpo-celular-reconstruido", "neuronal-cell-body", "neuronal-cell-body"],
+      ["organizacao-intracelular", "rough-endoplasmic-reticulum", "rough-endoplasmic-reticulum"],
+      ["cromatina-e-nucleolo", "chromatin", "chromatin"],
+    ]);
+  });
+
+  it("says where the model changes from the reconstruction to the schematic, and what is illustrative", () => {
+    expect(lead("corpo-celular-reconstruido")).toMatch(/registra a forma do neurônio, não o seu interior/);
+    expect(lead("corpo-celular")).toMatch(/esquema do BioScale, fora de escala/);
+    expect(lead("corpo-celular")).toMatch(/corte ilustrativo/);
+    expect(lead("cromatina-e-nucleolo")).toMatch(/não mostra cromossomos individualizados/);
+  });
+
+  it("frames close-up steps within the exploration limits of their scene (≥ 0.15 of the preset distance)", () => {
+    const distance = (a: readonly number[], b: readonly number[]) => Math.hypot(...a.map((v, i) => v - b[i]!));
+    for (const step of complete.steps.filter((candidate) => candidate.camera !== undefined)) {
+      const preset = scenes.getScene(step.sceneNodeId)!.camera;
+      const presetDistance = distance(preset.position, preset.target);
+      expect(distance(step.camera!.position, step.camera!.target), step.id).toBeGreaterThanOrEqual(0.15 * presetDistance);
+      expect(distance(step.camera!.target, preset.target), step.id).toBeLessThanOrEqual(0.5 * presetDistance);
     }
-    for (const id of ["corpo-celular", "nucleo"]) {
-      expect(complete.steps.find((step) => step.id === id), id).toEqual(second.steps.find((step) => step.id === id));
-    }
-    // As jornadas anteriores não ganharam continuação nova nem perderam etapas.
-    expect(first.continuation).toBe("do-neuronio-ao-nucleo");
-    expect(second.continuation).toBeUndefined();
-    expect(complete.continuation).toBeUndefined();
-    expect(guided.getPrecedingExperience("do-corpo-ao-dna")).toBeUndefined();
   });
 });
 

@@ -12,19 +12,20 @@ describe("highlight lab", () => {
 
   it("compares selections that show what they say", () => {
     const { graph, scenes } = createApplicationExperience();
-    for (const { id, scene: sceneId, nodeId, show, surface } of SELECTION_CASES) {
+    for (const { id, scene: sceneId, nodeId, hide, surface } of SELECTION_CASES) {
       const { runtime } = createApplicationExperience();
       const scene = scenes.getScene(sceneId);
       expect(scene, id).toBeDefined();
       runtime.experience.enter(sceneId);
-      if (show !== undefined) runtime.layers.setVisibility(show, true);
-      if (surface !== undefined) expect(runtime.layers.getState().layers.map(({ layerId }) => layerId)).toContain("surface");
+      if (hide !== undefined) runtime.layers.setVisibility(hide, false);
+      if (surface !== undefined) runtime.layers.setTransparent("surface", surface === "transparent");
       const { kind, nodeIds } = selectionCoverage(graph, scene, nodeId);
-      const { all } = hiddenLayersOf(scene!, runtime.layers.getState(), nodeIds);
-      expect({ id, kind: kind === "none" ? "none" : "drawn", hidden: all }).toEqual({
+      const { all, concealedBy } = hiddenLayersOf(scene!, runtime.layers.getState(), nodeIds);
+      expect({ id, kind: kind === "none" ? "none" : "drawn", hidden: all, concealedBy }).toEqual({
         id,
         kind: id === "none" ? "none" : "drawn",
-        hidden: id === "hidden",
+        hidden: id === "hidden" || id === "enclosed",
+        concealedBy: id === "enclosed" ? "surface" : undefined,
       });
     }
   });

@@ -1,6 +1,7 @@
 import { DEFAULT_FIELD_OF_VIEW } from "@/experience/camera/camera-controller";
 import type { CameraPreset, SceneDefinition, Vec3 } from "@/experience/scenes/scene-definition";
 import { framePoints, viewBoxCorners, type ViewArea } from "@/rendering/camera/framing";
+import { BODY_CANDIDATE, CANDIDATE_BOUNDS } from "./body-candidate";
 import { SCENE_BOUNDS } from "./scene-bounds";
 
 /** Quanto da área útil o modelo ocupa, no lado que mais a preenche. */
@@ -20,7 +21,7 @@ export function presetDistance({ position, target }: CameraPreset): number {
 
 /** Cantos da caixa do que a cena mostra ao abrir. */
 export function sceneCorners({ nodeId, camera }: SceneDefinition): Vec3[] {
-  const bounds = SCENE_BOUNDS[nodeId];
+  const bounds = BODY_CANDIDATE && nodeId === "human" ? CANDIDATE_BOUNDS : SCENE_BOUNDS[nodeId];
   return bounds === undefined ? [] : viewBoxCorners(camera, bounds.min, bounds.max);
 }
 

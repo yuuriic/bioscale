@@ -1,7 +1,7 @@
 "use client";
 
 import { Canvas } from "@react-three/fiber";
-import { memo, useMemo, useReducer, useRef, useState } from "react";
+import { memo, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
 import { ACESFilmicToneMapping, NeutralToneMapping } from "three";
 import type { AssetCatalog } from "@/assets/registry/asset-catalog";
 import type { CameraState } from "@/experience/camera/camera-state";
@@ -29,6 +29,7 @@ import { SceneSurveyor } from "@/rendering/selection/scene-surveyor";
 import { SELECTION_HIGHLIGHT, type AssetSelection, type HighlightProfile } from "@/rendering/selection/selection-highlight";
 import { AssetLoadStatus } from "./asset-load-status";
 import { Compass, CompassDriver, type CompassDescription } from "./compass";
+import { SelectionLabel, SelectionLabelDriver } from "./selection-label";
 import { redrawOnContextRestored } from "./context-recovery";
 import { WebGLBoundary } from "./webgl-boundary";
 import { pointerEvents } from "./pointer-events";
@@ -75,6 +76,8 @@ export interface CanvasPresentation {
   readonly insets: ViewInsets;
   /** Indicador de orientação; ausente quando a cena não tem direções com nome. */
   readonly compass: CompassDescription | undefined;
+  /** Rótulo da estrutura selecionada, preso a ela; ausente quando não há seleção a rotular. */
+  readonly annotation?: ReactNode;
   /** Define o espaço reservado para o painel ou a narrativa em telas estreitas. */
   readonly layout: "guided" | "explore";
   /** Nome acessível da visualização 3D. */
@@ -122,7 +125,7 @@ export interface ExperienceCanvasProps {
  *
  * O estado de carregamento dos assets é estado transitório do rendering,
  * mantido aqui e apresentado no DOM sobre o Canvas; uma nova tentativa limpa
- * do cache os recursos que falharam e remonta os assets.
+ * do cache os recursos que falharam e remonta só os seus assets.
  */
 export function ExperienceCanvas({
   scene,
@@ -137,6 +140,7 @@ export function ExperienceCanvas({
     animateCamera,
     insets,
     compass,
+    annotation,
     layout,
     label,
     lighting = SCIENTIFIC_LIGHTING,
@@ -144,8 +148,8 @@ export function ExperienceCanvas({
   },
 }: ExperienceCanvasProps) {
   const [loadState, report] = useReducer(reduceAssetLoadState, INITIAL_ASSET_LOAD_STATE);
-  const [attempt, setAttempt] = useState(0);
-  const loading = useMemo<AssetLoading>(() => ({ attempt, report }), [attempt, report]);
+  const [attempts, setAttempts] = useState<ReadonlyMap<string, number>>(new Map());
+  const loading = useMemo<AssetLoading>(() => ({ attempts, report }), [attempts, report]);
   // Apresentação da troca de cena (§17.10): ajustada durante o render quando
   // a cena ou as layers lógicas mudam; as fases avançam no TransitionDriver.
   const [presentation, setPresentation] = useState(() => initialPresentation(scene, layers));
@@ -159,7 +163,8 @@ export function ExperienceCanvas({
   const idle = presentation.phase === "idle";
   const appliedRef = useRef<CameraState>(camera);
   const motionRef = useRef<CameraMotion | null>(null);
-  const compassRef = useRef<SVGSVGElement>(null);
+  const compassRef = useRef<HTMLDivElement>(null);
+  const labelRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<HTMLDivElement>(null);
 
   // Nenhuma interação durante a troca: a câmera e a cena desenhada são da apresentação.
@@ -172,11 +177,20 @@ export function ExperienceCanvas({
     [selectedNodeIds, select, onSelect, highlight],
   );
 
+  // O que está à vista, para o rótulo da seleção medir de novo a estrutura.
+  const pending = loadState.loading.size;
+  const onView = useMemo(
+    () => ({ displayed: presentation.displayed, layers: presentation.displayedLayers, pending }),
+    [presentation.displayed, presentation.displayedLayers, pending],
+  );
+
   const retry = () => {
-    for (const descriptor of loadState.failed.values()) {
+    const next = new Map(attempts);
+    for (const [assetId, descriptor] of loadState.failed) {
       clearLoadedAsset(descriptor);
+      next.set(assetId, (next.get(assetId) ?? 0) + 1);
     }
-    setAttempt((current) => current + 1);
+    setAttempts(next);
   };
 
   return (
@@ -230,7 +244,10 @@ export function ExperienceCanvas({
               <CameraProjection preset={presentation.displayed?.camera} insets={insets} onResize={onResize} />
               <SceneSurveyor complete={idle && loadState.loading.size === 0} onSurvey={onSurvey} />
               {compass ? <CompassDriver compassRef={compassRef} directions={compass.directions} /> : null}
-              <LightRig fill={lighting.fill} lights={lighting.lights} />
+              {annotation && idle ? (
+                <SelectionLabelDriver labelRef={labelRef} nodeIds={selectedNodeIds} version={onView} insets={insets} />
+              ) : null}
+              <LightRig fill={lighting.fill} lights={lighting.lights} environment={lighting.environment} />
               <SceneManager
                 scene={presentation.displayed}
                 layers={presentation.displayedLayers}
@@ -241,6 +258,7 @@ export function ExperienceCanvas({
             </Canvas>
           </div>
           {compass ? <Compass ref={compassRef} {...compass} /> : null}
+          {annotation && idle ? <SelectionLabel ref={labelRef}>{annotation}</SelectionLabel> : null}
         </WebGLBoundary>
       </div>
       <AssetLoadStatus state={loadState} onRetry={retry} />

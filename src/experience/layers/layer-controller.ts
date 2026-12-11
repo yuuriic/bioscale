@@ -43,6 +43,8 @@ export class DuplicateVisualLayerError extends Error {
  *   alterar o estado;
  * - visibilidade, transparência e isolamento são independentes; isolar não
  *   altera visibilidade nem transparência;
+ * - `setOpacity` é o controle contínuo das duas primeiras: 0 oculta e guarda o
+ *   grau de antes, 1 é opaco, e entre eles a layer fica visível e transparente;
  * - operações sem efeito semântico preservam a referência do estado.
  *
  * Controla uma configuração por vez: a da construção ou a última recebida
@@ -58,6 +60,7 @@ export class DuplicateVisualLayerError extends Error {
  * - `hideGroup`: oculta todas as layers do grupo;
  * - `setGroupTransparent`: aplica a transparência a todas as layers do grupo;
  * - `resetGroup`: restaura a visibilidade e a opacidade iniciais do grupo;
+ * - `setGroupOpacity`: `setOpacity` em todas as layers do grupo;
  * - `isolateGroup`: isola o grupo (substitui o isolamento de uma layer);
  *   como no isolamento de uma layer, não altera visibilidade nem transparência.
  * Não valida SceneCapability: se a cena permite transparência ou isolamento
@@ -98,6 +101,10 @@ export class LayerController {
     this.#updateLayer(layerId, "transparent", transparent);
   }
 
+  setOpacity(layerId: string, opacity: number): void {
+    this.#updateOpacity([layerId], opacity);
+  }
+
   isolate(layerId: string): void {
     const layer = this.#state.layers[this.#indexOf(layerId)]!;
     if (this.#state.isolatedLayerId === layerId || (this.#configuration.groupsById.size > 0 && !layer.visible)) {
@@ -131,12 +138,35 @@ export class LayerController {
     this.#updateLayers(this.#group(groupId).layerIds, "transparent", transparent);
   }
 
+  setGroupOpacity(groupId: string, opacity: number): void {
+    this.#updateOpacity(this.#group(groupId).layerIds, opacity);
+  }
+
+  /**
+   * Mostra todas as layers, sem isolamento. Uma envolvente opaca esconderia o
+   * que se pediu para ver: ela fica transparente.
+   */
+  showAll(): void {
+    const enclosing = this.#enclosingIds();
+    this.clearIsolation();
+    this.#commitChanged(this.#state.layers.map((layer) =>
+      withChanges(layer, { visible: true, transparent: layer.transparent || enclosing.has(layer.layerId) })));
+  }
+
+  /** Oculta todas as layers, menos as que envolvem outras, que seguem como estão. */
+  hideAll(): void {
+    const enclosing = this.#enclosingIds();
+    this.clearIsolation();
+    this.#commitChanged(this.#state.layers.map((layer) =>
+      enclosing.has(layer.layerId) ? layer : withChanges(layer, { visible: false })));
+  }
+
   resetGroup(groupId: string): void {
     const members = new Set(this.#group(groupId).layerIds);
     const { layers } = this.#state;
     const nextLayers = layers.map((layer, i) => {
       const initial = this.#configuration.initial.layers[i]!;
-      return members.has(layer.layerId) && (layer.visible !== initial.visible || layer.transparent) ? initial : layer;
+      return members.has(layer.layerId) && !sameLayer(layer, initial) ? initial : layer;
     });
     const keepsVisibleLayer = nextLayers.some(({ visible }) => visible) || !layers.some(({ visible }) => visible);
     if (keepsVisibleLayer && nextLayers.some((layer, i) => layer !== layers[i])) this.#commitLayers(nextLayers);
@@ -155,8 +185,8 @@ export class LayerController {
   }
 
   /**
-   * Volta ao estado inicial da configuração: opacas, sem isolamento e visíveis,
-   * exceto as layers declaradas como inicialmente ocultas.
+   * Volta ao estado inicial da configuração: sem isolamento, opacas e visíveis,
+   * exceto as layers declaradas como inicialmente transparentes ou ocultas.
    */
   reset(): void {
     const { layers, isolatedLayerId, isolatedGroup } = this.#state;
@@ -164,7 +194,7 @@ export class LayerController {
     const isInitial =
       isolatedLayerId === undefined &&
       isolatedGroup === undefined &&
-      layers.every((layer, index) => layer.visible === initial[index]!.visible && !layer.transparent);
+      layers.every((layer, index) => sameLayer(layer, initial[index]!));
     if (!isInitial) {
       this.#state = this.#configuration.initial;
     }
@@ -181,9 +211,30 @@ export class LayerController {
     if ([...indices].every((index) => layers[index]![key] === value)) {
       return;
     }
-    this.#commitLayers(layers.map((layer, i) =>
-      indices.has(i) && layer[key] !== value ? Object.freeze({ ...layer, [key]: value }) : layer,
-    ));
+    this.#commitLayers(layers.map((layer, i) => (indices.has(i) ? withChanges(layer, { [key]: value }) : layer)));
+  }
+
+  #updateOpacity(layerIds: readonly string[], opacity: number): void {
+    if (!(opacity >= 0 && opacity <= 1)) {
+      throw new RangeError(`Layer opacity must be between 0 and 1, received ${opacity}.`);
+    }
+    const indices = new Set(layerIds.map((id) => this.#indexOf(id)));
+    const changes = opacity === 0
+      ? { visible: false }
+      : opacity === 1
+        ? { visible: true, transparent: false }
+        : { visible: true, transparent: true, opacity };
+    this.#commitChanged(this.#state.layers.map((layer, i) => (indices.has(i) ? withChanges(layer, changes) : layer)));
+  }
+
+  #enclosingIds(): ReadonlySet<string> {
+    return new Set(this.#state.layers.flatMap(({ enclosedBy }) => (enclosedBy === undefined ? [] : [enclosedBy])));
+  }
+
+  #commitChanged(layers: LayerState[]): void {
+    if (layers.some((layer, i) => layer !== this.#state.layers[i])) {
+      this.#commitLayers(layers);
+    }
   }
 
   #commitLayers(layers: LayerState[]): void {
@@ -215,6 +266,17 @@ export class LayerController {
   }
 }
 
+const sameLayer = (a: LayerState, b: LayerState) => a.visible === b.visible && a.transparent === b.transparent && a.opacity === b.opacity;
+
+/** A mesma referência quando nada muda. Opaca, a layer não guarda grau de opacidade. */
+function withChanges(layer: LayerState, changes: Partial<Pick<LayerState, "visible" | "transparent" | "opacity">>): LayerState {
+  const { opacity, ...next } = { ...layer, ...changes };
+  const kept = next.transparent ? opacity : undefined;
+  return next.visible === layer.visible && next.transparent === layer.transparent && kept === layer.opacity
+    ? layer
+    : Object.freeze({ ...next, ...(kept === undefined ? {} : { opacity: kept }) });
+}
+
 interface LayerConfiguration {
   readonly indexById: ReadonlyMap<string, number>;
   readonly groupsById: ReadonlyMap<string, LayerGroup>;
@@ -232,8 +294,13 @@ function createConfiguration(layers: readonly VisualLayer[], groups: readonly La
   });
   const initial: LayerControllerState = Object.freeze({
     layers: Object.freeze(
-      layers.map(({ id, initiallyHidden }) =>
-        Object.freeze({ layerId: id, visible: initiallyHidden !== true, transparent: false }),
+      layers.map(({ id, initiallyHidden, initiallyTransparent, enclosedBy }) =>
+        Object.freeze({
+          layerId: id,
+          visible: initiallyHidden !== true,
+          transparent: initiallyTransparent === true,
+          ...(enclosedBy === undefined ? {} : { enclosedBy }),
+        }),
       ),
     ),
   });

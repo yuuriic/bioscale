@@ -30,15 +30,15 @@ const hra: ScientificReference = {
 };
 
 export const skeletalRegions = [
-  { id: "skull", name: "Crânio", portion: "axial", role: "Os ossos da cabeça protegem o encéfalo e dão suporte às estruturas da face." },
-  { id: "spine", name: "Coluna vertebral", portion: "axial", role: "As vértebras sustentam o tronco e delimitam o canal vertebral, que abriga estruturas neurais." },
-  { id: "thorax", name: "Caixa torácica", portion: "axial", role: "As costelas e o esterno participam da proteção torácica e dos movimentos respiratórios." },
-  { id: "shoulder-girdle", name: "Cintura escapular", portion: "appendicular", role: "A escápula e a clavícula sustentam a ligação do membro superior ao tronco." },
-  { id: "bony-pelvis", name: "Pelve óssea", portion: "mixed", role: "Os ossos do quadril, o sacro e o cóccix formam a pelve óssea. Ela sustenta o tronco e transmite forças aos membros inferiores." },
-  { id: "upper-limb-bones", name: "Braços e antebraços", portion: "appendicular", role: "Os ossos do braço e do antebraço integram as alavancas que posicionam a mão." },
-  { id: "hand-bones", name: "Mãos", portion: "appendicular", role: "Carpo, metacarpo e falanges sustentam o punho, a palma e os dedos e participam da preensão." },
-  { id: "lower-limb-bones", name: "Coxas e pernas", portion: "appendicular", role: "Os ossos da coxa e da perna sustentam e transferem cargas durante a locomoção." },
-  { id: "foot-bones", name: "Pés", portion: "appendicular", role: "Tarso, metatarso e falanges distribuem a carga e contribuem para a estabilidade e a propulsão na marcha." },
+  { id: "skull", name: "Crânio", area: "do crânio", portion: "axial", role: "Os ossos da cabeça protegem o encéfalo e dão suporte às estruturas da face." },
+  { id: "spine", name: "Coluna vertebral", area: "da coluna vertebral", portion: "axial", role: "As vértebras sustentam o tronco e delimitam o canal vertebral, que abriga estruturas neurais." },
+  { id: "thorax", name: "Caixa torácica", area: "da caixa torácica", portion: "axial", role: "As costelas e o esterno participam da proteção torácica e dos movimentos respiratórios." },
+  { id: "shoulder-girdle", name: "Cintura escapular", area: "da cintura escapular", portion: "appendicular", role: "A escápula e a clavícula sustentam a ligação do membro superior ao tronco." },
+  { id: "bony-pelvis", name: "Pelve óssea", area: "da pelve", portion: "mixed", role: "Os ossos do quadril, o sacro e o cóccix formam a pelve óssea. Ela sustenta o tronco e transmite forças aos membros inferiores." },
+  { id: "upper-limb-bones", name: "Braços e antebraços", area: "do braço e do antebraço", portion: "appendicular", role: "Os ossos do braço e do antebraço integram as alavancas que posicionam a mão." },
+  { id: "hand-bones", name: "Mãos", area: "da mão", portion: "appendicular", role: "Carpo, metacarpo e falanges sustentam o punho, a palma e os dedos e participam da preensão." },
+  { id: "lower-limb-bones", name: "Coxas e pernas", area: "da coxa e da perna", portion: "appendicular", role: "Os ossos da coxa e da perna sustentam e transferem cargas durante a locomoção." },
+  { id: "foot-bones", name: "Pés", area: "do pé", portion: "appendicular", role: "Tarso, metatarso e falanges distribuem a carga e contribuem para a estabilidade e a propulsão na marcha." },
 ] as const;
 
 function parts(source: string, targets: readonly string[]): BiologicalRelation[] {
@@ -86,19 +86,16 @@ const kneeNodes: BiologicalNode[] = sampledKnees.map(([id, name, term, side]) =>
 const bones: BiologicalNode[] = atlasBones.map(([id, name, , regionId, term]) => {
   const region = skeletalRegions.find(({ id }) => id === regionId)!;
   const links = id.endsWith("-hip-bone") ? parts(id, ["ilium", "pubis", "ischium"]) : [];
-  const characteristic = id === "sacrum"
-    ? "É a base óssea da coluna entre os ossos do quadril."
-    : region.role;
   const inKnee = /^(left|right)-(femur|tibia|patella|fibula)$/.test(id);
   return {
-    ...anatomyNode(id, name, reviewedContent(
-      `Estrutura óssea na região ${region.name.toLocaleLowerCase("pt-BR")}.`,
+    ...anatomyNode(id, name, { ...reviewedContent(
+      `Estrutura óssea da região ${region.area}.`,
       [region.portion === "appendicular" ? appendicular : axial, bodyParts, ...(inKnee ? [hra] : [])],
       [
-        characteristic,
+        ...(id === "sacrum" ? ["É a base óssea da coluna entre os ossos do quadril."] : []),
         ...(inKnee ? ["No corpo humano, a geometria vem do conjunto de joelho do HRA. No atlas, vem da referência BodyParts3D."] : []),
       ],
-    ), links),
+    ), ...(id === "sacrum" ? {} : { function: region.role }) }, links),
     externalIds: [
       { scheme: "FMA", id: term, source: bodyParts },
       ...(id === "sacrum" ? [{ scheme: "UBERON" as const, id: "UBERON:0003690", source: hra }] : []),

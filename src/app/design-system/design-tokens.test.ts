@@ -15,6 +15,9 @@ const stylesheets = readdirSync(SRC, { recursive: true, encoding: "utf8" })
 
 const withoutComments = (text: string) => text.replace(/\/\*[\s\S]*?\*\//g, "");
 
+/** Faixas da interface de exploração, declaradas uma vez e lidas por várias folhas. */
+const layout = new Set([...read("components/experience/explore-layout.css").matchAll(/(--explore-[\w-]+)\s*:/g)].map((match) => match[1]!));
+
 describe("design tokens", () => {
   it("has the colors of the visual identity", () => {
     expect(sheet.light.get("--color-background")).toBe("#f5f7fa");
@@ -81,7 +84,7 @@ describe("stylesheets", () => {
     const local = new Set([...text.matchAll(/(--[\w-]+)\s*:/g)].map((match) => match[1]!));
     for (const [, name] of text.matchAll(/var\((--[\w-]+)/g)) {
       // Variáveis recebidas por `style` ou por um ancestral, e a da fonte, definida pelo Next.js.
-      const known = sheet.light.has(name!) || local.has(name!) || ["--gap", "--font-geist", "--bar-height"].includes(name!);
+      const known = sheet.light.has(name!) || local.has(name!) || layout.has(name!) || ["--gap", "--font-geist", "--bar-height"].includes(name!);
       expect(known, `${file}: ${name}`).toBe(true);
       expect(name, file).not.toMatch(/^--palette-/);
     }

@@ -1,6 +1,7 @@
 # ADR 0024 — Ondas atrás do Canvas, e o Canvas que esmaece
 
-**Estado** Aceita (Bloco 08C.1).
+**Estado** Substituída nas ondas pelo [ADR 0033](0033-interface-consolidada.md). O Canvas que esmaece
+continua em vigor. (Bloco 08C.1)
 
 ## Contexto
 

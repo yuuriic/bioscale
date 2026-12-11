@@ -8,23 +8,8 @@ export interface HeaderJourney {
   readonly title: string;
 }
 
-/**
- * Jornadas oferecidas no cabeçalho. `scene`: as que passam pela cena da página;
- * `available`: nenhuma passa por ela, então o cabeçalho lista as jornadas
- * disponíveis, sem sugerir que contenham a cena.
- */
-export interface HeaderJourneys {
-  readonly scope: "scene" | "available";
-  readonly journeys: readonly HeaderJourney[];
-}
-
-/** Cabeçalho das páginas de Explore Mode: marca, título da página e acesso às jornadas guiadas. */
-export function SiteHeader({ title, journeys }: { readonly title: string; readonly journeys: HeaderJourneys }) {
-  const links = journeys.journeys.map((journey) => (
-    <li key={journey.id}>
-      <Link href={guidedPath(journey.id)}>{journey.title}</Link>
-    </li>
-  ));
+/** Cabeçalho das páginas de Explore Mode: marca, título da página e acesso à jornada guiada. */
+export function SiteHeader({ title, journey }: { readonly title: string; readonly journey?: HeaderJourney | undefined }) {
   return (
     <header className={styles.header}>
       <p className={styles.brand}>
@@ -33,15 +18,10 @@ export function SiteHeader({ title, journeys }: { readonly title: string; readon
         </Link>
       </p>
       <h1 className={styles.title}>{title}</h1>
-      {journeys.journeys.length === 1 && journeys.scope === "scene" ? (
+      {journey ? (
         <p className={styles.journey}>
-          <Link href={guidedPath(journeys.journeys[0]!.id)}>Jornada guiada: {journeys.journeys[0]!.title}</Link>
+          <Link href={guidedPath(journey.id)}>Jornada: {journey.title}</Link>
         </p>
-      ) : journeys.journeys.length > 0 ? (
-        <details className={styles.journeys}>
-          <summary>{`${journeys.scope === "scene" ? "Jornadas guiadas que passam por esta cena" : "Jornadas guiadas disponíveis"} (${journeys.journeys.length})`}</summary>
-          <ul>{links}</ul>
-        </details>
       ) : null}
     </header>
   );

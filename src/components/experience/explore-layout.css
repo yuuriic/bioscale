@@ -1,0 +1,46 @@
+/*
+ * Faixas que a interface de exploração cobre em volta do modelo. A câmera usa
+ * as mesmas medidas (src/app/use-view-insets.ts): mudar aqui é mudar lá
+ * (use-view-insets.test.ts confere).
+ */
+:root {
+  --explore-top: 108px;
+  --explore-right: 344px;
+  --explore-bottom: 76px;
+  --explore-left: 0px;
+}
+
+/* Larga: sistemas à esquerda, estrutura à direita. */
+@media (min-width: 1180px) {
+  :root {
+    --explore-top: 76px;
+    --explore-right: 376px;
+    --explore-bottom: 76px;
+    --explore-left: 320px;
+  }
+}
+
+/* Baixa, como um celular deitado: o cabeçalho tem uma linha. */
+@media (max-width: 1179px) and (max-height: 480px) {
+  :root {
+    --explore-top: 56px;
+    --explore-bottom: 64px;
+  }
+}
+
+/* Estreita: o Canvas fica fora do painel (experience-canvas.module.css), e só a barra de câmera o cobre. */
+@media (max-width: 640px) {
+  :root {
+    --explore-top: 0px;
+    --explore-right: 0px;
+    --explore-bottom: 60px;
+    --explore-left: 0px;
+  }
+}
+
+/* E baixa: nem a barra. */
+@media (max-width: 640px) and (max-height: 480px) {
+  :root {
+    --explore-bottom: 0px;
+  }
+}

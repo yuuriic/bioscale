@@ -21,8 +21,8 @@ export type AssetLoadEvent =
 
 /** O que o Canvas entrega a cada asset para acompanhar seu carregamento. */
 export interface AssetLoading {
-  /** Tentativa atual; uma nova tentativa remonta os assets e recarrega os que falharam. */
-  readonly attempt: number;
+  /** Novas tentativas de cada asset que já falhou: uma a mais remonta só aquele asset. */
+  readonly attempts: ReadonlyMap<string, number>;
   readonly report: (event: AssetLoadEvent) => void;
 }
 

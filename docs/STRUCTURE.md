@@ -11,7 +11,7 @@ as seções 5, 34 e 35.
 | `src/app/fonts` | Geist, a fonte da interface, com a licença. |
 | `src/components/ui` | Design System: tokens, tema, marca, ícones, botões, campos, avisos, organização e BioWave. Não importa nada do produto ([ADR 0021](adr/0021-design-system-proprio.md)). |
 | `src/components/science` | Apresentação do que o grafo declara: estrutura, escala, representação, revisão e fontes. |
-| `src/components/experience` | Apresentação da interface de exploração (`ExplorationPanel`) e seus modelos de visualização; sem acesso ao runtime. |
+| `src/components/experience` | Apresentação da interface de exploração, sem acesso ao runtime: `ExplorationPanel`, `SystemsPanel`, `StructureSearch`, `CameraBar`, `ScaleNavigator`, `SelectionTag` e as medidas comuns (`explore-layout.css`). |
 | `src/experience/engine` | Composição (`createExperience`), coordenação (`ExperienceController`) e leitura (`getExperienceSnapshot`) da experiência. |
 | `src/experience/camera` | Estado lógico da câmera (`CameraController`), centralizado nesta camada. |
 | `src/experience/navigation` | Navegação, histórico, caminhos e integração de deep links. |
@@ -33,7 +33,7 @@ as seções 5, 34 e 35.
 | `src/rendering/assets` | Carregamento, instância própria, transparência, destaque, falha e descarte de um `AssetDescriptor` (`AssetModel`, GLB). |
 | `public/assets/models` | Arquivos de modelo servidos pela aplicação, com nome versionado e cache HTTP imutável; proveniência em `docs/ASSETS.md`. Cópias locais sem autorização de distribuição ficam no `.gitignore`. |
 | `scripts/assets` | Preparação dos assets HRA, simplificação versionada da pele, geração dos esquemas do tecido e intracelulares (corpo celular, núcleo, cromatina e cromossomo), conversão SWC, preparação das estruturas moleculares do PDB (mmCIF) e conversão dos atlas esquelético e muscular BodyParts3D (OBJ → GLB por região, um manifesto por atlas). |
-| `scripts/design` | Geração dos estudos de marca, dos estudos do BioWave, dos wireframes e das máscaras do fundo ([design](design/DESIGN-SYSTEM.md)). |
+| `scripts/design` | Geração dos estudos de marca, dos estudos do BioWave e dos wireframes ([design](design/DESIGN-SYSTEM.md)). |
 | `scripts/performance` | Medição reproduzível da abertura das cenas, sem dependências ([PERFORMANCE.md](PERFORMANCE.md)). |
 | `src/content/nodes` | Instâncias de `BiologicalNode` (dataset), organizadas por domínio, e a composição do MVP. |
 | `src/content/references` | Instâncias de `ScientificReference` usadas pelo dataset, inclusive os termos UBERON (`uberon.ts`), CL e GO (`ontology-terms.ts`) o Neuroscience Online (`neuroscience-online.ts`) e literatura revisada com DOI (`literature.ts`). |
@@ -60,11 +60,8 @@ Os controladores implementados são o `NavigationController`
 (`src/experience/engine`).
 As cenas concretas, declaradas em `src/app/experience-config.ts`, são
 `human`, `spinal-cord`, `nervous-tissue`, `neuron`, `neuronal-cell-body`,
-`nucleus`, `chromatin`, `chromosome`, `nucleosome`, `dna`, `skeletal-system` e `muscular-system` (atlas BodyParts3D, só em exploração, declarados em `src/app/skeletal-scenes.ts` e `src/app/muscular-scenes.ts`). A composição declara também os pares de transição e as três
-jornadas guiadas: `do-corpo-ao-neuronio` → `do-neuronio-ao-nucleo` (ligadas por
-`continuation`) e `do-corpo-ao-dna` (percurso completo), com etapas
-compartilhadas declaradas uma vez. Os cabeçalhos consultam
-`getExperiencesWithScene` no registro de jornadas. O progresso visual
+`nucleus`, `chromatin`, `chromosome`, `nucleosome`, `dna`, `skeletal-system` e `muscular-system` (atlas BodyParts3D, só em exploração, declarados em `src/app/skeletal-scenes.ts` e `src/app/muscular-scenes.ts`). A composição declara também os pares de transição e a jornada
+guiada, `do-corpo-ao-dna`. O progresso visual
 fica no rendering, e rolagem e URLs entram na experiência pela camada `app`.
 As fixtures de `biology/graph` são estruturais.
 
@@ -172,7 +169,10 @@ TypeScript puro, sem imports. O hook da aplicação o consome com
 `VisualLayer` de uma configuração, recebida no construtor e substituível por
 `applyLayers`, que recomeça do estado inicial. Layers declaradas com
 `initiallyHidden` começam ocultas, e `reset` volta a esse estado; o rendering só
-monta os assets delas enquanto estão visíveis (Bloco 07B.1). Depende apenas do
+monta os assets delas enquanto estão visíveis (Bloco 07B.1). As declaradas com
+`initiallyTransparent` começam transparentes; as com
+`enclosedBy` só aparecem quando a camada envolvente deixa de ser opaca (Bloco
+09, [LAYERS.md](rendering/LAYERS.md)). Depende apenas do
 contrato declarativo `VisualLayer` e dos grupos opcionais `LayerGroup`.
 As operações coletivas nessa configuração alteram um snapshot por ação.
 `src/app/musculoskeletal-scenes.ts` associa as 24 camadas de origem aos
@@ -189,6 +189,8 @@ src/rendering/
 ├── assets/gltf-loading.test.ts      leitura Meshopt, cancelamento, downloads compartilhados e novas tentativas
 ├── assets/asset-boundary.tsx        error boundary por asset: falha contida, informada ao Canvas
 ├── assets/asset-instance.ts         clone por montagem (grafo e um material por material do arquivo), objetos declarados, transparência, destaque e descarte
+├── assets/skin-shading.ts           sombreado de pele, só no corpo candidato
+├── assets/skin-shading.test.ts
 ├── assets/asset-load-state.ts       estado de carregamento/falha (reducer puro) e contrato com o Canvas
 ├── assets/asset-instance.test.ts    clonagem, objetos declarados, transparência, destaque, independência e descarte
 ├── assets/asset-lifecycle.test.ts   reducer, boundary, GLB inválido e mensagem de status
@@ -215,7 +217,9 @@ src/rendering/
 ├── selection/scene-survey.ts        caixas do que está visível e teste de cobertura
 ├── selection/scene-survey.test.ts
 ├── selection/scene-surveyor.tsx     entrega a medição à aplicação
-├── canvas/compass.tsx               orientação do modelo, no DOM, no quadro da câmera
+├── canvas/compass.tsx               orientação do modelo, no DOM, no quadro da câmera, sem repintar
+├── canvas/selection-label.tsx       lugar do rótulo da seleção, preso à estrutura, no quadro da câmera
+├── canvas/selection-label.test.ts
 ├── canvas/experience-canvas.tsx     Canvas R3F persistente (frameloop="demand"); cena, câmera, layers, catálogo, seleção e interação por props
 ├── canvas/pointer-events.ts         eventos do R3F: raycast só no clique
 ├── canvas/pointer-events.test.ts
@@ -225,15 +229,17 @@ src/rendering/
 ├── canvas/webgl-boundary.test.ts
 ├── canvas/asset-load-status.tsx     carregamento, falha e "Tentar novamente" no DOM (role="status")
 ├── layers/layer-groups.tsx          um grupo de cena por VisualLayer, com visibilidade derivada e transparência repassada aos assets
-├── layers/layer-transparency.ts     política de opacidade das layers transparentes (rendering)
-├── layers/layer-visibility.ts       regra pura de visibilidade (visível e isolamento)
+├── layers/layer-transparency.ts     opacidade das layers transparentes e casca do envoltório (rendering)
+├── layers/layer-visibility.ts       regra pura de visibilidade (visível, isolamento e camada envolvente)
 ├── layers/layer-visibility.test.ts
+├── layers/layer-transparency.test.ts
 ├── scenes/resolve-scene-assets.ts   SceneAsset → AssetDescriptor, na ordem da cena
 ├── scenes/scene-manager.tsx         grupo da cena ativa (por nodeId) com assets base e LayerGroups; nada sem cena
 ├── scenes/scene-manager.test.ts     resolução, montagem por layer, visibilidade, transparência e AssetModel
 ├── lighting/lighting-profile.ts     LightingProfile e o perfil científico: intensidades, direções e curva de tons
 ├── lighting/lighting-profile.test.ts contrato do perfil
 ├── lighting/light-rig.tsx           as luzes, montadas uma vez; principal e preenchimento seguem a câmera
+├── lighting/studio-environment.tsx  reflexos de estúdio, só onde a luz os pede
 ├── lighting/contact-shadow.tsx      sombra sob o modelo que fica de pé, sem picking
 ├── lighting/contact-shadow-geometry.ts disco de borda esfumada
 ├── transitions/presentation-machine.ts fases puras, cancelamento, destino mais recente e limite da cobertura
@@ -278,17 +284,22 @@ src/app/
 ├── use-view-insets.ts                faixas do Canvas cobertas pela interface
 ├── selection-coverage.ts             o que a cena tem para mostrar de uma estrutura
 ├── highlight-contrast.ts             recursos com o destaque alternativo
-├── experience-backdrop.tsx           Client Component: as ondas atrás do Canvas, com a máscara
-├── backdrop-masks/                   imagens da máscara (geradas por scripts/design/backdrop-masks.mjs)
-├── backdrop-focus.ts                 quanto o fundo recua em cada cena e com camadas transparentes
-├── background-preference.tsx         preferência "Ondas no fundo" e o interruptor
 ├── exploration-interface.tsx         Client Component: container da interface de exploração; comandos só pelo runtime (§17.8)
 ├── exploration-view-model.ts         modelos puros da interface: navegação, estrutura, layers, escala e créditos
+├── scale-navigation.ts               escalas: a da cena atual e as cenas ligadas a ela pelo grafo
+├── scale-navigation.test.ts
+├── structure-search.ts               busca por nome, com a cena em que cada estrutura aparece
+├── structure-search.test.ts
+├── system-presentation.ts            nome, cor e disponibilidade de cada sistema na interface
+├── selection-annotation.tsx          rótulo da seleção e "Ver de perto"
+├── body-candidate.ts                 corpo candidato BodyParts3D, só com NEXT_PUBLIC_BIOSCALE_BODY=bp3d
+├── body-candidate.test.ts
 ├── experience-composition.test.ts    Provider, hooks, catálogo (hash, título e DOI documentados, nomes versionados, cache) e fronteiras
 ├── experience-snapshot-bridge.test.ts reader, hook, SSR e estrutura da ponte
 ├── experience-rendering-bridge.test.ts props injetadas no Canvas, política de interação e estrutura da ponte
 ├── exploration-interface.test.ts     fluxos da interface com a composição real (consultar, explorar, voltar, layers, câmera)
 ├── exploration-interface-markup.test.ts marcação no servidor: semântica, conteúdo, créditos e links
+├── systems-panel-markup.test.ts      painel de sistemas: linhas, regiões e disponibilidade
 ├── exploration-view-model.test.ts    modelos da interface a partir da composição real
 └── anatomical-scenes.test.ts         assets reais no GLTFLoader: referencial comum, objetos e crosswalk, câmeras e picking
 ```
@@ -327,9 +338,9 @@ public/assets/models/anatomy/human/
 ├── human-body-surface.v2.glb        CC BY 4.0; preservado como entrada da simplificação
 ├── human-body-surface.v3.glb        CC BY 4.0; malha simplificada em uso
 ├── human-spinal-cord.v1.glb         versionado; CC BY 4.0; arquivo oficial sem modificação
-├── human-pelvis-hra.v1.glb          CC BY 4.0; arquivo oficial; layer inicialmente oculta
-├── human-left-knee-hra.v1.glb       CC BY 4.0; arquivo oficial; layer inicialmente oculta
-├── human-right-knee-hra.v1.glb      CC BY 4.0; arquivo oficial; layer inicialmente oculta
+├── human-pelvis-hra.v1.glb          CC BY 4.0; arquivo oficial; dentro da pele, sob demanda
+├── human-left-knee-hra.v1.glb       CC BY 4.0; arquivo oficial; dentro da pele, sob demanda
+├── human-right-knee-hra.v1.glb      CC BY 4.0; arquivo oficial; dentro da pele, sob demanda
 └── human-intervertebral-disks-hra.v1.glb CC BY 4.0; normais do disco T9 corrigidas; sob demanda
 public/assets/models/anatomy/skeleton/
 └── bp3d-<região>.v1.glb (9)         CC BY 4.0 (BodyParts3D 4.0, DBCLS); atlas esquelético, 198 ossos

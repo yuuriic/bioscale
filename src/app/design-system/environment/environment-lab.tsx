@@ -2,8 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { surfaceFinish, type MaterialStudy } from "@/app/anatomical-materials";
-import { backdropFocus } from "@/app/backdrop-focus";
-import { WaveBackdrop } from "@/app/experience-backdrop";
+import { BODY_CANDIDATE } from "@/app/body-candidate";
 import { ExperienceRenderingBridge } from "@/app/experience-rendering-bridge";
 import {
   ExperienceRuntimeProvider,
@@ -17,31 +16,28 @@ import { createAssetCatalog } from "@/assets/registry/asset-catalog";
 import type { Vec3 } from "@/experience/scenes/scene-definition";
 import { SELECTION_HIGHLIGHT, type HighlightProfile } from "@/rendering/selection/selection-highlight";
 import { Button } from "@/components/ui/action/button";
-import { ButtonGroup, SegmentedControl } from "@/components/ui/action/group";
+import { ButtonGroup } from "@/components/ui/action/group";
 import { Switch } from "@/components/ui/form/choice";
 import { Field } from "@/components/ui/form/field";
 import { Select } from "@/components/ui/form/input";
 import { Slider } from "@/components/ui/form/slider";
 import { Disclosure, Panel, Stack } from "@/components/ui/layout/layout";
 import styles from "./environment-lab.module.css";
-import type { EnvironmentState, Waves } from "./environment-state";
+import type { EnvironmentState } from "./environment-state";
 import { CameraStudy, FramingGuides, type Framing } from "./camera-study";
 import { HighlightStudy } from "./highlight-study";
 import { levelsOf, LIGHTING_STUDIES, withLevels, type LightingStudyId, type LightLevels } from "./lighting-studies";
-
-const WAVES: readonly { readonly value: Waves; readonly label: string }[] = [
-  { value: "off", label: "Sem ondas" },
-  { value: "subtle", label: "Sutil" },
-  { value: "balanced", label: "Equilibrado" },
-  { value: "expressive", label: "Expressivo" },
-];
 
 const LEVELS: readonly { readonly name: keyof LightLevels; readonly label: string; readonly max: number }[] = [
   { name: "key", label: "Principal", max: 4 },
   { name: "fill", label: "Preenchimento", max: 2 },
   { name: "rim", label: "Contorno", max: 2 },
   { name: "hemisphere", label: "Ambiente", max: 2 },
+  { name: "environment", label: "Reflexos de estúdio", max: 1 },
 ];
+
+/** O corpo candidato tem a origem entre os pés; o do produto, no meio do corpo. */
+const onBody = ([x, y, z]: Vec3): Vec3 => (BODY_CANDIDATE ? [x, y + 0.787, z + 0.1] : [x, y, z]);
 
 const number = (value: number) => value.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -71,8 +67,8 @@ const HUMAN_VIEWS: readonly { label: string; position: Vec3; target: Vec3 }[] = 
 ];
 
 /**
- * Laboratório do ambiente 3D: o Canvas e o fundo do produto, com as opções
- * comparadas à mão. O layout não monta o Canvas no catálogo, então o daqui é
+ * Laboratório do ambiente 3D: o Canvas do produto, com as opções comparadas
+ * à mão. O layout não monta o Canvas no catálogo, então o daqui é
  * o único da página; o runtime também é próprio.
  */
 export function EnvironmentLab({ initial, laboratory = "environment" }: {
@@ -92,9 +88,6 @@ function Environment({ initial, laboratory }: { readonly initial: EnvironmentSta
   const { scenes } = useExperienceScenes();
   const assets = useExperienceAssets();
   const { navigation, layers, selection } = useExperienceSnapshot();
-  const [waves, setWaves] = useState(initial.waves);
-  const [masked, setMasked] = useState(initial.mask);
-  const [still, setStill] = useState(initial.still);
   const [light, setLight] = useState<LightingStudyId>(initial.light);
   const [levels, setLevels] = useState<LightLevels>(() => levelsOf(LIGHTING_STUDIES[initial.light].profile));
   const [contactShadow, setContactShadow] = useState(initial.contactShadow);
@@ -118,7 +111,10 @@ function Environment({ initial, laboratory }: { readonly initial: EnvironmentSta
     if (!materialLab && contactShadow) return assets;
     return createAssetCatalog(assets.assets.map(({ surfaceFinish: current, contactShadows: shadows, ...descriptor }) => {
       const isSkin = descriptor.assetId === "human-body-surface";
-      const finish = materialLab ? surfaceFinish(descriptor.assetId, material) : current;
+      // A pele do corpo candidato traz o próprio acabamento; em "original", só o que a transparência exige.
+      const finish = descriptor.assetId === "bp3d-skin" && current !== undefined
+        ? material === "original" ? { roughness: current.roughness, shell: true as const } : current
+        : materialLab ? surfaceFinish(descriptor.assetId, material) : current;
       const override = finish !== undefined && roughness !== undefined && (!surfaceLab || isSkin)
         ? { roughness } : finish;
       const historical = compareV2 && isSkin;
@@ -142,14 +138,6 @@ function Environment({ initial, laboratory }: { readonly initial: EnvironmentSta
 
   return (
     <main>
-      {waves === "off" ? null : (
-        <WaveBackdrop
-          layout="explore"
-          focus={masked ? backdropFocus(navigation.currentNode, layers.layers) : "none"}
-          preset={waves}
-          interactive={!still}
-        />
-      )}
       <ExperienceRenderingBridge study={{
         lighting,
         assets: studyAssets,
@@ -164,13 +152,14 @@ function Environment({ initial, laboratory }: { readonly initial: EnvironmentSta
             <h1 className={styles.title}>{TITLES[laboratory]}</h1>
             {surfaceLab ? (
               <>
+                <p role="status">Corpo em uso: {BODY_CANDIDATE ? "candidato BodyParts3D 4.0" : "HRA masculino, o do produto"}.</p>
                 <p>Superfície masculina HRA no referencial original. A versão v2 é uma comparação histórica da mesma fonte. Os modelos paramétricos permanecem em avaliação independente.</p>
                 <Switch checked={compareV2} onChange={(event) => setCompareV2(event.target.checked)}>
                   Comparar superfície histórica v2
                 </Switch>
                 <ButtonGroup label="Vista da superfície">
                   {HUMAN_VIEWS.map(({ label, position, target }) => (
-                    <Button key={label} onClick={() => runtime.camera.setPositionAndTarget(position, target)}>{label}</Button>
+                    <Button key={label} onClick={() => runtime.camera.setPositionAndTarget(onBody(position), onBody(target))}>{label}</Button>
                   ))}
                 </ButtonGroup>
                 <Switch checked={layers.layers.some(layer => layer.layerId === "surface" && layer.transparent)}
@@ -229,22 +218,15 @@ function Environment({ initial, laboratory }: { readonly initial: EnvironmentSta
                 onGuides={setGuides}
               />
             ) : null}
-            <SegmentedControl label="Ondas" name="waves" value={waves} options={WAVES} onChange={setWaves} />
-            <Stack space={1}>
-              <Switch checked={masked} onChange={(event) => setMasked(event.target.checked)}>
-                Ondas mais fracas sob o modelo
-              </Switch>
-              <Switch checked={still} onChange={(event) => setStill(event.target.checked)}>
-                Ondas estáticas (movimento reduzido)
-              </Switch>
-              {surfaceLab ? null : <Switch
+            {surfaceLab ? null : (
+              <Switch
                 checked={transparent}
                 disabled={layers.layers.length === 0}
                 onChange={(event) => layers.layers.forEach(({ layerId }) => runtime.layers.setTransparent(layerId, event.target.checked))}
               >
                 Camadas transparentes
-              </Switch>}
-            </Stack>
+              </Switch>
+            )}
             <Field label="Iluminação" hint={LIGHTING_STUDIES[light].note}>
               {(control) => (
                 <Select {...control} value={light} onChange={(event) => chooseLight(event.target.value as LightingStudyId)}>

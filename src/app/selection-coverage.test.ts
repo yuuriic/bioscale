@@ -87,7 +87,23 @@ describe("hiddenLayersOf and the text of the panel", () => {
   const text = (nodeId: string) =>
     describeStructure(graph, scenes, nodeId, "human", true, runtime.layers.getState())?.highlight;
 
+  it("names the opaque layer around the structure, and stops once it lets the structure show", () => {
+    const { layers } = runtime;
+    expect(hiddenLayersOf(human, layers.getState(), new Set(["left-femur"]))).toEqual({ hidden: [], concealedBy: "surface", all: true });
+    expect(text("left-femur")).toBe("Está dentro da camada pele, que está opaca.");
+    layers.setTransparent("surface", true);
+    expect(text("left-femur")).toBeUndefined();
+    layers.reset();
+    layers.setVisibility("surface", false);
+    expect(text("left-femur")).toBeUndefined();
+    layers.reset();
+    layers.isolateGroup("body-skeletal-system"); // a pele fica fora do isolamento
+    expect(text("left-femur")).toBeUndefined();
+    layers.reset();
+  });
+
   it("names the layers that keep the structure out of sight, and stops once they show up", () => {
+    runtime.layers.setTransparent("surface", true);
     runtime.layers.setVisibility("skeletal-hra", false);
     expect(hiddenLayersOf(human, runtime.layers.getState(), new Set(["left-femur"]))).toMatchObject({ all: true });
     expect(text("left-femur")).toMatch(/^Não está à vista: a camada .+ não aparece agora\.$/);
