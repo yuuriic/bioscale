@@ -11,7 +11,7 @@ import { AssetBoundary } from "@/rendering/assets/asset-boundary";
 import type { AssetLoadEvent, AssetLoading } from "@/rendering/assets/asset-load-state";
 import { AssetModel } from "@/rendering/assets/asset-model";
 import { LayerGroups } from "@/rendering/layers/layer-groups";
-import type { AssetSelection } from "@/rendering/selection/selection-highlight";
+import { SELECTION_HIGHLIGHT, type AssetSelection } from "@/rendering/selection/selection-highlight";
 import { resolveSceneAssets, type ResolvedSceneAsset } from "./resolve-scene-assets";
 import { SceneManager } from "./scene-manager";
 
@@ -40,7 +40,7 @@ const reported: AssetLoadEvent[] = [];
 const loading: AssetLoading = { attempt: 0, report: (event) => reported.push(event) };
 const onPick = (nodeId: string | undefined) => picked.push(nodeId);
 const picked: (string | undefined)[] = [];
-const selection: AssetSelection = { selectedNodeId: "b", onPick };
+const selection: AssetSelection = { nodeIds: new Set(["b"]), onPick, profile: SELECTION_HIGHLIGHT };
 
 const scene: SceneDefinition = {
   nodeId: "a",
@@ -290,6 +290,7 @@ describe("AssetModel", () => {
     expect(suspense.props.children.props).toEqual({
       source: "/fixtures/skin.glb",
       objects,
+      alternateHighlight: false,
       transparent: true,
       selection,
     });

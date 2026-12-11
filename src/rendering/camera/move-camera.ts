@@ -27,7 +27,7 @@ export function moveCamera(
   preset: CameraPreset,
   { turn = [0, 0], zoom = 0, shift = [0, 0] }: CameraMove,
 ): { readonly position: Vec3; readonly target: Vec3 } {
-  const limits = explorationLimits(preset);
+  const limits = explorationLimits(preset, camera);
   const target = new Vector3(...camera.target);
   const orbit = new Spherical().setFromVector3(new Vector3(...camera.position).sub(target));
   orbit.theta -= turn[0] * TURN;

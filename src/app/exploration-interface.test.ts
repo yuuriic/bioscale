@@ -228,6 +228,31 @@ describe("ExplorationInterface flows", () => {
   });
 });
 
+describe("camera commands", () => {
+  it("frames, turns, returns and restores without navigating, selecting or touching the layers", () => {
+    const { props, runtime } = render();
+    const others = [runtime.navigation.getState(), runtime.layers.getState(), runtime.selection.getState()];
+    const opened = runtime.camera.getState();
+    props.actions.onShowView!("back");
+    expect(runtime.camera.getState().position[2]).toBeCloseTo(-3);
+    props.actions.onPreviousView!();
+    expect(runtime.camera.getState()).toMatchObject({ position: opened.position, target: opened.target });
+    props.actions.onFocusGroup!("internal-thorax");
+    expect(runtime.camera.getState().position).not.toEqual(opened.position);
+    props.actions.onResetCamera();
+    expect(runtime.camera.getState()).toEqual(opened);
+    expect([runtime.navigation.getState(), runtime.layers.getState(), runtime.selection.getState()]).toEqual(others);
+  });
+
+  it("offers to frame the selected structure", () => {
+    const { props, experience } = render();
+    expect(props.structure?.canFrame).toBeUndefined();
+    experience.runtime.selection.select("spinal-cord");
+    expect(propsFor(experience).structure?.canFrame).toBe(true);
+    expect(() => props.actions.onFrameSelection!()).not.toThrow();
+  });
+});
+
 describe("exploration interface structure", () => {
   const source = readFileSync(fileURLToPath(new URL("./exploration-interface.tsx", import.meta.url)), "utf8");
   const code = source.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");

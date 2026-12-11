@@ -377,6 +377,52 @@ de degradês em CSS ([BIOWAVE-INTEGRATION.md](design/BIOWAVE-INTEGRATION.md#más
 **O que o ensaio de memória achou.** A cada cena visitada, o percurso do painel ganha um item: um
 ouvinte e quatro nós, nas duas versões. Já era assim antes, e cresce com a sessão.
 
+## Bloco 08C.5 e 08C.6: destaque e câmera
+
+"Antes" é a versão publicada do 08C.3 e 08C.4 (`546337e`). Mesma máquina, Chrome 158, versões alternadas,
+um ensaio por vez.
+
+| | Antes | Agora |
+| --- | ---: | ---: |
+| Corpo pronto, a 10 Mbit/s | 2,80 s | 2,79 s |
+| Atlas na abertura, a 10 Mbit/s | 2,39–2,41 s | 2,40–2,41 s |
+| Esqueleto e músculos prontos, a 10 Mbit/s | 12,39 s | 12,36–12,40 s |
+| JavaScript da página | 503,9 KB | 512,3 KB (+1,7%) |
+| Modelos | — | os mesmos bytes |
+| CPU por quadro, atlas completo, sem seleção (p95) | 2,5–2,8 ms | 2,6–2,9 ms |
+| CPU por quadro, atlas completo, uma estrutura (p95) | 2,5–2,7 ms | 3,0–3,4 ms |
+| CPU por quadro, atlas completo, com as ondas (p95) | 3,7 ms | 3,9 ms |
+| Processamento do clique, atlas completo, mesma câmera (p95) | 16,0–19,9 ms | 15,7–18,2 ms |
+| Desenhos do atlas com uma estrutura selecionada | 727 | 728 |
+| Programas da GPU no atlas com seleção | 1 | 2 |
+| JavaScript na memória após 512 trocas de cena | 19,8 MB | 20,4 MB |
+| Quadros 3D em repouso | 0 | 0 |
+
+Cada custo em separado, na versão atual:
+
+| | Corpo | Atlas completo |
+| --- | ---: | ---: |
+| Seleção que não muda o desenho: desenhar (p95) | 0,4 ms | 2,3–3,0 ms |
+| Destaque de uma estrutura: desenhar (p95) | 0,7–0,8 ms | 3,2–3,6 ms |
+| Primeira seleção da visita: compila o contorno | não medida | 19–24 ms, uma vez |
+| Enquadrar o modelo (p95) | 0,2–0,6 ms | 2,3–3,5 ms |
+| Enquadrar a seleção: primeira vez, e depois (p95) | 3–5 ms; 1,2 ms | 7–33 ms; 4,8–9,8 ms |
+| Transição de câmera: CPU por quadro (p95) | 0,4 ms | 3,1 ms |
+
+Uma transição dura cerca de 0,8 s e desenha a 120 quadros por segundo nesta máquina. O maior intervalo,
+perto de 95 ms, é a espera pelo primeiro quadro após a ação.
+
+**O que ficou mais lento.** O atlas com uma estrutura selecionada custa meio milissegundo a mais por
+quadro, e o contorno dele, um desenho por malha destacada: 54 malhas são 54 desenhos a mais. A primeira
+seleção da visita demora um quadro a mais. Tudo dentro do limite de 6,9 ms.
+
+**Memória.** Os ensaios fizeram 1.000 seleções, 300 enquadramentos, 100 interrupções, 100 alternâncias de
+camada, 50 redimensionamentos e 512 trocas numa só página. Os objetos da GPU não crescem com seleções nem com
+enquadramentos. A cada cena visitada, o percurso do painel continua a ganhar um item, como antes.
+
+A estrutura selecionada é a mesma nos 952 pontos de clique, com a mesma câmera. O que foi medido e
+rejeitado está em [ANATOMICAL-HIGHLIGHT.md](rendering/ANATOMICAL-HIGHLIGHT.md).
+
 ## Custos aceitos
 
 - O repositório cresce 47,6 MB na árvore de trabalho e 41,2 MB comprimidos: as variantes e os originais convivem.

@@ -33,3 +33,5 @@ registra o contexto, a decisão e as alternativas de uma escolha específica.
 | [0025](./0025-luz-presa-a-camera.md) | Luz neutra, presa à câmera | aceita |
 | [0026](./0026-sombra-de-contato-sem-mapa.md) | Sombra de contato desenhada, sem mapa de sombra | aceita |
 | [0027](./0027-acabamento-anatomico.md) | Acabamento anatômico na instância e retenção da superfície humana HRA | aceita |
+| [0028](./0028-destaque-por-cor-e-contorno.md) | Destaque por cor e contorno na malha | aceita |
+| [0029](./0029-enquadramento-pela-area-util.md) | Enquadramento pela área útil, decidido na aplicação | aceita |

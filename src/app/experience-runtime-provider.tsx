@@ -6,6 +6,7 @@ import type { AssetCatalog } from "@/assets/registry/asset-catalog";
 import type { BiologicalGraph } from "@/biology/graph/biological-graph";
 import type { ExperienceRuntime } from "@/experience/engine/create-experience";
 import type { SceneRegistry } from "@/experience/scenes/scene-registry";
+import { CameraDirector } from "./camera-director";
 import {
   applicationStartFor,
   createApplicationExperience,
@@ -13,12 +14,18 @@ import {
 } from "./experience-config";
 import { parseExperiencePath } from "./experience-routes";
 
+/** A composição e quem enquadra a câmera dela. */
+interface MountedExperience extends ApplicationExperience {
+  readonly director: CameraDirector;
+}
+
 /**
  * Injeção de dependência da composição da experiência: o runtime, o grafo
- * biológico, o SceneRegistry e o catálogo de assets. Transporta apenas referências: não é store e não contém
- * snapshot. É interno; consumidores usam os acessores abaixo.
+ * biológico, o SceneRegistry, o catálogo de assets e o CameraDirector.
+ * Transporta apenas referências: não é store e não contém snapshot. É
+ * interno; consumidores usam os acessores abaixo.
  */
-const ApplicationExperienceContext = createContext<ApplicationExperience | null>(null);
+const ApplicationExperienceContext = createContext<MountedExperience | null>(null);
 
 /**
  * Fronteira de composição entre a aplicação React e o Experience Engine
@@ -32,7 +39,10 @@ export function ExperienceRuntimeProvider({ children }: { readonly children: Rea
   // A rota de entrada decide o nó inicial e o modo (§25); depois disso, a
   // navegação é do Engine e as rotas só a acompanham.
   const pathname = usePathname();
-  const [experience] = useState(() => createApplicationExperience(applicationStartFor(parseExperiencePath(pathname))));
+  const [experience] = useState(() => {
+    const created = createApplicationExperience(applicationStartFor(parseExperiencePath(pathname)));
+    return { ...created, director: new CameraDirector(created) };
+  });
   return <ApplicationExperienceContext value={experience}>{children}</ApplicationExperienceContext>;
 }
 
@@ -75,7 +85,12 @@ export function useBiologicalGraph(): BiologicalGraph {
   return useApplicationExperience("useBiologicalGraph").graph;
 }
 
-function useApplicationExperience(hookName: string): ApplicationExperience {
+/** Enquadramento da câmera em Explore Mode. Lança erro fora do Provider. */
+export function useCameraDirector(): CameraDirector {
+  return useApplicationExperience("useCameraDirector").director;
+}
+
+function useApplicationExperience(hookName: string): MountedExperience {
   const experience = useContext(ApplicationExperienceContext);
   if (experience === null) {
     throw new Error(`${hookName} must be used within an ExperienceRuntimeProvider.`);

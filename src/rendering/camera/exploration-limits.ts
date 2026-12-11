@@ -18,13 +18,22 @@ export interface ExplorationLimits {
   readonly maxTargetOffset: number;
 }
 
-export function explorationLimits({ position, target }: CameraPreset): ExplorationLimits {
-  const distance = new Vector3(...position).distanceTo(new Vector3(...target));
+const distanceOf = ({ position, target }: CameraPreset) => new Vector3(...position).distanceTo(new Vector3(...target));
+
+/**
+ * Limites da cena, alargados o bastante para conter a pose atual: enquadrar
+ * uma estrutura pequena pode levar a câmera além deles, e o gesto seguinte
+ * não deve começar com um salto de volta.
+ */
+export function explorationLimits(preset: CameraPreset, current: CameraPreset = preset): ExplorationLimits {
+  const distance = distanceOf(preset);
+  const currentDistance = distanceOf(current);
+  const currentOffset = new Vector3(...current.target).distanceTo(new Vector3(...preset.target));
   return {
-    minDistance: distance * MIN_DISTANCE_RATIO,
-    maxDistance: distance * MAX_DISTANCE_RATIO,
-    center: target,
-    maxTargetOffset: distance * MAX_TARGET_OFFSET_RATIO,
+    minDistance: Math.min(distance * MIN_DISTANCE_RATIO, currentDistance),
+    maxDistance: Math.max(distance * MAX_DISTANCE_RATIO, currentDistance),
+    center: preset.target,
+    maxTargetOffset: Math.max(distance * MAX_TARGET_OFFSET_RATIO, currentOffset),
   };
 }
 

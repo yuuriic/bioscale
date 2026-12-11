@@ -15,14 +15,20 @@ import {
 } from "@/rendering/assets/asset-load-state";
 import { clearLoadedAsset } from "@/rendering/assets/asset-model";
 import { CameraAdapter } from "@/rendering/camera/camera-adapter";
+import type { CameraMotion } from "@/rendering/camera/camera-motion";
+import { CameraProjection } from "@/rendering/camera/camera-projection";
 import { ExplorationControls } from "@/rendering/camera/exploration-controls";
+import type { ViewInsets, Viewport } from "@/rendering/camera/framing";
 import { SCIENTIFIC_LIGHTING, type LightingProfile } from "@/rendering/lighting/lighting-profile";
 import { LightRig } from "@/rendering/lighting/light-rig";
 import { SceneManager as SceneComposition } from "@/rendering/scenes/scene-manager";
 import { initialPresentation, retarget } from "@/rendering/transitions/presentation-machine";
 import { TransitionDriver } from "@/rendering/transitions/transition-driver";
-import type { AssetSelection } from "@/rendering/selection/selection-highlight";
+import type { SceneSurvey } from "@/rendering/selection/scene-survey";
+import { SceneSurveyor } from "@/rendering/selection/scene-surveyor";
+import { SELECTION_HIGHLIGHT, type AssetSelection, type HighlightProfile } from "@/rendering/selection/selection-highlight";
 import { AssetLoadStatus } from "./asset-load-status";
+import { Compass, CompassDriver, type CompassDescription } from "./compass";
 import { redrawOnContextRestored } from "./context-recovery";
 import { WebGLBoundary } from "./webgl-boundary";
 import { pointerEvents } from "./pointer-events";
@@ -34,10 +40,10 @@ import styles from "./experience-canvas.module.css";
  */
 const SceneManager = memo(SceneComposition);
 
-/** Renderizador: só a curva de tons muda do padrão do R3F, que é a ACES. */
+/** Renderizador: do padrão do R3F, mudam a curva de tons, que é a ACES, e o estêncil, do contorno da seleção. */
 const RENDERER = {
-  neutral: { toneMapping: NeutralToneMapping },
-  aces: { toneMapping: ACESFilmicToneMapping },
+  neutral: { toneMapping: NeutralToneMapping, stencil: true },
+  aces: { toneMapping: ACESFilmicToneMapping, stencil: true },
 } as const;
 
 /**
@@ -53,20 +59,30 @@ export interface CanvasInteraction {
   readonly onSelect: (nodeId: string | undefined) => void;
   /** Pose da câmera ao fim de um gesto de exploração. */
   readonly onCameraChange: (position: Vec3, target: Vec3) => void;
+  /** Tamanho do Canvas, ao montar e quando muda. */
+  readonly onResize: (viewport: Viewport) => void;
+  /** Medição da cena desenhada, enquanto o Canvas existe. */
+  readonly onSurvey: (survey: SceneSurvey | undefined) => void;
 }
 
 /** Preferências de apresentação decididas pela aplicação. */
 export interface CanvasPresentation {
   /** `prefers-reduced-motion`: trocas de cena e de pose imediatas. */
   readonly reducedMotion: boolean;
-  /** Interpolar mudanças da pose lógica (Guided Mode); em Explore, a pose salta. */
+  /** Interpolar a mudança para a pose lógica atual: Guided Mode e, em Explore, as ações de enquadramento. */
   readonly animateCamera: boolean;
+  /** Faixas do Canvas cobertas pela interface. */
+  readonly insets: ViewInsets;
+  /** Indicador de orientação; ausente quando a cena não tem direções com nome. */
+  readonly compass: CompassDescription | undefined;
   /** Define o espaço reservado para o painel ou a narrativa em telas estreitas. */
   readonly layout: "guided" | "explore";
   /** Nome acessível da visualização 3D. */
   readonly label: string;
   /** Iluminação de estudo, só no catálogo; o produto usa a do BioScale. */
   readonly lighting?: LightingProfile;
+  /** Destaque de estudo, só no catálogo; o produto usa o do BioScale. */
+  readonly highlight?: HighlightProfile;
 }
 
 export interface ExperienceCanvasProps {
@@ -78,8 +94,8 @@ export interface ExperienceCanvasProps {
   readonly layers: LayerControllerState;
   /** Catálogo que resolve os assets da cena, injetado pela aplicação. */
   readonly assets: AssetCatalog;
-  /** Seleção lógica (SelectionController), destacada na cena. */
-  readonly selectedNodeId: string | undefined;
+  /** O que a seleção lógica (SelectionController) destaca na cena. */
+  readonly selectedNodeIds: ReadonlySet<string>;
   readonly interaction: CanvasInteraction;
   /** Transições declaradas entre cenas (dado puro da experiência). */
   readonly transitions: readonly SceneTransition[];
@@ -113,10 +129,19 @@ export function ExperienceCanvas({
   camera,
   layers,
   assets,
-  selectedNodeId,
+  selectedNodeIds,
   interaction,
   transitions,
-  presentation: { reducedMotion, animateCamera, layout, label, lighting = SCIENTIFIC_LIGHTING },
+  presentation: {
+    reducedMotion,
+    animateCamera,
+    insets,
+    compass,
+    layout,
+    label,
+    lighting = SCIENTIFIC_LIGHTING,
+    highlight = SELECTION_HIGHLIGHT,
+  },
 }: ExperienceCanvasProps) {
   const [loadState, report] = useReducer(reduceAssetLoadState, INITIAL_ASSET_LOAD_STATE);
   const [attempt, setAttempt] = useState(0);
@@ -133,16 +158,18 @@ export function ExperienceCanvas({
   }
   const idle = presentation.phase === "idle";
   const appliedRef = useRef<CameraState>(camera);
+  const motionRef = useRef<CameraMotion | null>(null);
+  const compassRef = useRef<SVGSVGElement>(null);
   const viewRef = useRef<HTMLDivElement>(null);
 
   // Nenhuma interação durante a troca: a câmera e a cena desenhada são da apresentação.
-  const { onSelect, onCameraChange } = interaction;
+  const { onSelect, onCameraChange, onResize, onSurvey } = interaction;
   const select = interaction.select && idle;
   const rotate = interaction.rotate && idle;
   const zoom = interaction.zoom && idle;
   const selection = useMemo<AssetSelection>(
-    () => ({ selectedNodeId, onPick: select ? onSelect : undefined }),
-    [selectedNodeId, select, onSelect],
+    () => ({ nodeIds: selectedNodeIds, onPick: select ? onSelect : undefined, profile: highlight }),
+    [selectedNodeIds, select, onSelect, highlight],
   );
 
   const retry = () => {
@@ -172,7 +199,14 @@ export function ExperienceCanvas({
                 }
               }}
             >
-              <CameraAdapter camera={camera} suspended={!idle} animate={animateCamera && !reducedMotion} appliedRef={appliedRef} />
+              <CameraAdapter
+                camera={camera}
+                suspended={!idle}
+                animate={animateCamera && !reducedMotion}
+                orbit={layout === "explore"}
+                appliedRef={appliedRef}
+                motionRef={motionRef}
+              />
               <TransitionDriver
                 presentation={presentation}
                 onAdvance={setPresentation}
@@ -190,7 +224,12 @@ export function ExperienceCanvas({
                 rotate={rotate}
                 zoom={zoom}
                 onChange={onCameraChange}
+                appliedRef={appliedRef}
+                motionRef={motionRef}
               />
+              <CameraProjection preset={presentation.displayed?.camera} insets={insets} onResize={onResize} />
+              <SceneSurveyor complete={idle && loadState.loading.size === 0} onSurvey={onSurvey} />
+              {compass ? <CompassDriver compassRef={compassRef} directions={compass.directions} /> : null}
               <LightRig fill={lighting.fill} lights={lighting.lights} />
               <SceneManager
                 scene={presentation.displayed}
@@ -201,6 +240,7 @@ export function ExperienceCanvas({
               />
             </Canvas>
           </div>
+          {compass ? <Compass ref={compassRef} {...compass} /> : null}
         </WebGLBoundary>
       </div>
       <AssetLoadStatus state={loadState} onRetry={retry} />

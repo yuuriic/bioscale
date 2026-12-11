@@ -676,7 +676,7 @@ describe("ExperienceRuntimeProvider and useExperienceRuntime", () => {
     // semântica de estado do React, verificada estruturalmente.
     const source = read("app/experience-runtime-provider.tsx");
     expect(source).toMatch(
-      /const \[experience\] = useState\(\(\) => createApplicationExperience\(applicationStartFor\(parseExperiencePath\(pathname\)\)\)\);/,
+      /const \[experience\] = useState\(\(\) => \{\s*const created = createApplicationExperience\(applicationStartFor\(parseExperiencePath\(pathname\)\)\);\s*return \{ \.\.\.created, director: new CameraDirector\(created\) \};\s*\}\);/,
     );
     expect(source).not.toMatch(/\buseMemo\b|\buseRef\b|\buseEffect\b/);
   });
@@ -786,6 +786,7 @@ describe("client composition boundaries", () => {
   it("transports the composition in a single Context, never a snapshot, store or subscription", () => {
     const file = "app/experience-runtime-provider.tsx";
     expect(importsOf(file).sort()).toEqual([
+      "./camera-director",
       "./experience-config",
       "./experience-routes",
       "@/assets/registry/asset-catalog",
@@ -795,7 +796,8 @@ describe("client composition boundaries", () => {
       "next/navigation",
       "react",
     ]);
-    expect(read(file)).toMatch(/createContext<ApplicationExperience \| null>/);
+    expect(read(file)).toMatch(/interface MountedExperience extends ApplicationExperience \{\s*readonly director: CameraDirector;\s*\}/);
+    expect(read(file)).toMatch(/createContext<MountedExperience \| null>/);
     expect(read(file)).not.toMatch(/useSyncExternalStore|useReducer|getExperienceSnapshot/);
   });
 

@@ -34,6 +34,24 @@ describe("explorationLimits", () => {
   });
 });
 
+describe("explorationLimits around a pose set by a framing action", () => {
+  it("includes a pose closer than the scene would allow, so that the next gesture does not jump", () => {
+    const close = explorationLimits(PRESET, { position: [1.8, 0, 0.1], target: [1.8, 0, 0] });
+    expect(close.minDistance).toBeCloseTo(0.1);
+    expect(close.maxDistance).toBe(3 * MAX_DISTANCE_RATIO);
+    expect(close.maxTargetOffset).toBeCloseTo(1.8);
+    expect(targetCorrection(new Vector3(1.8, 0, 0), close)).toBeUndefined();
+  });
+
+  it("includes a pose farther than the scene would allow", () => {
+    expect(explorationLimits(PRESET, { position: [0, 0, 12], target: [0, 0, 0] }).maxDistance).toBe(12);
+  });
+
+  it("keeps the scene limits for any pose inside them", () => {
+    expect(explorationLimits(PRESET, { position: [1, 1, 1], target: [0.2, 0, 0] })).toEqual(explorationLimits(PRESET));
+  });
+});
+
 describe("targetCorrection", () => {
   const limits = explorationLimits(PRESET);
 
@@ -88,19 +106,27 @@ describe("ExplorationControls structure", () => {
     expect(code).toMatch(/new OrbitControls\(threeCamera, element\);\s*threeCamera\.position\.copy\(initialPosition\);\s*threeCamera\.quaternion\.copy\(initialOrientation\);/);
   });
 
+  it("interrupts a camera motion when a gesture starts, from the pose on screen", () => {
+    expect(code).toMatch(
+      /if \(motionRef\.current !== null\) \{\s*motionRef\.current = null;[\s\S]*?explorationLimits\(preset, appliedRef\.current\)[\s\S]*?controls\.target\.set\(\.\.\.appliedRef\.current\.target\);/,
+    );
+  });
+
   it("never runs per frame, damps or auto-rotates, and never writes presets or the Engine directly", () => {
     expect(code).not.toMatch(/\b(useFrame|enableDamping|autoRotate|applyPreset|reset\(|setPositionAndTarget)\b/);
   });
 
   it("applies the scene limits, then adopts the logical target without moving the camera", () => {
-    expect(code).toMatch(/controls\.minDistance = limits\?\.minDistance \?\? 0;/);
-    expect(code).toMatch(/controls\.maxDistance = limits\?\.maxDistance \?\? Infinity;/);
+    expect(code).toMatch(
+      /function limitDistance\([^)]*\): void \{\s*controls\.minDistance = limits\?\.minDistance \?\? 0;\s*controls\.maxDistance = limits\?\.maxDistance \?\? Infinity;\s*\}/,
+    );
     expect(code).toMatch(/controls\.enableRotate = rotate;/);
     expect(code).toMatch(/controls\.enableZoom = zoom;/);
-    const limitsAt = code.indexOf("controls.maxDistance =");
+    const limitsAt = code.lastIndexOf("limitDistance(controls, limitsRef.current);");
     const adoptAt = code.indexOf("controls.target.set(camera.target[0], camera.target[1], camera.target[2]);");
     expect(limitsAt).toBeGreaterThan(0);
     expect(adoptAt).toBeGreaterThan(limitsAt);
+    expect(code).toMatch(/limitsRef\.current = preset \? explorationLimits\(preset, camera\) : undefined;/);
     // Nenhuma atualização fora dos gestos: ela reposicionaria a câmera lógica.
     expect(code).not.toMatch(/controls\.update\(/);
   });

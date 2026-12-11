@@ -66,6 +66,16 @@ export interface CameraMoveView {
   readonly shift?: readonly [horizontal: number, vertical: number];
 }
 
+/** Ações de enquadramento da cena e o resultado da última. */
+export interface CameraView {
+  readonly views: readonly { readonly id: string; readonly label: string }[];
+  /** O que as vistas querem dizer nesta cena. */
+  readonly note: string;
+  /** Há uma vista anterior a que voltar. */
+  readonly canReturn: boolean;
+  readonly message: string | undefined;
+}
+
 export interface LayersView {
   readonly layers: readonly LayerView[];
   /** Grupos da cena; ausente nas cenas sem agrupamento. */
@@ -97,8 +107,8 @@ export interface SourceView {
 /**
  * - `current`: a estrutura é a cena atual;
  * - `available`: há cena para explorar;
- * - `represented`: a estrutura aparece como objeto da cena atual, mas não tem
- *   cena própria;
+ * - `represented`: a estrutura aparece na cena atual, como objeto ou como o
+ *   conjunto das suas partes, mas não tem cena própria;
  * - `unavailable`: há informação científica, mas não representação visual.
  */
 export type ExplorationAvailability = "current" | "available" | "represented" | "unavailable";
@@ -116,6 +126,14 @@ export interface StructureView {
   readonly sources: readonly SourceView[];
   readonly reviewStatus: string | undefined;
   readonly exploration: ExplorationAvailability;
+  /** O que a cena destaca da estrutura selecionada, quando não é só ela mesma, à vista. */
+  readonly highlight?: string | undefined;
+  /** Sem geometria nem cena próprias, mas a cena atual mostra parte dela. */
+  readonly partlyShown?: boolean | undefined;
+  /** A cena mostra a estrutura selecionada, ou parte dela, e pode enquadrá-la. */
+  readonly canFrame?: boolean | undefined;
+  /** Resultado de enquadrá-la. */
+  readonly framing?: string | undefined;
 }
 
 export interface CreditView {

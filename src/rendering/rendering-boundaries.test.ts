@@ -114,7 +114,7 @@ describe("rendering layer boundaries", () => {
       "camera",
       "layers",
       "assets",
-      "selectedNodeId",
+      "selectedNodeIds",
       "interaction",
       "transitions",
       "presentation",
@@ -123,7 +123,7 @@ describe("rendering layer boundaries", () => {
     expect(props).toMatch(/readonly camera: CameraState;/);
     expect(props).toMatch(/readonly layers: LayerControllerState;/);
     expect(props).toMatch(/readonly assets: AssetCatalog;/);
-    expect(props).toMatch(/readonly selectedNodeId: string \| undefined;/);
+    expect(props).toMatch(/readonly selectedNodeIds: ReadonlySet<string>;/);
     expect(props).toMatch(/readonly interaction: CanvasInteraction;/);
     for (const file of sourceFiles("rendering").filter((f) => !f.endsWith(".test.ts"))) {
       // Sem acesso ao runtime, ao snapshot nem à navegação (frames: ver "renders on demand").
@@ -148,7 +148,7 @@ describe("rendering layer boundaries", () => {
     const opening = canvas.slice(canvas.indexOf("<Canvas"), canvas.indexOf("<CameraAdapter"));
     expect(opening.replace(/=>/g, "").slice(1)).not.toMatch(/<[A-Za-z]/);
     expect(canvasChildren(canvas)).toMatch(
-      /^<CameraAdapter camera=\{camera\} suspended=\{!idle\} animate=\{animateCamera && !reducedMotion\} appliedRef=\{appliedRef\} \/>\s*<TransitionDriver\b[\s\S]*?\/>\s*<ExplorationControls\b/,
+      /^<CameraAdapter\s+camera=\{camera\}\s+suspended=\{!idle\}\s+animate=\{animateCamera && !reducedMotion\}\s+orbit=\{layout === "explore"\}\s+appliedRef=\{appliedRef\}\s+motionRef=\{motionRef\}\s+\/>\s*<TransitionDriver\b[\s\S]*?\/>\s*<ExplorationControls\b/,
     );
 
     const productionFiles = sourceFiles("rendering").filter((f) => !f.endsWith(".test.ts"));
@@ -156,10 +156,12 @@ describe("rendering layer boundaries", () => {
     expect(using(/\buseThree\b/).sort()).toEqual([
       "rendering/assets/asset-model.tsx",
       "rendering/camera/camera-adapter.tsx",
+      "rendering/camera/camera-projection.tsx",
       "rendering/camera/exploration-controls.tsx",
+      "rendering/selection/scene-surveyor.tsx",
       "rendering/transitions/transition-driver.tsx",
     ]);
-    expect(using(/\blookAt\b|\bupdateProjectionMatrix\b/)).toEqual([
+    expect(using(/\blookAt\b|\bupdateProjectionMatrix\b|\bsetViewOffset\b|\.near = /)).toEqual([
       "rendering/camera/apply-camera-state.ts",
     ]);
     expect(using(/\bOrbitControls\b/)).toEqual(["rendering/camera/exploration-controls.tsx"]);
@@ -194,7 +196,7 @@ describe("rendering layer boundaries", () => {
     const canvas = read("rendering/canvas/experience-canvas.tsx");
     // A troca de cena esmaece só o elemento do Canvas; o aviso de WebGL e o estado de carregamento ficam fora dele.
     expect(canvas).toMatch(
-      /<WebGLBoundary>[\s\S]*<div ref=\{viewRef\} className=\{styles\.view\}>\s*<Canvas\b[\s\S]*<\/Canvas>\s*<\/div>\s*<\/WebGLBoundary>\s*<\/div>\s*<AssetLoadStatus state=\{loadState\} onRetry=\{retry\} \/>/,
+      /<WebGLBoundary>[\s\S]*<div ref=\{viewRef\} className=\{styles\.view\}>\s*<Canvas\b[\s\S]*<\/Canvas>\s*<\/div>\s*\{compass \? <Compass ref=\{compassRef\} \{\.\.\.compass\} \/> : null\}\s*<\/WebGLBoundary>\s*<\/div>\s*<AssetLoadStatus state=\{loadState\} onRetry=\{retry\} \/>/,
     );
     expect(canvas).toMatch(/useReducer\(reduceAssetLoadState, INITIAL_ASSET_LOAD_STATE\)/);
   });
@@ -206,7 +208,7 @@ describe("rendering layer boundaries", () => {
     );
     expect(mutating).toEqual(["rendering/assets/asset-instance.ts"]);
     expect(read("rendering/assets/asset-model.tsx")).toMatch(
-      /const instance = useMemo\(\(\) => createAssetInstance\(gltf\.scene, objects, surfaceFinish\), \[gltf, objects, surfaceFinish\]\);/,
+      /const instance = useMemo\(\(\) => createAssetInstance\(gltf\.scene, objects, surfaceFinish, profile\), \[gltf, objects, surfaceFinish, profile\]\);/,
     );
     expect(read("rendering/assets/asset-model.tsx")).toMatch(
       /<primitive object=\{instance\.root\} onClick=\{handleClick\} \/>/,
@@ -264,13 +266,17 @@ describe("rendering layer boundaries", () => {
       expect(read(file), file).not.toMatch(/enableDamping\s*=\s*true|autoRotate\s*=\s*true/);
     }
     // useFrame só onde há animação com fim (a interpolação de câmera e a troca de
-    // cena) e nas luzes, que seguem a câmera nos quadros que outros pediram.
+    // cena), nas luzes e no indicador de orientação, que seguem a câmera nos
+    // quadros que outros pediram.
     expect(productionFiles.filter((file) => /\buseFrame\b/.test(read(file))).sort()).toEqual([
       "rendering/camera/camera-adapter.tsx",
+      "rendering/canvas/compass.tsx",
       "rendering/lighting/light-rig.tsx",
       "rendering/transitions/transition-driver.tsx",
     ]);
-    expect(code("rendering/lighting/light-rig.tsx")).not.toMatch(/invalidate|useThree|useState/);
+    for (const file of ["rendering/lighting/light-rig.tsx", "rendering/canvas/compass.tsx"]) {
+      expect(code(file), file).not.toMatch(/invalidate|useThree|useState/);
+    }
     // Nenhum dos dois primeiros pede frames quando não há animação em curso.
     expect(code("rendering/camera/camera-adapter.tsx")).toMatch(/if \(motion === null[\s\S]*?\) \{\s*return;\s*\}/);
     expect(code("rendering/camera/camera-adapter.tsx")).toMatch(/if \(t >= 1\) \{\s*motionRef\.current = null;\s*\} else \{\s*invalidate\(\);/);

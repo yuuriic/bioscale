@@ -1,6 +1,6 @@
 # Acessibilidade e compatibilidade
 
-Estado em 10/12/2026, ao fim do Bloco 08C.2. A referência é a WCAG 2.2, nível AA.
+Estado em 11/12/2026, ao fim dos Blocos 08C.5 e 08C.6. A referência é a WCAG 2.2, nível AA.
 
 **O que este documento não afirma.** Não há conformidade integral com a WCAG: a auditoria foi
 automática, com inspeção visual, e nenhum teste foi feito com leitor de tela nem com pessoas com
@@ -73,6 +73,27 @@ A iluminação nova não muda nenhum texto. No modelo, ela deixa mais claro o co
 cenas: a fração da borda com 3:1 contra o fundo caiu de 78% para 73%. Nenhuma informação depende só
 desse contorno, e os nomes estão sempre no painel. Detalhes em
 [VISUAL-DEPTH.md](rendering/VISUAL-DEPTH.md).
+
+### Destaque, câmera e enquadramento (Bloco 08C.5 e 08C.6)
+
+- **A seleção não depende só da cor.** Cor e contorno no modelo; nome, resumo e o que foi destacado no
+  painel, numa região viva.
+- **Todo enquadramento tem botão.** "Enquadrar seleção", "Enquadrar modelo", seis vistas, "Voltar à vista
+  de antes" e "Restaurar visualização": botões nativos, com o texto visível como nome.
+- **A câmera diz o que fez** (`role="status"`): "Estrutura enquadrada, mas coberta por outras. Torne
+  transparente ou oculte uma camada para vê-la."
+- **A vista em palavras.** "Vista anterior e lateral esquerda", para quem não vê a bússola. Uma nota
+  explica que esquerda e direita são as do corpo mostrado.
+- **A bússola** é uma imagem com nome, sem foco e sem cliques.
+- **Movimento reduzido:** todo enquadramento é imediato.
+- **Selecionar não move a câmera**, e mudar camadas também não.
+- **Histórico esgotado:** "Voltar à vista de antes" se desabilita, e o foco vai ao botão vizinho.
+
+Os controles novos foram percorridos com teclas reais no Chrome, em desktop e celular emulado, e no Edge.
+O **zoom real de 400%** do navegador, numa janela de 1280 px, foi verificado em quatro páginas, no Chrome
+e no Edge: sem rolagem horizontal, com o foco à vista, e a vista posterior acionada por teclado. Com 314 por
+233 px úteis, o cabeçalho cobre quase todo o modelo, como antes deste bloco, e a bússola não aparece: ali,
+quem usa o zoom tem o texto e os controles, mas quase não vê o 3D.
 
 ### Limitações conhecidas
 
@@ -170,4 +191,4 @@ iPhone com Safari, Android com Chrome, e um tablet, se houver. Se possível, um 
 
 ## Controles no catálogo de renderização
 
-Os laboratórios de materiais e superfícies ficam no catálogo de desenvolvimento e reutilizam os botões, seletores e controles de escolha do Design System. A mudança de vista e de acabamento pode ser feita pelo teclado. O interruptor de ondas e a preferência de movimento reduzido permanecem disponíveis.
+Os laboratórios de materiais, superfícies, destaque e câmera ficam no catálogo de desenvolvimento e reutilizam os botões, seletores e controles de escolha do Design System. A mudança de vista e de acabamento pode ser feita pelo teclado. O interruptor de ondas e a preferência de movimento reduzido permanecem disponíveis.

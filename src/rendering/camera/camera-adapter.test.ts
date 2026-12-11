@@ -106,7 +106,7 @@ describe("CameraAdapter structure", () => {
   it("applies the logical camera in a layout effect keyed by the state identity", () => {
     expect(source).toMatch(/const threeCamera = useThree\(\(state\) => state\.camera\);/);
     expect(source).toMatch(
-      /useLayoutEffect\(\(\) => \{[\s\S]*applyCameraState\(threeCamera, camera\);\s*appliedRef\.current = camera;[\s\S]*invalidate\(\);\s*\}, \[threeCamera, camera, suspended, animate, appliedRef, invalidate\]\);/,
+      /useLayoutEffect\(\(\) => \{[\s\S]*applyCameraState\(threeCamera, camera\);\s*appliedRef\.current = camera;[\s\S]*invalidate\(\);\s*\}, \[threeCamera, camera, suspended, animate, appliedRef, motionRef, invalidate\]\);/,
     );
     expect(source).toMatch(/return null;/);
   });
@@ -116,7 +116,10 @@ describe("CameraAdapter structure", () => {
     expect(source).toMatch(/if \(suspended\) \{\s*motionRef\.current = null;\s*return;\s*\}/);
     // Animação só com `animate` e quando a pose muda de fato; senão, salta.
     expect(source).toMatch(/if \(animate && !sameCamera\(appliedRef\.current, camera\)\) \{/);
-    expect(source).toMatch(/interpolateCamera\(motion\.from, motion\.to, t\)/);
+    expect(source).toMatch(/const \{ from, to \} = motion;/);
+    expect(source).toMatch(/t >= 1 \? to : orbit \? orbitCamera\(from, to, t\) : interpolateCamera\(from, to, t\)/);
+    // A narrativa mantém a duração dela; só o Explore Mode a ajusta ao tamanho do movimento.
+    expect(source).toMatch(/orbit \? orbitDuration\(from, to\) : CAMERA_MOTION_MS/);
   });
 
   it("never writes the Experience Engine, damps or reads presets", () => {

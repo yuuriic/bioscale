@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { createApplicationExperience } from "./experience-config";
 import {
   describeAnatomicalDestinations,
+  describeCamera,
   describeCredits,
   describeDirectDestination,
   describeLayers,
@@ -16,6 +17,42 @@ import {
 
 // Modelos da interface a partir da composição real da aplicação.
 const { graph, scenes, assets, transitions } = createApplicationExperience();
+
+describe("describeCamera", () => {
+  const state = { nodeId: "human", canReturn: true, message: "Modelo enquadrado." };
+
+  it("offers the views of the scene and the result of the last action in it", () => {
+    const view = describeCamera(scenes.getScene("human"), state);
+    expect(view).toMatchObject({ canReturn: true, message: "Modelo enquadrado." });
+    expect(view?.views[2]).toEqual({ id: "left", label: "Lateral esquerda" });
+    expect(view?.note).toMatch(/lado esquerdo dele fica à sua direita/);
+    expect(describeCamera(scenes.getScene("dna"), state)).toMatchObject({ canReturn: false, message: undefined });
+    expect(describeCamera(scenes.getScene("dna"), state)?.note).toMatch(/não tem frente nem lados anatômicos/);
+    expect(describeCamera(undefined, state)).toBeUndefined();
+  });
+
+  it("leaves the result of framing a structure to the structure", () => {
+    const { runtime } = createApplicationExperience();
+    const structure = { nodeId: "spinal-cord", layers: runtime.layers.getState() };
+    expect(describeCamera(scenes.getScene("human"), { ...state, structure })?.message).toBeUndefined();
+  });
+});
+
+describe("framing the selected structure", () => {
+  it("is offered only when the scene draws the structure in a layer that is showing", () => {
+    const { runtime } = createApplicationExperience();
+    const canFrame = (nodeId: string, selected = true) =>
+      describeStructure(graph, scenes, nodeId, "human", selected, runtime.layers.getState())?.canFrame ?? false;
+    expect(canFrame("spinal-cord")).toBe(true);
+    expect(canFrame("spinal-cord", false)).toBe(false);
+    expect(canFrame("trigeminal-nerve")).toBe(false);
+    expect(canFrame("bony-pelvis")).toBe(false); // a camada começa oculta
+    runtime.layers.setVisibility("skeletal-hra", true);
+    expect(canFrame("bony-pelvis")).toBe(true);
+    runtime.layers.setVisibility("central-nervous-system", false);
+    expect(canFrame("spinal-cord")).toBe(false);
+  });
+});
 
 describe("describeStructure", () => {
   it("describes the selected spinal cord with its declared relations and an available scene", () => {

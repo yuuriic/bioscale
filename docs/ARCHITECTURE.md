@@ -1212,12 +1212,12 @@ CameraController ─► ExperienceSnapshot.camera ─► ExperienceRenderingBrid
    ─► ExperienceCanvas (prop camera) ─► CameraAdapter (rendering) ─► PerspectiveCamera do Canvas
 ```
 
-- `CameraAdapter` lê a câmera do Canvas com `useThree`. O efeito de layout aplica a pose diretamente em Explore ou inicia a interpolação em Guided. `applyCameraState` aplica posição, `lookAt(target)` e fov. Projeção e aspect ratio pertencem ao rendering.
+- `CameraAdapter` lê a câmera do Canvas com `useThree`. O efeito de layout aplica a pose diretamente em Explore ou inicia a interpolação em Guided e, desde o Bloco 08C.6, nas ações explícitas de Explore (enquadrar, trocar de vista). `applyCameraState` aplica posição, `lookAt(target)` e fov. Projeção e aspect ratio pertencem ao rendering.
 - O Adapter observa mudanças semânticas e usa a pose visual mais recente para retomar a interpolação. Em trocas de cena, o driver controla a câmera e o Adapter reaplica o alvo lógico ao término da apresentação.
 - O Canvas não tem posição, rotação nem fov próprios: não há valores técnicos que possam divergir do CameraController. O valor inicial vem do preset da cena.
 - Por que uma prop, e não uma subscription dedicada: o alvo lógico muda só em eventos discretos e já atravessa a ponte junto com cena e layers. Uma interface de observação separada seria infraestrutura sem necessidade medida. Se a câmera passar a ter estado de alta frequência, ele pertence ao rendering, não ao Engine.
 - O Canvas renderiza sob demanda (`frameloop="demand"`): o adapter pede um frame (`invalidate`) depois de aplicar a pose (§26).
-- O Adapter interpola poses em Guided quando o movimento está habilitado. Durante a troca de cena (§17.10), o driver assume a câmera e suspende o Adapter. Os controles manuais estão em §17.9 e o enquadramento automático de objetos fica para uma etapa futura.
+- O Adapter interpola poses em Guided, e as das ações explícitas em Explore, quando o movimento está habilitado. Durante a troca de cena (§17.10), o driver assume a câmera e suspende o Adapter. Os controles manuais estão em §17.9; o enquadramento, em "Destaque, câmera e enquadramento", no fim deste documento.
 
 Já decidido sobre a câmera:
 
@@ -1406,7 +1406,7 @@ resolvePick(interseções, isOccluded)  →  BiologicalNodeId | undefined
         ▼
 ExperienceCanvas → interaction.onSelect (app) → runtime.selection.select / clearSelection
         ▼
-ExperienceSnapshot.selection → ponte → selectedNodeId → setAssetHighlight
+ExperienceSnapshot.selection → ponte → selectionCoverage → selectedNodeIds → setAssetHighlight
 ```
 
 **Identidade.** O vínculo é por nome do objeto no arquivo, declarado pela cena; o nome nunca é a fonte do conteúdo científico (§11.3). Um clique em qualquer descendente do objeto declarado (ex.: os 30 segmentos da medula, que não são nós do grafo) resolve para o nó do ancestral declarado mais próximo (`boundNodeOf`). O mapeamento é verificado contra o crosswalk oficial do HRA pelo termo UBERON (§7, `src/app/anatomical-scenes.test.ts`).
@@ -1424,7 +1424,7 @@ Consequências: com a superfície opaca, clicar sobre a medula não seleciona na
 
 **Clique × arraste.** O R3F informa `event.delta` (pixels entre pressionar e soltar). Acima de `CLICK_TOLERANCE_PX = 5`, o gesto é dos controles de câmera e não seleciona. Clique ou toque fora de qualquer objeto interativo (`onPointerMissed`, delta ≤ 2) limpa a seleção. Toque gera os mesmos eventos de ponteiro; não há hover.
 
-**Destaque** (`selection-highlight.ts`, `setAssetHighlight`): emissive `0x2f6bff` com intensidade 0,55 nos materiais do nó selecionado; os demais voltam ao emissive original. Sem pós-processamento, sem dependências novas e sem alocação por mudança. Cada montagem tem uma cópia de cada material e uma versão destacada dela; destacar um nó troca o material dos seus objetos ([ADR 0019](./adr/0019-clique-e-materiais.md)). O destaque não alcança outro nó nem outra montagem, e convive com a transparência da layer. O destaque é estado visual do rendering, derivado de `selectedNodeId`; não entra no Engine.
+**Destaque** (`selection-highlight.ts`, `selection-outline.ts`, `setAssetHighlight`): a cor-base da estrutura vai até o teal do BioScale, e um contorno fino a envolve ([ADR 0028](./adr/0028-destaque-por-cor-e-contorno.md), [ANATOMICAL-HIGHLIGHT.md](./rendering/ANATOMICAL-HIGHLIGHT.md)). Sem pós-processamento e sem dependências novas. Cada montagem tem uma cópia de cada material e uma versão destacada dela; destacar um nó troca o material dos seus objetos ([ADR 0019](./adr/0019-clique-e-materiais.md)). O destaque convive com a transparência da layer. A seleção lógica é de um nó; os nós a destacar são ele ou, num conjunto, as suas partes ([SELECTION-VISUALIZATION.md](./rendering/SELECTION-VISUALIZATION.md)). É estado visual do rendering; não entra no Engine.
 
 **Requisição de frames.** Toda mutação imperativa (transparência, destaque, interatividade, pose) termina em `invalidate()`, porque o Canvas renderiza sob demanda; um teste de fronteira exige isso.
 
@@ -1437,9 +1437,9 @@ Limites conhecidos: a medula tem ~2 cm de largura e ocupa ~6 px na câmera inici
 | Seção | Conteúdo | Comandos |
 | --- | --- | --- |
 | Navegação | "Cena atual", percurso (breadcrumbs, `aria-current`) | Voltar → `experience.back`; item do percurso → `experience.returnToBreadcrumb` |
-| Estrutura | selecionada ou, sem seleção, a da cena; nível, resumo, características, escala, relações declaradas, fontes e estado de revisão | Explorar → `experience.enter` (só se a estrutura tem cena); relação → `selection.select` (consulta, sem navegar); Limpar seleção |
+| Estrutura | selecionada ou, sem seleção, a da cena; o que é destacado; nível, resumo, características, escala, relações declaradas, fontes e estado de revisão | Explorar → `experience.enter` (só se a estrutura tem cena); relação → `selection.select` (consulta, sem navegar); Enquadrar seleção → `CameraDirector`; Limpar seleção |
 | Camadas | por layer da cena: Visível, Transparente, Isolar/Mostrar todas (`aria-pressed`) | `layers.*`; Restaurar camadas → `layers.reset` |
-| Visualização | instruções derivadas das capacidades da cena | Restaurar visualização → `camera.reset`; botões de girar, aproximar e mover → `camera.setPositionAndTarget` (§17.9) |
+| Visualização | instruções derivadas das capacidades da cena, a vista em palavras e o que a última ação fez (`role="status"`) | Enquadrar modelo, vistas, Voltar à vista de antes e Restaurar visualização → `CameraDirector`; botões de girar, aproximar e mover → `camera.setPositionAndTarget` (§17.9) |
 | Créditos | por asset do catálogo: título, autoras, publicador, link da fonte (DOI), licença, modificações do BioScale, avisos (NLM) | links externos com `target="_blank"` e `rel="noreferrer"` |
 
 - **Navegação só pelo ExperienceController.** Estruturas sem cena (sistema nervoso central, encéfalo) são exibidas com "Representação visual ainda não disponível para esta estrutura." e sem botão de explorar; nunca lançam erro.
@@ -1463,7 +1463,8 @@ entrada direta na cena da medula, com a seleção 3D ainda sujeita à oclusão.
 
 - **Propriedade (opção A, §17.5).** Durante o gesto, a pose é transitória: o evento `change` só pede frames (`invalidate`). No evento `end`, a pose final vai à aplicação (`onCameraChange`), que a grava com `runtime.camera.setPositionAndTarget`. O Engine nunca é escrito por frame; sem amortecimento nem rotação automática, nada roda por frame.
 - **Adoção do estado lógico.** Quando o CameraState muda (gesto consolidado, reset, troca de cena), o CameraAdapter aplica a pose e os controles adotam só o alvo, sem `controls.update()`. A atualização reposicionaria a câmera dentro dos limites ativos e afastaria a câmera renderizada do estado lógico sem consolidá-lo. Antes dessa correção, voltar da cena da medula deixava a câmera a 2,249 SU (3 × 0,7495, o limite da cena anterior) enquanto o estado lógico dizia 3 SU, e o picking errava o alvo; o teste `exploration-controls.test.ts` reproduz a armadilha.
-- **Limites** (`exploration-limits.ts`), relativos ao enquadramento da cena (distância d do preset): distância entre 0,15 d e 3 d; alvo a no máximo 0,5 d do alvo do preset, corrigido junto com a câmera para preservar a direção de visão. Configurados antes da adoção do alvo.
+- **Limites** (`exploration-limits.ts`), relativos ao enquadramento da cena (distância d do preset): distância entre 0,15 d e 3 d; alvo a no máximo 0,5 d do alvo do preset, corrigido junto com a câmera para preservar a direção de visão. Configurados antes da adoção do alvo. Um enquadramento além deles os alarga até a pose atual.
+- **Interrupção.** Um gesto durante uma interpolação a encerra e começa da pose que está na tela.
 - **Alternativa por botões** (`rendering/camera/move-camera.ts`). O painel oferece os mesmos movimentos um passo por vez (15° por giro, 25% por aproximação), pelo teclado ou com um toque, dentro dos mesmos limites dos gestos.
 - O OrbitControls é criado, conectado e descartado num único efeito de layout; o restante o configura. A pose aplicada continua sendo a do CameraAdapter.
 
@@ -1721,7 +1722,7 @@ O encéfalo do HRA não foi integrado: licenciamento incerto (`docs/ASSETS.md`, 
 - GLB estático com 1 malha, 186.568 vértices, 373.132 triângulos e o material neutro opaco de face única da v2. A geometria foi simplificada com o `gltfpack`, sem quantização (§26).
 - Transformação nativa preservada: +Y para cima, frente voltada para +Z, origem no centro do corpo, altura 1,824 SU, largura 1,043 SU (braços abduzidos), profundidade 0,326 SU. O grafo do HRA declara essas dimensões em milímetros (× 1000). Nenhuma normalização de escala, rotação ou posição é aplicada, o que preserva o alinhamento futuro com outros órgãos de referência do HRA.
 - A cena `human` declara o asset `human-body-surface` na layer `surface`. A URL v3 é resolvida pelo catálogo. A v2 é a entrada de reprodução e mantém os bytes da sua URL imutável.
-- Câmera da cena calibrada pelo asset, sem fit automático: alvo no centro, de frente, a 3 SU, fov 50. O corpo ocupa ~69% da altura do viewport e cabe com margem em 390 × 844 (`src/app/anatomical-scenes.test.ts`, com o arquivo real carregado pelo `GLTFLoader`).
+- Câmera da cena calibrada pelo asset: alvo no centro, de frente, a 3 SU, fov 50. Em Explore, a distância e o alvo são ajustados à área útil ([INTELLIGENT-FRAMING.md](./rendering/INTELLIGENT-FRAMING.md)); com o preset, o corpo ocupa ~69% da altura do viewport e cabe com margem em 390 × 844 (`src/app/anatomical-scenes.test.ts`, com o arquivo real carregado pelo `GLTFLoader`).
 - Carregamento, transparência, falha e descarte: §17.6.
 - Não é selecionável (§17.7).
 - O asset anterior (v1, Z-Anatomy) saiu do catálogo; o arquivo existe só como cópia local ignorada pelo Git, com licença parcialmente confirmada (`docs/ASSETS.md`).
@@ -2610,3 +2611,21 @@ Próxima etapa: [PREPARACAO-08C3.md](rendering/PREPARACAO-08C3.md).
 ## Acabamento anatômico
 
 A composição declara perfis escalares por asset. O renderer aplica a rugosidade nas cópias de materiais da instância, preservando a fonte em cache. O domínio e o Experience Engine não carregam políticas gráficas. [Materiais](./rendering/MATERIALS.md) · [ADR 0027](./adr/0027-acabamento-anatomico.md)
+
+## Destaque, câmera e enquadramento
+
+Os Blocos 08C.5 e 08C.6 mudaram como a seleção aparece e como a câmera enquadra. O Engine, o grafo, as cenas, os modelos e os materiais de origem não mudaram.
+
+```text
+interface (painel, vistas) ─► CameraDirector (app) ─► runtime.camera.setPositionAndTarget
+                                   ▲      ▲
+        Canvas (tamanho) ──────────┘      └── SceneSurvey (rendering): caixas do que está visível
+```
+
+**Destaque.** Cor e contorno, na própria malha. Quais objetos destacar é decidido na aplicação, pelas relações de parte do grafo. [ADR 0028](adr/0028-destaque-por-cor-e-contorno.md).
+
+**Enquadramento.** O `CameraDirector` (`src/app`) é o único lugar que conhece a área que a interface cobre e a cena que está no Canvas. Usa operações que o runtime já expunha. O rendering desloca a projeção, não o modelo, e mede o que desenha quando perguntam; não conhece a interface nem o grafo. Em Guided, nada age. [ADR 0029](adr/0029-enquadramento-pela-area-util.md), [CAMERA.md](rendering/CAMERA.md), [INTELLIGENT-FRAMING.md](rendering/INTELLIGENT-FRAMING.md).
+
+**Laboratórios.** `/design-system/highlight` e `/design-system/camera`, só no catálogo, comparam o original com o adotado.
+
+Próxima etapa: [PREPARACAO-08C7.md](rendering/PREPARACAO-08C7.md).

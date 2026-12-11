@@ -7,7 +7,7 @@ as seções 5, 34 e 35.
 | Diretório | Responsabilidade |
 | --- | --- |
 | `src/app` | Rotas, layout e composição da aplicação Next.js, incluindo o `ExperienceRuntimeProvider`. |
-| `src/app/design-system` | Catálogo do Design System, laboratório do BioWave e laboratório do ambiente (fundo e luz). São páginas só em desenvolvimento, ou numa build com `BIOSCALE_CATALOG=1`. |
+| `src/app/design-system` | Catálogo do Design System, laboratório do BioWave e laboratórios sobre o Canvas (ambiente, materiais, superfície, destaque e câmera). São páginas só em desenvolvimento, ou numa build com `BIOSCALE_CATALOG=1`. |
 | `src/app/fonts` | Geist, a fonte da interface, com a licença. |
 | `src/components/ui` | Design System: tokens, tema, marca, ícones, botões, campos, avisos, organização e BioWave. Não importa nada do produto ([ADR 0021](adr/0021-design-system-proprio.md)). |
 | `src/components/science` | Apresentação do que o grafo declara: estrutura, escala, representação, revisão e fontes. |
@@ -26,10 +26,10 @@ as seções 5, 34 e 35.
 | `src/assets/registry` | Catálogo somente leitura de assets (`asset-catalog.ts`): `assetId → AssetDescriptor`. |
 | `src/assets/loaders` | Reservado; o carregamento dos recursos é feito pelo rendering (`src/rendering/assets`). |
 | `src/rendering/canvas` | Canvas React Three Fiber persistente (`ExperienceCanvas`) e o estado de carregamento no DOM. |
-| `src/rendering/camera` | Camera Adapter (aplica o `CameraState` lógico à câmera do Canvas) e controles de exploração (OrbitControls, limites da cena). |
+| `src/rendering/camera` | Camera Adapter (aplica o `CameraState` lógico à câmera do Canvas) e controles de exploração (OrbitControls, limites da cena) e a conta do enquadramento ([INTELLIGENT-FRAMING.md](rendering/INTELLIGENT-FRAMING.md)). |
 | `src/rendering/transitions` | Máquina pura de apresentação e driver de esmaecimento, troca, carregamento e câmera. |
 | `src/rendering/lighting` | Perfil de iluminação, as luzes do Canvas e a sombra de contato ([LIGHTING.md](rendering/LIGHTING.md)). |
-| `src/rendering/selection` | Picking anatômico (marcas nas montagens, política de seleção, oclusão) e política visual do destaque. |
+| `src/rendering/selection` | Picking anatômico (marcas nas montagens, política de seleção, oclusão), política visual do destaque ([ANATOMICAL-HIGHLIGHT.md](rendering/ANATOMICAL-HIGHLIGHT.md)) e medição do que está visível. |
 | `src/rendering/assets` | Carregamento, instância própria, transparência, destaque, falha e descarte de um `AssetDescriptor` (`AssetModel`, GLB). |
 | `public/assets/models` | Arquivos de modelo servidos pela aplicação, com nome versionado e cache HTTP imutável; proveniência em `docs/ASSETS.md`. Cópias locais sem autorização de distribuição ficam no `.gitignore`. |
 | `scripts/assets` | Preparação dos assets HRA, simplificação versionada da pele, geração dos esquemas do tecido e intracelulares (corpo celular, núcleo, cromatina e cromossomo), conversão SWC, preparação das estruturas moleculares do PDB (mmCIF) e conversão dos atlas esquelético e muscular BodyParts3D (OBJ → GLB por região, um manifesto por atlas). |
@@ -192,8 +192,13 @@ src/rendering/
 ├── assets/asset-load-state.ts       estado de carregamento/falha (reducer puro) e contrato com o Canvas
 ├── assets/asset-instance.test.ts    clonagem, objetos declarados, transparência, destaque, independência e descarte
 ├── assets/asset-lifecycle.test.ts   reducer, boundary, GLB inválido e mensagem de status
-├── camera/apply-camera-state.ts     CameraState → PerspectiveCamera (posição, lookAt, fov)
-├── camera/camera-adapter.tsx        aplica a pose lógica ou interpola a pose visual em Guided
+├── camera/apply-camera-state.ts     CameraState → PerspectiveCamera (posição, lookAt, fov); plano próximo e deslocamento da projeção
+├── camera/camera-adapter.tsx        aplica a pose lógica ou interpola a pose visual
+├── camera/camera-motion.ts          interpolações: narrativa, ações de Explore e troca de escala
+├── camera/camera-motion.test.ts     sem atravessar o alvo, sem virar o modelo, duração
+├── camera/camera-projection.tsx     projeção da cena na área útil; informa o tamanho do Canvas
+├── camera/framing.ts                a conta do enquadramento: pontos → pose, pose → limites na tela
+├── camera/framing.test.ts           formas, direções e janelas; casos degenerados
 ├── camera/camera-adapter.test.ts    aplicação na câmera do Three e estrutura do adapter
 ├── camera/exploration-controls.tsx  OrbitControls: gestos transitórios, pose consolidada ao fim do gesto
 ├── camera/exploration-limits.ts     limites de distância e de alvo relativos ao enquadramento da cena
@@ -205,7 +210,12 @@ src/rendering/
 ├── selection/pick-tags.ts           marcas de picking nas montagens (raiz, transparência, interatividade, nó)
 ├── selection/resolve-pick.ts        política de picking (ocultos, transparentes, oclusão) e clique × arraste
 ├── selection/resolve-pick.test.ts   raycasts reais contra montagens de teste
-├── selection/selection-highlight.ts cor e intensidade do destaque; contrato de seleção do AssetModel
+├── selection/selection-highlight.ts cor e contorno do destaque; contrato de seleção do AssetModel
+├── selection/selection-outline.ts   contorno da silhueta: a malha afastada na tela e recortada por estêncil
+├── selection/scene-survey.ts        caixas do que está visível e teste de cobertura
+├── selection/scene-survey.test.ts
+├── selection/scene-surveyor.tsx     entrega a medição à aplicação
+├── canvas/compass.tsx               orientação do modelo, no DOM, no quadro da câmera
 ├── canvas/experience-canvas.tsx     Canvas R3F persistente (frameloop="demand"); cena, câmera, layers, catálogo, seleção e interação por props
 ├── canvas/pointer-events.ts         eventos do R3F: raycast só no clique
 ├── canvas/pointer-events.test.ts
@@ -261,6 +271,13 @@ src/app/
 ├── experience-snapshot-reader.ts     estabiliza a identidade do snapshot para o React, sem React
 ├── use-experience-snapshot.ts        useExperienceSnapshot: leitura reativa via useSyncExternalStore
 ├── experience-rendering-bridge.tsx   Client Component: deriva a cena ativa e a política de interação; injeta cena, câmera, layers, catálogo e seleção no ExperienceCanvas
+├── camera-director.ts                enquadramento: cena, estrutura, vista e histórico
+├── scene-framing.ts                  ocupação, distâncias e enquadramento de abertura
+├── scene-bounds.ts                   caixa de cada cena, conferida por teste contra os GLBs
+├── scene-views.ts                    vistas, orientação e a vista em palavras
+├── use-view-insets.ts                faixas do Canvas cobertas pela interface
+├── selection-coverage.ts             o que a cena tem para mostrar de uma estrutura
+├── highlight-contrast.ts             recursos com o destaque alternativo
 ├── experience-backdrop.tsx           Client Component: as ondas atrás do Canvas, com a máscara
 ├── backdrop-masks/                   imagens da máscara (geradas por scripts/design/backdrop-masks.mjs)
 ├── backdrop-focus.ts                 quanto o fundo recua em cada cena e com camadas transparentes
@@ -389,4 +406,4 @@ O arquivo src/app/global-anatomy-scene.ts declara a composição BodyParts3D e s
 
 ## Estudos de renderização
 
-As rotas de desenvolvimento `/design-system/materials` e `/design-system/human-surface` reutilizam o laboratório do catálogo. Os scripts `scripts/assets/audit-materials.mjs` e `scripts/assets/audit-human-surface.mjs` auditaram definições GLB e a superfície HRA.
+As rotas de desenvolvimento `/design-system/materials`, `/design-system/human-surface`, `/design-system/highlight` e `/design-system/camera` reutilizam o laboratório do catálogo. Os scripts `scripts/assets/audit-materials.mjs` e `scripts/assets/audit-human-surface.mjs` auditaram definições GLB e a superfície HRA.

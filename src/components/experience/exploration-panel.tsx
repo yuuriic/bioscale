@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FocusEvent, type ReactNode } from "re
 import { Button } from "@/components/ui/action/button";
 import type {
   CameraMoveView,
+  CameraView,
   CreditView,
   LayerGroupView,
   LayersView,
@@ -32,6 +33,10 @@ export interface ExplorationActions {
   /** Alternativa por botões aos gestos de girar, aproximar e mover. */
   readonly onMoveCamera?: (move: CameraMoveView) => void;
   readonly onFocusGroup?: (groupId: string) => void;
+  readonly onFrameModel?: () => void;
+  readonly onFrameSelection?: () => void;
+  readonly onShowView?: (viewId: string) => void;
+  readonly onPreviousView?: () => void;
 }
 
 export interface InteractionHints {
@@ -45,6 +50,9 @@ export interface ExplorationPanelProps {
   readonly structure: StructureView | undefined;
   readonly layers: LayersView;
   readonly hints: InteractionHints;
+  readonly camera?: CameraView | undefined;
+  /** De onde se vê o modelo agora; à parte, para que a câmera não renderize o painel. */
+  readonly orientation?: ReactNode;
   readonly credits: readonly CreditView[];
   readonly actions: ExplorationActions;
   /** Preferências de aparência, fornecidas pela aplicação. */
@@ -61,6 +69,8 @@ export function ExplorationPanel({
   structure,
   layers,
   hints,
+  camera,
+  orientation,
   credits,
   actions,
   appearance,
@@ -77,7 +87,13 @@ export function ExplorationPanel({
           actions={actions}
         />
       ) : null}
-      <CameraSection hints={hints} canMakeTransparent={layers.canMakeTransparent} actions={actions} />
+      <CameraSection
+        hints={hints}
+        camera={camera}
+        orientation={orientation}
+        canMakeTransparent={layers.canMakeTransparent}
+        actions={actions}
+      />
       {appearance ? (
         <section className={styles.section} aria-labelledby="exploration-appearance">
           <h2 id="exploration-appearance" className={styles.heading}>
@@ -190,6 +206,7 @@ function StructureSection({
         {structure.name}
       </h2>
       <p className={styles.meta}>{structure.level}</p>
+      {structure.highlight ? <p className={styles.note}>{structure.highlight}</p> : null}
       {structure.summary ? <p>{structure.summary}</p> : null}
       {structure.characteristics.length > 0 ? (
         <ul className={styles.list}>
@@ -210,7 +227,16 @@ function StructureSection({
           <p className={styles.note}>Esta estrutura aparece nesta cena, mas ainda não tem cena própria para explorar.</p>
         ) : null}
         {structure.exploration === "unavailable" ? (
-          <p className={styles.note}>Representação visual ainda não disponível para esta estrutura.</p>
+          <p className={styles.note}>
+            {structure.partlyShown
+              ? "Esta estrutura ainda não tem cena própria para explorar."
+              : "Representação visual ainda não disponível para esta estrutura."}
+          </p>
+        ) : null}
+        {structure.canFrame && actions.onFrameSelection ? (
+          <Button onClick={actions.onFrameSelection}>
+            Enquadrar seleção
+          </Button>
         ) : null}
         {structure.selected ? (
           <Button onClick={actions.onClearSelection}>
@@ -218,6 +244,7 @@ function StructureSection({
           </Button>
         ) : null}
       </div>
+      {structure.framing ? <p className={styles.note}>{structure.framing}</p> : null}
 
       {structure.relations.length > 0 ? (
         <>
@@ -534,10 +561,14 @@ const CAMERA_MOVES: readonly {
 
 function CameraSection({
   hints,
+  camera,
+  orientation,
   canMakeTransparent,
   actions,
 }: {
   readonly hints: InteractionHints;
+  readonly camera: CameraView | undefined;
+  readonly orientation: ReactNode;
   /** Só cenas com layers que podem ficar transparentes têm estruturas internas a revelar. */
   readonly canMakeTransparent: boolean;
   readonly actions: ExplorationActions;
@@ -558,9 +589,32 @@ function CameraSection({
       {hints.select && canMakeTransparent ? (
         <p className={styles.meta}>Torne uma camada transparente para selecionar as estruturas que ficam atrás dela.</p>
       ) : null}
-      <Button onClick={actions.onResetCamera}>
-        Restaurar visualização
-      </Button>
+      {orientation ? <p className={styles.meta}>{orientation}</p> : null}
+      <div className={styles.actions}>
+        {actions.onFrameModel ? <Button onClick={actions.onFrameModel}>Enquadrar modelo</Button> : null}
+        <Button onClick={actions.onResetCamera}>
+          Restaurar visualização
+        </Button>
+        {camera && actions.onPreviousView ? (
+          <Button disabled={!camera.canReturn} onClick={actions.onPreviousView}>
+            Voltar à vista de antes
+          </Button>
+        ) : null}
+      </div>
+      <p role="status" className={styles.meta}>{camera?.message}</p>
+      {camera && actions.onShowView ? (
+        <div role="group" aria-labelledby="exploration-views">
+          <h3 id="exploration-views" className={styles.subheading}>Vistas</h3>
+          <p className={styles.meta}>{camera.note}</p>
+          <div className={styles.actions}>
+            {camera.views.map(({ id, label }) => (
+              <Button key={id} onClick={() => actions.onShowView?.(id)}>
+                {label}
+              </Button>
+            ))}
+          </div>
+        </div>
+      ) : null}
       {actions.onMoveCamera && moves.length > 0 ? (
         <details className={styles.details}>
           <summary>Girar, aproximar e mover com botões</summary>

@@ -6,6 +6,7 @@ import type { ReviewStatus } from "@/biology/graph/educational-content";
 import { isScaleRange, type Scale, type ScaleDimension } from "@/biology/graph/scale";
 import type {
   BreadcrumbView,
+  CameraView,
   CreditView,
   LayerGroupView,
   LayersView,
@@ -15,6 +16,9 @@ import type {
 } from "@/components/experience/exploration-views";
 import { ANATOMY_NODE_ID } from "@/content/nodes/anatomy/anatomy";
 import { anatomySourceScenes } from "./global-anatomy-scene";
+import type { DirectorState } from "./camera-director";
+import { ANATOMICAL_NOTE, GEOMETRIC_NOTE, isAnatomical, viewsOf } from "./scene-views";
+import { hiddenLayersOf, selectionCoverage, type SelectionCoverage } from "./selection-coverage";
 import { HEAD_NODE_ID } from "@/content/nodes/anatomy/head";
 import type { LayerControllerState } from "@/experience/layers/layer-state";
 import type { NavigationState } from "@/experience/navigation/navigation-state";
@@ -335,8 +339,8 @@ export function describeAnatomicalDestinations(
  * Estrutura exibida no painel: a selecionada, ou a da cena atual. As relações
  * são as declaradas no grafo, de saída e de entrada, lidas sem inferir
  * inversos. A exploração depende apenas de existir cena para o nó; uma
- * estrutura sem cena própria, mas desenhada como objeto da cena atual, é
- * identificada como tal.
+ * estrutura sem cena própria, mas desenhada como objeto da cena atual ou como
+ * o conjunto das suas partes, é identificada como tal.
  */
 export function describeStructure(
   graph: BiologicalGraph,
@@ -344,12 +348,18 @@ export function describeStructure(
   nodeId: string,
   currentNodeId: string,
   selected: boolean,
+  layers?: LayerControllerState,
 ): StructureView | undefined {
   const node = graph.getNode(nodeId);
   if (node === undefined) {
     return undefined;
   }
   const content = node.educationalContent;
+  const scene = scenes.getScene(currentNodeId);
+  const coverage = selectionCoverage(graph, scene, nodeId);
+  const highlight = selected ? describeHighlight(scene, layers, nodeId, coverage) : undefined;
+  const canFrame = selected && scene !== undefined && layers !== undefined && coverage.nodeIds.size > 0 &&
+    !hiddenLayersOf(scene, layers, coverage.nodeIds).all;
   const outgoing = graph.getOutgoingRelations(nodeId).map((relation) => ({
     direction: "outgoing" as const,
     phrase: RELATION_PHRASES[relation.type],
@@ -378,14 +388,67 @@ export function describeStructure(
         ? "current"
         : scenes.getScene(nodeId) !== undefined
           ? "available"
-          : isObjectOfScene(scenes.getScene(currentNodeId), nodeId)
+          : coverage.kind === "aggregated" || isObjectOfScene(scene, nodeId)
             ? "represented"
             : "unavailable",
+    ...(coverage.kind === "partial" || coverage.kind === "scene" ? { partlyShown: true } : {}),
+    ...(highlight === undefined ? {} : { highlight }),
+    ...(canFrame ? { canFrame } : {}),
   };
 }
 
 const isObjectOfScene = (scene: SceneDefinition | undefined, nodeId: string) =>
   scene?.assets.some(({ objects = [] }) => objects.some((object) => object.nodeId === nodeId)) ?? false;
+
+const names = new Intl.ListFormat("pt-BR");
+
+/** As partes de um conjunto, sem contar ele mesmo. */
+function countOf(nodeIds: ReadonlySet<string>, wholeId: string): string {
+  const count = nodeIds.size - (nodeIds.has(wholeId) ? 1 : 0);
+  return `${count} ${count === 1 ? "parte destacada" : "partes destacadas"}`;
+}
+
+/**
+ * O que o destaque mostra, em texto, sempre que não for a própria estrutura à
+ * vista na cena: um conjunto, só uma parte, nada, ou algo em camada oculta.
+ */
+function describeHighlight(
+  scene: SceneDefinition | undefined,
+  layers: LayerControllerState | undefined,
+  nodeId: string,
+  { kind, nodeIds }: SelectionCoverage,
+): string | undefined {
+  if (scene === undefined || kind === "none") {
+    return "Sem geometria nesta cena: nada é destacado.";
+  }
+  if (kind === "scene") {
+    return "A cena inteira mostra esta estrutura, ou parte dela: nada é destacado em separado.";
+  }
+  const { hidden, all } = layers === undefined ? { hidden: [], all: false } : hiddenLayersOf(scene, layers, nodeIds);
+  const hiddenLayers = hidden.length > 3 ? `${hidden.length} camadas` : `${hidden.length === 1 ? "a camada" : "as camadas"} ${names.format(hidden)}`;
+  const sentences = [
+    kind === "aggregated" ? `Seleção de conjunto: ${countOf(nodeIds, nodeId)} nesta cena.` : undefined,
+    kind === "partial" ? "Só parte desta estrutura está modelada nesta cena, e é essa parte que se destaca." : undefined,
+    hidden.length === 0
+      ? undefined
+      : `${all ? "Não está à vista" : "Parte não está à vista"}: ${hiddenLayers} não ${hidden.length === 1 ? "aparece" : "aparecem"} agora.`,
+  ].filter((sentence) => sentence !== undefined);
+  return sentences.length === 0 ? undefined : sentences.join(" ");
+}
+
+/** Vistas que a cena oferece e o que aconteceu com a câmera nela. */
+export function describeCamera(scene: SceneDefinition | undefined, { nodeId, structure, canReturn, message }: DirectorState): CameraView | undefined {
+  if (scene === undefined) {
+    return undefined;
+  }
+  const here = nodeId === scene.nodeId;
+  return {
+    views: viewsOf(scene).map(({ id, label }) => ({ id, label })),
+    note: isAnatomical(scene) ? ANATOMICAL_NOTE : GEOMETRIC_NOTE,
+    canReturn: here && canReturn,
+    message: here && structure === undefined ? message : undefined,
+  };
+}
 
 export function describeCredits(assets: AssetCatalog): readonly CreditView[] {
   return assets.assets.map(({ credit }) => ({

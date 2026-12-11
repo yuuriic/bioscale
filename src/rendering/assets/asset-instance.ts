@@ -1,4 +1,4 @@
-import { Color, Mesh, MeshStandardMaterial, type Material, type Object3D } from "three";
+import { AlwaysStencilFunc, Color, Mesh, MeshStandardMaterial, ReplaceStencilOp, type Material, type Object3D } from "three";
 import type { AssetSurfaceFinish } from "@/assets/registry/asset-catalog";
 import type { SceneObject } from "@/experience/scenes/scene-definition";
 import {
@@ -14,11 +14,10 @@ import {
 } from "@/rendering/selection/pick-tags";
 import { raycastByBlocks } from "@/rendering/selection/block-raycast";
 import { isPickable } from "@/rendering/selection/resolve-pick";
-import {
-  SELECTION_EMISSIVE_COLOR,
-  SELECTION_EMISSIVE_INTENSITY,
-} from "@/rendering/selection/selection-highlight";
+import { SELECTION_HIGHLIGHT, type HighlightProfile } from "@/rendering/selection/selection-highlight";
+import { createOutline, SELECTION_STENCIL } from "@/rendering/selection/selection-outline";
 
+type ColoredMaterial = Material & { color: Color };
 type EmissiveMaterial = Material & { emissive: Color; emissiveIntensity: number };
 
 /** Objeto que representa um BiologicalNode, com o material normal e o de destaque. */
@@ -43,7 +42,8 @@ export interface HighlightableObject {
  *   desenhar a malha seguinte (ADR 0019). Cada clone usado por um objeto
  *   declarado tem uma versão destacada, com a mesma aparência;
  * - `highlights`: os objetos de cada BiologicalNode declarado. Destacar um nó
- *   troca o material dos seus objetos, e o destaque não alcança outro nó.
+ *   troca o material dos seus objetos, e o destaque não alcança outro nó;
+ * - `outlines`: os contornos das estruturas destacadas agora, e só delas.
  *
  * Geometrias (e texturas) continuam compartilhadas com o cache, somente
  * leitura.
@@ -52,6 +52,8 @@ export interface AssetInstance {
   readonly root: Object3D;
   readonly materials: ReadonlyMap<Material, MaterialAppearance>;
   readonly highlights: ReadonlyMap<string, readonly HighlightableObject[]>;
+  readonly profile: HighlightProfile;
+  readonly outlines: Map<Object3D, Object3D>;
 }
 
 /** A cena declara um objeto que não existe no arquivo do asset. */
@@ -78,6 +80,10 @@ function mapMaterials(
   return Array.isArray(material) ? material.map(map) : map(material);
 }
 
+function isColored(material: Material): material is ColoredMaterial {
+  return "color" in material && material.color instanceof Color;
+}
+
 function isEmissive(material: Material): material is EmissiveMaterial {
   return "emissive" in material && material.emissive instanceof Color;
 }
@@ -91,6 +97,7 @@ export function createAssetInstance(
   source: Object3D,
   objects: readonly SceneObject[] = [],
   finish?: AssetSurfaceFinish,
+  profile: HighlightProfile = SELECTION_HIGHLIGHT,
 ): AssetInstance {
   const root = source.clone(true);
   tagInstanceRoot(root);
@@ -127,12 +134,24 @@ export function createAssetInstance(
     return own;
   };
   const highlight = (material: Material): Material => {
-    if (!isEmissive(material)) {
-      return material;
+    if (highlightedClones.has(material)) {
+      return clone(material, highlightedClones);
     }
-    const highlighted = clone(material, highlightedClones) as EmissiveMaterial;
-    highlighted.emissive.setHex(SELECTION_EMISSIVE_COLOR);
-    highlighted.emissiveIntensity = SELECTION_EMISSIVE_INTENSITY;
+    const highlighted = clone(material, highlightedClones);
+    const { tint, emissive, outline } = profile;
+    if (tint !== undefined && isColored(highlighted)) {
+      highlighted.color.lerp(new Color(tint.color), tint.amount);
+    }
+    if (emissive !== undefined && isEmissive(highlighted)) {
+      highlighted.emissive.setHex(emissive.color);
+      highlighted.emissiveIntensity = emissive.intensity;
+    }
+    if (outline !== undefined) {
+      highlighted.stencilWrite = true;
+      highlighted.stencilRef = SELECTION_STENCIL;
+      highlighted.stencilFunc = AlwaysStencilFunc;
+      highlighted.stencilZPass = ReplaceStencilOp;
+    }
     return highlighted;
   };
   root.traverse((object) => {
@@ -150,7 +169,7 @@ export function createAssetInstance(
       highlights.set(nodeId, [...(highlights.get(nodeId) ?? []), Object.freeze({ object, normal, highlighted })]);
     }
   });
-  return Object.freeze({ root, materials, highlights });
+  return Object.freeze({ root, materials, highlights, profile, outlines: new Map<Object3D, Object3D>() });
 }
 
 /**
@@ -174,16 +193,30 @@ export function setAssetTransparency(instance: AssetInstance, transparent: boole
 }
 
 /**
- * Destaca os objetos que representam `nodeId` e devolve o material normal a
- * todos os demais. Idempotente e sem alocações; a versão destacada acompanha
- * a transparência da layer, como os demais materiais da montagem.
+ * Destaca os objetos que representam algum dos `nodeIds` e devolve o material
+ * normal a todos os demais. Idempotente; a versão destacada acompanha a
+ * transparência da layer, como os demais materiais da montagem.
  */
-export function setAssetHighlight(instance: AssetInstance, nodeId: string | undefined): void {
+export function setAssetHighlight(instance: AssetInstance, nodeIds: ReadonlySet<string>): void {
   for (const [boundNodeId, entries] of instance.highlights) {
-    const selected = boundNodeId === nodeId;
+    const selected = nodeIds.has(boundNodeId);
     for (const { object, normal, highlighted } of entries) {
       object.material = selected ? highlighted : normal;
+      setOutline(instance, object, selected);
     }
+  }
+}
+
+/** O contorno é filho da malha que contorna: acompanha a posição e a visibilidade dela. */
+function setOutline({ profile, outlines }: AssetInstance, object: Object3D, outlined: boolean): void {
+  const current = outlines.get(object);
+  if (!outlined) {
+    current?.removeFromParent();
+    outlines.delete(object);
+  } else if (current === undefined && profile.outline !== undefined && object instanceof Mesh) {
+    const outline = createOutline(object, profile.outline);
+    object.add(outline);
+    outlines.set(object, outline);
   }
 }
 
@@ -195,7 +228,7 @@ export function setAssetInteractive(instance: AssetInstance, interactive: boolea
 /**
  * Libera os recursos de GPU dos materiais próprios da montagem. Geometrias,
  * texturas e materiais originais pertencem ao cache do loader e não são
- * descartados aqui.
+ * descartados aqui; o material do contorno é de todas as montagens.
  */
 export function disposeAssetInstance(instance: AssetInstance): void {
   for (const material of instance.materials.keys()) {

@@ -1,12 +1,13 @@
 "use client";
 
-import { memo, useMemo } from "react";
+import { memo, useMemo, useSyncExternalStore } from "react";
 import {
   ExplorationPanel,
   type ExplorationActions,
 } from "@/components/experience/exploration-panel";
 import {
   useBiologicalGraph,
+  useCameraDirector,
   useExperienceAssets,
   useExperienceRuntime,
   useExperienceScenes,
@@ -14,6 +15,7 @@ import {
 } from "./experience-runtime-provider";
 import {
   describeAnatomicalDestinations,
+  describeCamera,
   describeCredits,
   describeDirectDestination,
   describeRepresentation,
@@ -25,6 +27,7 @@ import {
 import type { ExperienceSnapshot } from "@/experience/engine/experience-snapshot";
 import { BackgroundSwitch } from "./background-preference";
 import { moveCamera } from "@/rendering/camera/move-camera";
+import { describeView, isAnatomical, type ViewId } from "./scene-views";
 import { useExperienceSnapshot } from "./use-experience-snapshot";
 
 /**
@@ -42,7 +45,8 @@ import { useExperienceSnapshot } from "./use-experience-snapshot";
  * Só existe em Explore Mode; em Guided Mode, a jornada tem a sua interface.
  *
  * O painel não depende da câmera: os estados que ele lê mantêm a referência
- * quando só a pose muda, e um passo do zoom não o renderiza de novo.
+ * quando só a pose muda, e um passo do zoom não o renderiza de novo. Só a
+ * leitura da vista atual, um texto à parte, acompanha a pose.
  */
 export function ExplorationInterface() {
   const { navigation, selection, layers } = useExperienceSnapshot();
@@ -62,6 +66,8 @@ const ExplorationContent = memo(function ExplorationContent({
   const currentNodeId = navigation.currentNode;
   const scene = scenes.getScene(currentNodeId);
   const capabilities = scene?.capabilities ?? [];
+  const director = useCameraDirector();
+  const directed = useSyncExternalStore(director.subscribe, director.getState, director.getState);
 
   const actions = useMemo<ExplorationActions>(
     () => ({
@@ -85,7 +91,11 @@ const ExplorationContent = memo(function ExplorationContent({
       onIsolateGroup: (groupId) =>
         groupId === undefined ? runtime.layers.clearIsolation() : runtime.layers.isolateGroup(groupId),
       onResetLayers: () => runtime.layers.reset(),
-      onResetCamera: () => runtime.camera.reset(),
+      onResetCamera: () => director.reset(),
+      onFrameModel: () => director.frameModel(),
+      onFrameSelection: () => director.frameSelection(),
+      onShowView: (viewId) => director.showView(viewId as ViewId),
+      onPreviousView: () => director.previous(),
       onMoveCamera: (move) => {
         const preset = scenes.getScene(runtime.navigation.getState().currentNode)?.camera;
         if (preset !== undefined) {
@@ -93,13 +103,9 @@ const ExplorationContent = memo(function ExplorationContent({
           runtime.camera.setPositionAndTarget(position, target);
         }
       },
-      onFocusGroup: (groupId) => {
-        const { currentNode } = runtime.navigation.getState();
-        const focus = scenes.getScene(currentNode)?.layerGroups?.find(({ id }) => id === groupId)?.focus;
-        if (focus !== undefined) runtime.camera.setPositionAndTarget(focus.position, focus.target);
-      },
+      onFocusGroup: (groupId) => director.focusGroup(groupId),
     }),
-    [runtime, scenes],
+    [runtime, scenes, director],
   );
   const credits = useMemo(() => describeCredits(assets), [assets]);
   const structuresByLayer = useMemo(
@@ -113,6 +119,18 @@ const ExplorationContent = memo(function ExplorationContent({
   }
 
   const shownNodeId = selection.selectedNodeId ?? navigation.currentNode;
+  const structure = describeStructure(
+    graph,
+    scenes,
+    shownNodeId,
+    navigation.currentNode,
+    selection.selectedNodeId !== undefined,
+    layers,
+  );
+  const framed = directed.structure;
+  const framing = directed.nodeId === currentNodeId && framed?.nodeId === shownNodeId && framed.layers === layers
+    ? directed.message
+    : undefined;
   return (
     <ExplorationPanel
       navigation={{
@@ -122,22 +140,24 @@ const ExplorationContent = memo(function ExplorationContent({
         directDestination: describeDirectDestination(graph, transitions, navigation.currentNode),
         relatedDestinations: describeAnatomicalDestinations(graph, scenes, navigation.currentNode),
       }}
-      structure={describeStructure(
-        graph,
-        scenes,
-        shownNodeId,
-        navigation.currentNode,
-        selection.selectedNodeId !== undefined,
-      )}
+      structure={structure && framing !== undefined ? { ...structure, framing } : structure}
       layers={describeLayers(scene, layers, structuresByLayer)}
       hints={{
         select: capabilities.includes("select"),
         rotate: capabilities.includes("rotate"),
         zoom: capabilities.includes("zoom"),
       }}
+      camera={describeCamera(scene, directed)}
+      orientation={scene !== undefined && isAnatomical(scene) ? <CurrentView /> : undefined}
       credits={credits}
       actions={actions}
       appearance={<BackgroundSwitch />}
     />
   );
 });
+
+/** De onde se vê o modelo, em palavras: o mesmo que o indicador de orientação mostra. */
+function CurrentView() {
+  const { position, target } = useExperienceSnapshot().camera;
+  return `${describeView(position, target)}.`;
+}

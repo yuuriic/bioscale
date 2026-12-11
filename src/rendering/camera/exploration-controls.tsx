@@ -1,8 +1,9 @@
 import { useThree } from "@react-three/fiber";
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, type RefObject } from "react";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import type { CameraState } from "@/experience/camera/camera-state";
 import type { CameraPreset, Vec3 } from "@/experience/scenes/scene-definition";
+import type { CameraMotion } from "./camera-motion";
 import { explorationLimits, targetCorrection, type ExplorationLimits } from "./exploration-limits";
 
 export interface ExplorationControlsProps {
@@ -14,6 +15,14 @@ export interface ExplorationControlsProps {
   readonly zoom: boolean;
   /** Recebe a pose ao fim de cada gesto; nunca é chamado por frame. */
   readonly onChange: (position: Vec3, target: Vec3) => void;
+  /** Pose aplicada e interpolação em curso, do CameraAdapter. */
+  readonly appliedRef: RefObject<CameraState>;
+  readonly motionRef: RefObject<CameraMotion | null>;
+}
+
+function limitDistance(controls: OrbitControls, limits: ExplorationLimits | undefined): void {
+  controls.minDistance = limits?.minDistance ?? 0;
+  controls.maxDistance = limits?.maxDistance ?? Infinity;
 }
 
 /**
@@ -27,6 +36,8 @@ export interface ExplorationControlsProps {
  * - ao fim do gesto, a pose final é entregue à aplicação (`onChange`), que a
  *   grava no CameraController numa única operação. O `reset`, a troca de cena
  *   e os presets continuam com o Engine;
+ * - um gesto durante uma interpolação a interrompe, e parte da pose e do alvo
+ *   que estão na tela;
  * - quando o estado lógico muda (gesto consolidado, reset, nova cena), o
  *   CameraAdapter aplica a pose e estes controles adotam o novo alvo sem
  *   alterar a pose: os limites da cena valem para os gestos do usuário.
@@ -36,20 +47,26 @@ export interface ExplorationControlsProps {
  * limites da cena, depois o alvo. Sem amortecimento, para que nada precise
  * ser atualizado a cada frame.
  */
-export function ExplorationControls({ camera, preset, rotate, zoom, onChange }: ExplorationControlsProps) {
+export function ExplorationControls({
+  camera,
+  preset,
+  rotate,
+  zoom,
+  onChange,
+  appliedRef,
+  motionRef,
+}: ExplorationControlsProps) {
   const threeCamera = useThree((state) => state.camera);
   const element = useThree((state) => state.gl.domElement);
   const invalidate = useThree((state) => state.invalidate);
   const controlsRef = useRef<OrbitControls | null>(null);
   const gesture = useRef<"idle" | "active" | "interrupted">("idle");
   const previousPreset = useRef(preset);
-  const latest = useRef<{ onChange: ExplorationControlsProps["onChange"]; limits: ExplorationLimits | undefined }>({
-    onChange,
-    limits: undefined,
-  });
+  const latest = useRef<Pick<ExplorationControlsProps, "onChange" | "preset">>({ onChange, preset });
+  const limitsRef = useRef<ExplorationLimits>(undefined);
 
   useLayoutEffect(() => {
-    latest.current = { onChange, limits: preset ? explorationLimits(preset) : undefined };
+    latest.current = { onChange, preset };
   });
 
   useLayoutEffect(() => {
@@ -63,10 +80,17 @@ export function ExplorationControls({ camera, preset, rotate, zoom, onChange }: 
     const handleStart = () => {
       if (controls.enabled) {
         gesture.current = "active";
+        if (motionRef.current !== null) {
+          motionRef.current = null;
+          const { preset } = latest.current;
+          limitsRef.current = preset ? explorationLimits(preset, appliedRef.current) : undefined;
+          limitDistance(controls, limitsRef.current);
+          controls.target.set(...appliedRef.current.target);
+        }
       }
     };
     const handleChange = () => {
-      const { limits } = latest.current;
+      const limits = limitsRef.current;
       const correction = limits ? targetCorrection(controls.target, limits) : undefined;
       if (correction) {
         controls.target.add(correction);
@@ -97,7 +121,7 @@ export function ExplorationControls({ camera, preset, rotate, zoom, onChange }: 
       controlsRef.current = null;
       gesture.current = "idle";
     };
-  }, [threeCamera, element, invalidate]);
+  }, [threeCamera, element, invalidate, appliedRef, motionRef]);
 
   // Limites e capacidades da cena, configurados antes de adotar a pose dela.
   useLayoutEffect(() => {
@@ -105,7 +129,7 @@ export function ExplorationControls({ camera, preset, rotate, zoom, onChange }: 
     if (controls === null) {
       return;
     }
-    const limits = preset ? explorationLimits(preset) : undefined;
+    limitsRef.current = preset ? explorationLimits(preset, camera) : undefined;
     const sceneChanged = previousPreset.current !== preset;
     previousPreset.current = preset;
     if (gesture.current === "active" && (sceneChanged || (!rotate && !zoom))) {
@@ -116,9 +140,8 @@ export function ExplorationControls({ camera, preset, rotate, zoom, onChange }: 
     controls.enableRotate = rotate;
     controls.enableZoom = zoom;
     controls.enablePan = rotate;
-    controls.minDistance = limits?.minDistance ?? 0;
-    controls.maxDistance = limits?.maxDistance ?? Infinity;
-  }, [preset, rotate, zoom, threeCamera, element]);
+    limitDistance(controls, limitsRef.current);
+  }, [preset, camera, rotate, zoom, threeCamera, element]);
 
   // Adota o alvo lógico depois que o CameraAdapter (irmão anterior) aplicou a
   // pose. Só o alvo: `controls.update()` reposicionaria a câmera dentro dos

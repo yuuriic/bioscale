@@ -22,6 +22,8 @@ export default function CatalogLayout({ children }: { readonly children: ReactNo
           <Link href="/design-system/environment">Ambiente 3D</Link>
           <Link href="/design-system/materials">Materiais</Link>
           <Link href="/design-system/human-surface">Superfície humana</Link>
+          <Link href="/design-system/highlight">Destaque</Link>
+          <Link href="/design-system/camera">Câmera</Link>
         </nav>
         <ThemeSwitch />
       </header>

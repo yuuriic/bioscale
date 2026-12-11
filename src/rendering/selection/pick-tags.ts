@@ -12,6 +12,7 @@ const INSTANCE = "bioscaleAssetInstance";
 const TRANSPARENT = "bioscaleTransparent";
 const INTERACTIVE = "bioscaleInteractive";
 const NODE = "bioscaleNodeId";
+const DECORATION = "bioscaleDecoration";
 
 export function tagInstanceRoot(root: Object3D): void {
   root.userData[INSTANCE] = true;
@@ -29,6 +30,15 @@ export function setInstanceInteractive(root: Object3D, interactive: boolean): vo
 
 export function tagObjectNode(object: Object3D, nodeId: string): void {
   object.userData[NODE] = nodeId;
+}
+
+/** Só apresentação (o contorno da seleção): não representa nada nem conta nos limites do modelo. */
+export function tagDecoration(object: Object3D): void {
+  object.userData[DECORATION] = true;
+}
+
+export function isDecoration(object: Object3D): boolean {
+  return object.userData[DECORATION] === true;
 }
 
 export function isInstanceRoot(object: Object3D): boolean {

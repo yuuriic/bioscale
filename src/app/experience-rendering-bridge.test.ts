@@ -9,6 +9,8 @@ import type { ExperienceCanvasProps } from "@/rendering/canvas/experience-canvas
 import type { ApplicationExperience } from "./experience-config";
 import { ExperienceRenderingBridge } from "./experience-rendering-bridge";
 import { ExperienceRuntimeProvider } from "./experience-runtime-provider";
+import { EXPLORE_INSETS } from "./use-view-insets";
+import { NO_INSETS } from "@/rendering/camera/framing";
 
 // O Canvas R3F real exige WebGL; aqui ele é substituído por um componente que
 // apenas registra as props recebidas (ARCHITECTURE.md §17.4).
@@ -63,10 +65,10 @@ describe("ExperienceRenderingBridge", () => {
       "layers",
       "presentation",
       "scene",
-      "selectedNodeId",
+      "selectedNodeIds",
       "transitions",
     ]);
-    expect(props?.selectedNodeId).toBeUndefined();
+    expect(props?.selectedNodeIds).toEqual(new Set());
     expect(props?.scene?.nodeId).toBe("human");
     // A mesma referência do registry: sem cópia, view nem memoização.
     expect(props?.scene).toBe(experience.scenes.getScene("human"));
@@ -87,6 +89,23 @@ describe("ExperienceRenderingBridge", () => {
 
   it("names the 3D view after the structure of the scene", () => {
     expect(renderBridge()?.presentation.label).toBe("Visualização 3D: Corpo humano");
+  });
+
+  it("tells the canvas what the interface covers, and where an anatomical model is facing", () => {
+    expect(renderBridge()?.presentation).toMatchObject({
+      animateCamera: false,
+      insets: EXPLORE_INSETS,
+      compass: { label: expect.stringContaining("Orientação do modelo") },
+    });
+
+    received.length = 0;
+    composition.prepare = ({ runtime }) => runtime.experience.enter("dna");
+    expect(renderBridge()?.presentation.compass).toBeUndefined();
+  });
+
+  it("leaves the whole canvas and the interpolation to the narrative in Guided Mode", () => {
+    composition.prepare = ({ runtime }) => runtime.navigation.setMode("guided");
+    expect(renderBridge()?.presentation).toMatchObject({ animateCamera: true, insets: NO_INSETS, compass: undefined });
   });
 
   it("derives the interaction policy from the capabilities of the active scene", () => {
@@ -134,7 +153,16 @@ describe("ExperienceRenderingBridge", () => {
     composition.prepare = ({ runtime }) => {
       runtime.selection.select("spinal-cord");
     };
-    expect(renderBridge()?.selectedNodeId).toBe("spinal-cord");
+    expect(renderBridge()?.selectedNodeIds).toEqual(new Set(["spinal-cord"]));
+  });
+
+  it("highlights the parts the scene draws of a selected set", () => {
+    composition.prepare = ({ runtime }) => {
+      runtime.selection.select("bony-pelvis");
+    };
+    expect(renderBridge()?.selectedNodeIds).toEqual(
+      new Set(["bony-pelvis", "sacrum", "coccyx", "ilium", "pubis", "ischium"]),
+    );
   });
 
   it("passes the logical camera of the scene, and its later state after direct changes", () => {
@@ -203,7 +231,8 @@ describe("rendering bridge structure", () => {
       /const scene = useExperienceScenes\(\)\.getScene\(navigation\.currentNode\);/,
     );
     expect(source).toMatch(/const assets = useExperienceAssets\(\);/);
-    expect(source).toMatch(/selectedNodeId=\{selection\.selectedNodeId\}/);
+    expect(source).toMatch(/selectedNodeIds=\{selectedNodeIds\}/);
+    expect(source).toMatch(/selectionCoverage\(graph, scene, selectedNodeId\)\.nodeIds/);
     expect(source).toMatch(/interaction=\{interaction\}/);
   });
 
@@ -214,5 +243,13 @@ describe("rendering bridge structure", () => {
     expect(source).not.toMatch(
       /\b(experience\.enter|returnToBreadcrumb|runtime\.layers|applyPreset|applyLayers|useState|useEffect|useReducer|useFrame|window)\b/,
     );
+    // O enquadramento é do CameraDirector: a ponte só informa a área livre e o chama antes da pintura.
+    expect(source.match(/director\.\w+/g)).toEqual([
+      "director.isExplicit",
+      "director.setViewport",
+      "director.setSurvey",
+      "director.setInsets",
+      "director.settle",
+    ]);
   });
 });

@@ -28,3 +28,47 @@
     max-height: 42svh;
   }
 }
+
+.guides {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.guides > div {
+  position: absolute;
+  box-sizing: border-box;
+}
+
+.usable {
+  border: 2px solid var(--color-brand);
+}
+
+.margin {
+  border: 1px dashed var(--color-brand);
+}
+
+.bounds {
+  border: 1px solid var(--color-text-secondary);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.table caption,
+.table th,
+.table td {
+  padding: var(--space-1) 0;
+  text-align: left;
+}
+
+@media (max-width: 640px) {
+  /* Na tela estreita o Canvas não ocupa a janela, e as guias não o acompanhariam. */
+  .guides {
+    display: none;
+  }
+}

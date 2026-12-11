@@ -77,6 +77,8 @@ export interface AssetDescriptor extends AssetReference {
   /** Sombra de contato; as manchas se somam. */
   readonly contactShadows?: readonly ContactShadow[];
   readonly surfaceFinish?: AssetSurfaceFinish;
+  /** As cores do recurso se confundem com a do destaque da seleção: usar a alternativa. */
+  readonly alternateHighlight?: true;
 }
 
 export type AssetCatalogIssue =
@@ -115,7 +117,7 @@ const KNOWN_FORMATS: ReadonlySet<string> = new Set(ASSET_FORMATS);
  */
 export function createAssetCatalog(input: readonly AssetDescriptor[]): AssetCatalog {
   const assets = Object.freeze(
-    input.map(({ assetId, source, format, credit, contactShadows, surfaceFinish }) =>
+    input.map(({ assetId, source, format, credit, contactShadows, surfaceFinish, alternateHighlight }) =>
       Object.freeze({
         assetId,
         source,
@@ -126,6 +128,7 @@ export function createAssetCatalog(input: readonly AssetDescriptor[]): AssetCata
           roughness: surfaceFinish.roughness,
           ...(surfaceFinish.byMaterial === undefined ? {} : { byMaterial: Object.freeze({ ...surfaceFinish.byMaterial }) }),
         }) }),
+        ...(alternateHighlight === true ? { alternateHighlight } : {}),
       }),
     ),
   );

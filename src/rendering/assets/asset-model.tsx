@@ -57,6 +57,7 @@ export function AssetModel({ descriptor, objects, transparent, loading, selectio
           objects={objects ?? NO_OBJECTS}
           transparent={transparent}
           selection={selection}
+          alternateHighlight={descriptor.alternateHighlight === true}
           contactShadows={descriptor.contactShadows}
           surfaceFinish={descriptor.surfaceFinish}
         />
@@ -107,7 +108,8 @@ function GlbModel({
   source,
   objects,
   transparent,
-  selection: { selectedNodeId, onPick },
+  selection: { nodeIds, onPick, profile: highlight },
+  alternateHighlight,
   contactShadows,
   surfaceFinish,
 }: {
@@ -115,22 +117,24 @@ function GlbModel({
   readonly objects: readonly SceneObject[];
   readonly transparent: boolean;
   readonly selection: AssetSelection;
+  readonly alternateHighlight: boolean;
   readonly contactShadows: AssetDescriptor["contactShadows"];
   readonly surfaceFinish: AssetDescriptor["surfaceFinish"];
 }) {
   const gltf = useLoader(AssetLoader, source);
   const invalidate = useThree((state) => state.invalidate);
   const scene = useThree((state) => state.scene);
-  const instance = useMemo(() => createAssetInstance(gltf.scene, objects, surfaceFinish), [gltf, objects, surfaceFinish]);
+  const profile = alternateHighlight ? (highlight.alternate ?? highlight) : highlight;
+  const instance = useMemo(() => createAssetInstance(gltf.scene, objects, surfaceFinish, profile), [gltf, objects, surfaceFinish, profile]);
   const interactive = objects.length > 0 && onPick !== undefined;
 
   useEffect(() => () => disposeAssetInstance(instance), [instance]);
   useLayoutEffect(() => {
     setAssetTransparency(instance, transparent);
-    setAssetHighlight(instance, selectedNodeId);
+    setAssetHighlight(instance, nodeIds);
     setAssetInteractive(instance, interactive);
     invalidate();
-  }, [instance, transparent, selectedNodeId, interactive, invalidate]);
+  }, [instance, transparent, nodeIds, interactive, invalidate]);
 
   const handleClick =
     interactive && onPick !== undefined

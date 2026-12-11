@@ -1,17 +1,19 @@
 import {
   BoxGeometry,
+  Color,
   Group,
   Mesh,
   MeshStandardMaterial,
+  Raycaster,
+  ReplaceStencilOp,
+  Vector3,
   type Material,
   type Object3D,
 } from "three";
 import { describe, expect, it, vi } from "vitest";
 import { TRANSPARENT_LAYER_OPACITY } from "@/rendering/layers/layer-transparency";
-import {
-  SELECTION_EMISSIVE_COLOR,
-  SELECTION_EMISSIVE_INTENSITY,
-} from "@/rendering/selection/selection-highlight";
+import { isDecoration } from "@/rendering/selection/pick-tags";
+import { SELECTION_HIGHLIGHT, type HighlightProfile } from "@/rendering/selection/selection-highlight";
 import {
   AssetObjectNotFoundError,
   createAssetInstance,
@@ -90,12 +92,12 @@ describe("createAssetInstance", () => {
     expect((c.material as MeshStandardMaterial).roughness).toBe(source.blend.roughness);
     expect((meshesOf(second.root).a.material as MeshStandardMaterial).roughness).toBe(source.shared.roughness);
     expect(source.shared.roughness).toBe(1);
-    setAssetHighlight(instance, "structure");
+    setAssetHighlight(instance, new Set(["structure"]));
     setAssetTransparency(instance, true);
     expect(a.material).not.toBe(normal);
     expect((a.material as MeshStandardMaterial).roughness).toBe(0.82);
     expect((a.material as Material).transparent).toBe(true);
-    setAssetHighlight(instance, undefined);
+    setAssetHighlight(instance, new Set());
     setAssetTransparency(instance, false);
     expect(a.material).toBe(normal);
     expect(normal.transparent).toBe(false);
@@ -259,29 +261,47 @@ describe("declared objects", () => {
 
 describe("setAssetHighlight", () => {
   const objects = [{ name: "a", nodeId: "n1" }];
-  const emissive = (material: Material) => {
-    const { emissive: color, emissiveIntensity } = material as MeshStandardMaterial;
-    return [color.getHex(), emissiveIntensity];
+  const NONE: ReadonlySet<string> = new Set();
+  const only = (...nodeIds: string[]): ReadonlySet<string> => new Set(nodeIds);
+  /** Tudo o que o destaque pode mudar num material. */
+  const look = (material: Material) => {
+    const { color, emissive, emissiveIntensity, roughness, metalness, opacity, transparent, depthWrite, stencilWrite } =
+      material as MeshStandardMaterial;
+    return [color.getHex(), emissive.getHex(), emissiveIntensity, roughness, metalness, opacity, transparent, depthWrite, stencilWrite];
+  };
+  const tinted = (base: MeshStandardMaterial) =>
+    base.color.clone().lerp(new Color(SELECTION_HIGHLIGHT.tint!.color), SELECTION_HIGHLIGHT.tint!.amount).getHex();
+  const outlinesIn = (root: Object3D) => {
+    const found: Object3D[] = [];
+    root.traverse((object) => {
+      if (isDecoration(object)) found.push(object);
+    });
+    return found;
   };
 
   it("highlights only the objects of the selected node and restores them exactly", () => {
-    const instance = createAssetInstance(loadedScene().root, objects);
+    const source = loadedScene();
+    const instance = createAssetInstance(source.root, objects);
     const { a, b, d } = meshesOf(instance.root);
     const before = [a.material, b.material, d.material];
-    const original = emissive(a.material as Material);
+    const original = look(a.material as Material);
 
-    setAssetHighlight(instance, "n1");
-    for (const material of [a.material as Material, ...(d.material as Material[])]) {
-      expect(emissive(material)).toEqual([SELECTION_EMISSIVE_COLOR, SELECTION_EMISSIVE_INTENSITY]);
+    setAssetHighlight(instance, only("n1"));
+    for (const material of [a.material as MeshStandardMaterial, ...(d.material as MeshStandardMaterial[])]) {
+      expect(material.color.getHex()).toBe(tinted(source.shared));
+      expect(material.color.getHex()).not.toBe(source.shared.color.getHex());
+      // Sem luz própria: o relevo continua a ser o da iluminação.
+      expect(material.emissive.getHex()).toBe(source.shared.emissive.getHex());
+      expect([material.roughness, material.metalness]).toEqual([source.shared.roughness, source.shared.metalness]);
     }
     // `b` compartilha o material com `a` e não representa o nó.
     expect(b.material).toBe(before[1]);
-    expect(emissive(b.material as Material)).toEqual(original);
+    expect(look(b.material as Material)).toEqual(original);
 
-    setAssetHighlight(instance, undefined);
+    setAssetHighlight(instance, NONE);
     expect([a.material, b.material, d.material]).toEqual(before);
     expect(a.material).toBe(before[0]);
-    expect(emissive(a.material as Material)).toEqual(original);
+    expect(look(a.material as Material)).toEqual(original);
   });
 
   it("moves the highlight between nodes that share a material", () => {
@@ -289,54 +309,128 @@ describe("setAssetHighlight", () => {
     const { a, b } = meshesOf(instance.root);
     const normal = a.material;
 
-    setAssetHighlight(instance, "n1");
+    setAssetHighlight(instance, only("n1"));
     const highlighted = a.material;
     expect([highlighted === normal, b.material === normal]).toEqual([false, true]);
 
-    setAssetHighlight(instance, "n2");
+    setAssetHighlight(instance, only("n2"));
     expect([a.material === normal, b.material === highlighted]).toEqual([true, true]);
+  });
+
+  it("highlights a set of nodes at once, without new materials", () => {
+    const instance = createAssetInstance(loadedScene().root, [...objects, { name: "b", nodeId: "n2" }]);
+    const { a, b } = meshesOf(instance.root);
+    const normal = a.material;
+    const materials = instance.materials.size;
+
+    setAssetHighlight(instance, only("n1", "n2", "elsewhere"));
+    expect(a.material).not.toBe(normal);
+    expect(b.material).toBe(a.material);
+    expect(instance.materials.size).toBe(materials);
+
+    setAssetHighlight(instance, NONE);
+    expect([a.material, b.material]).toEqual([normal, normal]);
   });
 
   it("ignores a selection that no object of the asset represents", () => {
     const instance = createAssetInstance(loadedScene().root, objects);
     const { a } = meshesOf(instance.root);
-    const original = emissive(a.material as Material);
-    setAssetHighlight(instance, "other-node");
-    expect(emissive(a.material as Material)).toEqual(original);
+    const original = look(a.material as Material);
+    setAssetHighlight(instance, only("other-node"));
+    expect(look(a.material as Material)).toEqual(original);
+    expect(outlinesIn(instance.root)).toEqual([]);
   });
 
   it("coexists with layer transparency, whichever comes first", () => {
-    const instance = createAssetInstance(loadedScene().root, objects);
+    const source = loadedScene();
+    const instance = createAssetInstance(source.root, objects);
     const { a } = meshesOf(instance.root);
     const now = () => a.material as MeshStandardMaterial;
 
     setAssetTransparency(instance, true);
-    setAssetHighlight(instance, "n1");
+    setAssetHighlight(instance, only("n1"));
     expect(now().opacity).toBe(TRANSPARENT_LAYER_OPACITY);
     expect(now().transparent).toBe(true);
     expect(now().depthWrite).toBe(false);
-    expect(now().emissiveIntensity).toBe(SELECTION_EMISSIVE_INTENSITY);
+    expect(now().color.getHex()).toBe(tinted(source.shared));
 
     setAssetTransparency(instance, false);
     expect(now().opacity).toBe(1);
-    expect(now().emissiveIntensity).toBe(SELECTION_EMISSIVE_INTENSITY);
+    expect(now().color.getHex()).toBe(tinted(source.shared));
 
-    setAssetHighlight(instance, undefined);
-    expect(now().emissiveIntensity).toBe(1);
+    setAssetHighlight(instance, NONE);
+    expect(now().color.getHex()).toBe(source.shared.color.getHex());
     expect(now().transparent).toBe(false);
   });
 
   it("does not touch the loaded materials, nor request shader recompilation", () => {
     const source = loadedScene();
+    const loaded = look(source.shared);
     const instance = createAssetInstance(source.root, objects);
     const version = (meshesOf(instance.root).a.material as Material).version;
 
-    setAssetHighlight(instance, "n1");
-    setAssetHighlight(instance, "n1");
+    setAssetHighlight(instance, only("n1"));
+    const once = look(meshesOf(instance.root).a.material as Material);
+    setAssetHighlight(instance, only("n1"));
 
-    expect(source.shared.emissive.getHex()).toBe(0);
+    expect(look(source.shared)).toEqual(loaded);
+    expect(look(meshesOf(instance.root).a.material as Material)).toEqual(once);
     expect((meshesOf(instance.root).a.material as Material).version).toBe(version);
     expect(instance.materials.has(meshesOf(instance.root).a.material as Material)).toBe(true);
+  });
+
+  it("outlines each highlighted mesh once, over its own geometry, and takes the outline away with the highlight", () => {
+    const source = loadedScene();
+    const instance = createAssetInstance(source.root, objects);
+    const { a, d } = meshesOf(instance.root);
+
+    setAssetHighlight(instance, only("n1"));
+    setAssetHighlight(instance, only("n1"));
+    const outlines = outlinesIn(instance.root) as Mesh[];
+    expect(outlines.map(({ parent }) => parent)).toEqual([d, a]);
+    for (const outline of outlines) {
+      expect(outline.geometry).toBe(source.geometry);
+      // Um só material, de todos os contornos.
+      expect(outline.material).toBe(outlines[0]!.material);
+      expect(instance.materials.has(outline.material as Material)).toBe(false);
+    }
+    // O contorno só cobre o que está fora da marca deixada pela estrutura.
+    expect(a.material).toMatchObject({ stencilWrite: true, stencilZPass: ReplaceStencilOp });
+    expect(outlines[0]!.material).toMatchObject({ stencilWriteMask: 0, depthTest: true, depthWrite: false });
+
+    setAssetHighlight(instance, NONE);
+    expect(outlinesIn(instance.root)).toEqual([]);
+    expect(instance.outlines.size).toBe(0);
+    expect((a.material as Material).stencilWrite).toBe(false);
+  });
+
+  it("keeps the outline out of the clicks", () => {
+    const source = new Group();
+    const mesh = new Mesh(new BoxGeometry(), new MeshStandardMaterial());
+    mesh.name = "a";
+    source.add(mesh);
+    const instance = createAssetInstance(source, objects);
+    instance.root.updateMatrixWorld(true);
+    const hits = () =>
+      new Raycaster(new Vector3(0, 0, 5), new Vector3(0, 0, -1)).intersectObject(instance.root, true).map(({ object }) => object.name);
+    const before = hits();
+    expect(new Set(before)).toEqual(new Set(["a"]));
+    setAssetHighlight(instance, only("n1"));
+    instance.root.updateMatrixWorld(true);
+    expect(hits()).toEqual(before);
+  });
+
+  it("accepts another profile, without an outline", () => {
+    const emissive: HighlightProfile = { emissive: { color: 0x2f6bff, intensity: 0.55 } };
+    const source = loadedScene();
+    const instance = createAssetInstance(source.root, objects, undefined, emissive);
+    const { a } = meshesOf(instance.root);
+    setAssetHighlight(instance, only("n1"));
+    const { color, emissive: light, emissiveIntensity, stencilWrite } = a.material as MeshStandardMaterial;
+    expect([color.getHex(), light.getHex(), emissiveIntensity, stencilWrite]).toEqual([
+      source.shared.color.getHex(), 0x2f6bff, 0.55, false,
+    ]);
+    expect(outlinesIn(instance.root)).toEqual([]);
   });
 
   it("disposes the highlighted versions together with the others", () => {

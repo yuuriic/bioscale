@@ -28,6 +28,7 @@ import { muscleAtlasAssets, muscularAtlasScene } from "./muscular-scenes";
 import { musculoskeletalScene } from "./musculoskeletal-scenes";
 import { withDeliveryVariant } from "./delivery-variants";
 import { withAnatomicalMaterial } from "./anatomical-materials";
+import { withHighlightContrast } from "./highlight-contrast";
 import { neuroanatomyAssets, neuroanatomyScenes } from "./neuroanatomy-scenes";
 import { globalAnatomyScene } from "./global-anatomy-scene";
 import { headNeuroanatomyScene } from "./head-neuroanatomy-scene";
@@ -980,7 +981,7 @@ export function createApplicationExperience({
 }: ApplicationStart = { initialNodeId: INITIAL_NODE_ID, mode: "explore" }): ApplicationExperience {
   const graph = createBiologicalGraph(mvpBiologicalNodes);
   const scenes = createSceneRegistry(APPLICATION_SCENES, graph);
-  const assets = createAssetCatalog(APPLICATION_ASSETS.map(asset => withAnatomicalMaterial(withDeliveryVariant(asset))));
+  const assets = createAssetCatalog(APPLICATION_ASSETS.map((asset) => withHighlightContrast(withAnatomicalMaterial(withDeliveryVariant(asset)))));
   assertSceneAssetsInCatalog(scenes, assets);
   const transitions = createSceneTransitions(APPLICATION_TRANSITIONS, scenes);
   const guided = createGuidedExperienceRegistry(APPLICATION_GUIDED_EXPERIENCES, scenes, graph);

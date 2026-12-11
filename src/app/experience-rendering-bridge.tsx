@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useLayoutEffect, useMemo } from "react";
 import type { AssetCatalog } from "@/assets/registry/asset-catalog";
 import type { SceneCapability } from "@/experience/scenes/scene-definition";
 import {
@@ -8,23 +8,38 @@ import {
   type CanvasInteraction,
   type CanvasPresentation,
 } from "@/rendering/canvas/experience-canvas";
+import { NO_INSETS } from "@/rendering/camera/framing";
 import type { LightingProfile } from "@/rendering/lighting/lighting-profile";
+import type { HighlightProfile } from "@/rendering/selection/selection-highlight";
 import {
   useBiologicalGraph,
+  useCameraDirector,
   useExperienceAssets,
   useExperienceRuntime,
   useExperienceScenes,
   useSceneTransitions,
 } from "./experience-runtime-provider";
+import { compassOf } from "./scene-views";
+import { selectionCoverage } from "./selection-coverage";
 import { useExperienceSnapshot } from "./use-experience-snapshot";
 import { useReducedMotion } from "./use-reduced-motion";
+import { useViewInsets } from "./use-view-insets";
 
 export interface ExperienceRenderingBridgeProps {
-  /** Luz e recursos de estudo: só o laboratório do catálogo os informa. */
-  readonly study?: { readonly lighting?: LightingProfile; readonly assets?: AssetCatalog };
+  /** Luz, destaque, recursos e enquadramento de estudo: só o laboratório do catálogo os informa. */
+  readonly study?: {
+    readonly lighting?: LightingProfile;
+    readonly highlight?: HighlightProfile;
+    readonly assets?: AssetCatalog;
+    /** `original`: o preset da cena no centro do Canvas, sem considerar a interface. */
+    readonly framing?: "original";
+    /** Como se o sistema pedisse movimento reduzido. */
+    readonly reducedMotion?: boolean;
+  };
 }
 
 const NO_CAPABILITIES: readonly SceneCapability[] = [];
+const NOTHING_SELECTED: ReadonlySet<string> = new Set<string>();
 
 /**
  * Ponte da aplicação para o rendering (ARCHITECTURE.md §17.4): lê o snapshot
@@ -35,7 +50,8 @@ const NO_CAPABILITIES: readonly SceneCapability[] = [];
  * A cena ativa é `getScene(currentNode)`: a referência congelada do registry,
  * estável enquanto o nó não muda. A câmera é o `CameraState` do snapshot, o
  * alvo lógico aplicado pelo Camera Adapter (§17.5), e a seleção é a do
- * SelectionController. As props mantêm a referência enquanto não mudam.
+ * SelectionController, traduzida nas estruturas que a cena desenha dela. As
+ * props mantêm a referência enquanto não mudam.
  *
  * A política de interação é da aplicação: as capabilities da cena decidem se
  * há seleção, rotação e zoom. Os comandos devolvidos pelo rendering passam
@@ -45,8 +61,12 @@ const NO_CAPABILITIES: readonly SceneCapability[] = [];
  *
  * Modos (§12, ADR 0006): em Explore, o usuário controla seleção e câmera; em
  * Guided, a experiência controla cena, enquadramento e destaque, então não há
- * seleção nem gestos no Canvas, e as mudanças de pose são interpoladas. Com
- * `prefers-reduced-motion`, trocas e poses são imediatas.
+ * seleção nem gestos no Canvas, e as mudanças de pose são interpoladas. Em
+ * Explore, só as ações de enquadramento o são. Com `prefers-reduced-motion`,
+ * trocas e poses são imediatas.
+ *
+ * O enquadramento é do CameraDirector, a quem a ponte informa o Canvas e a
+ * área que a interface deixa livre.
  */
 export function ExperienceRenderingBridge({ study }: ExperienceRenderingBridgeProps) {
   const { navigation, camera, layers, selection } = useExperienceSnapshot();
@@ -54,10 +74,23 @@ export function ExperienceRenderingBridge({ study }: ExperienceRenderingBridgePr
   const assets = useExperienceAssets();
   const runtime = useExperienceRuntime();
   const transitions = useSceneTransitions();
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useReducedMotion() || study?.reducedMotion === true;
   const lighting = study?.lighting;
-  const name = useBiologicalGraph().getNode(navigation.currentNode)?.name;
+  const highlight = study?.highlight;
+  const graph = useBiologicalGraph();
+  const name = graph.getNode(navigation.currentNode)?.name;
+  const { selectedNodeId } = selection;
+  const selectedNodeIds = useMemo(
+    () => (selectedNodeId === undefined ? NOTHING_SELECTED : selectionCoverage(graph, scene, selectedNodeId).nodeIds),
+    [graph, scene, selectedNodeId],
+  );
   const guided = navigation.mode === "guided";
+  const director = useCameraDirector();
+  const freeInsets = useViewInsets(navigation.mode);
+  const originalFraming = study?.framing === "original";
+  const insets = originalFraming ? NO_INSETS : freeInsets;
+  const animateCamera = guided || director.isExplicit(camera);
+  const compass = guided ? undefined : compassOf(scene);
   const capabilities = guided ? NO_CAPABILITIES : (scene?.capabilities ?? NO_CAPABILITIES);
 
   const interaction = useMemo<CanvasInteraction>(
@@ -73,18 +106,28 @@ export function ExperienceRenderingBridge({ study }: ExperienceRenderingBridgePr
         }
       },
       onCameraChange: (position, target) => runtime.camera.setPositionAndTarget(position, target),
+      onResize: director.setViewport,
+      onSurvey: director.setSurvey,
     }),
-    [capabilities, runtime],
+    [capabilities, runtime, director],
   );
+  // Antes da pintura: a cena nova, a janela redimensionada e o modo recebem o enquadramento da área útil.
+  useLayoutEffect(() => {
+    director.setInsets(originalFraming ? undefined : insets);
+    director.settle();
+  }, [director, insets, originalFraming, scene, camera, guided]);
   const presentation = useMemo<CanvasPresentation>(
     () => ({
       reducedMotion,
-      animateCamera: guided,
+      animateCamera,
+      insets,
+      compass,
       layout: navigation.mode,
       label: name === undefined ? "Visualização 3D" : `Visualização 3D: ${name}`,
       ...(lighting === undefined ? {} : { lighting }),
+      ...(highlight === undefined ? {} : { highlight }),
     }),
-    [reducedMotion, guided, navigation.mode, name, lighting],
+    [reducedMotion, animateCamera, insets, compass, navigation.mode, name, lighting, highlight],
   );
 
   return (
@@ -93,7 +136,7 @@ export function ExperienceRenderingBridge({ study }: ExperienceRenderingBridgePr
       camera={camera}
       layers={layers}
       assets={study?.assets ?? assets}
-      selectedNodeId={selection.selectedNodeId}
+      selectedNodeIds={selectedNodeIds}
       interaction={interaction}
       transitions={transitions}
       presentation={presentation}

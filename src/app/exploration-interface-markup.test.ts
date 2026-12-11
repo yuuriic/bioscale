@@ -2,6 +2,7 @@ import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ExplorationPanel } from "@/components/experience/exploration-panel";
+import type { StructureView } from "@/components/experience/exploration-views";
 import { MESHOPT_MODIFICATION } from "./delivery-variants";
 import { ExperienceRuntimeProvider } from "./experience-runtime-provider";
 import { ExplorationInterface } from "./exploration-interface";
@@ -64,6 +65,23 @@ describe("ExplorationInterface markup", () => {
     }
   });
 
+  it("offers the framing actions and the six views by name, for the keyboard as for the mouse", () => {
+    for (const name of [
+      "Enquadrar modelo", "Restaurar visualização",
+      "Anterior", "Posterior", "Lateral esquerda", "Lateral direita", "Superior", "Inferior",
+    ]) {
+      expect(markup).toMatch(new RegExp(`<button type="button"(?![^>]*disabled)[^>]*>${name}</button>`));
+    }
+    expect(markup).toMatch(/<button type="button"[^>]*disabled=""[^>]*>Voltar à vista de antes<\/button>/);
+    expect(markup).toMatch(/<div role="group" aria-labelledby="exploration-views">/);
+    expect(text).toContain("Vista anterior.");
+    expect(text).toContain("Esquerda e direita são as do corpo mostrado");
+    // O resultado das ações é anunciado numa região que já existe antes delas.
+    expect(markup).toMatch(/<p role="status"[^>]*><\/p>/);
+    // Sem seleção, não há estrutura a enquadrar.
+    expect(text).not.toContain("Enquadrar seleção");
+  });
+
   it("names the direct spinal cord destination as a navigation button, with a gender-neutral label", () => {
     // O rótulo anterior ("Ir à cena da …") só concordava com nomes femininos;
     // as novas descidas levam ao corpo celular e ao núcleo.
@@ -102,12 +120,12 @@ describe("ExplorationInterface markup", () => {
     expect(text.match(/Courtesy of the U\.S\. National Library of Medicine/g)).toHaveLength(46);
   });
 
-  it("suggests the transparent surface only in scenes that can make a layer transparent", () => {
-    const noop = () => undefined;
-    const spinalCordScene = renderToString(
+  const noop = () => undefined;
+  const panel = (structure: StructureView | undefined) =>
+    renderToString(
       createElement(ExplorationPanel, {
         navigation: { locationName: "Medula espinal", breadcrumbs: [], canGoBack: true },
-        structure: undefined,
+        structure,
         layers: { layers: [], canIsolate: false, canMakeTransparent: false, isolatedLayerId: undefined },
         hints: { select: true, rotate: true, zoom: true },
         credits: [],
@@ -117,6 +135,19 @@ describe("ExplorationInterface markup", () => {
         },
       }),
     );
+
+  it("does not call unavailable a structure that the scene shows in part", () => {
+    const heart: StructureView = {
+      nodeId: "heart", name: "Coração", selected: true, level: "Órgão · Anatomia", summary: undefined, characteristics: [],
+      scale: undefined, relations: [], sources: [], reviewStatus: undefined, exploration: "unavailable",
+    };
+    expect(panel(heart)).toContain("Representação visual ainda não disponível");
+    expect(panel({ ...heart, partlyShown: true })).not.toContain("Representação visual ainda não disponível");
+    expect(panel({ ...heart, partlyShown: true })).toContain("Esta estrutura ainda não tem cena própria para explorar.");
+  });
+
+  it("suggests the transparent surface only in scenes that can make a layer transparent", () => {
+    const spinalCordScene = panel(undefined);
     expect(spinalCordScene).toContain("clique ou toque numa estrutura para selecioná-la");
     expect(spinalCordScene).not.toContain("Torne uma camada transparente");
   });

@@ -15,6 +15,7 @@ import {
 import { useExperienceSnapshot } from "@/app/use-experience-snapshot";
 import { createAssetCatalog } from "@/assets/registry/asset-catalog";
 import type { Vec3 } from "@/experience/scenes/scene-definition";
+import { SELECTION_HIGHLIGHT, type HighlightProfile } from "@/rendering/selection/selection-highlight";
 import { Button } from "@/components/ui/action/button";
 import { ButtonGroup, SegmentedControl } from "@/components/ui/action/group";
 import { Switch } from "@/components/ui/form/choice";
@@ -24,6 +25,8 @@ import { Slider } from "@/components/ui/form/slider";
 import { Disclosure, Panel, Stack } from "@/components/ui/layout/layout";
 import styles from "./environment-lab.module.css";
 import type { EnvironmentState, Waves } from "./environment-state";
+import { CameraStudy, FramingGuides, type Framing } from "./camera-study";
+import { HighlightStudy } from "./highlight-study";
 import { levelsOf, LIGHTING_STUDIES, withLevels, type LightingStudyId, type LightLevels } from "./lighting-studies";
 
 const WAVES: readonly { readonly value: Waves; readonly label: string }[] = [
@@ -42,12 +45,14 @@ const LEVELS: readonly { readonly name: keyof LightLevels; readonly label: strin
 
 const number = (value: number) => value.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-export type Laboratory = "environment" | "materials" | "surface";
+export type Laboratory = "environment" | "materials" | "surface" | "highlight" | "camera";
 
 const TITLES: Record<Laboratory, string> = {
   environment: "Ambiente 3D",
   materials: "Laboratório de materiais",
   surface: "Laboratório de superfícies",
+  highlight: "Laboratório de destaque",
+  camera: "Laboratório de câmera",
 };
 
 const MATERIALS: readonly { value: MaterialStudy; label: string }[] = [
@@ -97,7 +102,11 @@ function Environment({ initial, laboratory }: { readonly initial: EnvironmentSta
   const [roughness, setRoughness] = useState<number>();
   const [compareV2, setCompareV2] = useState(false);
   const surfaceLab = laboratory === "surface";
-  const materialLab = laboratory !== "environment";
+  const materialLab = laboratory === "materials" || surfaceLab;
+  const [highlight, setHighlight] = useState<HighlightProfile>(SELECTION_HIGHLIGHT);
+  const [framing, setFraming] = useState<Framing>("intelligent");
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const [guides, setGuides] = useState(laboratory === "camera");
 
   useEffect(() => {
     if (scenes.some(({ nodeId }) => nodeId === initial.scene)) {
@@ -141,7 +150,14 @@ function Environment({ initial, laboratory }: { readonly initial: EnvironmentSta
           interactive={!still}
         />
       )}
-      <ExperienceRenderingBridge study={{ lighting, assets: studyAssets }} />
+      <ExperienceRenderingBridge study={{
+        lighting,
+        assets: studyAssets,
+        highlight,
+        reducedMotion,
+        ...(framing === "original" ? { framing } : {}),
+      }} />
+      {laboratory === "camera" && guides ? <FramingGuides framing={framing} /> : null}
       <div className={styles.panel}>
         <Panel label={TITLES[laboratory]}>
           <Stack space={4}>
@@ -201,6 +217,17 @@ function Environment({ initial, laboratory }: { readonly initial: EnvironmentSta
                   <p role="status">Seleção: {graph.getNode(selection.selectedNodeId)?.name ?? selection.selectedNodeId}</p>
                 )}
               </>
+            ) : null}
+            {laboratory === "highlight" ? <HighlightStudy onProfile={setHighlight} /> : null}
+            {laboratory === "camera" ? (
+              <CameraStudy
+                framing={framing}
+                reducedMotion={reducedMotion}
+                guides={guides}
+                onFraming={setFraming}
+                onReducedMotion={setReducedMotion}
+                onGuides={setGuides}
+              />
             ) : null}
             <SegmentedControl label="Ondas" name="waves" value={waves} options={WAVES} onChange={setWaves} />
             <Stack space={1}>
