@@ -1,0 +1,808 @@
+{
+  "env": {
+    "size": [
+      1440,
+      960
+    ],
+    "cache": "cold",
+    "net": "10mbit",
+    "latencyMs": 40
+  },
+  "perf": {
+    "dnaSM": [
+      {
+        "complete": 1292,
+        "idle": 0,
+        "net": [
+          {
+            "path": "/assets/models/molecular/nucleosome/nucleosome-6ke9-dna.meshopt.v1.glb",
+            "encoded": 520984,
+            "decoded": 520984,
+            "transfer": 521284,
+            "start": 728,
+            "end": 1236
+          }
+        ],
+        "drag": {
+          "n": 30,
+          "min": 14.9,
+          "med": 16.3,
+          "max": 32.3,
+          "p95": 31.7
+        },
+        "driver": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025E2) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "firstDrawMs": 1292,
+        "recentDrawCalls": 3,
+        "recentTriangles": 48236,
+        "longTasks": [
+          [
+            351,
+            144
+          ],
+          [
+            511,
+            72
+          ]
+        ],
+        "jsHeapBytes": 10657728,
+        "contexts": 1,
+        "loss": 0,
+        "restoration": 0
+      },
+      {
+        "complete": 1338,
+        "idle": 0,
+        "net": [
+          {
+            "path": "/assets/models/molecular/nucleosome/nucleosome-6ke9-dna.meshopt.v1.glb",
+            "encoded": 520984,
+            "decoded": 520984,
+            "transfer": 521284,
+            "start": 797,
+            "end": 1284
+          }
+        ],
+        "drag": {
+          "n": 29,
+          "min": 15.3,
+          "med": 15.9,
+          "max": 31.9,
+          "p95": 31.8
+        },
+        "driver": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025E2) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "firstDrawMs": 1338,
+        "recentDrawCalls": 3,
+        "recentTriangles": 48236,
+        "longTasks": [
+          [
+            573,
+            70
+          ],
+          [
+            737,
+            67
+          ]
+        ],
+        "jsHeapBytes": 10394184,
+        "contexts": 1,
+        "loss": 0,
+        "restoration": 0
+      },
+      {
+        "complete": 1267,
+        "idle": 0,
+        "net": [
+          {
+            "path": "/assets/models/molecular/nucleosome/nucleosome-6ke9-dna.meshopt.v1.glb",
+            "encoded": 520984,
+            "decoded": 520984,
+            "transfer": 521284,
+            "start": 700,
+            "end": 1207
+          }
+        ],
+        "drag": {
+          "n": 29,
+          "min": 15.9,
+          "med": 31,
+          "max": 32.2,
+          "p95": 32.1
+        },
+        "driver": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025E2) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "firstDrawMs": 1267,
+        "recentDrawCalls": 3,
+        "recentTriangles": 48236,
+        "longTasks": [
+          [
+            352,
+            144
+          ],
+          [
+            541,
+            50
+          ]
+        ],
+        "jsHeapBytes": 11639110,
+        "contexts": 1,
+        "loss": 0,
+        "restoration": 0
+      }
+    ],
+    "dna": [
+      {
+        "complete": 1298,
+        "idle": 0,
+        "net": [
+          {
+            "path": "/assets/models/molecular/nucleosome/nucleosome-6ke9-dna.meshopt.v1.glb",
+            "encoded": 520984,
+            "decoded": 520984,
+            "transfer": 521284,
+            "start": 744,
+            "end": 1239
+          }
+        ],
+        "drag": {
+          "n": 30,
+          "min": 15.1,
+          "med": 30.6,
+          "max": 32.7,
+          "p95": 32.2
+        },
+        "driver": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025E2) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "firstDrawMs": 1298,
+        "recentDrawCalls": 3,
+        "recentTriangles": 48236,
+        "longTasks": [
+          [
+            377,
+            153
+          ],
+          [
+            541,
+            57
+          ],
+          [
+            1249,
+            50
+          ]
+        ],
+        "jsHeapBytes": 11121777,
+        "contexts": 1,
+        "loss": 0,
+        "restoration": 0
+      },
+      {
+        "complete": 1286,
+        "idle": 0,
+        "net": [
+          {
+            "path": "/assets/models/molecular/nucleosome/nucleosome-6ke9-dna.meshopt.v1.glb",
+            "encoded": 520984,
+            "decoded": 520984,
+            "transfer": 521284,
+            "start": 730,
+            "end": 1225
+          }
+        ],
+        "drag": {
+          "n": 30,
+          "min": 15,
+          "med": 31.4,
+          "max": 38,
+          "p95": 32.4
+        },
+        "driver": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025E2) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "firstDrawMs": 1286,
+        "recentDrawCalls": 3,
+        "recentTriangles": 48236,
+        "longTasks": [
+          [
+            364,
+            149
+          ],
+          [
+            533,
+            57
+          ]
+        ],
+        "jsHeapBytes": 11015405,
+        "contexts": 1,
+        "loss": 0,
+        "restoration": 0
+      },
+      {
+        "complete": 1303,
+        "idle": 0,
+        "net": [
+          {
+            "path": "/assets/models/molecular/nucleosome/nucleosome-6ke9-dna.meshopt.v1.glb",
+            "encoded": 520984,
+            "decoded": 520984,
+            "transfer": 521284,
+            "start": 739,
+            "end": 1244
+          }
+        ],
+        "drag": {
+          "n": 29,
+          "min": 22.7,
+          "med": 31.3,
+          "max": 32.6,
+          "p95": 32.5
+        },
+        "driver": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025E2) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "firstDrawMs": 1303,
+        "recentDrawCalls": 3,
+        "recentTriangles": 48236,
+        "longTasks": [
+          [
+            407,
+            126
+          ],
+          [
+            559,
+            57
+          ]
+        ],
+        "jsHeapBytes": 10826397,
+        "contexts": 1,
+        "loss": 0,
+        "restoration": 0
+      }
+    ],
+    "soma": [
+      {
+        "complete": 1650,
+        "idle": 0,
+        "net": [
+          {
+            "path": "/assets/models/cellular/neuronal-cell-body/neuronal-soma-surface.schematic.meshopt.v1.glb",
+            "encoded": 148380,
+            "decoded": 148380,
+            "transfer": 148680,
+            "start": 747,
+            "end": 1350
+          },
+          {
+            "path": "/assets/models/cellular/neuronal-cell-body/neuronal-soma-processes.schematic.v1.glb",
+            "encoded": 46464,
+            "decoded": 46464,
+            "transfer": 46764,
+            "start": 748,
+            "end": 1037
+          },
+          {
+            "path": "/assets/models/cellular/neuronal-cell-body/neuronal-soma-nucleus.schematic.v1.glb",
+            "encoded": 92756,
+            "decoded": 92756,
+            "transfer": 93056,
+            "start": 748,
+            "end": 1224
+          },
+          {
+            "path": "/assets/models/cellular/neuronal-cell-body/neuronal-soma-rough-er.schematic.meshopt.v1.glb",
+            "encoded": 221640,
+            "decoded": 221640,
+            "transfer": 221940,
+            "start": 749,
+            "end": 1413
+          },
+          {
+            "path": "/assets/models/cellular/neuronal-cell-body/neuronal-soma-golgi.schematic.v1.glb",
+            "encoded": 93148,
+            "decoded": 93148,
+            "transfer": 93448,
+            "start": 749,
+            "end": 1226
+          },
+          {
+            "path": "/assets/models/cellular/neuronal-cell-body/neuronal-soma-mitochondria.schematic.v1.glb",
+            "encoded": 123956,
+            "decoded": 123956,
+            "transfer": 124256,
+            "start": 750,
+            "end": 1303
+          }
+        ],
+        "drag": {
+          "n": 30,
+          "min": 14.8,
+          "med": 23.15,
+          "max": 32,
+          "p95": 31.9
+        },
+        "driver": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025E2) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "firstDrawMs": 1094,
+        "recentDrawCalls": 10,
+        "recentTriangles": 62478,
+        "longTasks": [
+          [
+            554,
+            58
+          ]
+        ],
+        "jsHeapBytes": 11946828,
+        "contexts": 1,
+        "loss": 0,
+        "restoration": 0
+      },
+      {
+        "complete": 1645,
+        "idle": 0,
+        "net": [
+          {
+            "path": "/assets/models/cellular/neuronal-cell-body/neuronal-soma-surface.schematic.meshopt.v1.glb",
+            "encoded": 148380,
+            "decoded": 148380,
+            "transfer": 148680,
+            "start": 728,
+            "end": 1328
+          },
+          {
+            "path": "/assets/models/cellular/neuronal-cell-body/neuronal-soma-processes.schematic.v1.glb",
+            "encoded": 46464,
+            "decoded": 46464,
+            "transfer": 46764,
+            "start": 729,
+            "end": 1013
+          },
+          {
+            "path": "/assets/models/cellular/neuronal-cell-body/neuronal-soma-nucleus.schematic.v1.glb",
+            "encoded": 92756,
+            "decoded": 92756,
+            "transfer": 93056,
+            "start": 730,
+            "end": 1201
+          },
+          {
+            "path": "/assets/models/cellular/neuronal-cell-body/neuronal-soma-rough-er.schematic.meshopt.v1.glb",
+            "encoded": 221640,
+            "decoded": 221640,
+            "transfer": 221940,
+            "start": 730,
+            "end": 1391
+          },
+          {
+            "path": "/assets/models/cellular/neuronal-cell-body/neuronal-soma-golgi.schematic.v1.glb",
+            "encoded": 93148,
+            "decoded": 93148,
+            "transfer": 93448,
+            "start": 730,
+            "end": 1217
+          },
+          {
+            "path": "/assets/models/cellular/neuronal-cell-body/neuronal-soma-mitochondria.schematic.v1.glb",
+            "encoded": 123956,
+            "decoded": 123956,
+            "transfer": 124256,
+            "start": 731,
+            "end": 1296
+          }
+        ],
+        "drag": {
+          "n": 30,
+          "min": 15,
+          "med": 30.8,
+          "max": 32.7,
+          "p95": 32.5
+        },
+        "driver": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025E2) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "firstDrawMs": 1083,
+        "recentDrawCalls": 10,
+        "recentTriangles": 62478,
+        "longTasks": [
+          [
+            537,
+            53
+          ]
+        ],
+        "jsHeapBytes": 11894318,
+        "contexts": 1,
+        "loss": 0,
+        "restoration": 0
+      },
+      {
+        "complete": 1608,
+        "idle": 0,
+        "net": [
+          {
+            "path": "/assets/models/cellular/neuronal-cell-body/neuronal-soma-surface.schematic.meshopt.v1.glb",
+            "encoded": 148380,
+            "decoded": 148380,
+            "transfer": 148680,
+            "start": 696,
+            "end": 1308
+          },
+          {
+            "path": "/assets/models/cellular/neuronal-cell-body/neuronal-soma-processes.schematic.v1.glb",
+            "encoded": 46464,
+            "decoded": 46464,
+            "transfer": 46764,
+            "start": 697,
+            "end": 947
+          },
+          {
+            "path": "/assets/models/cellular/neuronal-cell-body/neuronal-soma-nucleus.schematic.v1.glb",
+            "encoded": 92756,
+            "decoded": 92756,
+            "transfer": 93056,
+            "start": 697,
+            "end": 1182
+          },
+          {
+            "path": "/assets/models/cellular/neuronal-cell-body/neuronal-soma-rough-er.schematic.meshopt.v1.glb",
+            "encoded": 221640,
+            "decoded": 221640,
+            "transfer": 221940,
+            "start": 697,
+            "end": 1370
+          },
+          {
+            "path": "/assets/models/cellular/neuronal-cell-body/neuronal-soma-golgi.schematic.v1.glb",
+            "encoded": 93148,
+            "decoded": 93148,
+            "transfer": 93448,
+            "start": 698,
+            "end": 1184
+          },
+          {
+            "path": "/assets/models/cellular/neuronal-cell-body/neuronal-soma-mitochondria.schematic.v1.glb",
+            "encoded": 123956,
+            "decoded": 123956,
+            "transfer": 124256,
+            "start": 698,
+            "end": 1276
+          }
+        ],
+        "drag": {
+          "n": 30,
+          "min": 14.5,
+          "med": 16.35,
+          "max": 31.6,
+          "p95": 31
+        },
+        "driver": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025E2) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "firstDrawMs": 1055,
+        "recentDrawCalls": 10,
+        "recentTriangles": 62478,
+        "longTasks": [
+          [
+            376,
+            115
+          ],
+          [
+            558,
+            54
+          ]
+        ],
+        "jsHeapBytes": 11755552,
+        "contexts": 1,
+        "loss": 0,
+        "restoration": 0
+      }
+    ],
+    "nucleo": [
+      {
+        "complete": 1652,
+        "idle": 0,
+        "net": [
+          {
+            "path": "/assets/models/cellular/nucleus/nucleus-envelope.schematic.meshopt.v1.glb",
+            "encoded": 520800,
+            "decoded": 520800,
+            "transfer": 521100,
+            "start": 748,
+            "end": 1547
+          },
+          {
+            "path": "/assets/models/cellular/nucleus/nucleus-chromatin.schematic.meshopt.v1.glb",
+            "encoded": 284092,
+            "decoded": 284092,
+            "transfer": 284392,
+            "start": 749,
+            "end": 1344
+          },
+          {
+            "path": "/assets/models/cellular/nucleus/nucleus-nucleolus.schematic.v1.glb",
+            "encoded": 58616,
+            "decoded": 58616,
+            "transfer": 58916,
+            "start": 750,
+            "end": 956
+          }
+        ],
+        "drag": {
+          "n": 30,
+          "min": 15.3,
+          "med": 31.05,
+          "max": 32.5,
+          "p95": 32.4
+        },
+        "driver": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025E2) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "firstDrawMs": 1099,
+        "recentDrawCalls": 6,
+        "recentTriangles": 111308,
+        "longTasks": [
+          [
+            545,
+            58
+          ]
+        ],
+        "jsHeapBytes": 13383791,
+        "contexts": 1,
+        "loss": 0,
+        "restoration": 0
+      },
+      {
+        "complete": 1636,
+        "idle": 0,
+        "net": [
+          {
+            "path": "/assets/models/cellular/nucleus/nucleus-envelope.schematic.meshopt.v1.glb",
+            "encoded": 520800,
+            "decoded": 520800,
+            "transfer": 521100,
+            "start": 720,
+            "end": 1522
+          },
+          {
+            "path": "/assets/models/cellular/nucleus/nucleus-chromatin.schematic.meshopt.v1.glb",
+            "encoded": 284092,
+            "decoded": 284092,
+            "transfer": 284392,
+            "start": 721,
+            "end": 1318
+          },
+          {
+            "path": "/assets/models/cellular/nucleus/nucleus-nucleolus.schematic.v1.glb",
+            "encoded": 58616,
+            "decoded": 58616,
+            "transfer": 58916,
+            "start": 722,
+            "end": 941
+          }
+        ],
+        "drag": {
+          "n": 30,
+          "min": 15.4,
+          "med": 30.35,
+          "max": 32.5,
+          "p95": 32.4
+        },
+        "driver": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025E2) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "firstDrawMs": 1084,
+        "recentDrawCalls": 6,
+        "recentTriangles": 111308,
+        "longTasks": [
+          [
+            388,
+            158
+          ],
+          [
+            554,
+            55
+          ]
+        ],
+        "jsHeapBytes": 13856979,
+        "contexts": 1,
+        "loss": 0,
+        "restoration": 0
+      },
+      {
+        "complete": 1582,
+        "idle": 0,
+        "net": [
+          {
+            "path": "/assets/models/cellular/nucleus/nucleus-envelope.schematic.meshopt.v1.glb",
+            "encoded": 520800,
+            "decoded": 520800,
+            "transfer": 521100,
+            "start": 671,
+            "end": 1473
+          },
+          {
+            "path": "/assets/models/cellular/nucleus/nucleus-chromatin.schematic.meshopt.v1.glb",
+            "encoded": 284092,
+            "decoded": 284092,
+            "transfer": 284392,
+            "start": 672,
+            "end": 1271
+          },
+          {
+            "path": "/assets/models/cellular/nucleus/nucleus-nucleolus.schematic.v1.glb",
+            "encoded": 58616,
+            "decoded": 58616,
+            "transfer": 58916,
+            "start": 673,
+            "end": 881
+          }
+        ],
+        "drag": {
+          "n": 29,
+          "min": 14.6,
+          "med": 16,
+          "max": 31.4,
+          "p95": 31.2
+        },
+        "driver": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025E2) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "firstDrawMs": 1032,
+        "recentDrawCalls": 6,
+        "recentTriangles": 111308,
+        "longTasks": [
+          [
+            363,
+            136
+          ],
+          [
+            526,
+            52
+          ],
+          [
+            977,
+            55
+          ]
+        ],
+        "jsHeapBytes": 13383539,
+        "contexts": 1,
+        "loss": 0,
+        "restoration": 0
+      }
+    ],
+    "hela": [
+      {
+        "complete": 2233,
+        "idle": 0,
+        "net": [
+          {
+            "path": "/assets/models/cellular/hela/hela-nucleolus.meshopt.v1.glb",
+            "encoded": 419140,
+            "decoded": 419140,
+            "transfer": 419440,
+            "start": 858,
+            "end": 1854
+          },
+          {
+            "path": "/assets/models/cellular/hela/hela-mito.meshopt.v1.glb",
+            "encoded": 860012,
+            "decoded": 860012,
+            "transfer": 860312,
+            "start": 859,
+            "end": 2227
+          },
+          {
+            "path": "/assets/models/cellular/hela/hela-golgi.meshopt.v1.glb",
+            "encoded": 272700,
+            "decoded": 272700,
+            "transfer": 273000,
+            "start": 860,
+            "end": 1603
+          }
+        ],
+        "drag": {
+          "n": 30,
+          "min": 14.4,
+          "med": 30.4,
+          "max": 36.8,
+          "p95": 32.1
+        },
+        "driver": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025E2) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "firstDrawMs": 1660,
+        "recentDrawCalls": 3,
+        "recentTriangles": 241032,
+        "longTasks": [
+          [
+            637,
+            55
+          ]
+        ],
+        "jsHeapBytes": 18001241,
+        "contexts": 1,
+        "loss": 0,
+        "restoration": 0
+      },
+      {
+        "complete": 2279,
+        "idle": 0,
+        "net": [
+          {
+            "path": "/assets/models/cellular/hela/hela-nucleolus.meshopt.v1.glb",
+            "encoded": 419140,
+            "decoded": 419140,
+            "transfer": 419440,
+            "start": 906,
+            "end": 1894
+          },
+          {
+            "path": "/assets/models/cellular/hela/hela-mito.meshopt.v1.glb",
+            "encoded": 860012,
+            "decoded": 860012,
+            "transfer": 860312,
+            "start": 908,
+            "end": 2268
+          },
+          {
+            "path": "/assets/models/cellular/hela/hela-golgi.meshopt.v1.glb",
+            "encoded": 272700,
+            "decoded": 272700,
+            "transfer": 273000,
+            "start": 908,
+            "end": 1643
+          }
+        ],
+        "drag": {
+          "n": 29,
+          "min": 15.5,
+          "med": 31.2,
+          "max": 32.4,
+          "p95": 32.1
+        },
+        "driver": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025E2) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "firstDrawMs": 1700,
+        "recentDrawCalls": 3,
+        "recentTriangles": 241032,
+        "longTasks": [
+          [
+            633,
+            58
+          ]
+        ],
+        "jsHeapBytes": 17992029,
+        "contexts": 1,
+        "loss": 0,
+        "restoration": 0
+      },
+      {
+        "complete": 2222,
+        "idle": 0,
+        "net": [
+          {
+            "path": "/assets/models/cellular/hela/hela-nucleolus.meshopt.v1.glb",
+            "encoded": 419140,
+            "decoded": 419140,
+            "transfer": 419440,
+            "start": 852,
+            "end": 1838
+          },
+          {
+            "path": "/assets/models/cellular/hela/hela-mito.meshopt.v1.glb",
+            "encoded": 860012,
+            "decoded": 860012,
+            "transfer": 860312,
+            "start": 853,
+            "end": 2216
+          },
+          {
+            "path": "/assets/models/cellular/hela/hela-golgi.meshopt.v1.glb",
+            "encoded": 272700,
+            "decoded": 272700,
+            "transfer": 273000,
+            "start": 854,
+            "end": 1586
+          }
+        ],
+        "drag": {
+          "n": 30,
+          "min": 15.3,
+          "med": 30.7,
+          "max": 32.3,
+          "p95": 32
+        },
+        "driver": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025E2) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "firstDrawMs": 1645,
+        "recentDrawCalls": 3,
+        "recentTriangles": 241032,
+        "longTasks": [
+          [
+            626,
+            53
+          ]
+        ],
+        "jsHeapBytes": 18061429,
+        "contexts": 1,
+        "loss": 0,
+        "restoration": 0
+      }
+    ]
+  }
+}

@@ -1,0 +1,233 @@
+{
+  "assertions": [],
+  "perf": {
+    "soma": {
+      "driver": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025E2) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "firstDrawMs": 989,
+      "recentDrawCalls": 10,
+      "recentTriangles": 62478,
+      "longTasks": [
+        [
+          215,
+          55
+        ],
+        [
+          382,
+          256
+        ]
+      ],
+      "jsHeapBytes": 12675550,
+      "contexts": 1,
+      "loss": 0,
+      "restoration": 0,
+      "net": [
+        {
+          "path": "/assets/models/cellular/neuronal-cell-body/neuronal-soma-surface.schematic.meshopt.v1.glb",
+          "encoded": 148380,
+          "decoded": 148380,
+          "transfer": 148680,
+          "start": 629,
+          "end": 636
+        },
+        {
+          "path": "/assets/models/cellular/neuronal-cell-body/neuronal-soma-processes.schematic.v1.glb",
+          "encoded": 46464,
+          "decoded": 46464,
+          "transfer": 46764,
+          "start": 630,
+          "end": 639
+        },
+        {
+          "path": "/assets/models/cellular/neuronal-cell-body/neuronal-soma-nucleus.schematic.v1.glb",
+          "encoded": 92756,
+          "decoded": 92756,
+          "transfer": 93056,
+          "start": 630,
+          "end": 655
+        },
+        {
+          "path": "/assets/models/cellular/neuronal-cell-body/neuronal-soma-rough-er.schematic.meshopt.v1.glb",
+          "encoded": 221640,
+          "decoded": 221640,
+          "transfer": 221940,
+          "start": 631,
+          "end": 660
+        },
+        {
+          "path": "/assets/models/cellular/neuronal-cell-body/neuronal-soma-golgi.schematic.v1.glb",
+          "encoded": 93148,
+          "decoded": 93148,
+          "transfer": 93448,
+          "start": 631,
+          "end": 655
+        },
+        {
+          "path": "/assets/models/cellular/neuronal-cell-body/neuronal-soma-mitochondria.schematic.v1.glb",
+          "encoded": 123956,
+          "decoded": 123956,
+          "transfer": 124256,
+          "start": 632,
+          "end": 655
+        }
+      ],
+      "idle": 0,
+      "console": [
+        "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+      ]
+    },
+    "nucleo": {
+      "driver": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025E2) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "firstDrawMs": 471,
+      "recentDrawCalls": 6,
+      "recentTriangles": 111308,
+      "longTasks": [
+        [
+          422,
+          50
+        ]
+      ],
+      "jsHeapBytes": 18479378,
+      "contexts": 1,
+      "loss": 0,
+      "restoration": 0,
+      "net": [
+        {
+          "path": "/assets/models/cellular/nucleus/nucleus-envelope.schematic.meshopt.v1.glb",
+          "encoded": 520800,
+          "decoded": 520800,
+          "transfer": 521100,
+          "start": 120,
+          "end": 128
+        },
+        {
+          "path": "/assets/models/cellular/nucleus/nucleus-chromatin.schematic.meshopt.v1.glb",
+          "encoded": 284092,
+          "decoded": 284092,
+          "transfer": 284392,
+          "start": 120,
+          "end": 140
+        },
+        {
+          "path": "/assets/models/cellular/nucleus/nucleus-nucleolus.schematic.v1.glb",
+          "encoded": 58616,
+          "decoded": 58616,
+          "transfer": 58916,
+          "start": 120,
+          "end": 130
+        }
+      ],
+      "idle": 0,
+      "console": [
+        "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+        "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+      ]
+    },
+    "cromatina": {
+      "driver": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025E2) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "firstDrawMs": 510,
+      "recentDrawCalls": 5,
+      "recentTriangles": 33660,
+      "longTasks": [
+        [
+          444,
+          69
+        ]
+      ],
+      "jsHeapBytes": 8921711,
+      "contexts": 1,
+      "loss": 0,
+      "restoration": 0,
+      "net": [
+        {
+          "path": "/assets/models/cellular/chromatin/interphase-chromatin.schematic.meshopt.v1.glb",
+          "encoded": 246708,
+          "decoded": 246708,
+          "transfer": 247008,
+          "start": 135,
+          "end": 140
+        }
+      ],
+      "idle": 0,
+      "console": [
+        "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+        "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+        "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+      ]
+    },
+    "cromossomo": {
+      "driver": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025E2) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "firstDrawMs": 607,
+      "recentDrawCalls": 2,
+      "recentTriangles": 25032,
+      "longTasks": [],
+      "jsHeapBytes": 14396257,
+      "contexts": 1,
+      "loss": 0,
+      "restoration": 0,
+      "net": [
+        {
+          "path": "/assets/models/molecular/chromosome/condensed-chromosome.schematic.meshopt.v1.glb",
+          "encoded": 186100,
+          "decoded": 186100,
+          "transfer": 186400,
+          "start": 255,
+          "end": 260
+        }
+      ],
+      "idle": 0,
+      "console": [
+        "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+        "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+        "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+        "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+      ]
+    },
+    "hela": {
+      "driver": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025E2) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "firstDrawMs": 558,
+      "recentDrawCalls": 3,
+      "recentTriangles": 241032,
+      "longTasks": [],
+      "jsHeapBytes": 19355284,
+      "contexts": 1,
+      "loss": 0,
+      "restoration": 0,
+      "net": [
+        {
+          "path": "/assets/models/cellular/hela/hela-nucleolus.meshopt.v1.glb",
+          "encoded": 419140,
+          "decoded": 419140,
+          "transfer": 419440,
+          "start": 212,
+          "end": 216
+        },
+        {
+          "path": "/assets/models/cellular/hela/hela-mito.meshopt.v1.glb",
+          "encoded": 860012,
+          "decoded": 860012,
+          "transfer": 860312,
+          "start": 212,
+          "end": 224
+        },
+        {
+          "path": "/assets/models/cellular/hela/hela-golgi.meshopt.v1.glb",
+          "encoded": 272700,
+          "decoded": 272700,
+          "transfer": 273000,
+          "start": 213,
+          "end": 221
+        }
+      ],
+      "idle": 0,
+      "console": [
+        "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+        "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+        "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+        "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+        "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+      ]
+    }
+  },
+  "a11y": {},
+  "env": {}
+}

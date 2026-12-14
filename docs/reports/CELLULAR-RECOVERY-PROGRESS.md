@@ -32,3 +32,17 @@
 - Em andamento, aferição comparativa com Chrome em série e última revisão do adaptador. Depois, consolidar evidências, conferir o diff e assinar código e relatório. Preservar a prévia original em 3181 e a desta branch em 3182.
 - A revisão final de roadmap identificou que o núcleo opaco podia cobrir o nucléolo selecionado. Reproduzido na GPU e documentado em imagens antes/depois. Selecionar o nucléolo oculta o núcleo, inclusive ao sair do isolamento. Mostrar o núcleo remove a seleção ocluída. Acrescentada a citação específica de Cremer e Cremer sobre territórios cromossômicos.
 - Após a correção, 44 verificações de navegador passaram juntas, 35 verificações HTTP e 1.150 testes passaram de novo, assim como os dois TypeScript, lint e build da prévia. Em curso, nova aferição de intervalos com 60 movimentos agendados por segundo, sem esperar o retorno de cada comando do navegador.
+
+## Marco 5 · implementação assinada e desempenho
+
+- Checkpoint de experiência `fce707ecd14c192cee5b4f43e65e721e8b937ffe`, árvore `4c8330946b2ac38a597b910423d9d7797656cc39`. Assinatura ED25519 válida. Servidor final de revisão em http://127.0.0.1:3182/scientific/hela. Os servidores anteriores da tentativa foram encerrados e a prévia SM em 3181 foi preservada.
+- Medições em 30 perfis frios. Na segunda série, com a cadência do ponteiro controlada, o intervalo mediano do DNA foi 15,7 ms nas duas versões. O campo HeLa mostrou a primeira geometria em 1.687 ms e as três superfícies iniciais em 2.267 ms. Zero redesenhos em 500 ms em repouso nas 30 amostras. Build raiz final concluído, 40 saídas. Verificação final dos 11 derivados com o segundo cache aprovada.
+- Evidência de Abdel-Maguid et al. (PMID 447884) acrescentada ao levantamento de tecido humano. A descrição das árvores dendríticas em Golgi não oferece um traçado 3D redistribuível validado. Não remover o bloqueio.
+- Próxima ação, anexar resultados JSON e imagens ao relatório, conferir referências e dependências e assinar o checkpoint documental.
+
+## Marco 6 · encerramento técnico
+
+- Compilação, testes e evidências completos. Mais oito verificações de teclado, foco, preferência de movimento e cor passaram. A série controlada, a série exploratória e a inspeção visual foram registradas, incluindo a regressão corrigida. A comparação de contratos não encontrou interseção de arquivos entre o delta celular e o checkout do Claude em 81ef1c9.
+- [Relatório consolidado](CELLULAR-SUBCELLULAR-RECOVERY.md) e [evidências](evidence/cellular-recovery/) com 14 capturas e sete resultados JSON. Para localizar o checkpoint documental assinado após a gravação, executar `git log -1 --diff-filter=A --format="%H %T %G? %GF" -- docs/reports/CELLULAR-SUBCELLULAR-RECOVERY.md`. A série esperada é 493caac → 2b02641 → fce707e → relatório.
+- Estado final previsto para retomada, APPROVED_WITH_LIMITATIONS na prévia. Nenhuma implementação celular em curso. Não repetir aquisição, testes ou conversão sem mudança de fonte ou código. Se interrompido antes da assinatura do relatório, verificar o diff de documentação e as assinaturas primeiro. Os comandos de reprodução constam do relatório.
+- Dependências externas restantes, morfologia humana elegível, validação especializada, aprovação estética e futura coordenação com o Bloco 09.2. Ressalvas de acessibilidade e perfil de dispositivos no relatório. Não promover a sequência histórica nem integrar anatomia. Não avançar ao Bloco 10.

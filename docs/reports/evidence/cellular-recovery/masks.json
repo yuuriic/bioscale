@@ -1,0 +1,37 @@
+{
+  "nucleus": {
+    "active": 756578,
+    "sections": 100,
+    "outsideNucleus": 0
+  },
+  "nucleolus": {
+    "active": 46782,
+    "sections": 100,
+    "outsideNucleus": 0
+  },
+  "mito": {
+    "active": 59516,
+    "sections": 100,
+    "outsideNucleus": 59505
+  },
+  "golgi": {
+    "active": 9652,
+    "sections": 100,
+    "outsideNucleus": 9648
+  },
+  "er": {
+    "active": 78876,
+    "sections": 100,
+    "outsideNucleus": 58970
+  },
+  "chrom": {
+    "active": 143048,
+    "sections": 100,
+    "outsideNucleus": 0
+  },
+  "pm": {
+    "active": 15846,
+    "sections": 100,
+    "outsideNucleus": 15846
+  }
+}
