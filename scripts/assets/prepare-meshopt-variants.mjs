@@ -1,6 +1,6 @@
 // Variantes de entrega dos assets pesados, com EXT_meshopt_compression (ADR 0018).
 //
-//   node scripts/assets/prepare-meshopt-variants.mjs [--check]
+//   node scripts/assets/prepare-meshopt-variants.mjs [--check] [--manifest <path>]
 //
 // Para cada item de docs/assets/meshopt-variants.v1.json, lê o GLB original
 // (conferido pelo SHA-256) e grava `<nome>.meshopt.vN.glb` ao lado dele. O
@@ -238,7 +238,10 @@ export function createVariant(sourcePath, expectedSha256) {
 }
 
 if (import.meta.main) {
-  const manifest = JSON.parse(readFileSync(MANIFEST, "utf8"));
+  const manifestOption = process.argv.indexOf("--manifest");
+  const manifestPath = manifestOption === -1 ? MANIFEST : process.argv[manifestOption + 1];
+  if (!manifestPath || manifestPath.startsWith("--")) throw new Error("--manifest requires a path.");
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
   let original = 0;
   let total = 0;
   let worst = 0;
