@@ -11,6 +11,7 @@ import { AssetBoundary } from "@/rendering/assets/asset-boundary";
 import type { AssetLoadEvent, AssetLoading } from "@/rendering/assets/asset-load-state";
 import { AssetModel } from "@/rendering/assets/asset-model";
 import { LayerGroups } from "@/rendering/layers/layer-groups";
+import { TRANSPARENT_LAYER_OPACITY } from "@/rendering/layers/layer-transparency";
 import { SELECTION_HIGHLIGHT, type AssetSelection } from "@/rendering/selection/selection-highlight";
 import { resolveSceneAssets, type ResolvedSceneAsset } from "./resolve-scene-assets";
 import { SceneManager } from "./scene-manager";
@@ -37,7 +38,7 @@ const descriptor = (assetId: string): AssetDescriptor => ({
 const catalog = createAssetCatalog([descriptor("skin"), descriptor("bones"), descriptor("base")]);
 
 const reported: AssetLoadEvent[] = [];
-const loading: AssetLoading = { attempt: 0, report: (event) => reported.push(event) };
+const loading: AssetLoading = { attempts: new Map(), report: (event) => reported.push(event) };
 const onPick = (nodeId: string | undefined) => picked.push(nodeId);
 const picked: (string | undefined)[] = [];
 const selection: AssetSelection = { nodeIds: new Set(["b"]), onPick, profile: SELECTION_HIGHLIGHT };
@@ -69,7 +70,7 @@ type Element = ReactElement<{
   visible?: boolean;
   descriptor?: AssetDescriptor;
   objects?: unknown;
-  transparent?: boolean;
+  opacity?: number;
   loading?: AssetLoading;
   selection?: AssetSelection;
   layers?: LayerControllerState;
@@ -117,11 +118,11 @@ describe("SceneManager", () => {
 
     const [base, groups, ...rest] = childrenOf(element);
     expect(rest).toEqual([]);
-    // Conteúdo base: fora das layers, montado diretamente no grupo da cena, nunca transparente.
+    // Conteúdo base: fora das layers, montado diretamente no grupo da cena, sempre opaco.
     expect(base?.type).toBe(AssetModel);
     expect(base?.key).toBe("base");
     expect(base?.props.descriptor).toBe(catalog.getAsset("base"));
-    expect(base?.props.transparent).toBe(false);
+    expect(base?.props.opacity).toBe(1);
     expect(base?.props.loading).toBe(loading);
     expect(base?.props.selection).toBe(selection);
     expect(base?.props.objects).toBeUndefined();
@@ -167,7 +168,7 @@ describe("SceneManager", () => {
     const [base] = childrenOf(
       SceneManager({ scene, layers: transparentLayers, assets: catalog, loading, selection }) as Element,
     );
-    expect(base?.props.transparent).toBe(false);
+    expect(base?.props.opacity).toBe(1);
   });
 
   it("mounts only the layer groups when the scene has no assets", () => {
@@ -237,20 +238,28 @@ describe("LayerGroups", () => {
     expect(childrenOf(hidden[0]!).map((model) => model.key)).toEqual(["skin"]);
   });
 
-  it("passes each layer's logical transparency to its assets, independently of visibility", () => {
-    const transparency = (state: LayerControllerState) =>
-      renderGroups(state).map((group) => childrenOf(group).map((model) => model.props.transparent));
+  it("passes each layer's opacity to its assets, independently of visibility", () => {
+    const opacities = (state: LayerControllerState) =>
+      renderGroups(state).map((group) => childrenOf(group).map((model) => model.props.opacity));
 
-    expect(transparency(layers)).toEqual([[false], [false]]);
+    expect(opacities(layers)).toEqual([[1], [1]]);
     expect(
-      transparency({
+      opacities({
         layers: [
           { layerId: "outer", visible: false, transparent: true },
           { layerId: "inner", visible: true, transparent: false },
         ],
         isolatedLayerId: "inner",
       }),
-    ).toEqual([[true], [false]]);
+    ).toEqual([[TRANSPARENT_LAYER_OPACITY], [1]]);
+    expect(
+      opacities({
+        layers: [
+          { layerId: "outer", visible: true, transparent: true, opacity: 0.65 },
+          { layerId: "inner", visible: true, transparent: false },
+        ],
+      }),
+    ).toEqual([[0.65], [1]]);
   });
 });
 
@@ -263,7 +272,7 @@ describe("AssetModel", () => {
       children: ReactElement<{
         source: string;
         objects: unknown;
-        transparent: boolean;
+        opacity: number;
         selection: AssetSelection;
       }>;
     }>;
@@ -274,8 +283,8 @@ describe("AssetModel", () => {
     const element = AssetModel({
       descriptor: descriptor("skin"),
       objects,
-      transparent: true,
-      loading: { ...loading, attempt: 3 },
+      opacity: 0.4,
+      loading: { ...loading, attempts: new Map([["skin", 3]]) },
       selection,
     }) as BoundaryElement;
 
@@ -291,14 +300,22 @@ describe("AssetModel", () => {
       source: "/fixtures/skin.glb",
       objects,
       alternateHighlight: false,
-      transparent: true,
+      opacity: 0.4,
       selection,
     });
   });
 
+  it("leaves the other assets mounted when one of them is tried again", () => {
+    const key = (attempts: ReadonlyMap<string, number>) => (AssetModel({
+      descriptor: descriptor("base"), objects: undefined, opacity: 1, loading: { ...loading, attempts }, selection,
+    }) as BoundaryElement).key;
+    expect(key(new Map([["skin", 1]]))).toBe(key(new Map()));
+    expect(key(new Map([["base", 1]]))).not.toBe(key(new Map()));
+  });
+
   it("passes a stable empty object list for an asset without declared objects", () => {
-    const first = AssetModel({ descriptor: descriptor("base"), objects: undefined, transparent: false, loading, selection }) as BoundaryElement;
-    const second = AssetModel({ descriptor: descriptor("base"), objects: undefined, transparent: false, loading, selection }) as BoundaryElement;
+    const first = AssetModel({ descriptor: descriptor("base"), objects: undefined, opacity: 1, loading, selection }) as BoundaryElement;
+    const second = AssetModel({ descriptor: descriptor("base"), objects: undefined, opacity: 1, loading, selection }) as BoundaryElement;
     expect(first.props.children.props.children.props.objects).toEqual([]);
     expect(first.props.children.props.children.props.objects).toBe(second.props.children.props.children.props.objects);
   });

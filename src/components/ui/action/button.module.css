@@ -112,6 +112,12 @@
   cursor: not-allowed;
 }
 
+.ghost:disabled,
+.ghost:disabled:hover {
+  background: transparent;
+  border-color: transparent;
+}
+
 .button[aria-busy="true"] {
   cursor: progress;
 }

@@ -35,11 +35,11 @@
   mask-image: none;
 }
 
-/* O painel e o cabeçalho deslocam o centro da área útil (use-view-insets.ts). */
+/* A interface desloca o centro da área útil (components/experience/explore-layout.css). */
 @media (min-width: 641px) {
   .backdrop[data-layout="explore"] {
-    --model-center: calc(50svh + 54px);
-    --model-shift: 196px;
+    --model-center: calc(50svh + (var(--explore-top) - var(--explore-bottom)) / 2);
+    --model-shift: calc((var(--explore-right) - var(--explore-left)) / 2);
   }
 }
 

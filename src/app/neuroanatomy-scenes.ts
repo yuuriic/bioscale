@@ -9,13 +9,13 @@ const brainLayers = [
   { id: "right-hemisphere", label: "Lobos do hemisfério direito" },
   { id: "cerebellum", label: "Cerebelo" },
   { id: "brainstem", label: "Tronco encefálico" },
-  { id: "deep", label: "Estruturas internas", initiallyHidden: true },
-  { id: "ventricles", label: "Sistema ventricular", initiallyHidden: true },
+  { id: "deep", label: "Estruturas internas" },
+  { id: "ventricles", label: "Sistema ventricular" },
 ] as const;
 const orbitLayers = [
   { id: "orbit-left", label: "Órbita esquerda" },
   { id: "orbit-right", label: "Órbita direita" },
-  { id: "orbit-ciliary", label: "Ramos ciliares curtos bilaterais", initiallyHidden: true },
+  { id: "orbit-ciliary", label: "Ramos ciliares curtos bilaterais" },
 ] as const;
 const cordLayers = spinalRegions.map(([id, label]) => ({ id, label }));
 const dbclsAssetId = (id: string) => `bp3d-neuro-${id}`;

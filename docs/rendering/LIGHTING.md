@@ -43,6 +43,10 @@ src/rendering/lighting/
 
 Para mudar a luz, mude `SCIENTIFIC_LIGHTING` e compare no laboratório: `/design-system/environment`.
 
+O laboratório tem também a luz "Estúdio anatômico", **candidata**: contraluz mais forte, menos preenchimento
+e reflexos largos de um mapa de ambiente gerado (`LightingProfile.environment`, `studio-environment.tsx`).
+O produto não a usa; só o corpo candidato ([BODY-CANDIDATES.md](../anatomy/BODY-CANDIDATES.md)).
+
 ## O que havia
 
 Uma ambiente (0,4) e uma direcional (1,2), em (3; 5; 4), paradas na cena: "luzes técnicas", herdadas de um

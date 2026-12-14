@@ -246,6 +246,25 @@ describe("LayerController reset", () => {
     expectNoOp(controller, () => controller.reset());
   });
 
+  it("restores context layers to visible and transparent", () => {
+    const controller = new LayerController(
+      [...LAYERS, { id: "context", label: "Contexto", initiallyTransparent: true }],
+      [{ id: "around", label: "Contexto", kind: "region", layerIds: ["context"] }],
+    );
+    const initial = controller.getState();
+    expect(initial.layers.at(-1)).toEqual({ layerId: "context", visible: true, transparent: true });
+    expectNoOp(controller, () => controller.reset());
+    expectNoOp(controller, () => controller.resetGroup("around"));
+    for (const restore of [() => controller.reset(), () => controller.resetGroup("around")]) {
+      controller.setOpacity("context", 1);
+      restore();
+      expect(controller.getState().layers.at(-1)).toEqual(initial.layers.at(-1));
+      controller.setOpacity("context", 0.6);
+      restore();
+      expect(controller.getState().layers.at(-1)).toEqual(initial.layers.at(-1));
+    }
+  });
+
   it("keeps the same layer configuration", () => {
     const controller = new LayerController(LAYERS);
     controller.setVisibility("inner", false);
@@ -461,16 +480,136 @@ describe("LayerController.applyLayers", () => {
       "clearIsolation",
       "constructor",
       "getState",
+      "hideAll",
       "hideGroup",
       "isolate",
       "isolateGroup",
       "reset",
       "resetGroup",
+      "setGroupOpacity",
       "setGroupTransparent",
+      "setOpacity",
       "setTransparent",
       "setVisibility",
+      "showAll",
       "showGroup",
     ]);
+  });
+});
+
+describe("LayerController opacity", () => {
+  it("is a continuous control of visibility and transparency", () => {
+    const controller = new LayerController(LAYERS);
+    controller.setOpacity("outer", 0.4);
+    expect(layerOf(controller, "outer")).toEqual({ layerId: "outer", visible: true, transparent: true, opacity: 0.4 });
+    controller.setOpacity("outer", 1);
+    expect(layerOf(controller, "outer")).toEqual({ layerId: "outer", visible: true, transparent: false });
+    controller.setOpacity("outer", 0);
+    expect(layerOf(controller, "outer")).toEqual({ layerId: "outer", visible: false, transparent: false });
+    controller.setOpacity("outer", 0.2);
+    expect(layerOf(controller, "outer")).toEqual({ layerId: "outer", visible: true, transparent: true, opacity: 0.2 });
+  });
+
+  it("keeps the chosen degree while the layer is hidden, and forgets it when it becomes opaque", () => {
+    const controller = new LayerController(LAYERS);
+    controller.setOpacity("outer", 0.4);
+    controller.setOpacity("outer", 0);
+    controller.setVisibility("outer", true);
+    expect(layerOf(controller, "outer")).toMatchObject({ visible: true, transparent: true, opacity: 0.4 });
+    controller.setTransparent("outer", false);
+    controller.setTransparent("outer", true);
+    expect(layerOf(controller, "outer")).toEqual({ layerId: "outer", visible: true, transparent: true });
+  });
+
+  it("rejects what is not a degree, and unknown layers, without changing anything", () => {
+    const controller = new LayerController(LAYERS);
+    for (const opacity of [-0.1, 1.1, NaN]) {
+      expectNoOp(controller, () => expect(() => controller.setOpacity("outer", opacity)).toThrow(RangeError));
+    }
+    expectNoOp(controller, () => expect(() => controller.setOpacity("nope", 0.5)).toThrow(UnknownVisualLayerError));
+    expectNoOp(controller, () => controller.setOpacity("outer", 1));
+    controller.setOpacity("outer", 0.5);
+    expectNoOp(controller, () => controller.setOpacity("outer", 0.5));
+  });
+
+  it("applies to a whole group in one change", () => {
+    const controller = new LayerController(LAYERS, [{ id: "group", label: "Grupo", kind: "system", layerIds: ["outer", "inner"] }]);
+    controller.setGroupOpacity("group", 0.5);
+    expect(controller.getState().layers.map(({ opacity }) => opacity)).toEqual([0.5, undefined, 0.5]);
+    expectNoOp(controller, () => controller.setGroupOpacity("group", 0.5));
+    controller.resetGroup("group");
+    expect(controller.getState()).toEqual(INITIAL);
+  });
+
+  it("goes away with a reset", () => {
+    const controller = new LayerController(LAYERS);
+    controller.setOpacity("outer", 0.4);
+    controller.reset();
+    expect(controller.getState()).toEqual(INITIAL);
+  });
+});
+
+describe("LayerController with an enclosing layer", () => {
+  const BODY: readonly VisualLayer[] = [
+    { id: "skin", label: "Pele" },
+    { id: "heart", label: "Coração", enclosedBy: "skin" },
+    { id: "bones", label: "Ossos", enclosedBy: "skin" },
+  ];
+  const summary = (controller: LayerController) =>
+    controller.getState().layers.map(({ layerId, visible, transparent }) => `${layerId}:${visible ? (transparent ? "transparent" : "opaque") : "hidden"}`);
+
+  it("repeats the declaration in the state and keeps every choice through the operations", () => {
+    const controller = new LayerController(BODY);
+    expect(layerOf(controller, "heart")).toEqual({ layerId: "heart", visible: true, transparent: false, enclosedBy: "skin" });
+    controller.setVisibility("heart", false);
+    // Transparente, oculta ou opaca, a envolvente não muda o que se escolheu para o que está dentro.
+    for (const change of [0.3, 0, 1]) {
+      controller.setOpacity("skin", change);
+      expect(layerOf(controller, "heart")).toEqual({ layerId: "heart", visible: false, transparent: false, enclosedBy: "skin" });
+      expect(layerOf(controller, "bones")).toEqual({ layerId: "bones", visible: true, transparent: false, enclosedBy: "skin" });
+    }
+  });
+
+  it("shows everything with the enclosing layer transparent, since opaque it would hide the rest", () => {
+    const controller = new LayerController(BODY);
+    controller.hideAll();
+    controller.showAll();
+    expect(summary(controller)).toEqual(["skin:transparent", "heart:opaque", "bones:opaque"]);
+    expectNoOp(controller, () => controller.showAll());
+    controller.setOpacity("skin", 0.7);
+    expectNoOp(controller, () => controller.showAll());
+    controller.setVisibility("skin", false);
+    controller.showAll();
+    expect(layerOf(controller, "skin")).toEqual({ layerId: "skin", visible: true, transparent: true, opacity: 0.7 });
+  });
+
+  it("hides everything but the enclosing layer, which has its own control", () => {
+    const controller = new LayerController(BODY);
+    controller.hideAll();
+    expect(summary(controller)).toEqual(["skin:opaque", "heart:hidden", "bones:hidden"]);
+    expectNoOp(controller, () => controller.hideAll());
+    controller.reset();
+    controller.setVisibility("skin", false);
+    controller.hideAll();
+    expect(summary(controller)).toEqual(["skin:hidden", "heart:hidden", "bones:hidden"]);
+  });
+
+  it("leaves the isolation when showing or hiding everything", () => {
+    const controller = new LayerController(BODY);
+    controller.isolate("heart");
+    controller.showAll();
+    expect(controller.getState().isolatedLayerId).toBeUndefined();
+    controller.isolate("heart");
+    controller.hideAll();
+    expect(controller.getState().isolatedLayerId).toBeUndefined();
+  });
+
+  it("shows and hides every layer of a scene without one", () => {
+    const controller = new LayerController(LAYERS);
+    controller.hideAll();
+    expect(controller.getState().layers.some(({ visible }) => visible)).toBe(false);
+    controller.showAll();
+    expect(controller.getState()).toEqual(INITIAL);
   });
 });
 
@@ -541,7 +680,7 @@ describe("layers module boundaries", () => {
 
   it("does not reference the dataset, frameworks, DOM, WebGL, other controllers or capabilities", () => {
     const forbidden =
-      /\b(mvpBiologicalNodes|THREE|React|window|document|WebGL\w*|HTMLCanvasElement|SceneRegistry|ExperienceController|SceneCapability|capabilities|opacity|sceneId|nodeId|configurationId|version)\b/;
+      /\b(mvpBiologicalNodes|THREE|React|window|document|WebGL\w*|HTMLCanvasElement|SceneRegistry|ExperienceController|SceneCapability|capabilities|depthWrite|material|sceneId|nodeId|configurationId|version)\b/;
     for (const { file, source } of sources) {
       expect(code(source), file).not.toMatch(forbidden);
     }

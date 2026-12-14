@@ -5,8 +5,8 @@ import { SKELETAL_SYSTEM_ID, skeletalRegions } from "@/content/nodes/anatomy/ske
 import type { SceneAsset, SceneDefinition } from "@/experience/scenes/scene-definition";
 
 export const HRA_SKELETAL_LAYERS = [
-  { id: "skeletal-hra", label: "Pelve e joelhos HRA (amostra)", initiallyHidden: true },
-  { id: "intervertebral-disks-hra", label: "Discos intervertebrais HRA", initiallyHidden: true },
+  { id: "skeletal-hra", label: "Pelve e joelhos" },
+  { id: "intervertebral-disks-hra", label: "Discos intervertebrais" },
 ] as const;
 
 export const HRA_SKELETAL_ASSETS = [

@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ExplorationPanel } from "@/components/experience/exploration-panel";
+import { ExplorationPanel, type ExplorationActions } from "@/components/experience/exploration-panel";
 import type { LayerView } from "@/components/experience/exploration-views";
 import { createApplicationExperience, type ApplicationExperience } from "./experience-config";
 import { ExperienceRuntimeProvider } from "./experience-runtime-provider";
@@ -77,10 +77,10 @@ function press(list: StructureList, key: "ArrowDown" | "ArrowUp" | "Home" | "End
 }
 
 const noop = () => undefined;
-const actions = {
-  onBack: noop, onReturnTo: noop, onExplore: noop, onConsult: noop, onClearSelection: noop, onSetVisibility: noop,
-  onSetTransparent: noop, onIsolate: noop, onShowGroup: noop, onHideGroup: noop, onSetGroupTransparent: noop,
-  onResetGroup: noop, onIsolateGroup: noop, onResetLayers: noop, onResetCamera: noop,
+const actions: ExplorationActions = {
+  onBack: noop, onReturnTo: noop, onExplore: noop, onGoToScale: noop, onConsult: noop, onFind: noop, onClearSelection: noop, onSetVisibility: noop,
+  onSetTransparent: noop, onSetOpacity: noop, onSeeThrough: noop, onIsolate: noop, onShowGroup: noop, onHideGroup: noop,
+  onSetGroupOpacity: noop, onResetGroup: noop, onIsolateGroup: noop, onShowAll: noop, onHideAll: noop, onRestore: noop, onResetCamera: noop,
 };
 
 const { graph, scenes } = createApplicationExperience();
@@ -94,13 +94,15 @@ describe("structure list keyboard navigation", () => {
     expect(lists.length).toBeGreaterThan(0);
 
     for (const [layerId, structures] of lists) {
-      const layer: LayerView = { id: layerId, label: layerId, visible: true, transparent: false, isolated: false, structures };
+      const layer: LayerView = { id: layerId, label: layerId, visible: true, transparent: false, opacity: 1, concealed: false, isolated: false, structures };
       const show = (selected: string | undefined) => structureLists(renderToString(createElement(ExplorationPanel, {
-        navigation: { locationName: sceneId, breadcrumbs: [], canGoBack: false },
+        navigation: { breadcrumbs: [], canGoBack: false },
+        scales: [],
         structure: describeStructure(graph, scenes, selected ?? sceneId, sceneId, selected !== undefined),
-        layers: { layers: [layer], canIsolate: false, canMakeTransparent: false, isolatedLayerId: undefined },
+        layers: { layers: [layer], canIsolate: false, canMakeTransparent: false, isolatedLayerId: undefined, canShowAll: false, canHideAll: true, empty: false },
         hints: { select: true, rotate: true, zoom: true },
         credits: [],
+        search: () => [],
         actions,
       })))[0]!;
 

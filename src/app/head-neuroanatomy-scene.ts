@@ -6,18 +6,17 @@ import { skeletalAtlasScene } from "./skeletal-scenes";
 
 const SKULL_LAYER = "region-skull";
 const MUSCLE_LAYER = "head";
-const initialLayers = new Set(["left-hemisphere", "right-hemisphere", "orbit-left", "orbit-right"]);
 const skeletalLayers = skeletalAtlasScene.layers.filter(({ id }) => id === SKULL_LAYER);
 const muscularLayers = muscularAtlasScene.layers.filter(({ id }) => id === MUSCLE_LAYER);
 const layers: readonly VisualLayer[] = [
   ...skeletalLayers, ...muscularLayers, ...brainScene.layers, ...peripheralScene.layers,
-].map(({ id, label }) => ({ id, label, initiallyHidden: !initialLayers.has(id) }));
+].map(({ id, label }) => ({ id, label }));
 
 const layerGroups: readonly LayerGroup[] = [
   { id: "head-bones", label: "Ossos do crânio", kind: "system", layerIds: [SKULL_LAYER] },
   { id: "head-muscles", label: "Músculos da cabeça", kind: "system", layerIds: [MUSCLE_LAYER] },
-  { id: "head-central", label: "Encéfalo (SNC)", kind: "system", layerIds: brainScene.layers.map(({ id }) => id) },
-  { id: "head-peripheral", label: "Nervos e gânglios orbitários (SNP)", kind: "system", layerIds: peripheralScene.layers.map(({ id }) => id) },
+  { id: "head-central", label: "Nervoso central", kind: "system", layerIds: brainScene.layers.map(({ id }) => id) },
+  { id: "head-peripheral", label: "Nervoso periférico", kind: "system", layerIds: peripheralScene.layers.map(({ id }) => id) },
   { id: "head-cranium", label: "Crânio e regiões externas", kind: "region",
     layerIds: [SKULL_LAYER, "left-hemisphere", "right-hemisphere", "cerebellum", "brainstem"] },
   { id: "head-interior", label: "Estruturas internas e cavidades", kind: "region", layerIds: ["deep", "ventricles"] },
@@ -40,6 +39,6 @@ export const headNeuroanatomyScene: SceneDefinition = {
   representation: {
     kind: "reference-model",
     sceneUnit: { value: 1, unit: "m" },
-    origin: "recorte regional BodyParts3D 4.0 (DBCLS). Lobos e nervos orbitários aparecem primeiro. Mostre o crânio, os músculos da cabeça ou as estruturas internas em Camadas. Todos os componentes usam o mesmo referencial BodyParts3D. Cores ilustrativas",
+    origin: "recorte regional BodyParts3D 4.0 (DBCLS). Todos os componentes usam o mesmo referencial BodyParts3D. Cores ilustrativas",
   },
 };

@@ -1,5 +1,8 @@
 # Candidatos de superfície humana
 
+> Esta triagem é de pele sobre os órgãos HRA. A troca do corpo inteiro, avaliada no Bloco 09, está em
+> [BODY-CANDIDATES.md](BODY-CANDIDATES.md).
+
 As opções abaixo foram triadas para um adulto em pose neutra, com mãos, pés, olhos e face naturais, continuidade de malha, disponibilidade no navegador, licença de redistribuição, origem verificável e custo de carregamento controlado. A pose, lateralidade e relação com órgãos devem ser verificadas na mesma referência antes de uma troca.
 
 | Fonte | Estado | Licença, atributos e restrições relevantes |

@@ -16,7 +16,7 @@ import {
   SELECTION_FILL,
   withFieldOfView,
 } from "./scene-framing";
-import { selectionCoverage } from "./selection-coverage";
+import { hiddenLayersOf, selectionCoverage } from "./selection-coverage";
 import { viewPosition, viewsOf, type ViewId } from "./scene-views";
 
 /** Vistas guardadas para "Voltar à vista de antes". */
@@ -121,6 +121,27 @@ export class CameraDirector {
     }
   }
 
+  /**
+   * O "Enquadrar" da interface: a estrutura selecionada, se está à vista; sem
+   * ela, a região isolada, se a cena declara a sua vista; e, senão, o modelo.
+   */
+  frame(): void {
+    const { runtime, scene } = this.#context();
+    const { selectedNodeId } = runtime.selection.getState();
+    const layers = runtime.layers.getState();
+    const { nodeIds } = selectionCoverage(this.#graph, scene, selectedNodeId ?? "");
+    if (scene !== undefined && nodeIds.size > 0 && !hiddenLayersOf(scene, layers, nodeIds).all) {
+      this.frameSelection();
+      return;
+    }
+    const isolated = scene?.layerGroups?.find(({ id }) => id === layers.isolatedGroup?.id);
+    if (isolated?.focus === undefined) {
+      this.frameModel();
+    } else {
+      this.focusGroup(isolated.id);
+    }
+  }
+
   /** Enquadra tudo o que está visível, na direção atual. */
   frameModel(): void {
     const { scene } = this.#context();
@@ -157,7 +178,11 @@ export class CameraDirector {
     const share = Math.min(1, extent(corners) / extent(survey.corners()));
     const pose = this.#frame(corners, SELECTION_FILL + (MODEL_FILL - SELECTION_FILL) * share);
     if (pose === undefined) {
-      this.#emit("Esta estrutura não está à vista: a camada dela está oculta. A vista não mudou.", selectedNodeId);
+      const { concealedBy } = hiddenLayersOf(scene, runtime.layers.getState(), nodeIds);
+      this.#emit(
+        `Esta estrutura não está à vista: ${concealedBy === undefined ? "a camada dela está oculta" : "está dentro de uma camada opaca"}. A vista não mudou.`,
+        selectedNodeId,
+      );
       return;
     }
     this.#go(

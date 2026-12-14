@@ -3,7 +3,6 @@
 import { BioWave, type BioWaveProps } from "@/components/ui/biowave/bio-wave";
 import type { NavigationMode } from "@/experience/navigation/navigation-state";
 import { backdropFocus, type BackdropFocus } from "./backdrop-focus";
-import { useBackground } from "./background-preference";
 import styles from "./experience-backdrop.module.css";
 import { useExperienceSnapshot } from "./use-experience-snapshot";
 
@@ -19,9 +18,7 @@ import { useExperienceSnapshot } from "./use-experience-snapshot";
  */
 export function ExperienceBackdrop() {
   const { navigation, layers } = useExperienceSnapshot();
-  return useBackground() === "plain" ? null : (
-    <WaveBackdrop layout={navigation.mode} focus={backdropFocus(navigation.currentNode, layers.layers)} />
-  );
+  return <WaveBackdrop layout={navigation.mode} focus={backdropFocus(navigation.currentNode, layers.layers)} />;
 }
 
 export interface WaveBackdropProps extends Pick<BioWaveProps, "preset" | "interactive"> {

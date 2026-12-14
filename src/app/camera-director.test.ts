@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { CameraState } from "@/experience/camera/camera-state";
 import type { Vec3 } from "@/experience/scenes/scene-definition";
-import { boxCorners, NO_INSETS, projectedBounds, type ViewArea } from "@/rendering/camera/framing";
+import { boxCorners, NO_INSETS, projectedBounds, type ViewArea, type ViewInsets } from "@/rendering/camera/framing";
 import type { SceneSurvey } from "@/rendering/selection/scene-survey";
 import { CameraDirector, HISTORY_LIMIT } from "./camera-director";
 import { createApplicationExperience } from "./experience-config";
@@ -11,7 +11,7 @@ import { EXPLORE_INSETS } from "./use-view-insets";
 const DESKTOP = { width: 1440, height: 900 };
 
 /** O diretor com a composição real; a medição da cena é a de uma caixa por estrutura. */
-function setup({ insets = EXPLORE_INSETS, viewport = DESKTOP } = {}) {
+function setup({ insets = EXPLORE_INSETS.wide, viewport = DESKTOP }: { insets?: ViewInsets; viewport?: { width: number; height: number } } = {}) {
   const { runtime, scenes, graph } = createApplicationExperience();
   const director = new CameraDirector({ runtime, scenes, graph });
   director.setInsets(insets);
@@ -49,8 +49,14 @@ function expectInside(points: readonly Vec3[], camera: CameraState, { insets, ..
 
 describe("opening of a scene", () => {
   it("frames the whole model in the usable area, in every scene and window", () => {
-    for (const viewport of [DESKTOP, { width: 1920, height: 1080 }, { width: 1024, height: 768 }, { width: 768, height: 1024 }, { width: 844, height: 390 }]) {
-      const { runtime, scenes, director, camera, area } = setup({ viewport });
+    const { wide, medium, short, narrow } = EXPLORE_INSETS;
+    const layouts = [
+      { viewport: DESKTOP, insets: wide }, { viewport: { width: 1920, height: 1080 }, insets: wide }, { viewport: { width: 1280, height: 400 }, insets: wide },
+      { viewport: { width: 1024, height: 768 }, insets: medium }, { viewport: { width: 768, height: 1024 }, insets: medium },
+      { viewport: { width: 844, height: 390 }, insets: short }, { viewport: { width: 390, height: 440 }, insets: narrow },
+    ];
+    for (const { viewport, insets } of layouts) {
+      const { runtime, scenes, director, camera, area } = setup({ viewport, insets });
       for (const scene of scenes.scenes) {
         runtime.experience.enter(scene.nodeId);
         director.settle();
@@ -98,7 +104,7 @@ describe("opening of a scene", () => {
   it("follows the window while nobody touched the camera, and never afterwards", () => {
     const { runtime, scenes, director, camera } = setup();
     director.setViewport({ width: 1024, height: 768 });
-    expect(camera()).toMatchObject(fitScene(scenes.getScene("human")!, { width: 1024, height: 768, insets: EXPLORE_INSETS }));
+    expect(camera()).toMatchObject(fitScene(scenes.getScene("human")!, { width: 1024, height: 768, insets: EXPLORE_INSETS.wide }));
 
     runtime.camera.setPositionAndTarget([1, 1, 1], [0, 0.2, 0]);
     const chosen = camera();
@@ -180,6 +186,7 @@ describe("framing actions", () => {
 
   it("says when other structures cover it, without changing any layer", () => {
     const { runtime, director, survey } = setup();
+    runtime.layers.setTransparent("surface", true);
     survey.covered = true;
     const layers = runtime.layers.getState();
     runtime.selection.select("spinal-cord");
@@ -191,10 +198,12 @@ describe("framing actions", () => {
   it("does not move, and explains why, without geometry to frame", () => {
     const { runtime, director, survey, camera } = setup();
     const opened = camera();
+    const { layers } = runtime;
     for (const [nodeId, prepare, reason] of [
       ["trigeminal-nerve", () => undefined, /não tem geometria própria/],
       ["spinal-cord", () => { survey.ready = false; }, /carregando/],
-      ["spinal-cord", () => { survey.ready = true; survey.boxes.clear(); }, /oculta/],
+      ["spinal-cord", () => { survey.ready = true; survey.boxes.clear(); }, /dentro de uma camada opaca/],
+      ["spinal-cord", () => { layers.setTransparent("surface", true); layers.setVisibility("central-nervous-system", false); }, /oculta/],
     ] as const) {
       prepare();
       runtime.selection.select(nodeId);
@@ -239,6 +248,28 @@ describe("framing actions", () => {
     const last = camera();
     director.focusGroup("unknown");
     expect(camera()).toBe(last);
+  });
+
+  it("frames what is in focus: the selection at sight, the isolated region or the model", () => {
+    const { runtime, scenes, director, survey } = setup();
+    const framed = () => {
+      director.frame();
+      return director.getState().message;
+    };
+    expect(framed()).toBe("Modelo enquadrado.");
+    // Dentro da pele opaca, a estrutura não está à vista.
+    runtime.selection.select("spinal-cord");
+    expect(framed()).toBe("Modelo enquadrado.");
+    runtime.layers.setTransparent("surface", true);
+    expect(framed()).toBe("Estrutura enquadrada.");
+    expect(survey.ready).toBe(true);
+    runtime.selection.clearSelection();
+    const region = scenes.getScene("human")!.layerGroups!.find(({ id }) => id === "internal-thorax")!;
+    runtime.layers.isolateGroup(region.id);
+    expect(framed()).toBe(`Região enquadrada: ${region.label}.`);
+    // Um sistema não declara vista própria.
+    runtime.layers.isolateGroup("internal-heart");
+    expect(framed()).toBe("Modelo enquadrado.");
   });
 
   it("restores the opening of the scene", () => {

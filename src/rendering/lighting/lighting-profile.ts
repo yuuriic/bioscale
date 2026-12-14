@@ -25,6 +25,8 @@ export interface LightingProfile {
   readonly toneMapping: "neutral" | "aces";
   readonly fill: HemisphereSource;
   readonly lights: readonly DirectionalSource[];
+  /** Intensidade dos reflexos de estúdio; ausente, não há nenhum, e nada é calculado para eles. */
+  readonly environment?: number;
 }
 
 /**

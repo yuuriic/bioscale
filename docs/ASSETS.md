@@ -22,8 +22,8 @@ fora do texto da licença) e **questão em aberto**.
 | `interphase-chromatin`, `condensed-chromosome` | `interphase-chromatin.schematic.v1.glb`, `condensed-chromosome.schematic.v1.glb` | gerador original BioScale | obra original; licença ainda não definida pelo proprietário | esquemas da cromatina em intérfase e do cromossomo condensado, fora de escala, em uso |
 | `nucleosome-1kx5-dna`, `nucleosome-1kx5-histones` | `nucleosome-1kx5-dna.v1.glb`, `nucleosome-1kx5-histones.v1.glb` | wwPDB, entrada 1KX5 (revisão 1.3) | dados CC0 1.0; atribuição aos autores do depósito | estrutura experimental do nucleossomo, geometria derivada, em uso |
 | `dna-355d-strand-a`, `dna-355d-strand-b` | `dna-355d-strand-a.v1.glb`, `dna-355d-strand-b.v1.glb` | wwPDB, entrada 355D (revisão 1.3) | dados CC0 1.0; atribuição aos autores do depósito | estrutura experimental de DNA B, geometria derivada, em uso |
-| `human-pelvis-reference`, `human-left-knee`, `human-right-knee` | `human-pelvis-hra.v1.glb`, `human-left-knee-hra.v1.glb`, `human-right-knee-hra.v1.glb` | HRA, Pelvis, Male v1.3; Knee, Male, Left e Right v1.2 | CC BY 4.0 | arquivos oficiais, sem modificação; layer inicialmente oculta da cena `human`, em uso |
-| `human-intervertebral-disks` | `human-intervertebral-disks-hra.v1.glb` | HRA, intervertebral discs, Male v1.0 | CC BY 4.0 | seis normais nulas corrigidas; carregado sob demanda na cena `human`, em uso |
+| `human-pelvis-reference`, `human-left-knee`, `human-right-knee` | `human-pelvis-hra.v1.glb`, `human-left-knee-hra.v1.glb`, `human-right-knee-hra.v1.glb` | HRA, Pelvis, Male v1.3; Knee, Male, Left e Right v1.2 | CC BY 4.0 | arquivos oficiais, sem modificação; carregados na cena `human` quando a pele fica transparente ou oculta, em uso |
+| `human-intervertebral-disks` | `human-intervertebral-disks-hra.v1.glb` | HRA, intervertebral discs, Male v1.0 | CC BY 4.0 | seis normais nulas corrigidas; carregado na cena `human` quando a pele fica transparente ou oculta, em uso |
 | `bp3d-*` (9) | nove GLBs `bp3d-*.v1.glb` | BodyParts3D 4.0 (DBCLS), 200 elementos OBJ | CC BY 4.0 | atlas esquelético independente (198 ossos), cena `skeletal-system`, em uso |
 | `bp3d-muscles-*` (15) | quinze GLBs `bp3d-muscles-*.v1.glb` | BodyParts3D 4.0 (DBCLS), 423 elementos OBJ do arquivo IS-A | CC BY 4.0 | atlas muscular (398 estruturas, 326 músculos), cena `muscular-system`, mesmo referencial do atlas esquelético, em uso |
 | (bloqueado) encéfalo | — | HRA, Brain, Male v1.4 (dados do Allen Institute) | CC BY 4.0 declarada, com base não documentada | **não baixado para o repositório**, fora do catálogo; decisão do proprietário |
@@ -600,9 +600,9 @@ nula na fonte.
 
 ### Uso na aplicação
 
-- Cena `human`, layers inicialmente ocultas "Pelve e joelhos HRA (amostra)" e
-  "Discos intervertebrais HRA": os assets só são baixados quando a layer é
-  mostrada (ARCHITECTURE.md §17.6).
+- Cena `human`, layers "Pelve e joelhos" e "Discos
+  intervertebrais", dentro da pele: os assets só são baixados quando a pele
+  fica transparente ou oculta ([LAYERS.md](rendering/LAYERS.md)).
 - Simplificação dos discos avaliada e não adotada: com o `gltfpack` 1.3, de
   542 mil para 99 mil vértices (266 mil na variante precisa), desvio máximo
   de 2,43 mm e RMS de 0,08 mm (ADR 0011).
@@ -681,16 +681,16 @@ node scripts/assets/prepare-bodyparts3d-skeleton.mjs <pasta dos FJ*.obj> [--chec
 
 | Arquivo | Camada | SHA-256 | Bytes | Estruturas | Vértices | Triângulos |
 | --- | --- | --- | ---: | ---: | ---: | ---: |
-| `public/assets/models/anatomy/muscles/bp3d-muscles-head.v1.glb` | Cabeça: olhos, língua, palato, faringe e laringe (sob demanda) | `bf5bcb434ae479d756d7a6c2b6cb8c5c870e728a476404365cfb4544edd382d4` | 7.963.352 | 52 | 230.092 | 400.810 |
+| `public/assets/models/anatomy/muscles/bp3d-muscles-head.v1.glb` | Cabeça: olhos, língua, palato, faringe e laringe | `bf5bcb434ae479d756d7a6c2b6cb8c5c870e728a476404365cfb4544edd382d4` | 7.963.352 | 52 | 230.092 | 400.810 |
 | `public/assets/models/anatomy/muscles/bp3d-muscles-neck.v1.glb` | Pescoço | `be9bc803d437bd08c5b84eb6d9d48d717362c438df9b3c575403a31842466b94` | 2.635.684 | 35 | 77.839 | 123.836 |
 | `public/assets/models/anatomy/muscles/bp3d-muscles-back-extrinsic.v1.glb` | Dorso: trapézio, romboides, levantador da escápula e serráteis posteriores | `463b9242cbbb2aca8545ce3419ccd1e1e2ed081b504b45b4b735474aa4a60da1` | 2.673.908 | 16 | 81.698 | 116.908 |
 | `public/assets/models/anatomy/muscles/bp3d-muscles-back-postvertebral.v1.glb` | Dorso: esplênios, eretores da espinha e semiespinais | `c92804de257cd04f7b20514056df460b08195e07cfcc130049c7dd2cf4cdb792` | 3.978.760 | 25 | 124.715 | 161.292 |
-| `public/assets/models/anatomy/muscles/bp3d-muscles-back-deep.v1.glb` | Dorso: pós-vertebrais profundos (sob demanda) | `4f9caf0c19b5032ac71dcd5826db10be373ce616c630a99d170aaeb68fba10e3` | 2.727.028 | 23 | 88.822 | 96.484 |
+| `public/assets/models/anatomy/muscles/bp3d-muscles-back-deep.v1.glb` | Dorso: pós-vertebrais profundos | `4f9caf0c19b5032ac71dcd5826db10be373ce616c630a99d170aaeb68fba10e3` | 2.727.028 | 23 | 88.822 | 96.484 |
 | `public/assets/models/anatomy/muscles/bp3d-muscles-thorax-abdomen.v1.glb` | Tórax e abdome | `2c0a9e61b91550a58777586daa5072674c2df822ff3d550eca7ea97df900c0af` | 8.662.156 | 15 | 252.013 | 433.806 |
-| `public/assets/models/anatomy/muscles/bp3d-muscles-thoracic-wall.v1.glb` | Parede torácica: intercostais e transverso do tórax (sob demanda) | `b1b214b74087554780a9d239c81e6b016fa032df2d5aba61029e6ea0b3a650c0` | 17.796.644 | 5 | 463.271 | 560.344 |
+| `public/assets/models/anatomy/muscles/bp3d-muscles-thoracic-wall.v1.glb` | Parede torácica: intercostais e transverso do tórax | `b1b214b74087554780a9d239c81e6b016fa032df2d5aba61029e6ea0b3a650c0` | 17.796.644 | 5 | 463.271 | 560.344 |
 | `public/assets/models/anatomy/muscles/bp3d-muscles-shoulder-arm.v1.glb` | Ombro e braço | `c4c7095fb5babd95232d585ac7dd1aa3985be8e0d2fe7b7705cfea373f7b04bd` | 1.252.292 | 32 | 39.964 | 45.132 |
 | `public/assets/models/anatomy/muscles/bp3d-muscles-forearm-superficial.v1.glb` | Antebraço: superficiais | `2367a2df0e696d3d499dac6892a24e49afafb28dc664d43f78db5e5514e9ce53` | 2.099.000 | 26 | 66.029 | 82.656 |
-| `public/assets/models/anatomy/muscles/bp3d-muscles-forearm-deep.v1.glb` | Antebraço: profundos (sob demanda) | `c51dc80a101ef0d87bcb70006ec11fb0b8f9c201bde81d129147201340f46ab2` | 897.548 | 16 | 28.843 | 32.292 |
+| `public/assets/models/anatomy/muscles/bp3d-muscles-forearm-deep.v1.glb` | Antebraço: profundos | `c51dc80a101ef0d87bcb70006ec11fb0b8f9c201bde81d129147201340f46ab2` | 897.548 | 16 | 28.843 | 32.292 |
 | `public/assets/models/anatomy/muscles/bp3d-muscles-hand.v1.glb` | Mão | `a9b53d698a0994df29c82fd69f5614547c16391daa882e269763ac6a8966820a` | 851.844 | 24 | 28.728 | 24.248 |
 | `public/assets/models/anatomy/muscles/bp3d-muscles-pelvis-hip.v1.glb` | Pelve e quadril | `6dcd6c88ef1a52fb9fbb61de278d8c6fdbbbc0d8300b9f9ad4c6d7996612e75a` | 2.422.028 | 33 | 76.163 | 95.164 |
 | `public/assets/models/anatomy/muscles/bp3d-muscles-thigh.v1.glb` | Coxa | `2fc8c961ee0f0d20708b7f6001882acacc9cc552183c0fb1180687b70b188829` | 2.400.592 | 30 | 71.466 | 110.712 |

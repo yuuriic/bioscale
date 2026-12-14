@@ -41,6 +41,14 @@ export interface VisualLayer {
   readonly label: string;
   /** Camada que começa oculta e cujos assets são montados quando solicitados. */
   readonly initiallyHidden?: boolean;
+  /** Camada de contexto, que começa transparente para não encobrir o assunto da cena. */
+  readonly initiallyTransparent?: boolean;
+  /**
+   * Camada que envolve esta: enquanto ela estiver à vista e opaca, o conteúdo
+   * desta não é montado nem desenhado, porque não seria visto. Começa visível,
+   * e aparece assim que a envolvente fica transparente ou some.
+   */
+  readonly enclosedBy?: string;
 }
 
 /**

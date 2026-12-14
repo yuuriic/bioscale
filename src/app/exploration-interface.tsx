@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useMemo, useSyncExternalStore } from "react";
+import { memo, useCallback, useMemo, useSyncExternalStore } from "react";
 import {
   ExplorationPanel,
   type ExplorationActions,
@@ -19,13 +19,18 @@ import {
   describeCredits,
   describeDirectDestination,
   describeRepresentation,
+  describeRepresentationKind,
   describeLayers,
   describeLayerStructures,
   describeNavigation,
   describeStructure,
+  destinationName,
 } from "./exploration-view-model";
 import type { ExperienceSnapshot } from "@/experience/engine/experience-snapshot";
-import { BackgroundSwitch } from "./background-preference";
+import type { NavigationState } from "@/experience/navigation/navigation-state";
+import { navigateTo } from "@/experience/engine/navigate-to";
+import { describeScales } from "./scale-navigation";
+import { createStructureSearch, revealStructure } from "./structure-search";
 import { moveCamera } from "@/rendering/camera/move-camera";
 import { describeView, isAnatomical, type ViewId } from "./scene-views";
 import { useExperienceSnapshot } from "./use-experience-snapshot";
@@ -78,22 +83,48 @@ const ExplorationContent = memo(function ExplorationContent({
           runtime.experience.enter(nodeId);
         }
       },
+      onGoToScale: (nodeId) => navigateTo(runtime, nodeId),
       onConsult: (nodeId) => runtime.selection.select(nodeId),
+      onFind: ({ nodeId, sceneId }) => {
+        if (sceneId !== undefined) {
+          navigateTo(runtime, sceneId);
+        }
+        const { currentNode } = runtime.navigation.getState();
+        const scene = scenes.getScene(currentNode);
+        if (nodeId === currentNode) {
+          runtime.selection.clearSelection();
+        } else {
+          runtime.selection.select(nodeId);
+          if (scene !== undefined) {
+            revealStructure(graph, scene, runtime.layers, nodeId);
+          }
+        }
+      },
       onClearSelection: () => runtime.selection.clearSelection(),
       onSetVisibility: (layerId, visible) => runtime.layers.setVisibility(layerId, visible),
       onSetTransparent: (layerId, transparent) => runtime.layers.setTransparent(layerId, transparent),
+      onSetOpacity: (layerId, opacity) => runtime.layers.setOpacity(layerId, opacity),
+      onSeeThrough: (layerId) => {
+        runtime.layers.setTransparent(layerId, true);
+        runtime.layers.setVisibility(layerId, true);
+      },
       onIsolate: (layerId) =>
         layerId === undefined ? runtime.layers.clearIsolation() : runtime.layers.isolate(layerId),
-      onShowGroup: (groupId, includeOptional) => runtime.layers.showGroup(groupId, includeOptional),
+      onShowGroup: (groupId) => runtime.layers.showGroup(groupId),
       onHideGroup: (groupId) => runtime.layers.hideGroup(groupId),
-      onSetGroupTransparent: (groupId, transparent) => runtime.layers.setGroupTransparent(groupId, transparent),
+      onSetGroupOpacity: (groupId, opacity) => runtime.layers.setGroupOpacity(groupId, opacity),
       onResetGroup: (groupId) => runtime.layers.resetGroup(groupId),
       onIsolateGroup: (groupId) =>
         groupId === undefined ? runtime.layers.clearIsolation() : runtime.layers.isolateGroup(groupId),
-      onResetLayers: () => runtime.layers.reset(),
+      onShowAll: () => runtime.layers.showAll(),
+      onHideAll: () => runtime.layers.hideAll(),
+      onRestore: () => {
+        runtime.layers.reset();
+        runtime.selection.clearSelection();
+        director.reset();
+      },
       onResetCamera: () => director.reset(),
-      onFrameModel: () => director.frameModel(),
-      onFrameSelection: () => director.frameSelection(),
+      onFrame: () => director.frame(),
       onShowView: (viewId) => director.showView(viewId as ViewId),
       onPreviousView: () => director.previous(),
       onMoveCamera: (move) => {
@@ -103,10 +134,11 @@ const ExplorationContent = memo(function ExplorationContent({
           runtime.camera.setPositionAndTarget(position, target);
         }
       },
-      onFocusGroup: (groupId) => director.focusGroup(groupId),
     }),
-    [runtime, scenes, director],
+    [runtime, scenes, graph, director],
   );
+  const find = useMemo(() => createStructureSearch(graph, scenes), [graph, scenes]);
+  const search = useCallback((query: string) => find(query, scenes.getScene(currentNodeId)), [find, scenes, currentNodeId]);
   const credits = useMemo(() => describeCredits(assets), [assets]);
   const structuresByLayer = useMemo(
     () => describeLayerStructures(graph, scenes.getScene(currentNodeId)),
@@ -127,31 +159,34 @@ const ExplorationContent = memo(function ExplorationContent({
     selection.selectedNodeId !== undefined,
     layers,
   );
-  const framed = directed.structure;
-  const framing = directed.nodeId === currentNodeId && framed?.nodeId === shownNodeId && framed.layers === layers
-    ? directed.message
-    : undefined;
+  const scalesOf = (at: Pick<NavigationState, "currentNode" | "history">) =>
+    describeScales({ graph, scenes, transitions, nameOf: (nodeId) => destinationName(graph, currentNodeId, nodeId) }, at);
   return (
     <ExplorationPanel
       navigation={{
         ...describeNavigation(graph, navigation),
         representation: describeRepresentation(scene),
+        representationKind: describeRepresentationKind(scene),
         // Descida declarada pelas transições (ex.: corpo → medula, neurônio → corpo celular).
         directDestination: describeDirectDestination(graph, transitions, navigation.currentNode),
         relatedDestinations: describeAnatomicalDestinations(graph, scenes, navigation.currentNode),
       }}
-      structure={structure && framing !== undefined ? { ...structure, framing } : structure}
+      scales={scalesOf(navigation)}
+      structure={structure && {
+        ...structure,
+        scales: scalesOf({ currentNode: shownNodeId, history: [] }).filter(({ state }) => state === "available"),
+      }}
       layers={describeLayers(scene, layers, structuresByLayer)}
       hints={{
         select: capabilities.includes("select"),
         rotate: capabilities.includes("rotate"),
         zoom: capabilities.includes("zoom"),
       }}
-      camera={describeCamera(scene, directed)}
+      camera={describeCamera(scene, directed, selection.selectedNodeId, layers)}
       orientation={scene !== undefined && isAnatomical(scene) ? <CurrentView /> : undefined}
       credits={credits}
       actions={actions}
-      appearance={<BackgroundSwitch />}
+      search={search}
     />
   );
 });

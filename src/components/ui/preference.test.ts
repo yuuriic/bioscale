@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createPreference } from "@/components/ui/preference";
-import { parseBackground } from "./background-preference";
+import { createPreference } from "./preference";
+
+type Background = "waves" | "plain";
+
+const parse = (stored: string | null): Background => (stored === "plain" ? "plain" : "waves");
 
 /** O mínimo do navegador que a preferência usa. */
 function browser(stored: Record<string, string>, blocked = false) {
@@ -19,16 +22,10 @@ function browser(stored: Record<string, string>, blocked = false) {
   });
 }
 
-const create = () => createPreference("background", "waves", parseBackground);
+const create = () => createPreference<Background>("background", "waves", parse);
 
-describe("background preference", () => {
+describe("preference", () => {
   afterEach(() => vi.unstubAllGlobals());
-
-  it("shows the waves unless the person turned them off", () => {
-    expect(parseBackground(null)).toBe("waves");
-    expect(parseBackground("plain")).toBe("plain");
-    expect(parseBackground("sepia")).toBe("waves");
-  });
 
   it("is kept in this browser and announced to whoever is listening", () => {
     const stored: Record<string, string> = {};

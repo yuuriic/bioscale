@@ -14,7 +14,7 @@ import { describe, expect, it } from "vitest";
 import {
   createAssetInstance,
   setAssetInteractive,
-  setAssetTransparency,
+  setAssetOpacity,
   type AssetInstance,
 } from "@/rendering/assets/asset-instance";
 import { isEffectivelyVisible, isOccludedOnRay, resolvePick } from "./resolve-pick";
@@ -78,7 +78,7 @@ describe("resolvePick", () => {
 
   it("passes through a transparent surface and selects the internal structure", () => {
     const scene = fixture();
-    setAssetTransparency(scene.skin, true);
+    setAssetOpacity(scene.skin, 0.3);
     expect(click(scene)).toBe("cord");
   });
 
@@ -90,15 +90,15 @@ describe("resolvePick", () => {
 
   it("never selects a hidden structure, nor one outside the isolated layer", () => {
     const scene = fixture();
-    setAssetTransparency(scene.skin, true);
+    setAssetOpacity(scene.skin, 0.3);
     scene.cordLayer.visible = false;
     expect(click(scene)).toBeUndefined();
   });
 
   it("does not select a structure in a transparent layer: picks pass through it", () => {
     const scene = fixture();
-    setAssetTransparency(scene.skin, true);
-    setAssetTransparency(scene.cord, true);
+    setAssetOpacity(scene.skin, 0.3);
+    setAssetOpacity(scene.cord, 0.3);
     expect(click(scene)).toBeUndefined();
   });
 
@@ -110,7 +110,7 @@ describe("resolvePick", () => {
 
   it("selects nothing when clicking the background", () => {
     const scene = fixture();
-    setAssetTransparency(scene.skin, true);
+    setAssetOpacity(scene.skin, 0.3);
     expect(click(scene, [0.95, 0.95])).toBeUndefined();
   });
 
@@ -157,9 +157,9 @@ describe("isOccludedOnRay", () => {
     // Antes da superfície (z = 1): nada à frente.
     expect(isOccludedOnRay(raycaster.ray, scene.scene, 3.9)).toBe(false);
 
-    setAssetTransparency(scene.skin, true);
+    setAssetOpacity(scene.skin, 0.3);
     expect(isOccludedOnRay(raycaster.ray, scene.scene, 4.75)).toBe(false);
-    setAssetTransparency(scene.skin, false);
+    setAssetOpacity(scene.skin, 1);
     scene.skinLayer.visible = false;
     expect(isOccludedOnRay(raycaster.ray, scene.scene, 4.75)).toBe(false);
     scene.skinLayer.visible = true;
@@ -178,9 +178,9 @@ describe("raycast of an asset instance", () => {
     expect(rayAt(cord.root)).toEqual([]);
     expect(rayAt(cordLayer)).toEqual([]);
     cordLayer.visible = true;
-    setAssetTransparency(cord, true);
+    setAssetOpacity(cord, 0.3);
     expect(rayAt(cord.root)).toEqual([]);
-    setAssetTransparency(cord, false);
+    setAssetOpacity(cord, 1);
     expect(rayAt(cord.root).length).toBeGreaterThan(0);
   });
 

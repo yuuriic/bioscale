@@ -46,7 +46,7 @@ export function SceneManager({ scene, layers, assets, loading, selection }: Scen
             key={descriptor.assetId}
             descriptor={descriptor}
             objects={objects}
-            transparent={false}
+            opacity={1}
             loading={loading}
             selection={selection}
           />

@@ -21,7 +21,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import {
   createAssetInstance,
   setAssetInteractive,
-  setAssetTransparency,
+  setAssetOpacity,
 } from "@/rendering/assets/asset-instance";
 import { configureGltfLoader } from "@/rendering/assets/gltf-loading";
 import { applyCameraState } from "@/rendering/camera/apply-camera-state";
@@ -606,7 +606,7 @@ describe("anatomical picking with the real assets", () => {
 
   it("selects the spinal cord through the transparent body surface", () => {
     const fixture = humanScene();
-    setAssetTransparency(fixture.skin, true);
+    setAssetOpacity(fixture.skin, 0.3);
     expect(clickOnCord(fixture)).toBe("spinal-cord");
   });
 
@@ -624,7 +624,7 @@ describe("anatomical picking with the real assets", () => {
     const ray = new Raycaster(new Vector3(target.x, target.y, 3), new Vector3(0, 0, -1));
     const pickHeart = () => resolvePick(ray.intersectObject(heart.root, true), (distance) => isOccludedOnRay(ray.ray, scene, distance));
     expect(pickHeart()).toBeUndefined();
-    setAssetTransparency(skin, true);
+    setAssetOpacity(skin, 0.3);
     // Neste raio, a parte anterior do ventrículo direito recobre o esquerdo.
     expect(pickHeart()).toBe("right-ventricle");
     layer.visible = false;
@@ -814,7 +814,7 @@ describe("intracellular schematics (Block 05)", () => {
     const behind = new Vector3(0.03, 0.05, -6);
     expect(pick(mounted, behind, nucleusCenter)).toBe("plasma-membrane");
     // Com a membrana transparente, a política de picking a atravessa.
-    setAssetTransparency(mounted.instances.get("neuronal-soma-surface")!, true);
+    setAssetOpacity(mounted.instances.get("neuronal-soma-surface")!, 0.3);
     expect(pick(mounted, behind, nucleusCenter)).toBe("nucleus");
   });
 

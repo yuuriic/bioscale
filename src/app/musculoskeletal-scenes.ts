@@ -35,8 +35,7 @@ const layerGroups: readonly LayerGroup[] = [
 
 /**
  * Composição dos dois atlas BodyParts3D, que compartilham modelo e referencial (ADR 0012): os mesmos 24
- * assets do catálogo, com os mesmos objetos selecionáveis. Começa com os ossos e as camadas musculares
- * padrão visíveis e opacos; as camadas musculares profundas ou internas continuam sob demanda (ADR 0013).
+ * assets do catálogo, com os mesmos objetos selecionáveis.
  */
 export const musculoskeletalScene: SceneDefinition = {
   nodeId: MUSCULOSKELETAL_SYSTEM_ID,

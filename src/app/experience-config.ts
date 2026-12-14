@@ -28,6 +28,8 @@ import { muscleAtlasAssets, muscularAtlasScene } from "./muscular-scenes";
 import { musculoskeletalScene } from "./musculoskeletal-scenes";
 import { withDeliveryVariant } from "./delivery-variants";
 import { withAnatomicalMaterial } from "./anatomical-materials";
+import { withBodyCandidateAssets, withBodyCandidateJourneys, withBodyCandidateScenes, withBodyCandidateTransitions } from "./body-candidate";
+import { resolveGuidedRoute } from "./experience-routes";
 import { withHighlightContrast } from "./highlight-contrast";
 import { neuroanatomyAssets, neuroanatomyScenes } from "./neuroanatomy-scenes";
 import { globalAnatomyScene } from "./global-anatomy-scene";
@@ -210,7 +212,7 @@ const NUCLEUS_MODELS = "/assets/models/cellular/nucleus";
  * proveniência, preparação e licença de cada recurso estão em
  * docs/ASSETS.md. A superfície e a medula compartilham o referencial do HRA.
  */
-const APPLICATION_ASSETS: readonly AssetDescriptor[] = [
+const APPLICATION_ASSETS: readonly AssetDescriptor[] = withBodyCandidateAssets([
   {
     assetId: "human-body-surface",
     source: "/assets/models/anatomy/human/human-body-surface.v3.glb",
@@ -368,7 +370,7 @@ const APPLICATION_ASSETS: readonly AssetDescriptor[] = [
   ...muscleAtlasAssets,
   ...neuroanatomyAssets,
   ...internalOrgansAssets,
-];
+]);
 
 /** Modelos de referência do HRA: coordenadas em metros (1 SU = 1 m, docs/ASSETS.md). */
 const HRA_REFERENCE_MODEL = {
@@ -425,7 +427,7 @@ const SPINAL_CORD_OBJECT = { name: "VH_M_spinal_cord", nodeId: "spinal-cord" } a
  * de encéfalo disponível no HRA está bloqueado por licenciamento
  * (docs/ASSETS.md), e uma cena do SNC sem o encéfalo o representaria mal.
  */
-const APPLICATION_SCENES: readonly SceneDefinition[] = [
+const APPLICATION_SCENES: readonly SceneDefinition[] = withBodyCandidateScenes([
   {
     nodeId: INITIAL_NODE_ID,
     assets: [
@@ -440,24 +442,25 @@ const APPLICATION_SCENES: readonly SceneDefinition[] = [
     ],
     camera: { position: [0, 0, 3], target: [0, 0, 0] },
     layers: [
-      { id: "surface", label: "Superfície" },
-      { id: "central-nervous-system", label: "Sistema nervoso central (medula espinal)" },
-      ...HRA_SKELETAL_LAYERS,
+      { id: "surface", label: "Pele" },
+      // Dentro da pele: à vista desde que ela deixe ver, sem precisar ligar uma a uma.
+      { id: "central-nervous-system", label: "Sistema nervoso central (medula espinal)", enclosedBy: "surface" },
+      ...HRA_SKELETAL_LAYERS.map(({ id, label }) => ({ id, label, enclosedBy: "surface" })),
       ...internalBodyLayers,
     ],
     sharedSystemLayerIds: ["hra-pancreas"],
     layerGroups: [
-      { id: "body-surface-system", label: "Tegumentar · superfície", kind: "system", layerIds: ["surface"] },
-      { id: "body-nervous-system", label: "Nervoso · medula espinal", kind: "system", layerIds: ["central-nervous-system"] },
-      { id: "body-skeletal-system", label: "Esquelético · amostras HRA", kind: "system", layerIds: HRA_SKELETAL_LAYERS.map(({ id }) => id) },
-      { id: "body-reference-group", label: "Superfície e medula", kind: "region", layerIds: ["surface", "central-nervous-system"] },
+      { id: "body-surface-system", label: "Tegumentar · pele", kind: "system", layerIds: ["surface"] },
+      { id: "body-nervous-system", label: "Nervoso", kind: "system", layerIds: ["central-nervous-system"] },
+      { id: "body-skeletal-system", label: "Esquelético", kind: "system", layerIds: HRA_SKELETAL_LAYERS.map(({ id }) => id) },
+      { id: "body-reference-group", label: "Pele e medula", kind: "region", layerIds: ["surface", "central-nervous-system"] },
       { id: "body-bones-group", label: "Estruturas esqueléticas HRA", kind: "region", layerIds: HRA_SKELETAL_LAYERS.map(({ id }) => id) },
       ...internalBodyGroups,
     ],
     capabilities: ["rotate", "zoom", "select", "isolate", "transparent"],
     representation: {
       ...HRA_REFERENCE_MODEL,
-      origin: `${HRA_REFERENCE_MODEL.origin}. Pelve, joelhos, discos e recortes de órgãos internos compartilham esta referência. Ative os órgãos em Camadas`,
+      origin: `${HRA_REFERENCE_MODEL.origin}. Pelve, joelhos, discos e recortes de órgãos internos compartilham esta referência. Torne a pele transparente para vê-los`,
     },
   },
   {
@@ -674,7 +677,7 @@ const APPLICATION_SCENES: readonly SceneDefinition[] = [
   headNeuroanatomyScene,
   ...internalOrgansScenes,
   globalAnatomyScene,
-];
+]);
 
 /** Ponto sobre a medula, na meia altura (centroide medido; anatomical-scenes.test.ts). */
 const SPINAL_CORD_MIDPOINT = [-0.0092, 0.517, -0.0717] as const;
@@ -708,7 +711,7 @@ const SCHEMATIC_SOMA_NUCLEUS_CENTER = [0.03, 0.05, 0] as const;
  * Não são posicionamentos anatômicos, e a passagem da reconstrução ao esquema
  * não afirma continuidade geométrica entre as duas representações.
  */
-const APPLICATION_TRANSITIONS: readonly SceneTransition[] = [
+const APPLICATION_TRANSITIONS: readonly SceneTransition[] = withBodyCandidateTransitions([
   { from: "human", to: "spinal-cord", focus: SPINAL_CORD_MIDPOINT },
   { from: "spinal-cord", to: "nervous-tissue", focus: SPINAL_CORD_MIDPOINT },
   { from: "nervous-tissue", to: "neuron", focus: [0.05, 0.45, 0.15] },
@@ -721,12 +724,8 @@ const APPLICATION_TRANSITIONS: readonly SceneTransition[] = [
   // escala e a natureza do modelo. Nucleossomo → DNA e cromossomo → DNA não
   // são aproximações (o fragmento de DNA é independente): passam pelo grafo.
   { from: "chromatin", to: "nucleosome", focus: CHROMATIN_FIBRE_POINT },
-];
+]);
 
-/**
- * Etapas compartilhadas entre jornadas: o mesmo texto e o mesmo enquadramento
- * onde a narrativa coincide, sem duplicar conteúdo.
- */
 const BODY_OPTIONAL_LAYERS = [...HRA_SKELETAL_LAYERS, ...internalBodyLayers];
 const STEP_HUMAN: GuidedStep = {
   id: "corpo-humano",
@@ -774,16 +773,23 @@ const STEP_NUCLEUS: GuidedStep = {
 };
 
 /**
- * Experiências guiadas (ARCHITECTURE.md §12). O texto das etapas orienta a
- * leitura e descreve a origem do que é mostrado; o conteúdo científico exibido
- * vem dos BiologicalNodes, com suas referências.
+ * Experiências guiadas (ARCHITECTURE.md §12): uma só, do organismo à molécula
+ * (ADR 0033). O texto das etapas orienta a leitura e descreve a origem do que
+ * é mostrado; o conteúdo científico exibido vem dos BiologicalNodes, com suas
+ * referências.
+ *
+ * Cada mudança de representação, e de organismo, é dita na etapa em que
+ * acontece; o cromossomo condensado é um desvio declarado, não uma
+ * aproximação, e as duas estruturas moleculares são independentes.
  */
-const APPLICATION_GUIDED_EXPERIENCES: readonly GuidedExperience[] = [
+const APPLICATION_GUIDED_EXPERIENCES: readonly GuidedExperience[] = withBodyCandidateJourneys([
   {
-    id: "do-corpo-ao-neuronio",
-    title: "Do corpo ao neurônio",
-    description: "Da anatomia humana a um esquema de tecido nervoso e à reconstrução de um motoneurônio de rato.",
-    continuation: "do-neuronio-ao-nucleo",
+    id: "do-corpo-ao-dna",
+    title: "Do corpo humano ao DNA",
+    description:
+      "Da anatomia humana de referência a estruturas moleculares experimentais do nucleossomo e do DNA, passando por um esquema de tecido, a reconstrução de um neurônio de rato e esquemas subcelulares.",
+    closing:
+      "As representações desta jornada vêm de fontes diferentes: um modelo anatômico humano de referência, esquemas do BioScale, a reconstrução de um neurônio de rato e duas estruturas cristalográficas independentes. Elas não descrevem um mesmo indivíduo, célula ou molécula.",
     steps: [
       STEP_HUMAN,
       STEP_CORD_IN_BODY,
@@ -791,30 +797,14 @@ const APPLICATION_GUIDED_EXPERIENCES: readonly GuidedExperience[] = [
       STEP_TISSUE,
       {
         id: "neuronio",
-        title: "Um neurônio",
-        lead: "Observe um motoneurônio da medula espinal de rato, reconstruído a partir de dados experimentais.",
-        sceneNodeId: "neuron",
-      },
-    ],
-  },
-  {
-    id: "do-neuronio-ao-nucleo",
-    title: "Do neurônio ao núcleo",
-    description:
-      "Da reconstrução de um motoneurônio de rato a esquemas do corpo celular e do núcleo, baseados na literatura científica.",
-    closing:
-      "A partir da cena do núcleo, continue explorando: a cromatina, o cromossomo condensado e, em escala molecular, estruturas experimentais do nucleossomo e do DNA.",
-    steps: [
-      {
-        id: "neuronio",
-        title: "O neurônio",
-        lead: "A jornada continua no motoneurônio de rato reconstruído a partir de dados experimentais. Observe de onde partem os dendritos e o axônio.",
+        title: "Um neurônio de rato",
+        lead: "Aqui muda o organismo: um motoneurônio da medula espinal de rato, reconstruído a partir de dados experimentais. Não é uma célula da pessoa representada no modelo do corpo.",
         sceneNodeId: "neuron",
       },
       {
         id: "corpo-celular-reconstruido",
         title: "O corpo celular na reconstrução",
-        lead: "O corpo celular destacado pertence à reconstrução. Ela registra a forma do neurônio, não o seu interior.",
+        lead: "O corpo celular destacado pertence à reconstrução do neurônio de rato. Ela registra a forma do neurônio, não o seu interior.",
         sceneNodeId: "neuron",
         subjectNodeId: "neuronal-cell-body",
         camera: { position: [0.6098, 0.1044, -0.0225], target: [-0.0032, 0.0121, -0.0225], fieldOfView: 24 },
@@ -841,31 +831,6 @@ const APPLICATION_GUIDED_EXPERIENCES: readonly GuidedExperience[] = [
         layers: [{ layerId: "envelope", transparent: true }],
         highlight: "chromatin",
       },
-    ],
-  },
-  {
-    // Bloco 06C: o percurso completo. Cada mudança de representação é dita na
-    // etapa em que acontece; o cromossomo condensado é um desvio declarado, não
-    // uma aproximação, e as duas estruturas moleculares são independentes.
-    id: "do-corpo-ao-dna",
-    title: "Do corpo humano ao DNA",
-    description:
-      "Da anatomia humana de referência a estruturas moleculares experimentais do nucleossomo e do DNA, passando por um esquema de tecido, a reconstrução de um neurônio de rato e esquemas subcelulares.",
-    closing:
-      "As representações desta jornada vêm de fontes diferentes: um modelo anatômico humano de referência, esquemas do BioScale, a reconstrução de um neurônio de rato e duas estruturas cristalográficas independentes. Elas não descrevem um mesmo indivíduo, célula ou molécula.",
-    steps: [
-      STEP_HUMAN,
-      STEP_CORD_IN_BODY,
-      STEP_CORD,
-      STEP_TISSUE,
-      {
-        id: "neuronio",
-        title: "Um neurônio",
-        lead: "Aqui muda o organismo: um motoneurônio da medula espinal de rato, reconstruído a partir de dados experimentais. Não é uma célula da pessoa representada no modelo do corpo.",
-        sceneNodeId: "neuron",
-      },
-      STEP_SOMA,
-      STEP_NUCLEUS,
       {
         id: "cromatina",
         title: "A cromatina",
@@ -881,7 +846,7 @@ const APPLICATION_GUIDED_EXPERIENCES: readonly GuidedExperience[] = [
       {
         id: "nucleossomo",
         title: "O nucleossomo",
-        lead: "De volta à cromatina em intérfase, agora em escala molecular. Esta é uma estrutura experimental (PDB 1KX5), com histonas de rã e um DNA de sequência específica: não foi extraída do esquema da cromatina.",
+        lead: "De volta à cromatina em intérfase, agora em escala molecular. Esta é uma estrutura experimental (PDB 1KX5), com histonas da rã Xenopus laevis e DNA derivado de α-satélite humano: não foi extraída do esquema da cromatina.",
         sceneNodeId: "nucleosome",
       },
       {
@@ -892,7 +857,7 @@ const APPLICATION_GUIDED_EXPERIENCES: readonly GuidedExperience[] = [
       },
     ],
   },
-];
+]);
 
 /**
  * Composição da experiência na aplicação (ARCHITECTURE.md §17.2): o runtime, o
@@ -966,7 +931,9 @@ export interface ApplicationStart {
  */
 export function applicationStartFor(route: { readonly mode: NavigationMode; readonly nodeId?: string | undefined; readonly experienceId?: string }): ApplicationStart {
   if (route.mode === "guided") {
-    const firstStep = APPLICATION_GUIDED_EXPERIENCES.find(({ id }) => id === route.experienceId)?.steps[0];
+    const target = route.experienceId === undefined ? undefined : resolveGuidedRoute(route.experienceId);
+    const steps = APPLICATION_GUIDED_EXPERIENCES.find(({ id }) => id === target?.experienceId)?.steps;
+    const firstStep = steps?.find(({ id }) => id === target?.startStepId) ?? steps?.[0];
     if (firstStep !== undefined) {
       return { initialNodeId: firstStep.sceneNodeId, mode: "guided" };
     }

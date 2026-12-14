@@ -2,6 +2,7 @@ import { useFrame } from "@react-three/fiber";
 import { useRef } from "react";
 import type { Group } from "three";
 import type { DirectionalSource, LightingProfile } from "./lighting-profile";
+import { StudioEnvironment } from "./studio-environment";
 
 /**
  * Luzes do Canvas, montadas uma vez e mantidas entre as cenas.
@@ -11,7 +12,7 @@ import type { DirectionalSource, LightingProfile } from "./lighting-profile";
  * TransitionDriver (irmãos anteriores) aplicaram a pose. Nada aqui pede
  * quadros: com a cena parada, a luz também fica.
  */
-export function LightRig({ fill, lights }: Pick<LightingProfile, "fill" | "lights">) {
+export function LightRig({ fill, lights, environment }: Pick<LightingProfile, "fill" | "lights"> & { readonly environment: number | undefined }) {
   const followRef = useRef<Group>(null);
   useFrame(({ camera }) => {
     followRef.current?.quaternion.copy(camera.quaternion);
@@ -21,6 +22,7 @@ export function LightRig({ fill, lights }: Pick<LightingProfile, "fill" | "light
       <hemisphereLight color={fill.sky} groundColor={fill.ground} intensity={fill.intensity} />
       <group ref={followRef}>{directionalLights(lights, "camera")}</group>
       {directionalLights(lights, "scene")}
+      {environment === undefined ? null : <StudioEnvironment intensity={environment} />}
     </>
   );
 }

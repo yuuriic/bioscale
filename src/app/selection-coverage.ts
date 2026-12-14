@@ -1,7 +1,7 @@
 import type { BiologicalGraph } from "@/biology/graph/biological-graph";
 import type { LayerControllerState } from "@/experience/layers/layer-state";
 import type { SceneDefinition } from "@/experience/scenes/scene-definition";
-import { isLayerRendered } from "@/rendering/layers/layer-visibility";
+import { isLayerConcealed, isLayerRendered } from "@/rendering/layers/layer-visibility";
 
 /**
  * O que a cena tem para mostrar de uma estrutura selecionada:
@@ -94,13 +94,17 @@ function mirrored(nodeId: string): string | undefined {
   return side === null ? undefined : `${side[1] === "left" ? "right" : "left"}-${side[2]}`;
 }
 
-/** Layers que desenham alguma das estruturas e as que, dessas, não estão à vista. */
+/**
+ * Das layers que desenham alguma das estruturas, as que estão ocultas e a que
+ * encobre as demais, por estar opaca em volta delas. `all`: nenhuma à vista.
+ */
 export function hiddenLayersOf(
   scene: SceneDefinition,
   layers: LayerControllerState,
   nodeIds: ReadonlySet<string>,
-): { readonly hidden: readonly string[]; readonly all: boolean } {
+): { readonly hidden: readonly string[]; readonly concealedBy: string | undefined; readonly all: boolean } {
   let rendered = false;
+  let concealedBy: string | undefined;
   const hidden = new Set<string>();
   for (const { layerId, objects = [] } of scene.assets) {
     if (!objects.some(({ nodeId }) => nodeIds.has(nodeId))) {
@@ -109,10 +113,16 @@ export function hiddenLayersOf(
     const layer = layers.layers.find((candidate) => candidate.layerId === layerId);
     if (layerId === undefined || layer === undefined || isLayerRendered(layer, layers)) {
       rendered = true;
+    } else if (isLayerConcealed(layer, layers)) {
+      concealedBy = layer.enclosedBy;
     } else {
       hidden.add(layerId);
     }
   }
   const labels = new Map(scene.layers.map(({ id, label }) => [id, label]));
-  return { hidden: [...hidden].map((id) => labels.get(id) ?? id), all: !rendered && hidden.size > 0 };
+  return {
+    hidden: [...hidden].map((id) => labels.get(id) ?? id),
+    concealedBy,
+    all: !rendered && (hidden.size > 0 || concealedBy !== undefined),
+  };
 }

@@ -32,7 +32,7 @@ describe("environment lab", () => {
   it("keeps each study as it is until a level changes", () => {
     for (const { profile } of Object.values(LIGHTING_STUDIES)) {
       const { lights, ...rest } = withLevels(profile, levelsOf(profile));
-      expect(rest).toEqual({ toneMapping: profile.toneMapping, fill: profile.fill });
+      expect({ lights: profile.lights, ...rest }).toEqual(profile);
       expect(lights.filter(({ intensity }) => intensity > 0)).toEqual(profile.lights);
     }
   });

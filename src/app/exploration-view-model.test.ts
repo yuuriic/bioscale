@@ -20,37 +20,53 @@ const { graph, scenes, assets, transitions } = createApplicationExperience();
 
 describe("describeCamera", () => {
   const state = { nodeId: "human", canReturn: true, message: "Modelo enquadrado." };
+  const layers = createApplicationExperience().runtime.layers.getState();
 
   it("offers the views of the scene and the result of the last action in it", () => {
-    const view = describeCamera(scenes.getScene("human"), state);
+    const view = describeCamera(scenes.getScene("human"), state, undefined, layers);
     expect(view).toMatchObject({ canReturn: true, message: "Modelo enquadrado." });
     expect(view?.views[2]).toEqual({ id: "left", label: "Lateral esquerda" });
     expect(view?.note).toMatch(/lado esquerdo dele fica à sua direita/);
-    expect(describeCamera(scenes.getScene("dna"), state)).toMatchObject({ canReturn: false, message: undefined });
-    expect(describeCamera(scenes.getScene("dna"), state)?.note).toMatch(/não tem frente nem lados anatômicos/);
-    expect(describeCamera(undefined, state)).toBeUndefined();
+    expect(describeCamera(scenes.getScene("dna"), state, undefined, layers)).toMatchObject({ canReturn: false, message: undefined });
+    expect(describeCamera(scenes.getScene("dna"), state, undefined, layers)?.note).toMatch(/não tem frente nem lados anatômicos/);
+    expect(describeCamera(undefined, state, undefined, layers)).toBeUndefined();
   });
 
-  it("leaves the result of framing a structure to the structure", () => {
+  it("describes the result of framing a structure only while the same one is selected, in the same layers", () => {
     const { runtime } = createApplicationExperience();
-    const structure = { nodeId: "spinal-cord", layers: runtime.layers.getState() };
-    expect(describeCamera(scenes.getScene("human"), { ...state, structure })?.message).toBeUndefined();
+    const layers = runtime.layers.getState();
+    const framed = { ...state, message: "Estrutura enquadrada.", structure: { nodeId: "spinal-cord", layers } };
+    const message = (selected: string | undefined, current = layers) => describeCamera(scenes.getScene("human"), framed, selected, current)?.message;
+    expect(message("spinal-cord")).toBe("Estrutura enquadrada.");
+    expect(message(undefined)).toBeUndefined();
+    expect(message("heart")).toBeUndefined();
+    runtime.layers.setTransparent("surface", true);
+    expect(message("spinal-cord", runtime.layers.getState())).toBeUndefined();
   });
 });
 
-describe("framing the selected structure", () => {
-  it("is offered only when the scene draws the structure in a layer that is showing", () => {
+describe("the selected structure among the layers", () => {
+  it("says which opaque layer hides the structure", () => {
     const { runtime } = createApplicationExperience();
-    const canFrame = (nodeId: string, selected = true) =>
-      describeStructure(graph, scenes, nodeId, "human", selected, runtime.layers.getState())?.canFrame ?? false;
-    expect(canFrame("spinal-cord")).toBe(true);
-    expect(canFrame("spinal-cord", false)).toBe(false);
-    expect(canFrame("trigeminal-nerve")).toBe(false);
-    expect(canFrame("bony-pelvis")).toBe(false); // a camada começa oculta
-    runtime.layers.setVisibility("skeletal-hra", true);
-    expect(canFrame("bony-pelvis")).toBe(true);
-    runtime.layers.setVisibility("central-nervous-system", false);
-    expect(canFrame("spinal-cord")).toBe(false);
+    const concealedBy = (nodeId: string) => describeStructure(graph, scenes, nodeId, "human", true, runtime.layers.getState())?.concealedBy;
+    expect(concealedBy("spinal-cord")).toEqual({ layerId: "surface", label: "pele" });
+    expect(concealedBy("trigeminal-nerve")).toBeUndefined();
+    runtime.layers.setTransparent("surface", true);
+    expect(concealedBy("spinal-cord")).toBeUndefined();
+    runtime.layers.reset();
+    runtime.layers.setVisibility("surface", false);
+    expect(concealedBy("spinal-cord")).toBeUndefined();
+  });
+
+  it("offers to isolate the only layer that draws it", () => {
+    const { runtime } = createApplicationExperience();
+    const layerOf = (nodeId: string) => describeStructure(graph, scenes, nodeId, "human", true, runtime.layers.getState())?.layer;
+    expect(layerOf("spinal-cord")).toBeUndefined(); // ainda não está à vista
+    runtime.layers.setTransparent("surface", true);
+    expect(layerOf("spinal-cord")).toEqual({ id: "central-nervous-system", isolated: false });
+    runtime.layers.isolate("central-nervous-system");
+    expect(layerOf("spinal-cord")).toEqual({ id: "central-nervous-system", isolated: true });
+    expect(layerOf("heart")).toBeUndefined(); // em duas camadas
   });
 });
 
@@ -169,44 +185,44 @@ describe("describeDirectDestination", () => {
 describe("describeAnatomicalDestinations", () => {
   const ATLAS_SCENES = ["skeletal-system", "muscular-system", "musculoskeletal-system",
     "central-nervous-system", "brain", "peripheral-nervous-system", "head-neuroanatomy"];
-  const globalDestination = { nodeId: "anatomy", label: "Ver o atlas integrado BodyParts3D (outra composição BodyParts3D)" };
+  const globalDestination = { nodeId: "anatomy", label: "Atlas integrado" };
   const headDestination = {
-    nodeId: "head-neuroanatomy", label: "Ver a neuroanatomia da cabeça (outra composição BodyParts3D)",
+    nodeId: "head-neuroanatomy", label: "Neuroanatomia da cabeça",
   };
   const tissueDestination = {
-    nodeId: "nervous-tissue", label: "Comparar com tecido nervoso (esquema do SNC, fora de escala)",
+    nodeId: "nervous-tissue", label: "Tecido nervoso (esquema fora de escala)",
   };
 
   it("links the HRA body to anatomical atlas scenes and declares the reference", () => {
     expect(describeAnatomicalDestinations(graph, scenes, "human")?.filter(({nodeId}) => !internalOrgansScenes.some(scene => scene.nodeId === nodeId))).toEqual([
-      { nodeId: "anatomy", label: "Explorar atlas integrado BodyParts3D (outro referencial)" },
-      { nodeId: "skeletal-system", label: "Explorar atlas esquelético (outro modelo anatômico)" },
-      { nodeId: "muscular-system", label: "Explorar atlas muscular (outro modelo anatômico)" },
-      { nodeId: "musculoskeletal-system", label: "Explorar composição musculoesquelética (outro modelo anatômico)" },
-      { nodeId: "central-nervous-system", label: "Ver o sistema nervoso central (mesmo referencial HRA)" },
-      { nodeId: "peripheral-nervous-system", label: "Explorar sistema nervoso periférico (outro modelo anatômico)" },
-      { nodeId: "head-neuroanatomy", label: "Explorar neuroanatomia da cabeça (outro modelo anatômico)" },
+      { nodeId: "anatomy", label: "Atlas integrado (outro modelo anatômico)" },
+      { nodeId: "skeletal-system", label: "Atlas esquelético (outro modelo anatômico)" },
+      { nodeId: "muscular-system", label: "Atlas muscular (outro modelo anatômico)" },
+      { nodeId: "musculoskeletal-system", label: "Composição musculoesquelética (outro modelo anatômico)" },
+      { nodeId: "central-nervous-system", label: "Sistema nervoso central" },
+      { nodeId: "peripheral-nervous-system", label: "Sistema nervoso periférico (outro modelo anatômico)" },
+      { nodeId: "head-neuroanatomy", label: "Neuroanatomia da cabeça (outro modelo anatômico)" },
     ]);
   });
 
   it("links the two atlases as the same BodyParts3D model, through the declared association", () => {
     expect(describeAnatomicalDestinations(graph, scenes, "skeletal-system")).toEqual([
-      { nodeId: "human", label: "Ir ao corpo humano (outro modelo anatômico)" },
+      { nodeId: "human", label: "Corpo humano (outro modelo anatômico)" },
       globalDestination,
-      { nodeId: "muscular-system", label: "Ver o atlas muscular (mesmo modelo BodyParts3D)" },
-      { nodeId: "musculoskeletal-system", label: "Ver a composição musculoesquelética (mesmo modelo BodyParts3D)" },
+      { nodeId: "muscular-system", label: "Atlas muscular" },
+      { nodeId: "musculoskeletal-system", label: "Composição musculoesquelética" },
     ]);
     expect(describeAnatomicalDestinations(graph, scenes, "muscular-system")).toEqual([
-      { nodeId: "human", label: "Ir ao corpo humano (outro modelo anatômico)" },
+      { nodeId: "human", label: "Corpo humano (outro modelo anatômico)" },
       globalDestination,
-      { nodeId: "skeletal-system", label: "Ver o atlas esquelético (mesmo modelo BodyParts3D)" },
-      { nodeId: "musculoskeletal-system", label: "Ver a composição musculoesquelética (mesmo modelo BodyParts3D)" },
+      { nodeId: "skeletal-system", label: "Atlas esquelético" },
+      { nodeId: "musculoskeletal-system", label: "Composição musculoesquelética" },
     ]);
     expect(describeAnatomicalDestinations(graph, scenes, "musculoskeletal-system")).toEqual([
-      { nodeId: "human", label: "Ir ao corpo humano (outro modelo anatômico)" },
+      { nodeId: "human", label: "Corpo humano (outro modelo anatômico)" },
       globalDestination,
-      { nodeId: "skeletal-system", label: "Ver o atlas esquelético (mesmo modelo BodyParts3D)" },
-      { nodeId: "muscular-system", label: "Ver o atlas muscular (mesmo modelo BodyParts3D)" },
+      { nodeId: "skeletal-system", label: "Atlas esquelético" },
+      { nodeId: "muscular-system", label: "Atlas muscular" },
       headDestination,
     ]);
   });
@@ -217,33 +233,33 @@ describe("describeAnatomicalDestinations", () => {
 
   it("connects the central and orbital contexts while declaring both references", () => {
     expect(describeAnatomicalDestinations(graph, scenes, "central-nervous-system")).toEqual([
-      { nodeId: "human", label: "Ver o corpo humano (mesmo referencial HRA)" },
-      { nodeId: "peripheral-nervous-system", label: "Explorar sistema nervoso periférico (outro modelo anatômico)" },
-      { nodeId: "brain", label: "Explorar encéfalo (outro modelo anatômico)" },
-      { nodeId: "spinal-cord", label: "Ver a medula espinal (mesmo referencial HRA)" },
+      { nodeId: "human", label: "Corpo humano" },
+      { nodeId: "peripheral-nervous-system", label: "Sistema nervoso periférico (outro modelo anatômico)" },
+      { nodeId: "brain", label: "Encéfalo (outro modelo anatômico)" },
+      { nodeId: "spinal-cord", label: "Medula espinal" },
     ]);
     expect(describeAnatomicalDestinations(graph, scenes, "brain")).toEqual([
       globalDestination,
-      { nodeId: "central-nervous-system", label: "Explorar sistema nervoso central (outro modelo anatômico)" },
+      { nodeId: "central-nervous-system", label: "Sistema nervoso central (outro modelo anatômico)" },
       headDestination,
       tissueDestination,
     ]);
     expect(describeAnatomicalDestinations(graph, scenes, "peripheral-nervous-system")).toEqual([
-      { nodeId: "human", label: "Ir ao corpo humano (outro modelo anatômico)" },
+      { nodeId: "human", label: "Corpo humano (outro modelo anatômico)" },
       globalDestination,
-      { nodeId: "central-nervous-system", label: "Explorar sistema nervoso central (outro modelo anatômico)" },
+      { nodeId: "central-nervous-system", label: "Sistema nervoso central (outro modelo anatômico)" },
       headDestination,
       tissueDestination,
     ]);
   });
 
-  it("labels a change of regional composition separately from a change of anatomical reference", () => {
+  it("names only the change of anatomical reference, not the one of composition", () => {
     expect(describeAnatomicalDestinations(graph, scenes, "head-neuroanatomy")).toEqual([
-      { nodeId: "human", label: "Ir ao corpo humano (outro modelo anatômico)" },
+      { nodeId: "human", label: "Corpo humano (outro modelo anatômico)" },
       globalDestination,
-      { nodeId: "musculoskeletal-system", label: "Ver a composição musculoesquelética (outra composição BodyParts3D)" },
-      { nodeId: "peripheral-nervous-system", label: "Ver o sistema nervoso periférico (outra composição BodyParts3D)" },
-      { nodeId: "brain", label: "Ver o encéfalo (outra composição BodyParts3D)" },
+      { nodeId: "musculoskeletal-system", label: "Composição musculoesquelética" },
+      { nodeId: "peripheral-nervous-system", label: "Sistema nervoso periférico" },
+      { nodeId: "brain", label: "Encéfalo" },
     ]);
   });
 
@@ -265,13 +281,11 @@ describe("describeNavigation", () => {
   it("lists the session path, marking the current position, and whether back is possible", () => {
     const { runtime } = createApplicationExperience();
     expect(describeNavigation(graph, runtime.navigation.getState())).toEqual({
-      locationName: "Corpo humano",
       breadcrumbs: [{ index: 0, nodeId: "human", name: "Corpo humano", current: true }],
       canGoBack: false,
     });
     runtime.experience.enter("spinal-cord");
     expect(describeNavigation(graph, runtime.navigation.getState())).toEqual({
-      locationName: "Medula espinal",
       breadcrumbs: [
         { index: 0, nodeId: "human", name: "Corpo humano", current: false },
         { index: 1, nodeId: "spinal-cord", name: "Medula espinal", current: true },
@@ -290,22 +304,78 @@ describe("describeLayers", () => {
     expect(groups?.regions.flatMap(({layers}) => layers.map(({id}) => id)).sort()).toEqual(view.layers.map(({id}) => id).sort());
     expect(view).toEqual({
       layers: [
-        { id: "surface", label: "Superfície", visible: true, transparent: true, isolated: false },
+        { id: "surface", label: "Pele", visible: true, transparent: true, opacity: 0.3, concealed: false, isolated: false },
         {
           id: "central-nervous-system",
           label: "Sistema nervoso central (medula espinal)",
           visible: true,
           transparent: false,
+          opacity: 1,
+          concealed: false,
           isolated: true,
         },
-        { id: "skeletal-hra", label: "Pelve e joelhos HRA (amostra)", visible: false, transparent: false, isolated: false },
-        { id: "intervertebral-disks-hra", label: "Discos intervertebrais HRA", visible: false, transparent: false, isolated: false },
-        ...internalBodyLayers.map(({id, label}) => ({id, label, visible: false, transparent: false, isolated: false})),
+        ...[
+          { id: "skeletal-hra", label: "Pelve e joelhos" },
+          { id: "intervertebral-disks-hra", label: "Discos intervertebrais" },
+          ...internalBodyLayers.map(({ id, label }) => ({ id, label })),
+        ].map((layer) => ({ ...layer, visible: true, transparent: false, opacity: 1, concealed: false, isolated: false })),
       ],
       canIsolate: true,
       canMakeTransparent: true,
       isolatedLayerId: "central-nervous-system",
+      enclosing: { id: "surface", label: "Pele", mode: "transparent", opacity: 0.3 },
+      canShowAll: true,
+      canHideAll: true,
+      empty: false,
     });
+  });
+
+  it("follows the enclosing layer through its three modes, and tells what it conceals", () => {
+    const { runtime } = createApplicationExperience();
+    const view = () => describeLayers(scenes.getScene("human"), runtime.layers.getState());
+    const concealed = () => view().layers.filter((layer) => layer.concealed).length;
+    expect(view().enclosing).toEqual({ id: "surface", label: "Pele", mode: "opaque", opacity: 1 });
+    expect(concealed()).toBe(view().layers.length - 1);
+    // Com a pele opaca, mostrar todos ainda tem o que revelar.
+    expect(view()).toMatchObject({ canShowAll: true, canHideAll: true, empty: false });
+
+    runtime.layers.setOpacity("surface", 0.45);
+    expect(view().enclosing).toEqual({ id: "surface", label: "Pele", mode: "transparent", opacity: 0.45 });
+    expect(concealed()).toBe(0);
+    expect(view().canShowAll).toBe(false);
+
+    runtime.layers.setVisibility("surface", false);
+    expect(view().enclosing?.mode).toBe("hidden");
+    expect(concealed()).toBe(0);
+    runtime.layers.hideAll();
+    expect(view()).toMatchObject({ empty: true, canShowAll: true, canHideAll: false });
+  });
+
+  it("keeps the enclosing layer out of the systems, gives each one a color and says how complete it is", () => {
+    const { runtime } = createApplicationExperience();
+    const { systems, regions } = describeLayers(scenes.getScene("human"), runtime.layers.getState()).groups!;
+    expect(systems.map(({ id }) => id)).not.toContain("body-surface-system");
+    expect(systems).toHaveLength(9);
+    for (const system of systems) {
+      expect(system.color, system.id).toMatch(/^#[\da-f]{6}$/);
+      expect(system.availability?.note, system.id).not.toBe("");
+      // Nenhum sistema do corpo está inteiro: nenhum pode parecer que está.
+      expect(system.availability?.kind, system.id).toBe("partial");
+    }
+    for (const region of regions) {
+      expect(region.availability, region.id).toBeUndefined();
+    }
+  });
+
+  it("gives a color and an honest availability to every system of every scene", () => {
+    for (const scene of scenes.scenes) {
+      const groups = (scene.layerGroups ?? []).filter(({ kind }) => kind === "system");
+      const { systems = [] } = describeLayers(scene, { layers: scene.layers.map(({ id }) => ({ layerId: id, visible: true, transparent: false })) }).groups ?? {};
+      for (const system of systems) {
+        expect(system.color, `${scene.nodeId}/${system.id}`).toBeDefined();
+      }
+      expect(systems.length, scene.nodeId).toBeLessThanOrEqual(groups.length);
+    }
   });
 
   it("offers no layer controls for a scene without layers or capabilities", () => {
@@ -314,6 +384,9 @@ describe("describeLayers", () => {
       canIsolate: false,
       canMakeTransparent: false,
       isolatedLayerId: undefined,
+      canShowAll: false,
+      canHideAll: false,
+      empty: false,
     });
   });
 });

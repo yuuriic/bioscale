@@ -39,6 +39,7 @@ export function surfaceFinish(assetId: string, study: MaterialStudy): AssetSurfa
   return {
     roughness: roughness[study][category],
     ...(category === "muscle" ? { byMaterial: { [tendonMaterial]: tendonByStudy[study] } } : {}),
+    ...(category === "skin" ? { shell: true } : {}),
   };
 }
 

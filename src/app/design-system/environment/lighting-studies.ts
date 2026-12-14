@@ -1,3 +1,4 @@
+import { CANDIDATE_LIGHTING } from "@/app/body-candidate";
 import { SCIENTIFIC_LIGHTING, type LightingProfile } from "@/rendering/lighting/lighting-profile";
 
 export interface LightingStudy {
@@ -14,6 +15,11 @@ export const LIGHTING_STUDIES = {
     label: "Científica neutra",
     note: "A do produto: cor fiel, volume legível de qualquer lado.",
     profile: SCIENTIFIC_LIGHTING,
+  },
+  studio: {
+    label: "Estúdio anatômico (candidata)",
+    note: "Em avaliação: contraluz e reflexos largos, com menos preenchimento. É a do corpo candidato.",
+    profile: CANDIDATE_LIGHTING,
   },
   original: {
     label: "Original",
@@ -60,16 +66,18 @@ export interface LightLevels {
   readonly fill: number;
   readonly rim: number;
   readonly hemisphere: number;
+  readonly environment: number;
 }
 
 const RIM_DIRECTION = [0.4, 0.5, -1] as const;
 
-export function levelsOf({ lights, fill }: LightingProfile): LightLevels {
+export function levelsOf({ lights, fill, environment }: LightingProfile): LightLevels {
   return {
     key: lights[0]?.intensity ?? 0,
     fill: lights[1]?.intensity ?? 0,
     rim: lights[2]?.intensity ?? 0,
     hemisphere: fill.intensity,
+    environment: environment ?? 0,
   };
 }
 
@@ -79,8 +87,9 @@ export function withLevels(profile: LightingProfile, levels: LightLevels): Light
   const direction = (index: number, missing: { readonly direction: LightingProfile["lights"][number]["direction"] }) =>
     profile.lights[index] ?? { direction: missing.direction, space: CAMERA };
   return {
-    ...profile,
+    toneMapping: profile.toneMapping,
     fill: { ...profile.fill, intensity: levels.hemisphere },
+    ...(levels.environment > 0 ? { environment: levels.environment } : {}),
     lights: [
       { ...direction(0, key!), intensity: levels.key },
       { ...direction(1, fill!), intensity: levels.fill },

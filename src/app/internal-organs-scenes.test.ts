@@ -84,9 +84,9 @@ describe("internal anatomical systems", () => {
     expect(new Set(parts).size).toBe(parts.length);
   });
 
-  it("makes all new scenes deep-linkable and leaves all original guided journeys intact", () => {
+  it("makes all new scenes deep-linkable and leaves the guided journey intact", () => {
     expect(scenes.scenes).toHaveLength(32);
-    expect(guided.experiences.map(({id}) => id)).toEqual(["do-corpo-ao-neuronio", "do-neuronio-ao-nucleo", "do-corpo-ao-dna"]);
+    expect(guided.experiences.map(({id}) => id)).toEqual(["do-corpo-ao-dna"]);
     expect(internalOrgansScenes).toHaveLength(14);
     const newIds = new Set(internalOrgansScenes.map(({nodeId}) => nodeId));
     expect(transitions.some(({from, to}) => newIds.has(from) || newIds.has(to))).toBe(false);
@@ -106,7 +106,7 @@ describe("internal anatomical systems", () => {
     expect(body.assets.every(({assetId}) => !assetId.startsWith("bp3d-"))).toBe(true);
     for (const {assetId} of newBody) {
       expect(catalogSources.get(byId.get(assetId)!.sourceId)?.reference, assetId).toBe("VHMale");
-      expect(body.layers.find(({id}) => id === assetId)?.initiallyHidden, assetId).toBe(true);
+      expect(body.layers.find(({id}) => id === assetId), assetId).toMatchObject({ enclosedBy: "surface" });
     }
     const pancreas = ["human", "digestive-system", "endocrine-system"].map(sceneId =>
       scenes.getScene(sceneId)?.assets.find(a => a.assetId === "hra-pancreas"));
@@ -137,13 +137,13 @@ describe("internal anatomical systems", () => {
   it("exposes the first-body routes and makes reference changes reversible without geometric transitions", () => {
     const bodyLinks = describeAnatomicalDestinations(graph, scenes, "human") ?? [];
     expect(bodyLinks.filter(({nodeId}) => internalOrgansScenes.some(s => s.nodeId === nodeId))).toHaveLength(8);
-    expect(bodyLinks.find(({nodeId}) => nodeId === "female-reproductive-system")?.label).toContain("referência feminina HRA");
+    expect(bodyLinks.find(({nodeId}) => nodeId === "female-reproductive-system")?.label).toBe("Sistema reprodutor feminino (referência feminina)");
     expect(describeAnatomicalDestinations(graph, scenes, "female-reproductive-system"))
-      .toContainEqual({nodeId: "human", label: "Ir ao corpo humano (referência masculina HRA)"});
+      .toContainEqual({nodeId: "human", label: "Corpo humano (referência masculina)"});
     expect(describeAnatomicalDestinations(graph, scenes, "cardiovascular-system"))
-      .toContainEqual({nodeId: "great-vessels", label: "Explorar grandes vasos e ramos (outro modelo anatômico)"});
+      .toContainEqual({nodeId: "great-vessels", label: "Grandes vasos e ramos (outro modelo anatômico)"});
     expect(describeAnatomicalDestinations(graph, scenes, "adrenal-glands"))
-      .toContainEqual({nodeId: "endocrine-system", label: "Explorar sistema endócrino (outro modelo anatômico)"});
+      .toContainEqual({nodeId: "endocrine-system", label: "Sistema endócrino (outro modelo anatômico)"});
   });
 
   it("reaches shared organs through the scene of another reference, in both directions", () => {
@@ -156,7 +156,7 @@ describe("internal anatomical systems", () => {
       expect(targets(context), context).toContain(system);
     }
     expect(describeAnatomicalDestinations(graph, scenes, "digestive-system"))
-      .toContainEqual({ nodeId: "salivary-glands", label: "Ver as glândulas salivares (mesmo referencial HRA)" });
+      .toContainEqual({ nodeId: "salivary-glands", label: "Glândulas salivares" });
     expect(targets("cardiovascular-system")).not.toContain("male-genital-organs");
   });
 
@@ -198,31 +198,32 @@ describe("internal anatomical systems", () => {
     }
   });
 
-  it("atomically loads optional regions, preserves mixed transparency and purges hidden keyboard selections", () => {
+  it("changes a whole region at once, preserves mixed transparency and purges hidden keyboard selections", () => {
     const {runtime} = createApplicationExperience({initialNodeId:"human", mode:"explore"});
     const scene = scenes.getScene("human")!;
     const structureLists = describeLayerStructures(graph, scene);
     const state = () => describeLayers(scene, runtime.layers.getState(), structureLists);
     let notifications = 0;
     runtime.subscribe(() => { notifications++; });
-    runtime.layers.showGroup("internal-heart");
+    runtime.layers.hideGroup("internal-heart");
     expect(notifications).toBe(1);
+    runtime.layers.showGroup("internal-heart");
+    expect(notifications).toBe(2);
     runtime.layers.setTransparent("hra-heart-chambers",true);
     expect(state().groups?.systems.find(({id}) => id === "internal-heart")?.transparent).toBe("mixed");
     runtime.layers.isolateGroup("internal-heart");
     expect(state().layers.find(({id}) => id === "hra-heart-valves")?.structures?.map(x => x.nodeId)).toContain("mitral-valve");
     expect(state().layers.find(({id}) => id === "central-nervous-system")?.structures).toBeUndefined();
     runtime.layers.reset();
-    expect(notifications).toBe(4);
-    expect(state().layers.filter(({visible}) => visible).map(({id}) => id)).toEqual(["surface","central-nervous-system"]);
+    expect(notifications).toBe(5);
+    expect(state().layers.every(({visible, transparent}) => visible && !transparent)).toBe(true);
   });
 
-  it("loads internal renal parts selectively while preserving the comparison between both kidneys", () => {
+  it("opens with the internal renal parts, and preserves the comparison between both kidneys", () => {
     const {runtime} = createApplicationExperience({initialNodeId:"urinary-system", mode:"explore"});
     const scene = scenes.getScene("urinary-system")!;
     const view = () => describeLayers(scene, runtime.layers.getState(), describeLayerStructures(graph, scene));
-    expect(view().layers.find(({id}) => id === "hra-collecting-left")?.structures).toBeUndefined();
-    runtime.layers.showGroup("renal-left", true);
+    expect(view().layers.find(({id}) => id === "hra-collecting-left")?.structures).toHaveLength(3);
     runtime.layers.isolateGroup("renal-left");
     expect(view().layers.find(({id}) => id === "hra-collecting-left")?.structures).toHaveLength(3);
     expect(view().layers.find(({id}) => id === "hra-kidney-right")?.structures).toBeUndefined();

@@ -17,7 +17,7 @@ import { HIGHLIGHT_STUDIES, SELECTION_CASES, type HighlightStudyId, type Selecti
 /** Leva o laboratório a uma seleção, pelos mesmos comandos da interface. */
 export function useSelectionCase() {
   const runtime = useExperienceRuntime();
-  return ({ scene, nodeId, surface, show }: SelectionCase) => {
+  return ({ scene, nodeId, surface, hide }: SelectionCase) => {
     if (runtime.navigation.getState().currentNode !== scene) {
       runtime.experience.enter(scene);
     }
@@ -25,8 +25,8 @@ export function useSelectionCase() {
     if (surface !== undefined) {
       runtime.layers.setTransparent("surface", surface === "transparent");
     }
-    if (show !== undefined) {
-      runtime.layers.setVisibility(show, true);
+    if (hide !== undefined) {
+      runtime.layers.setVisibility(hide, false);
     }
     runtime.selection.select(nodeId);
   };
@@ -84,7 +84,7 @@ export function HighlightStudy({ onProfile }: { readonly onProfile: (profile: Hi
         {selected === undefined ? "Nada selecionado." : `Seleção: ${selected.name}. ${selected.highlight ?? ""} ${message ?? ""}`}
       </p>
       <ButtonGroup label="Seleção atual">
-        <Button disabled={selected?.canFrame !== true} onClick={() => director.frameSelection()}>Enquadrar seleção</Button>
+        <Button disabled={selected === undefined} onClick={() => director.frameSelection()}>Enquadrar seleção</Button>
         <Button disabled={selected === undefined} onClick={() => runtime.selection.clearSelection()}>Limpar seleção</Button>
       </ButtonGroup>
     </>

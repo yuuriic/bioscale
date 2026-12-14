@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { applicationStartFor, createApplicationExperience, INITIAL_NODE_ID } from "./experience-config";
-import { explorePath, guidedPath, guidedStepIdFromHash, parseExperiencePath } from "./experience-routes";
+import { explorePath, guidedPath, guidedStepIdFromHash, parseExperiencePath, resolveGuidedRoute } from "./experience-routes";
 
 // Deep linking (ARCHITECTURE.md §25, ADR 0005).
 const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8");
@@ -63,11 +63,11 @@ describe("experience start from a URL", () => {
       const { runtime } = createApplicationExperience(applicationStartFor(parseExperiencePath(`/explore/${nodeId}`)));
       expect(runtime.navigation.getState(), nodeId).toEqual({ currentNode: nodeId, history: [], mode: "explore" });
     }
-    // A jornada anterior mantém endereço e significado.
+    // Os endereços das jornadas reunidas na única continuam a valer.
     expect(applicationStartFor(parseExperiencePath("/guided/do-corpo-ao-neuronio"))).toEqual({ initialNodeId: "human", mode: "guided" });
   });
 
-  it("generates all thirty-two explore pages and preserves the three journeys", () => {
+  it("generates all thirty-two explore pages and a single journey", () => {
     const { scenes, guided } = createApplicationExperience();
     expect(scenes.scenes.map(({ nodeId }) => explorePath(nodeId))).toEqual([
       "/explore/human",
@@ -103,28 +103,18 @@ describe("experience start from a URL", () => {
       "/explore/female-reproductive-system",
       "/explore/anatomy",
     ]);
-    expect(guided.experiences.map(({ id }) => guidedPath(id))).toEqual([
-      "/guided/do-corpo-ao-neuronio",
-      "/guided/do-neuronio-ao-nucleo",
-      "/guided/do-corpo-ao-dna",
-    ]);
-    // A nova jornada segue a convenção de slugs das anteriores e começa no corpo.
+    expect(guided.experiences.map(({ id }) => guidedPath(id))).toEqual(["/guided/do-corpo-ao-dna"]);
     expect(applicationStartFor(parseExperiencePath("/guided/do-corpo-ao-dna"))).toEqual({ initialNodeId: "human", mode: "guided" });
   });
 
   it("deep links to each new context and restores its default layer configuration", () => {
-    const expected = [
-      ["central-nervous-system", ["cervical", "thoracic", "lumbar", "sacral"]],
-      ["brain", ["left-hemisphere", "right-hemisphere", "cerebellum", "brainstem"]],
-      ["peripheral-nervous-system", ["orbit-left", "orbit-right"]],
-      ["head-neuroanatomy", ["left-hemisphere", "right-hemisphere", "orbit-left", "orbit-right"]],
-    ] as const;
-    for (const [nodeId, visible] of expected) {
+    for (const nodeId of ["central-nervous-system", "brain", "peripheral-nervous-system", "head-neuroanatomy"]) {
       const start = applicationStartFor(parseExperiencePath(explorePath(nodeId)));
       const { runtime, scenes } = createApplicationExperience(start);
       expect(runtime.navigation.getState()).toEqual({ currentNode: nodeId, history: [], mode: "explore" });
       expect(runtime.camera.getState().target).toEqual(scenes.getScene(nodeId)?.camera.target);
-      expect(runtime.layers.getState().layers.filter((layer) => layer.visible).map(({ layerId }) => layerId)).toEqual(visible);
+      expect(runtime.layers.getState().layers.filter((layer) => layer.visible).map(({ layerId }) => layerId))
+        .toEqual(scenes.getScene(nodeId)?.layers.map(({ id }) => id));
     }
   });
 });
@@ -161,21 +151,22 @@ describe("route pages and synchronization", () => {
 
   it("renders the Explore page and header on the server with the node name and the journey link", () => {
     expect(code("./page.tsx")).toMatch(/<ExploreRoute nodeId=\{INITIAL_NODE_ID\} \/>/);
-    expect(code("./explore/[nodeId]/page.tsx")).toMatch(/<SiteHeader title=\{node\.name\}/);
-    // O cabeçalho oferece as jornadas que passam pela cena; sem nenhuma, as disponíveis,
-    // identificadas como tal. Nunca a primeira jornada como substituta (Bloco 06C).
-    const page = code("./explore/[nodeId]/page.tsx");
-    expect(page).toMatch(/guided\.getExperiencesWithScene\(nodeId\)/);
-    expect(page).toMatch(/scope: withScene\.length > 0 \? "scene" : "available"/);
-    expect(page).not.toMatch(/experiences\[0\]/);
-    expect(code("./page.tsx")).toMatch(/guided\.getExperiencesWithScene\(INITIAL_NODE_ID\)/);
+    expect(code("./explore/[nodeId]/page.tsx")).toMatch(/<SiteHeader title=\{node\.name\} journey=\{guided\.experiences\[0\]\}/);
+    expect(code("./page.tsx")).toMatch(/journey=\{guided\.experiences\[0\]\}/);
   });
 
-  it("links the end of the first journey to the start of the second, and back", () => {
-    const journey = code("./guided-journey.tsx");
-    expect(journey).toMatch(/guided\.getPrecedingExperience\(experienceId\)/);
-    expect(journey).toMatch(/<Link href=\{guidedPath\(continuation\.id\)\}/);
-    expect(journey).toMatch(/<Link href=\{guidedPath\(preceding\.id\)\}/);
-    expect(journey).toMatch(/experience\.closing \?/);
+  it("keeps the addresses of the earlier journeys, at the step where each one began", () => {
+    const { guided, scenes } = createApplicationExperience();
+    const steps = new Map(guided.experiences[0]!.steps.map((step) => [step.id, step]));
+    expect(resolveGuidedRoute("do-corpo-ao-dna")).toEqual({ experienceId: "do-corpo-ao-dna" });
+    for (const [alias, stepId] of [["do-corpo-ao-neuronio", "corpo-humano"], ["do-neuronio-ao-nucleo", "neuronio"]] as const) {
+      const target = resolveGuidedRoute(alias);
+      expect(target.experienceId, alias).toBe("do-corpo-ao-dna");
+      expect(target.startStepId ?? guided.experiences[0]!.steps[0]!.id, alias).toBe(stepId);
+      expect(scenes.getScene(steps.get(stepId)!.sceneNodeId), alias).toBeDefined();
+    }
+    const page = code("./guided/[experienceId]/page.tsx");
+    expect(page).toMatch(/\.\.\.guidedRouteAliases\.keys\(\)/);
+    expect(page).toMatch(/<GuidedJourney experienceId=\{experienceId\} startStepId=\{startStepId\} \/>/);
   });
 });
