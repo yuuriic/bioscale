@@ -16,3 +16,19 @@
 - Cache de origem em `C:/Users/yuri_/.codex/visualizations/2026/12/11/01a2656d-7f72-7880-a0ba-48ccf049c3c9/bioscale-cellular`. Regenerar ou verificar com `node scripts/assets/prepare-cellular.mjs <cache> --download --check`. Duas aquisições, 66 blocos presentes e 18 vazios no índice, 7 máscaras e 4 malhas. Leitura independente Python/Numpy/Pillow confirmou todos os 700 cortes. A segunda execução detectou caminho temporário nos metadados Meshopt em Windows. Corrigida a passagem de nome de arquivo ao compressor, sem alterar o compressor compartilhado.
 - Preservar os 19.906 voxels de sobreposição RE/núcleo e demais interseções. As máscaras são por classe e perdem os identificadores de instância. Não inferir contato nem contagem. O recorte intercepta as superfícies e não deve ser fechado artificialmente.
 - Próximo marco, adaptador da prévia na porta 3182, navegação entre esquemas, comparação lateral, testes e documentação.
+
+## Marco 3 · adaptador da prévia
+
+- Checkpoint de dados `2b026416337bc0f41e41812233a2048f04b8f340`, SSH ED25519 G. O revisor independente conferiu os pontos médios, orientação e bordas. Todos os 46.782 voxels de nucléolo e os 143.048 de cromatina pertencem à máscara de núcleo.
+- Adaptador local reutiliza quatro cenas da aplicação e o conjunto de 11 descritores resolvidos pelo catálogo. HeLa e cromossomo condensado são links de comparação. O produto principal não foi alterado. Somente as duas aproximações entre esquemas reutilizam o foco original. As duas vistas do 6KE9 continuam compartilhando referencial.
+- Build da prévia passou com 31 saídas. Servidor de bancada 3182, script CDP em `bioscale-cellular/checks.mjs`, cache N5 e capturas na mesma pasta. Oito testes científicos e TypeScript do projeto passaram. A inspeção da GPU confirmou uma passagem adicional de contorno na seleção.
+- Em validação, navegação, largura reduzida, teclado, recuperação de falhas e métricas. Próximas ações, concluir esses testes, repetir portões completos, assinar a implementação e consolidar evidências.
+
+## Marco 4 · validações e retomada
+
+- Recuperados o índice Git, os três resultados de agentes, os processos e o cache da execução anterior. O build de produção gerou 40 páginas. Lint, TypeScript da aplicação e da prévia, 1.150 testes em 74 arquivos, npm ls, auditoria total e de produção passaram. Zero vulnerabilidades relatadas pelo npm.
+- As 35 respostas HTTP corresponderam ao esperado, incluindo arquivos fora da lista autorizada e 18 GLBs conferidos em disco. Os testes CDP verificaram 37 condições e mais duas em execução complementar. O navegador repetia o pedido da imagem. A simulação agora mantém o bloqueio até o clique de recuperação. Não se alterou o produto para simular a falha.
+- GPU física RTX 3050 confirmada. Sem violações automáticas nas quatro execuções axe. Contraste incompleto e uso com leitor de tela real ainda exigem avaliação. Larguras 320, 390 e 844 px sem transbordamento.
+- Em andamento, aferição comparativa com Chrome em série e última revisão do adaptador. Depois, consolidar evidências, conferir o diff e assinar código e relatório. Preservar a prévia original em 3181 e a desta branch em 3182.
+- A revisão final de roadmap identificou que o núcleo opaco podia cobrir o nucléolo selecionado. Reproduzido na GPU e documentado em imagens antes/depois. Selecionar o nucléolo oculta o núcleo, inclusive ao sair do isolamento. Mostrar o núcleo remove a seleção ocluída. Acrescentada a citação específica de Cremer e Cremer sobre territórios cromossômicos.
+- Após a correção, 44 verificações de navegador passaram juntas, 35 verificações HTTP e 1.150 testes passaram de novo, assim como os dois TypeScript, lint e build da prévia. Em curso, nova aferição de intervalos com 60 movimentos agendados por segundo, sem esperar o retorno de cada comando do navegador.

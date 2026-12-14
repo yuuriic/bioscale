@@ -1,9 +1,13 @@
 import type { CreditLink } from "@/assets/registry/asset-catalog";
+import { cremerChromosomeTerritories2010 } from "@/content/references/literature";
 
 export const HUMAN_STEPS = ["motoneuronio", "nucleossomo", "dna"] as const;
 export type HumanStep = (typeof HUMAN_STEPS)[number];
 export const RAT_STEP = "comparativo-rato";
-export type ScientificStep = HumanStep | typeof RAT_STEP;
+export const COMPARISONS = [RAT_STEP, "hela", "cromossomo"] as const;
+export const REVIEW_STEPS = ["motoneuronio", "soma", "nucleo", "cromatina", "nucleossomo", "dna"] as const;
+export type ScientificStep = (typeof REVIEW_STEPS)[number] | (typeof COMPARISONS)[number];
+export const ALL_STEPS: readonly ScientificStep[] = [...REVIEW_STEPS, ...COMPARISONS];
 
 export interface ScientificEntry {
   readonly scale: string;
@@ -13,13 +17,28 @@ export interface ScientificEntry {
   readonly limit: string;
   readonly attribution?: string;
   readonly sources: readonly CreditLink[];
-  readonly specimen: "blocked" | "6ke9" | "rat";
+  readonly specimen: "blocked" | "6ke9" | "rat" | "diagram" | "hela";
 }
 
 const MOLECULAR_SOURCES = [
   { label: "Depósito experimental PDB 6KE9", url: "https://www.rcsb.org/structure/6KE9" },
   { label: "Artigo de Soman e colaboradores (2020)", url: "https://doi.org/10.1093/nar/gkaa289" },
   { label: "Licença CC0 dos dados do PDB", url: "https://www.wwpdb.org/about/usage-policies" },
+] as const;
+
+const CELL_SOURCES = [
+  { label: "Organização celular neuronal · UTHealth", url: "https://nba.uth.tmc.edu/neuroscience/m/s1/chapter08.html" },
+  { label: "Células eucarióticas · OpenStax", url: "https://openstax.org/books/biology-2e/pages/4-3-eukaryotic-cells" },
+  { label: "Sistema de endomembranas · OpenStax", url: "https://openstax.org/books/biology-2e/pages/4-4-the-endomembrane-system-and-proteins" },
+  { label: "Divisão celular · OpenStax", url: "https://openstax.org/books/biology-2e/pages/10-1-cell-division" },
+] as const;
+
+export const HELA_SOURCES = [
+  { label: "Aquisição jrc_hela-2 · Janelia", url: "https://doi.org/10.25378/janelia.13114211.v2" },
+  { label: "Segmentações · OpenOrganelle", url: "https://openorganelle.janelia.org/datasets/jrc_hela-2" },
+  { label: "Método · Heinrich e colaboradores (2021)", url: "https://doi.org/10.1038/s41586-021-03977-3" },
+  { label: "Acervo COSEM · registro público", url: "https://registry.opendata.aws/janelia-cosem/" },
+  { label: "Licença CC BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/" },
 ] as const;
 
 export const SCIENTIFIC_ENTRIES: Readonly<Record<ScientificStep, ScientificEntry>> = {
@@ -34,6 +53,55 @@ export const SCIENTIFIC_ENTRIES: Readonly<Record<ScientificStep, ScientificEntry
       { label: "Imagens 3D da medula sacral humana", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC13740047/" },
     ],
     specimen: "blocked",
+  },
+  soma: {
+    title: "Corpo celular",
+    scale: "Neurônio · soma",
+    status: "Esquema BioScale · sem escala",
+    description: "O soma reúne o núcleo e as organelas que sustentam a atividade do neurônio. Os ribossomos junto ao retículo rugoso participam da produção de proteínas.",
+    limit: "Este corte ilustrativo mostra uma organização típica. A posição das organelas e o início dos prolongamentos são esquemáticos. Nenhuma estrutura foi medida no motoneurônio da etapa anterior.",
+    sources: CELL_SOURCES,
+    specimen: "diagram",
+  },
+  nucleo: {
+    title: "Núcleo",
+    scale: "Interior do soma",
+    status: "Esquema BioScale · sem escala",
+    description: "O envelope separa o conteúdo nuclear do citoplasma. Seus poros regulam trocas. No nucléolo, a célula inicia a montagem das subunidades dos ribossomos.",
+    limit: "A abertura do envelope permite ver a cromatina e o nucléolo. A posição, o número e o tamanho das estruturas são ilustrativos.",
+    sources: CELL_SOURCES,
+    specimen: "diagram",
+  },
+  cromatina: {
+    title: "Cromatina",
+    scale: "Núcleo · intérfase",
+    status: "Esquema BioScale · sem escala",
+    description: "A cromatina reúne DNA e proteínas. As cores distinguem territórios de cromossomos no núcleo em intérfase.",
+    limit: "As fibras representam uma organização possível. A próxima vista muda para uma partícula telomérica reconstituída em laboratório, de outra fonte.",
+    sources: [
+      { label: "Territórios cromossômicos · Cremer e Cremer (2010)", url: cremerChromosomeTerritories2010.url! },
+      ...CELL_SOURCES,
+    ],
+    specimen: "diagram",
+  },
+  cromossomo: {
+    title: "Cromossomo condensado",
+    scale: "Comparação · divisão celular",
+    status: "Esquema BioScale · sem escala",
+    description: "As duas cromátides-irmãs de um cromossomo replicado aparecem unidas na região do centrômero.",
+    limit: "Este exemplo pertence a uma célula em divisão. Um motoneurônio maduro normalmente permanece fora do ciclo de divisão. A forma e as proporções são ilustrativas.",
+    sources: CELL_SOURCES,
+    specimen: "diagram",
+  },
+  hela: {
+    title: "Interior de uma célula HeLa",
+    scale: "Comparação · linhagem humana",
+    status: "FIB-SEM · segmentação automática",
+    description: "Este recorte vem de uma célula de linhagem tumoral humana em intérfase. A comparação mostra como as organelas se distribuem em um contexto diferente do neurônio.",
+    limit: "As superfícies terminam nas bordas do recorte. O algoritmo pode unir estruturas próximas ou marcar o mesmo ponto em mais de uma classe. Não use a imagem para contar organelas ou inferir contatos.",
+    attribution: "Janelia Research Campus · FIB-SEM Technology Group, CellMap e equipe COSEM. O BioScale recortou as máscaras jrc_hela-2 no nível s4, agrupou os rótulos por classe e gerou cortes e superfícies em micrômetros, com cores ilustrativas.",
+    sources: HELA_SOURCES,
+    specimen: "hela",
   },
   nucleossomo: {
     scale: "Escala molecular",
@@ -71,7 +139,7 @@ export const SCIENTIFIC_ENTRIES: Readonly<Record<ScientificStep, ScientificEntry
 };
 
 export function isScientificStep(value: string | null): value is ScientificStep {
-  return value === RAT_STEP || HUMAN_STEPS.some((step) => step === value);
+  return ALL_STEPS.some((step) => step === value);
 }
 
 export function scientificPath(step: ScientificStep): string {

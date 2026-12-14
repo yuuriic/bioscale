@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { HUMAN_STEPS, isScientificStep, RAT_STEP, SCIENTIFIC_ENTRIES } from "@/scientific/recovery";
+import { ALL_STEPS, isScientificStep, SCIENTIFIC_ENTRIES } from "@/scientific/recovery";
 
 export const dynamicParams = false;
 
 type Props = { readonly params: Promise<{ readonly step: string }> };
 
 export function generateStaticParams() {
-  return [...HUMAN_STEPS, RAT_STEP].map((step) => ({ step }));
+  return ALL_STEPS.map((step) => ({ step }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
