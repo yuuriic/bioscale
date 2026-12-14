@@ -19,7 +19,7 @@ deficiência. Também não há compatibilidade comprovada com aparelhos físicos
 | Nome, função e valor (4.1.2, 2.5.3) | axe e nome calculado | todos com nome, que começa pelo texto visível |
 | Reflow e espaçamento de texto (1.4.10, 1.4.12) | 320 px de largura e espaçamento da norma | sem rolagem horizontal nem corte |
 | Mensagens de estado (4.1.3) | `role="status"` e `aria-live` | carregamento, falha, etapa e estrutura |
-| Movimento (2.3.3) | `prefers-reduced-motion` | trocas imediatas |
+| Movimento (2.3.3) | `prefers-reduced-motion` | trocas imediatas e ondas paradas |
 | Conteúdo sem o modelo (1.1.1) | WebGL desligado | painel, textos e jornadas funcionam |
 
 O axe aponta em todas as páginas só `region`, que é recomendação e não critério da WCAG: o estado
@@ -52,16 +52,27 @@ BioWave some.
 | Borda de campo e de botão | 3,5 | 4,0 | 3 |
 | Anel de foco | 4,6 | 7,5 | 3 |
 
-Desde o Bloco 09.1, o BioWave só existe no catálogo.
+O BioWave é decorativo: está fora da árvore de acessibilidade, não recebe foco nem eventos, e fica
+imóvel com movimento reduzido, em telas de toque e com a aba em segundo plano.
 
-### Iluminação na experiência (Bloco 08C)
+### Ondas e iluminação na experiência (Bloco 08C)
 
-O cabeçalho e os textos da jornada têm um fundo próprio, que se desfaz nas bordas, para não depender do que
-passa atrás. O contraste foi medido na imagem final da tela.
+As ondas passaram a ficar atrás do modelo. Continuam decorativas: fora da árvore de acessibilidade, sem
+foco e sem eventos. Para quem usa teclado ou leitor de tela:
 
-A iluminação não muda nenhum texto. No modelo, ela deixa mais claro o contorno em quase todas as cenas: a
-fração da borda com 3:1 contra o fundo caiu de 78% para 73%. Nenhuma informação depende só desse contorno, e os
-nomes estão sempre no painel. Detalhes em [VISUAL-DEPTH.md](rendering/VISUAL-DEPTH.md).
+- **Movimento reduzido** deixa as ondas paradas, e a mudança da preferência vale na hora.
+- **O cabeçalho e os textos das jornadas** ganharam um fundo próprio, que se desfaz nas bordas, para
+  não depender do que passa atrás.
+- Do 08C.1 ao 09, um interruptor "Ondas no fundo" as desligava. Saiu no 09.1: as ondas são parte da
+  identidade e não informam nada.
+
+O contraste foi medido na imagem final da tela, já com o modelo e as ondas, na abertura, com todas as
+camadas e de perto. O método anterior lia só o desenho do modelo e não enxergaria as ondas.
+
+A iluminação nova não muda nenhum texto. No modelo, ela deixa mais claro o contorno em quase todas as
+cenas: a fração da borda com 3:1 contra o fundo caiu de 78% para 73%. Nenhuma informação depende só
+desse contorno, e os nomes estão sempre no painel. Detalhes em
+[VISUAL-DEPTH.md](rendering/VISUAL-DEPTH.md).
 
 ### Destaque, câmera e enquadramento (Bloco 08C.5 e 08C.6)
 
@@ -94,7 +105,7 @@ movimento".
 - **A ficha** tem títulos na ordem certa, e as seções são `details` nativos.
 - **"Tentar novamente"** tira o próprio botão da tela: o foco passa à mensagem de carregamento.
 - **"Ocultar" e "Isolar"** mantêm o foco no mesmo controle.
-- **Nada se move sozinho** em repouso: sem as ondas, não há animação decorativa.
+- **Nada se move sozinho** em repouso: as ondas só respondem ao cursor.
 
 ### Limitações conhecidas
 
@@ -193,4 +204,4 @@ iPhone com Safari, Android com Chrome, e um tablet, se houver. Se possível, um 
 
 ## Controles no catálogo de renderização
 
-Os laboratórios de materiais, superfícies, destaque e câmera ficam no catálogo de desenvolvimento e reutilizam os botões, seletores e controles de escolha do Design System. A mudança de vista e de acabamento pode ser feita pelo teclado. A preferência de movimento reduzido vale ali também.
+Os laboratórios de materiais, superfícies, destaque e câmera ficam no catálogo de desenvolvimento e reutilizam os botões, seletores e controles de escolha do Design System. A mudança de vista e de acabamento pode ser feita pelo teclado. O laboratório do ambiente compara as ondas, e a preferência de movimento reduzido vale ali também.

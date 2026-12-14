@@ -33,6 +33,8 @@ abaixo do Canvas.
 meio da área útil. Nenhuma posição anatômica muda, e o centro de rotação continua sendo o alvo. A área
 útil nunca fica menor que um quarto do Canvas.
 
+As ondas do fundo e a máscara delas seguem o mesmo deslocamento.
+
 ## A conta
 
 `framePoints` recebe os cantos do que se quer ver, a direção da câmera, o campo de visão e a área útil.

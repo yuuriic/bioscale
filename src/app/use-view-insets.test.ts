@@ -42,6 +42,12 @@ describe("EXPLORE_INSETS", () => {
     expect(layoutAt(width, height)).toEqual(insets);
   });
 
+  it("is moved by the same amounts as the model-shaped opening of the background", () => {
+    const backdrop = read("./experience-backdrop.module.css");
+    expect(backdrop).toContain("--model-center: calc(50svh + (var(--explore-top) - var(--explore-bottom)) / 2);");
+    expect(backdrop).toContain("--model-shift: calc((var(--explore-right) - var(--explore-left)) / 2);");
+  });
+
   it("is chosen by the same breakpoints as the stylesheet", () => {
     for (const [width, height, insets] of WINDOWS) {
       vi.stubGlobal("window", {

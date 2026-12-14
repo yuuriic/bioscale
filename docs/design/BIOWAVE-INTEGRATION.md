@@ -1,9 +1,5 @@
 # BioWave na experiência
 
-> **Documento histórico.** As ondas saíram do produto no Bloco 09.1, a pedido do proprietário
-> ([ADR 0033](../adr/0033-interface-consolidada.md)). Os arquivos citados abaixo não existem mais; o componente
-> continua no catálogo.
-
 Como as ondas passaram do catálogo para o produto, no Bloco 08C.1. O componente está em
 [BIOWAVE.md](BIOWAVE.md), a decisão em [ADR 0024](../adr/0024-fundo-atras-do-canvas.md) e a luz dos
 modelos em [LIGHTING.md](../rendering/LIGHTING.md).
@@ -27,7 +23,6 @@ um teste de fronteira cobra isso.
 | `src/app/experience-backdrop.module.css` | a máscara |
 | `src/app/backdrop-masks/` | as imagens da máscara, de `node scripts/design/backdrop-masks.mjs` |
 | `src/app/backdrop-focus.ts` | quanto o fundo recua em cada situação |
-| `src/app/background-preference.tsx` | a preferência e o interruptor "Ondas no fundo" |
 
 O algoritmo é o do 08B, sem cópia. O componente ganhou uma propriedade, `pointerArea="page"`: o
 cursor é observado na página inteira, porque o Canvas, os painéis e a jornada ficam por cima.
@@ -122,11 +117,12 @@ Em telas só de toque, as ondas são um desenho parado. Um aparelho com toque **
 mouse. Com `prefers-reduced-motion` também ficam paradas, e mudar a preferência com a página aberta
 vale na hora.
 
-## Desligar
+## Sempre ligadas
 
-**Aparência → Ondas no fundo**, no painel de exploração e na abertura das jornadas. É um interruptor
-nativo, guardado neste navegador (`bioscale-background`). Desligado, o Canvas das ondas é desmontado:
-sobram zero ouvintes e zero quadros. Nada além da aparência depende dele.
+As ondas fazem parte da identidade visual aprovada pelo proprietário e ficam sempre à vista. Do Bloco 08C.1
+ao 09, o interruptor **Aparência → Ondas no fundo** podia desligá-las. Ele saiu no Bloco 09.1, com a
+interface consolidada ([ADR 0033](../adr/0033-interface-consolidada.md)); uma escolha antiga guardada no
+navegador (`bioscale-background`) deixou de valer.
 
 ## Ciclo de vida
 

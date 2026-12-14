@@ -6,8 +6,9 @@ Estado ao fim do Bloco 07F, em dezembro de 2026. "Antes" é a versão publicada 
 [0019](adr/0019-clique-e-materiais.md) (clique e materiais) e
 [0020](adr/0020-carregamento-cancelavel.md) (carregamento cancelável).
 
-O que veio depois é comparado à parte, por bloco. **Desde o Bloco 09.1, os atlas abrem com todas as camadas**, e os
-tempos deles nas tabelas abaixo não valem mais: ver [tudo ligado](#bloco-091-tudo-ligado).
+As ondas e a luz do Bloco 08C vieram depois e são comparadas [à parte](#bloco-08c-ondas-e-luz). **Desde o Bloco 09.1,
+os atlas abrem com todas as camadas**, e os tempos deles nas tabelas abaixo não valem mais: ver
+[tudo ligado](#bloco-091-tudo-ligado).
 
 **O que este documento não afirma.** Todos os números são de um só notebook com placa dedicada.
 Celular aparece como emulação de tela, rede e processador, e não de um aparelho. Nada aqui promete
@@ -472,7 +473,7 @@ cancela.
 Para encurtar sem desligar nada: pedir primeiro as camadas de fora, ou entregar malhas mais leves. As duas
 dependem de decisão ([ROADMAP.md](ROADMAP.md), bloco 13).
 
-Modelo girando sem parar, processo da GPU, ms por segundo:
+Modelo girando sem parar, processo da GPU, ms por segundo, em 11/12/2026, sem as ondas nas duas versões:
 
 | | Corpo | Atlas, como abre | Atlas, todas as camadas |
 | --- | ---: | ---: | ---: |
@@ -482,9 +483,24 @@ Modelo girando sem parar, processo da GPU, ms por segundo:
 O ganho da bússola foi preservado. O atlas, como abre, custa mais que antes porque mostra dez vezes mais
 estruturas; com as mesmas camadas, custa menos.
 
-Sem as ondas, mover o ponteiro não desenha nada, e em repouso não há quadro pendente. Memória: 17,6 MB de
-JavaScript na abertura e 51,2 MB com o interior; depois de 200 alternâncias de camada e 30 idas e voltas entre
-cenas, 54,8 MB, sem crescimento de geometrias.
+Memória: 18,1 MB de JavaScript na abertura e 51,6 MB com o interior; depois de 200 alternâncias de camada e 30
+idas e voltas entre cenas, 55,3 MB, sem crescimento de geometrias.
+
+### As ondas, de volta
+
+As ondas saíram e voltaram dentro do próprio 09.1 ([ADR 0033](adr/0033-interface-consolidada.md#correção)). Com
+elas, medido em 14/12/2026, na mesma sessão (os valores absolutos variam de um dia para outro nesta máquina):
+
+| Situação | Com ondas | Sem ondas |
+| --- | ---: | ---: |
+| Corpo girando, processo da GPU, ms por segundo | 25–29 | 26 |
+| Atlas girando, idem | 182–183 | 182–184 |
+| Cursor passeando 4 s sobre o corpo, script ms por segundo | 51–53 | 10 |
+| Quadros 3D pedidos pelo cursor | 0 | 0 |
+
+Girar o modelo custa o mesmo com e sem ondas. O cursor custa o mesmo que na versão publicada (52–54 ms/s), e
+não pede quadros ao modelo. Em repouso, nenhum quadro pendente. Na mesma sessão, a versão publicada gasta
+97–103 ms/s com o corpo girando: o ganho da bússola continua.
 
 ## Custos aceitos
 

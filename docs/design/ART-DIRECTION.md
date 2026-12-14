@@ -67,7 +67,7 @@ Valem em qualquer escala, do corpo ao DNA.
 
 ## 4. Composição
 
-- **Fundo:** branco gelo, liso. As ondas saíram no Bloco 09.1.
+- **Fundo:** branco gelo, com o BioWave discreto ([como ficou](BIOWAVE-INTEGRATION.md)).
 - **Modelo:** centro, com margem; o fundo é mais liso ao redor dele.
 - **Painéis:** brancos, opacos a 95%, uma sombra leve, presos às bordas.
 - **Texto:** alinhado à esquerda, curto, uma ideia por parágrafo.

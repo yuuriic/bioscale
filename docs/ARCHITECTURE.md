@@ -1492,7 +1492,7 @@ fase e de cena. O status de falha e a nova tentativa permanecem acessíveis
 por cima da narrativa.
 
 A cobertura é o próprio Canvas que esmaece: o driver aplica `opacity` ao elemento
-que o contém, e a página atrás continua à vista. Até o Bloco 08B era
+que o contém, e a página atrás, com as ondas, continua à vista. Até o Bloco 08B era
 uma camada da cor do fundo por cima. A máquina e os tempos não mudaram
 ([ADR 0024](./adr/0024-fundo-atras-do-canvas.md)).
 
@@ -2599,13 +2599,13 @@ O Bloco 07F não acrescentou cenas nem conteúdo. Entrega os modelos mais pesado
 
 Os Blocos 08A e 08B definiram a identidade provisória (branco gelo, Bio Teal, Geist e a marca Onda) e a base da interface: tokens em CSS, componentes nativos e o BioWave. O Engine, o rendering, o grafo, as cenas e os modelos não mudaram.
 
-O produto já usa os tokens, os botões e a marca, com a mesma disposição e os mesmos textos. O tema escuro está pronto, mas só aparece no catálogo; o [BioWave](design/BIOWAVE.md) esteve no produto do Bloco 08C.1 ao 09. Decisões: [ADR 0021](adr/0021-design-system-proprio.md), [ADR 0022](adr/0022-biowave-canvas-2d.md), [ADR 0023](adr/0023-temas-por-atributo.md). Documentação: [DESIGN-SYSTEM.md](design/DESIGN-SYSTEM.md).
+O produto já usa os tokens, os botões e a marca, com a mesma disposição e os mesmos textos. O tema escuro está pronto, mas só aparece no catálogo; o [BioWave](design/BIOWAVE.md) entrou no produto no Bloco 08C.1. Decisões: [ADR 0021](adr/0021-design-system-proprio.md), [ADR 0022](adr/0022-biowave-canvas-2d.md), [ADR 0023](adr/0023-temas-por-atributo.md). Documentação: [DESIGN-SYSTEM.md](design/DESIGN-SYSTEM.md).
 
 ## Fundo, luz e profundidade
 
-Os Blocos 08C.1 e 08C.2 deram ao visualizador uma iluminação própria. As cenas, o grafo, o Engine, os modelos, os materiais e a câmera não mudaram.
+Os Blocos 08C.1 e 08C.2 deram ao visualizador um fundo e uma iluminação próprios. As cenas, o grafo, o Engine, os modelos, os materiais e a câmera não mudaram.
 
-**Fundo.** Branco gelo, sem desenho. As ondas do Bloco 08C.1 saíram no 09.1 ([ADR 0033](adr/0033-interface-consolidada.md)).
+**Fundo.** `ExperienceBackdrop` (`src/app`) é irmão do Canvas no layout raiz: um Canvas 2D, atrás, sem eventos. O rendering não o conhece, ele não conhece o rendering, e um teste de fronteira confere. Lê o snapshot só para escolher entre dois recortes, e nunca pede um quadro 3D. Desde o Bloco 09.1, fica sempre ligado. [ADR 0024](adr/0024-fundo-atras-do-canvas.md), [BIOWAVE-INTEGRATION.md](design/BIOWAVE-INTEGRATION.md).
 
 **Luz.** `src/rendering/lighting` guarda um perfil (números) e o `LightRig`, que o monta uma vez dentro do Canvas. A principal e o preenchimento acompanham a câmera, copiando a orientação dela no quadro que já ia ser desenhado: não há ciclo próprio. Um perfil serve às 32 cenas. [ADR 0025](adr/0025-luz-presa-a-camera.md), [LIGHTING.md](rendering/LIGHTING.md).
 

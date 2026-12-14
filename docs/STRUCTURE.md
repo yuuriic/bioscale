@@ -33,7 +33,7 @@ as seções 5, 34 e 35.
 | `src/rendering/assets` | Carregamento, instância própria, transparência, destaque, falha e descarte de um `AssetDescriptor` (`AssetModel`, GLB). |
 | `public/assets/models` | Arquivos de modelo servidos pela aplicação, com nome versionado e cache HTTP imutável; proveniência em `docs/ASSETS.md`. Cópias locais sem autorização de distribuição ficam no `.gitignore`. |
 | `scripts/assets` | Preparação dos assets HRA, simplificação versionada da pele, geração dos esquemas do tecido e intracelulares (corpo celular, núcleo, cromatina e cromossomo), conversão SWC, preparação das estruturas moleculares do PDB (mmCIF) e conversão dos atlas esquelético e muscular BodyParts3D (OBJ → GLB por região, um manifesto por atlas). |
-| `scripts/design` | Geração dos estudos de marca, dos estudos do BioWave e dos wireframes ([design](design/DESIGN-SYSTEM.md)). |
+| `scripts/design` | Geração dos estudos de marca, dos estudos do BioWave, dos wireframes e das máscaras do fundo ([design](design/DESIGN-SYSTEM.md)). |
 | `scripts/performance` | Medição reproduzível da abertura das cenas, sem dependências ([PERFORMANCE.md](PERFORMANCE.md)). |
 | `src/content/nodes` | Instâncias de `BiologicalNode` (dataset), organizadas por domínio, e a composição do MVP. |
 | `src/content/references` | Instâncias de `ScientificReference` usadas pelo dataset, inclusive os termos UBERON (`uberon.ts`), CL e GO (`ontology-terms.ts`) o Neuroscience Online (`neuroscience-online.ts`) e literatura revisada com DOI (`literature.ts`). |
@@ -284,6 +284,9 @@ src/app/
 ├── use-view-insets.ts                faixas do Canvas cobertas pela interface
 ├── selection-coverage.ts             o que a cena tem para mostrar de uma estrutura
 ├── highlight-contrast.ts             recursos com o destaque alternativo
+├── experience-backdrop.tsx           Client Component: as ondas atrás do Canvas, com a máscara
+├── backdrop-masks/                   imagens da máscara (geradas por scripts/design/backdrop-masks.mjs)
+├── backdrop-focus.ts                 quanto o fundo recua em cada cena e com camadas transparentes
 ├── exploration-interface.tsx         Client Component: container da interface de exploração; comandos só pelo runtime (§17.8)
 ├── exploration-view-model.ts         modelos puros da interface: navegação, estrutura, layers, escala e créditos
 ├── scale-navigation.ts               escalas: a da cena atual e as cenas ligadas a ela pelo grafo

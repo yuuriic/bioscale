@@ -27,9 +27,9 @@ registra o contexto, a decisão e as alternativas de uma escolha específica.
 | [0019](./0019-clique-e-materiais.md) | Clique por blocos de triângulos e materiais compartilhados | aceita |
 | [0020](./0020-carregamento-cancelavel.md) | Carregamento cancelável e espera limitada na troca de cena | aceita |
 | [0021](./0021-design-system-proprio.md) | Design System próprio, em CSS e HTML nativo | aceita |
-| [0022](./0022-biowave-canvas-2d.md) | BioWave em Canvas 2D, com redesenho por área | só no catálogo, desde o 0033 |
+| [0022](./0022-biowave-canvas-2d.md) | BioWave em Canvas 2D, com redesenho por área | aceita |
 | [0023](./0023-temas-por-atributo.md) | Temas por atributo, com o escuro fora do produto | aceita |
-| [0024](./0024-fundo-atras-do-canvas.md) | Ondas atrás do Canvas, e o Canvas que esmaece | ondas substituídas pelo 0033 |
+| [0024](./0024-fundo-atras-do-canvas.md) | Ondas atrás do Canvas, e o Canvas que esmaece | aceita |
 | [0025](./0025-luz-presa-a-camera.md) | Luz neutra, presa à câmera | aceita |
 | [0026](./0026-sombra-de-contato-sem-mapa.md) | Sombra de contato desenhada, sem mapa de sombra | aceita |
 | [0027](./0027-acabamento-anatomico.md) | Acabamento anatômico na instância e retenção da superfície humana HRA | aceita |

@@ -157,10 +157,10 @@ uso muito mais longo.
 
 | Lugar | Situação |
 | --- | --- |
-| Explore e jornada | **removido** no 09.1 ([ADR 0033](../adr/0033-interface-consolidada.md)) |
-| Carregamento e falha | **removido** com o fundo |
+| Explore e jornadas, atrás do modelo | **ativo** desde o 08C.1 ([BIOWAVE-INTEGRATION.md](BIOWAVE-INTEGRATION.md)) |
+| Carregamento e falha | **ativo**: é o mesmo fundo |
 | Catálogo | **ativo** |
-| Página inicial | não usar, salvo novo pedido do proprietário |
+| Página inicial | pendente, no 08F. Hoje ela é o Explore, e já o mostra |
 | Painéis | **não usar**: texto denso |
 
 ## Limites

@@ -4,15 +4,14 @@
 
 ## Contexto
 
-A interface do Bloco 09 ainda trazia linhas onduladas atrás do modelo, três jornadas que se repetiam, dois
-botões de enquadrar, textos sobre arquivos e atlas na descrição das estruturas e camadas que começavam
+A interface do Bloco 09 trazia três jornadas que se repetiam, dois botões de enquadrar, textos sobre arquivos e atlas na descrição das estruturas e camadas que começavam
 desligadas. O proprietário pediu menos: só o que ajuda a compreender, explorar e conectar.
 
 ## Decisão
 
 | Antes | Agora |
 | --- | --- |
-| Ondas atrás do modelo, com máscara e preferência | nada. O fundo é o branco gelo |
+| Ondas atrás do modelo, com um interruptor para desligá-las | as mesmas ondas, sempre à vista. O interruptor saiu |
 | Três jornadas | uma, "Do corpo humano ao DNA", com 14 etapas. Os endereços antigos abrem na etapa em que começavam |
 | "Enquadrar modelo" e "Enquadrar seleção" | um "Enquadrar": a seleção, a região isolada ou o modelo |
 | "Vistas" e "Girar e mover" | um quadro, "Vistas e movimento" |
@@ -33,7 +32,7 @@ da hipófise e da pineal, para não escondê-las.
 
 | Alternativa | Motivo da rejeição |
 | --- | --- |
-| Ondas desligadas por padrão, com o interruptor | o pedido foi remover; manter código sem uso custa |
+| Tirar as ondas | foi feito e desfeito no próprio 09.1: o proprietário corrigiu o pedido, e as ondas são identidade aprovada |
 | Apagar as rotas antigas das jornadas | quebraria links já distribuídos |
 | Apagar `initiallyHidden` e `continuation` do engine | são contratos testados, sem custo; um modelo novo pode precisar |
 | Busca por biblioteca | a lista tem cerca de mil nomes; um filtro por texto basta |
@@ -43,8 +42,14 @@ da hipófise e da pineal, para não escondê-las.
 
 - Abrir um atlas com tudo ligado custa mais: de 1,8 para 26,3 MB no atlas completo
   ([PERFORMANCE.md](../PERFORMANCE.md#bloco-091-tudo-ligado)).
-- Substitui o [ADR 0024](0024-fundo-atras-do-canvas.md) nas ondas; o esmaecimento do Canvas continua.
 - Substitui, nas jornadas, os ADRs [0007](0007-representacao-intracelular-esquematica.md) e
   [0009](0009-jornada-completa-e-cabecalhos.md), e, nas camadas sob demanda, o
   [0012](0012-atlas-muscular-bodyparts3d.md) e o [0013](0013-composicao-musculoesqueletica.md).
-- O BioWave continua no catálogo de desenvolvimento.
+- O fundo continua o do [ADR 0024](0024-fundo-atras-do-canvas.md), recuperado do histórico sem mudança no
+  desenho. Só a máscara acompanha a nova posição do modelo, pelas mesmas faixas da câmera.
+
+## Correção
+
+O primeiro pedido do 09.1 incluía tirar as linhas onduladas, e elas saíram. O proprietário corrigiu: o fundo é
+parte da identidade visual aprovada. Ele voltou do commit `7ca4fcf`, com as mesmas linhas, cores, opacidade,
+espaçamento e máscaras.

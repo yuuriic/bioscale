@@ -6,7 +6,7 @@
   width: 320px;
   padding: var(--space-3) var(--space-4) var(--space-1);
   color: var(--color-text);
-  /* O modelo passa por trás: o fundo mantém o contraste do texto, e a sombra, da mesma cor, o desfaz
+  /* O modelo e as ondas passam por trás: o fundo mantém o contraste do texto, e a sombra, da mesma cor, o desfaz
      em volta. Um degradê faria o mesmo, mas atrasaria a primeira pintura (docs/PERFORMANCE.md). */
   background: var(--veil);
   box-shadow: 0 0 var(--space-6) var(--space-6) var(--veil);

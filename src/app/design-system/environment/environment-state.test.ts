@@ -6,18 +6,21 @@ import { levelsOf, LIGHTING_STUDIES, withLevels } from "./lighting-studies";
 describe("environment lab", () => {
   it("starts as the product looks", () => {
     const state = parseEnvironment({});
-    expect(state).toEqual({ scene: "human", light: "scientific", contactShadow: true, material: "scientific" });
+    expect(state).toEqual({ scene: "human", waves: "balanced", mask: true, still: false, light: "scientific", contactShadow: true, material: "scientific" });
     expect(LIGHTING_STUDIES[state.light].profile).toBe(SCIENTIFIC_LIGHTING);
   });
 
   it("reads a comparison from the address and ignores values it does not know", () => {
-    expect(parseEnvironment({ scene: "brain", light: "original", shadow: "off" })).toEqual({
+    expect(parseEnvironment({ scene: "brain", waves: "off", mask: "off", still: "on", light: "original", shadow: "off" })).toEqual({
       scene: "brain",
+      waves: "off",
+      mask: false,
+      still: true,
       light: "original",
       contactShadow: false,
       material: "scientific",
     });
-    expect(parseEnvironment({ light: "toString", scene: ["a", "b"] })).toEqual(parseEnvironment({}));
+    expect(parseEnvironment({ waves: "storm", light: "toString", scene: ["a", "b"] })).toEqual(parseEnvironment({}));
   });
 
   it("makes original and experimental material comparisons reproducible from the URL", () => {

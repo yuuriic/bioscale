@@ -115,7 +115,7 @@ modo escuro.
 ## Limites
 
 - O tema escuro existe só no catálogo ([THEMING.md](THEMING.md)).
-- O BioWave esteve no produto do 08C.1 ao 09 e hoje só aparece no catálogo
-  ([ADR 0033](../adr/0033-interface-consolidada.md)).
+- O BioWave está no produto desde o 08C.1 ([BIOWAVE-INTEGRATION.md](BIOWAVE-INTEGRATION.md)); os demais componentes
+  novos seguem só no catálogo.
 - Testado no Chrome e no Edge; Firefox, Safari e leitores de tela não
   ([ACCESSIBILITY.md](../ACCESSIBILITY.md)).

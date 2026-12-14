@@ -18,7 +18,7 @@ Os blocos do BioScale e o estado de cada um. Criado no Bloco 09.1: não havia um
 | 08C.1–08C.6 | Luz, acabamento dos modelos, destaque e enquadramento | Concluído |
 | 08D–08E | Redesenho de Explore e de Guided | Absorvidos pelos Blocos 09 e 09.1 |
 | 09 | Interface em volta do modelo, camadas, candidato de corpo | Concluído; não publicado |
-| **09.1** | Interface consolidada, jornada única, busca, tudo ligado ao abrir | **Aguardando aprovação** visual |
+| **09.1** | Interface consolidada, jornada única, busca, tudo ligado ao abrir; fundo de ondas mantido | **Aguardando aprovação** visual |
 
 ## Adiante
 

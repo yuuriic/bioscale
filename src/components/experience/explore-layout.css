@@ -1,7 +1,7 @@
 /*
  * Faixas que a interface de exploração cobre em volta do modelo. A câmera usa
- * as mesmas medidas (src/app/use-view-insets.ts): mudar aqui é mudar lá
- * (use-view-insets.test.ts confere).
+ * as mesmas medidas (src/app/use-view-insets.ts), e as ondas do fundo também:
+ * mudar aqui é mudar lá (use-view-insets.test.ts confere).
  */
 :root {
   --explore-top: 108px;

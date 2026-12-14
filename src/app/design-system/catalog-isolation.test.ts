@@ -58,7 +58,7 @@ describe("design system catalog", () => {
 
   it("does not mount the product's Canvas nor the exploration panel, and opens a Canvas of its own only in the environment lab", () => {
     const layout = read("app/layout.tsx");
-    expect(layout).toMatch(/<ProductOnly>\s*<ExperienceRenderingBridge \/>\s*<\/ProductOnly>/);
+    expect(layout).toMatch(/<ProductOnly>\s*<ExperienceBackdrop \/>\s*<ExperienceRenderingBridge \/>\s*<\/ProductOnly>/);
     expect(layout).toMatch(/<ProductOnly>\s*<ExplorationInterface \/>\s*<\/ProductOnly>/);
     const catalog = sources.filter((name) => name.startsWith("app/design-system/"));
     for (const file of catalog) {
@@ -75,9 +75,9 @@ describe("design system catalog", () => {
 });
 
 describe("product identity", () => {
-  it("has a plain background, with BioWave only in the catalog, and does not activate the dark theme yet", () => {
+  it("uses BioWave only as the backdrop and does not activate the dark theme yet", () => {
     const outside = product.filter((name) => !name.startsWith("components/ui/"));
-    expect(outside.filter((file) => read(file).includes("components/ui/biowave/"))).toEqual([]);
+    expect(outside.filter((file) => read(file).includes("components/ui/biowave/"))).toEqual(["app/experience-backdrop.tsx"]);
     for (const file of outside) {
       expect(read(file), file).not.toMatch(/components\/ui\/theme\//);
       expect(read(file), file).not.toContain("data-theme");
