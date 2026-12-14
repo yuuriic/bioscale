@@ -1,0 +1,271 @@
+{
+  "structure": "6KE9",
+  "source": {
+    "file": "pdb_00006ke9_xyz_v1-2.cif.gz",
+    "sha256": "14405e431b16416a6e390aea0d0da94dc79e10e2e64c658930bae7367db1ce9d",
+    "revision": "1.2",
+    "polymerChains": 10,
+    "hetatmOmitted": 10
+  },
+  "units": "1 SU = 1 nm (source coordinates in angstroms divided by 10)",
+  "frame": {
+    "description": "origin at the centroid of the histone C-alpha atoms; +Z along the DNA superhelix axis (least-variance axis of the C4' atoms, toward the 5' end of strand I); +Y toward the dyad base pair I:0?J:0",
+    "originNm": [
+      1.87812,
+      3.20539,
+      -4.04468
+    ],
+    "rotationRows": [
+      [
+        -0.982405,
+        0.068704,
+        -0.173668
+      ],
+      [
+        0.167758,
+        -0.084079,
+        -0.982236
+      ],
+      [
+        -0.082085,
+        -0.994088,
+        0.071074
+      ]
+    ]
+  },
+  "pairing": {
+    "pairs": 145,
+    "complementary": 145,
+    "watsonCrickN1N3Angstrom": {
+      "count": 105,
+      "range": [
+        2.41,
+        3.49
+      ]
+    },
+    "disrupted": [
+      {
+        "pair": "I:-72?J:72",
+        "n1n3Angstrom": 3.66
+      },
+      {
+        "pair": "I:-68?J:68",
+        "n1n3Angstrom": 3.71
+      },
+      {
+        "pair": "I:-65?J:65",
+        "n1n3Angstrom": 3.51
+      },
+      {
+        "pair": "I:-64?J:64",
+        "n1n3Angstrom": 3.95
+      },
+      {
+        "pair": "I:-62?J:62",
+        "n1n3Angstrom": 3.53
+      },
+      {
+        "pair": "I:-61?J:61",
+        "n1n3Angstrom": 4.15
+      },
+      {
+        "pair": "I:-59?J:59",
+        "n1n3Angstrom": 4.5
+      },
+      {
+        "pair": "I:-57?J:57",
+        "n1n3Angstrom": 3.79
+      },
+      {
+        "pair": "I:-53?J:53",
+        "n1n3Angstrom": 4.18
+      },
+      {
+        "pair": "I:-40?J:40",
+        "n1n3Angstrom": 3.54
+      },
+      {
+        "pair": "I:-38?J:38",
+        "n1n3Angstrom": 4.33
+      },
+      {
+        "pair": "I:-34?J:34",
+        "n1n3Angstrom": 3.81
+      },
+      {
+        "pair": "I:-31?J:31",
+        "n1n3Angstrom": 5.26
+      },
+      {
+        "pair": "I:-30?J:30",
+        "n1n3Angstrom": 5.19
+      },
+      {
+        "pair": "I:-29?J:29",
+        "n1n3Angstrom": 4.18
+      },
+      {
+        "pair": "I:-26?J:26",
+        "n1n3Angstrom": 3.73
+      },
+      {
+        "pair": "I:-19?J:19",
+        "n1n3Angstrom": 3.76
+      },
+      {
+        "pair": "I:-16?J:16",
+        "n1n3Angstrom": 3.62
+      },
+      {
+        "pair": "I:-12?J:12",
+        "n1n3Angstrom": 3.51
+      },
+      {
+        "pair": "I:-5?J:5",
+        "n1n3Angstrom": 3.56
+      },
+      {
+        "pair": "I:-2?J:2",
+        "n1n3Angstrom": 3.87
+      },
+      {
+        "pair": "I:-1?J:1",
+        "n1n3Angstrom": 3.6
+      },
+      {
+        "pair": "I:1?J:-1",
+        "n1n3Angstrom": 3.93
+      },
+      {
+        "pair": "I:7?J:-7",
+        "n1n3Angstrom": 3.88
+      },
+      {
+        "pair": "I:10?J:-10",
+        "n1n3Angstrom": 4.57
+      },
+      {
+        "pair": "I:12?J:-12",
+        "n1n3Angstrom": 3.57
+      },
+      {
+        "pair": "I:13?J:-13",
+        "n1n3Angstrom": 3.51
+      },
+      {
+        "pair": "I:14?J:-14",
+        "n1n3Angstrom": 3.6
+      },
+      {
+        "pair": "I:15?J:-15",
+        "n1n3Angstrom": 4.65
+      },
+      {
+        "pair": "I:16?J:-16",
+        "n1n3Angstrom": 3.6
+      },
+      {
+        "pair": "I:21?J:-21",
+        "n1n3Angstrom": 3.83
+      },
+      {
+        "pair": "I:24?J:-24",
+        "n1n3Angstrom": 3.84
+      },
+      {
+        "pair": "I:33?J:-33",
+        "n1n3Angstrom": 3.75
+      },
+      {
+        "pair": "I:54?J:-54",
+        "n1n3Angstrom": 3.82
+      },
+      {
+        "pair": "I:55?J:-55",
+        "n1n3Angstrom": 3.78
+      },
+      {
+        "pair": "I:59?J:-59",
+        "n1n3Angstrom": 3.64
+      },
+      {
+        "pair": "I:60?J:-60",
+        "n1n3Angstrom": 3.84
+      },
+      {
+        "pair": "I:62?J:-62",
+        "n1n3Angstrom": 4.12
+      },
+      {
+        "pair": "I:68?J:-68",
+        "n1n3Angstrom": 3.72
+      },
+      {
+        "pair": "I:72?J:-72",
+        "n1n3Angstrom": 3.53
+      }
+    ]
+  },
+  "bondsChecked": {
+    "count": 3335,
+    "rangeAngstrom": [
+      1.301,
+      1.554
+    ]
+  },
+  "counts": {
+    "histones": {
+      "chains": 8,
+      "residues": 753,
+      "helixResidues": 528,
+      "tubeSegments": 8,
+      "peptideLinks": 745
+    },
+    "dna": {
+      "strands": 2,
+      "nucleotides": 290
+    }
+  },
+  "report": {
+    "nucleosome-6ke9-histones": {
+      "file": "public/assets/models/molecular/nucleosome/nucleosome-6ke9-histones.v2.glb",
+      "bytes": 1171872,
+      "sha256": "e69bb58e9584a0d08876644a0315c9ffe924b31fc5fd305a63002b3fff509bea",
+      "meshes": 8,
+      "vertices": 24320,
+      "triangles": 48448,
+      "boundsNm": {
+        "min": [
+          -3.2687,
+          -3.2478,
+          -3.1272
+        ],
+        "max": [
+          3.3667,
+          3.7975,
+          3.2153
+        ]
+      }
+    },
+    "nucleosome-6ke9-dna": {
+      "file": "public/assets/models/molecular/nucleosome/nucleosome-6ke9-dna.v1.glb",
+      "bytes": 1571948,
+      "sha256": "b1e91cc5bb003dbf9fafe2233009399de3a973ffe3a7b2f276d7d893ec312dc3",
+      "meshes": 3,
+      "vertices": 41252,
+      "triangles": 48236,
+      "boundsNm": {
+        "min": [
+          -5.2699,
+          -4.8763,
+          -2.6625
+        ],
+        "max": [
+          5.2388,
+          5.3021,
+          2.6165
+        ]
+      }
+    }
+  }
+}
