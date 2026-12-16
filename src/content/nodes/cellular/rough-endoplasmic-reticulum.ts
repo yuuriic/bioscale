@@ -14,6 +14,8 @@ export const roughEndoplasmicReticulum: BiologicalNode = {
   name: "Retículo endoplasmático rugoso",
   domain: "cellular",
   type: "cellular_structure",
+  // Região do retículo endoplasmático (GO:0005791), uma organela.
+  organizationLevel: "organelle",
   educationalContent: {
     summary:
       "O retículo endoplasmático rugoso tem ribossomos aderidos à face voltada para o citoplasma, que lhe dão aspecto granuloso. Participa da síntese e da modificação de proteínas.",

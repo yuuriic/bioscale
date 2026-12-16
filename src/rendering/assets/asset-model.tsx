@@ -9,7 +9,7 @@ import {
   resolvePick,
 } from "@/rendering/selection/resolve-pick";
 import type { AssetSelection } from "@/rendering/selection/selection-highlight";
-import { AssetBoundary } from "./asset-boundary";
+import { AssetBoundary, PreviewBoundary } from "./asset-boundary";
 import {
   createAssetInstance,
   disposeAssetInstance,
@@ -18,7 +18,7 @@ import {
   setAssetOpacity,
 } from "./asset-instance";
 import type { AssetLoadEvent, AssetLoading } from "./asset-load-state";
-import { AssetLoader, awaitDownload } from "./gltf-loading";
+import { AssetLoader, awaitDownload, deferBehindPreview } from "./gltf-loading";
 
 const NO_OBJECTS: readonly SceneObject[] = [];
 
@@ -48,29 +48,51 @@ export interface AssetModelProps {
  *   esperar pelo mesmo arquivo.
  */
 export function AssetModel({ descriptor, objects, opacity, loading, selection }: AssetModelProps) {
+  const model = (source: string) => (
+    <GlbModel
+      source={source}
+      objects={objects ?? NO_OBJECTS}
+      opacity={opacity}
+      selection={selection}
+      alternateHighlight={descriptor.alternateHighlight === true}
+      contactShadows={descriptor.contactShadows}
+      surfaceFinish={descriptor.surfaceFinish}
+    />
+  );
+  if (descriptor.preview !== undefined) {
+    deferBehindPreview(descriptor.source);
+  }
+  const pending = <AssetPending descriptor={descriptor} report={loading.report} />;
+  // Com prévia: ela aparece enquanto o arquivo completo chega; se ela mesma
+  // ainda carrega ou falhou, nada é desenhado. O carregamento segue informado
+  // até o arquivo completo chegar, e uma falha dele remove também a prévia.
+  const fallback =
+    descriptor.preview === undefined ? (
+      pending
+    ) : (
+      <>
+        {pending}
+        <PreviewBoundary>
+          <Suspense fallback={null}>{model(descriptor.preview)}</Suspense>
+        </PreviewBoundary>
+      </>
+    );
   return (
     <AssetBoundary key={loading.attempts.get(descriptor.assetId) ?? 0} descriptor={descriptor} report={loading.report}>
-      <Suspense fallback={<AssetPending descriptor={descriptor} report={loading.report} />}>
-        <GlbModel
-          source={descriptor.source}
-          objects={objects ?? NO_OBJECTS}
-          opacity={opacity}
-          selection={selection}
-          alternateHighlight={descriptor.alternateHighlight === true}
-          contactShadows={descriptor.contactShadows}
-          surfaceFinish={descriptor.surfaceFinish}
-        />
-      </Suspense>
+      <Suspense fallback={fallback}>{model(descriptor.source)}</Suspense>
     </AssetBoundary>
   );
 }
 
 /**
  * Remove o recurso do cache do loader, inclusive uma falha guardada, para que
- * a próxima montagem o carregue de novo.
+ * a próxima montagem o carregue de novo. A prévia, se houver, também.
  */
 export function clearLoadedAsset(descriptor: AssetDescriptor): void {
   useLoader.clear(AssetLoader, descriptor.source);
+  if (descriptor.preview !== undefined) {
+    useLoader.clear(AssetLoader, descriptor.preview);
+  }
 }
 
 /**
@@ -90,6 +112,10 @@ function AssetPending({
     return () => report({ type: "loading", assetId, active: false });
   }, [assetId, report]);
   useEffect(() => awaitDownload(descriptor.source, () => clearLoadedAsset(descriptor)), [descriptor]);
+  useEffect(() => {
+    const { preview } = descriptor;
+    return preview === undefined ? undefined : awaitDownload(preview, () => useLoader.clear(AssetLoader, preview));
+  }, [descriptor]);
   return null;
 }
 

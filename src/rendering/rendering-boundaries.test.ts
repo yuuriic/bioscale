@@ -198,7 +198,8 @@ describe("rendering layer boundaries", () => {
     const canvas = read("rendering/canvas/experience-canvas.tsx");
     // A troca de cena esmaece só o elemento do Canvas; o aviso de WebGL e o estado de carregamento ficam fora dele.
     expect(canvas).toMatch(
-      /<WebGLBoundary>[\s\S]*<div ref=\{viewRef\} className=\{styles\.view\}>\s*<Canvas\b[\s\S]*<\/Canvas>\s*<\/div>\s*\{compass \? <Compass ref=\{compassRef\} \{\.\.\.compass\} \/> : null\}\s*\{annotation && idle \? <SelectionLabel ref=\{labelRef\}>\{annotation\}<\/SelectionLabel> : null\}\s*<\/WebGLBoundary>\s*<\/div>\s*<AssetLoadStatus state=\{loadState\} onRetry=\{retry\} \/>/,
+      // Bloco 09.2: a vista do modelo recebe foco e teclas (girar, mover, aproximar), com a explicação só para leitores de tela.
+      /<WebGLBoundary>[\s\S]*?\{rotate \|\| zoom \? \(\s*<p id=\{keysId\} hidden>[\s\S]*?<\/p>\s*\) : null\}[\s\S]*?<div\s+ref=\{viewRef\}\s+className=\{styles\.view\}[\s\S]*?onKeyDown,\s*\} : \{\}\)\}\s*>\s*<Canvas\b[\s\S]*<\/Canvas>\s*<\/div>\s*\{compass \? <Compass ref=\{compassRef\} \{\.\.\.compass\} \/> : null\}\s*\{annotation && idle \? <SelectionLabel ref=\{labelRef\}>\{annotation\}<\/SelectionLabel> : null\}\s*<\/WebGLBoundary>\s*<\/div>\s*<AssetLoadStatus state=\{loadState\} onRetry=\{retry\} \/>/,
     );
     expect(canvas).toMatch(/useReducer\(reduceAssetLoadState, INITIAL_ASSET_LOAD_STATE\)/);
   });
@@ -255,9 +256,12 @@ describe("rendering layer boundaries", () => {
       "./asset-load-state",
       "./gltf-loading",
     ]);
+    // Bloco 09.2: o fallback do Suspense é o AssetPending, acompanhado da prévia de carregamento quando há.
     expect(read(file)).toMatch(
-      /<AssetBoundary key=\{loading\.attempts\.get\(descriptor\.assetId\) \?\? 0\}[^>]*>\s*<Suspense fallback=\{<AssetPending /,
+      /<AssetBoundary key=\{loading\.attempts\.get\(descriptor\.assetId\) \?\? 0\}[^>]*>\s*<Suspense fallback=\{fallback\}>/,
     );
+    expect(read(file)).toMatch(/const pending = <AssetPending /);
+    expect(read(file)).toMatch(/descriptor\.preview === undefined \? \(\s*pending\s*\) : \(\s*<>\s*\{pending\}\s*<PreviewBoundary>/);
     expect(read(file)).not.toMatch(/\b(position|rotation|scale|visible)=\{|\buseFrame\b/);
   });
 

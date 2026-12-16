@@ -145,29 +145,110 @@ button.title:hover .name {
   grid-column: 1 / -1;
 }
 
-.more summary {
+/* Na folha da tela estreita, as abas estão na fileira única do alto. */
+@media (max-width: 640px) {
+  .tabs {
+    display: none;
+  }
+}
+
+.listHeading {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* A região em foco. */
+.row[data-chosen] > .head .name {
+  color: var(--color-link);
+}
+
+.row[data-chosen] > .head {
+  box-shadow: inset 3px 0 0 var(--color-action);
+}
+
+.head > button[aria-expanded] + .title {
+  padding-left: 0;
+}
+
+.elsewhere {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.elsewhere button {
+  justify-content: start;
+  text-align: left;
+}
+
+/* Cenas: as do contexto e, abaixo, todas, por grupo. */
+.scenes {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.sceneHeading {
+  margin: 0 0 var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.sceneGroup + .sceneGroup {
+  border-top: 1px solid var(--color-border);
+}
+
+.sceneGroup summary {
+  display: flex;
+  align-items: center;
   min-height: var(--size-target);
+  font-weight: var(--font-weight-medium);
   cursor: pointer;
 }
 
-.destinations {
+.sceneEntries {
   display: grid;
-  gap: var(--space-1);
-  margin: var(--space-1) 0 0;
+  gap: 2px;
+  margin: 0 0 var(--space-2);
   padding: 0;
   list-style: none;
 }
 
-.link {
+.scene {
+  display: grid;
+  width: 100%;
   min-height: var(--size-target);
-  padding: 0;
-  border: none;
-  color: var(--color-link);
-  background: none;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  color: inherit;
+  background: var(--color-action-subtle);
   font: inherit;
   text-align: left;
-  text-decoration: underline;
   cursor: pointer;
+}
+
+.scene:hover {
+  border-color: var(--color-border-strong);
+}
+
+.scene:hover .sceneName {
+  color: var(--color-link);
+}
+
+.scene:disabled {
+  border-color: var(--color-action);
+  background: none;
+  cursor: default;
+}
+
+.sceneName {
+  font-weight: var(--font-weight-medium);
+  line-height: 1.25;
 }
 
 .select {

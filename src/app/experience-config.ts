@@ -4,6 +4,7 @@ import {
   type AssetCredit,
   type AssetDescriptor,
 } from "@/assets/registry/asset-catalog";
+import { createAssetLoadStore, type AssetLoadStore } from "./asset-load-store";
 import { createBiologicalGraph, type BiologicalGraph } from "@/biology/graph/biological-graph";
 import { mvpBiologicalNodes } from "@/content/nodes/mvp-nodes";
 import { createExperience, type ExperienceRuntime } from "@/experience/engine/create-experience";
@@ -876,6 +877,8 @@ export interface ApplicationExperience {
   readonly transitions: readonly SceneTransition[];
   /** Experiências guiadas disponíveis; somente leitura. */
   readonly guided: GuidedExperienceRegistry;
+  /** O que o Canvas ainda carrega, para a interface (Bloco 09.2); estado do rendering, fora do Engine. */
+  readonly loads: AssetLoadStore;
 }
 
 /** Entrada de cena que referencia um asset ausente do catálogo. */
@@ -954,5 +957,5 @@ export function createApplicationExperience({
   const guided = createGuidedExperienceRegistry(APPLICATION_GUIDED_EXPERIENCES, scenes, graph);
   const runtime = createExperience({ graph, scenes, initialNodeId });
   runtime.navigation.setMode(mode);
-  return Object.freeze({ runtime, graph, scenes, assets, transitions, guided });
+  return Object.freeze({ runtime, graph, scenes, assets, transitions, guided, loads: createAssetLoadStore() });
 }

@@ -60,7 +60,7 @@ const SYSTEMS: Readonly<Record<string, SystemPresentation>> = {
   "candidate-pns": partial("nervous", "Só nervos e gânglios da órbita."),
   "candidate-cardiovascular": partial("cardiovascular", "Coração, coronárias, aorta, cavas e ramos. Não é a rede completa."),
   "candidate-respiratory": partial("respiratory", "Laringe, traqueia e árvore brônquica. Este modelo não publica os pulmões."),
-  "candidate-digestive": partial("digestive", "Fígado, pâncreas, esôfago, estômago, intestinos e vias biliares. Faltam glândulas salivares."),
+  "candidate-digestive": partial("digestive", "Glândulas submandibulares e sublinguais, fígado, pâncreas, esôfago, estômago, intestinos e vias biliares. Faltam as parótidas."),
   "candidate-endocrine": partial("endocrine", "Pâncreas, hipófise, pineal, suprarrenais e testículos. Faltam tireoide e paratireoides."),
   "candidate-urinary": partial("urinary", "Rins, ureteres, bexiga, vasos renais e uretra."),
   "candidate-lymphatic": partial("lymphatic", "Baço e timo. Faltam vasos linfáticos, linfonodos e tonsilas."),
@@ -81,18 +81,68 @@ export function systemPresentation(groupId: string): SystemPresentation | undefi
   return SYSTEMS[groupId];
 }
 
-/** Nas cenas do corpo inteiro, os sistemas que o modelo delas não traz. */
-const UNAVAILABLE: Readonly<Record<string, readonly UnavailableSystemView[]>> = {
+/**
+ * Cenas onde está o que falta a um grupo nesta cena: o resto do sistema, de
+ * outro modelo anatômico ou de outro recorte. Elas não se sobrepõem a esta;
+ * são abertas à parte, com o aviso do modelo (Bloco 09.2).
+ */
+const ELSEWHERE: Readonly<Record<string, readonly string[]>> = {
+  "body-nervous-system": ["brain", "peripheral-nervous-system"],
+  "body-skeletal-system": ["skeletal-system"],
+  "internal-heart": ["great-vessels"],
+  "internal-digestion": ["gastrointestinal-tract"],
+  "internal-endocrine": ["adrenal-glands", "cranial-endocrine-glands"],
+  "internal-reproductive": ["male-genital-organs"],
+  "spinal-segmentation": ["brain"],
+  "head-central": ["spinal-cord"],
+  "global-cns": ["spinal-cord"],
+  "global-vascular": ["cardiovascular-system"],
+  "global-digestive": ["digestive-system"],
+  "global-urinary": ["urinary-system"],
+  "candidate-cns": ["spinal-cord"],
+  "candidate-respiratory": ["respiratory-system"],
+  "candidate-lymphatic": ["lymphatic-system"],
+};
+
+export function elsewhereOf(groupId: string): readonly string[] {
+  return ELSEWHERE[groupId] ?? [];
+}
+
+/**
+ * Cenas da mesma parte do corpo que uma região, em outro modelo: o que a aba
+ * Cenas oferece primeiro quando a região está em foco (Bloco 09.2). A cabeça
+ * do corpo HRA e do atlas não traz o encéfalo; a cena da cabeça traz.
+ */
+const REGION_SCENES: Readonly<Record<string, readonly string[]>> = {
+  "internal-head": ["head-neuroanatomy"],
+  "global-head": ["head-neuroanatomy"],
+  "group-head-neck": ["head-neuroanatomy"],
+};
+
+export function regionScenesOf(groupId: string): readonly string[] {
+  return REGION_SCENES[groupId] ?? [];
+}
+
+/**
+ * Nas cenas do corpo inteiro, os sistemas que o modelo delas não traz, e as
+ * cenas que os mostram. Não são indisponíveis: estão em outra cena.
+ */
+const UNAVAILABLE: Readonly<Record<string, readonly (Omit<UnavailableSystemView, "elsewhere"> & { readonly scenes: readonly string[] })[]>> = {
   human: [
-    { id: "muscular", label: "Muscular", note: "Este modelo não publica músculos. O atlas muscular está em outra cena, de outro modelo anatômico." },
+    { id: "muscular", label: "Muscular", note: "Este modelo não publica músculos. O atlas muscular está em outra cena, de outro modelo anatômico.", scenes: ["muscular-system", "musculoskeletal-system"] },
   ],
   [ANATOMY_NODE_ID]: [
-    { id: "respiratory", label: "Respiratório", note: "Este modelo não publica os pulmões. O sistema respiratório está em outra cena, de outro modelo anatômico." },
-    { id: "lymphatic", label: "Linfático", note: "Os órgãos linfáticos estão em outra cena, de outro modelo anatômico." },
+    { id: "respiratory", label: "Respiratório", note: "Este modelo não publica os pulmões. O sistema respiratório está em outra cena, de outro modelo anatômico.", scenes: ["respiratory-system"] },
+    { id: "lymphatic", label: "Linfático", note: "Os órgãos linfáticos estão em outra cena, de outro modelo anatômico.", scenes: ["lymphatic-system"] },
   ],
 };
 
 /** Um sistema só falta se a cena não tem um grupo com o seu nome. */
-export function unavailableSystems({ nodeId, layerGroups = [] }: SceneDefinition): readonly UnavailableSystemView[] {
-  return (UNAVAILABLE[nodeId] ?? []).filter(({ label }) => !layerGroups.some((group) => group.kind === "system" && group.label === label));
+export function unavailableSystems(
+  { nodeId, layerGroups = [] }: SceneDefinition,
+  label: (sceneId: string) => { readonly nodeId: string; readonly label: string } | undefined = () => undefined,
+): readonly UnavailableSystemView[] {
+  return (UNAVAILABLE[nodeId] ?? [])
+    .filter(({ label: name }) => !layerGroups.some((group) => group.kind === "system" && group.label === name))
+    .map(({ scenes, ...system }) => ({ ...system, elsewhere: scenes.flatMap((id) => label(id) ?? []) }));
 }

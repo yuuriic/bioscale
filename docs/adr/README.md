@@ -39,3 +39,4 @@ registra o contexto, a decisão e as alternativas de uma escolha específica.
 | [0031](./0031-interface-em-volta-do-modelo.md) | A interface em volta do modelo | aceita tecnicamente |
 | [0032](./0032-candidato-de-corpo.md) | Candidato de corpo atrás de uma variável | proposta |
 | [0033](./0033-interface-consolidada.md) | Interface consolidada: só o que serve ao modelo | aceita |
+| [0034](./0034-exploracao-contextual.md) | Exploração contextual e prévias de carregamento | aceita |

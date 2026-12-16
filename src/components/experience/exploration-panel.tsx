@@ -1,27 +1,26 @@
-import { useEffect, useRef, useState, type FocusEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FocusEvent } from "react";
 import { Button, IconButton } from "@/components/ui/action/button";
 import { SegmentedControl } from "@/components/ui/action/group";
 import { Icon } from "@/components/ui/icon/icon";
-import { arrowLeftIcon, closeIcon, layersIcon } from "@/components/ui/icon/icons";
+import { closeIcon, layersIcon } from "@/components/ui/icon/icons";
 import { CameraBar } from "./camera-bar";
 import type {
-  CameraMoveView,
   CameraView,
   CreditView,
   LayersView,
   NavigationView,
-  ScaleView,
+  ScalesView,
+  ScenesView,
   StructureSearchEntry,
   StructureView,
 } from "./exploration-views";
 import { ScaleNavigator } from "./scale-navigator";
-import { SystemsPanel } from "./systems-panel";
+import { SystemsPanel, type ExplorationTab } from "./systems-panel";
 import styles from "./exploration-panel.module.css";
 
 /** Comandos da interface; a aplicação os liga ao ExperienceRuntime. */
 export interface ExplorationActions {
   readonly onBack: () => void;
-  readonly onReturnTo: (index: number) => void;
   readonly onExplore: (nodeId: string) => void;
   /** Vai à cena de outra escala: volta pelo percurso, se ela estiver nele. */
   readonly onGoToScale: (nodeId: string) => void;
@@ -42,117 +41,120 @@ export interface ExplorationActions {
   readonly onSetGroupOpacity: (groupId: string, opacity: number) => void;
   readonly onResetGroup: (groupId: string) => void;
   readonly onIsolateGroup: (groupId: string | undefined) => void;
+  /** Põe uma região em foco, ou tira o foco: a câmera, os sistemas e as cenas a seguem. */
+  readonly onFocusRegion: (groupId: string | undefined) => void;
   readonly onShowAll: () => void;
   readonly onHideAll: () => void;
   /** Volta ao que a cena mostrava ao abrir: camadas, seleção e câmera. */
   readonly onRestore: () => void;
   readonly onResetCamera: () => void;
-  /** Alternativa por botões aos gestos de girar, aproximar e mover. */
-  readonly onMoveCamera?: (move: CameraMoveView) => void;
-  /** Enquadra a estrutura selecionada, a região isolada ou o modelo. */
+  /** Enquadra a estrutura selecionada, a região em foco ou o modelo. */
   readonly onFrame?: () => void;
   readonly onShowView?: (viewId: string) => void;
-  readonly onPreviousView?: () => void;
-}
-
-export interface InteractionHints {
-  readonly select: boolean;
-  readonly rotate: boolean;
-  readonly zoom: boolean;
 }
 
 export interface ExplorationPanelProps {
   readonly navigation: NavigationView;
-  readonly scales: readonly ScaleView[];
+  readonly scales: ScalesView;
   readonly structure: StructureView | undefined;
   readonly layers: LayersView;
-  readonly hints: InteractionHints;
+  readonly scenes: ScenesView;
   readonly camera?: CameraView | undefined;
-  /** De onde se vê o modelo agora; à parte, para que a câmera não renderize o painel. */
-  readonly orientation?: ReactNode;
   readonly credits: readonly CreditView[];
   readonly search: (query: string) => readonly StructureSearchEntry[];
   readonly actions: ExplorationActions;
 }
 
+type SheetTab = "structure" | ExplorationTab;
+
+const EXPLORATION_TABS: readonly { readonly value: ExplorationTab; readonly label: string }[] = [
+  { value: "systems", label: "Sistemas" },
+  { value: "regions", label: "Regiões" },
+  { value: "scenes", label: "Cenas" },
+];
+
 /**
- * Interface de exploração em volta do modelo: sistemas à esquerda, estrutura
- * à direita, escalas no alto e câmera embaixo. Nas telas médias, os sistemas
- * ficam atrás de um botão; nas estreitas, os dois painéis dividem uma folha
- * na base. Componente de apresentação: recebe modelos prontos e comandos; não
- * conhece runtime, grafo nem rendering.
+ * Interface de exploração em volta do modelo: Sistemas, Regiões e Cenas à
+ * esquerda, a ficha da estrutura à direita, as escalas no alto e a câmera
+ * embaixo. Nas telas médias, o painel da esquerda fica atrás de um botão; nas
+ * estreitas, os dois dividem uma folha na base, com uma só fileira de abas.
+ * Componente de apresentação: recebe modelos prontos e comandos; não conhece
+ * runtime, grafo nem rendering.
  */
 export function ExplorationPanel({
   navigation,
   scales,
   structure,
   layers,
-  hints,
+  scenes,
   camera,
-  orientation,
   credits,
   search,
   actions,
 }: ExplorationPanelProps) {
   const keptFocus = useKeptFocus();
-  /** Só vale nas telas estreitas. */
-  const [tab, setTab] = useState<"structure" | "systems">("structure");
+  const [tab, setTab] = useState<ExplorationTab>("systems");
+  /** Só vale nas telas estreitas: a ficha ou o painel de exploração. */
+  const [sheet, setSheet] = useState<"structure" | "explore">("structure");
   /** Só vale nas telas médias. */
-  const [systemsOpen, setSystemsOpen] = useState(false);
-  const { relatedDestinations = [] } = navigation;
-  const systemsTitle = layers.groups === undefined && layers.layers.length > 0 ? "Camadas" : "Sistemas";
+  const [explorerOpen, setExplorerOpen] = useState(false);
+  const sheetTab: SheetTab = sheet === "structure" ? "structure" : tab;
   return (
-    <div className={styles.workspace} data-tab={tab} {...keptFocus}>
+    <div className={styles.workspace} data-sheet={sheet} {...keptFocus}>
       <section className={styles.tabs} aria-label="Escolha do painel">
-        <SegmentedControl
+        <SegmentedControl<SheetTab>
+          fill
           label="Painel"
-          name="exploration-tab"
-          value={tab}
-          options={[{ value: "structure", label: "Estrutura" }, { value: "systems", label: systemsTitle }]}
-          onChange={setTab}
+          name="exploration-sheet"
+          value={sheetTab}
+          options={[{ value: "structure", label: "Estrutura" }, ...EXPLORATION_TABS]}
+          onChange={(value) => {
+            if (value === "structure") {
+              setSheet("structure");
+            } else {
+              setSheet("explore");
+              setTab(value);
+            }
+          }}
         />
       </section>
       <div className={styles.scales}>
-        <ScaleNavigator scales={scales} onGo={actions.onGoToScale} />
+        <ScaleNavigator scales={scales.steps} back={scales.back} onGo={actions.onGoToScale} onBack={actions.onBack} />
       </div>
-      <aside className={styles.systems} aria-label={systemsTitle} data-open={systemsOpen || undefined}>
+      <aside className={styles.systems} aria-label="Explorar" data-open={explorerOpen || undefined}>
         <div className={styles.systemsToggle}>
-          <Button aria-expanded={systemsOpen} aria-controls="exploration-systems" icon={layersIcon} onClick={() => setSystemsOpen(!systemsOpen)}>
-            {systemsTitle}
+          <Button aria-expanded={explorerOpen} aria-controls="exploration-systems" icon={layersIcon} onClick={() => setExplorerOpen(!explorerOpen)}>
+            Explorar
           </Button>
         </div>
         <div id="exploration-systems" className={styles.systemsBody}>
           <h2 className={styles.heading} tabIndex={-1}>
-            <Icon icon={layersIcon} size="small" /> {systemsTitle}
+            <Icon icon={layersIcon} size="small" /> Explorar
           </h2>
           <SystemsPanel
+            tab={tab}
+            tabs={EXPLORATION_TABS}
+            onTab={setTab}
             layers={layers}
-            destinations={relatedDestinations}
+            scenes={scenes}
             selectedNodeId={structure?.selected ? structure.nodeId : undefined}
             search={search}
+            credits={credits}
             actions={{
               ...actions,
               onFind: (entry) => {
                 actions.onFind(entry);
                 // Na tela estreita, o resultado é a ficha, que está na outra aba.
-                setTab("structure");
+                setSheet("structure");
               },
             }}
           />
         </div>
       </aside>
       <aside className={styles.panel} aria-label="Estrutura">
-        {navigation.canGoBack ? <PathSection navigation={navigation} actions={actions} /> : null}
-        {structure ? (
-          <StructureSection structure={structure} navigation={navigation} credits={credits} actions={actions} />
-        ) : null}
+        {structure ? <StructureSection structure={structure} navigation={navigation} actions={actions} /> : null}
       </aside>
-      <CameraBar
-        hints={hints}
-        camera={camera}
-        orientation={orientation}
-        actions={actions}
-      />
+      <CameraBar camera={camera} actions={actions} />
     </div>
   );
 }
@@ -187,40 +189,21 @@ function useKeptFocus() {
   };
 }
 
-function PathSection({ navigation, actions }: { readonly navigation: NavigationView; readonly actions: ExplorationActions }) {
-  return (
-    <nav aria-label="Percurso" className={styles.path}>
-      <IconButton icon={arrowLeftIcon} label="Voltar" onClick={actions.onBack} />
-      <ol className={styles.breadcrumbs}>
-        {navigation.breadcrumbs.map((crumb) => (
-          <li key={crumb.index}>
-            {crumb.current ? (
-              <span aria-current="page">{crumb.name}</span>
-            ) : (
-              <button type="button" className={styles.link} onClick={() => actions.onReturnTo(crumb.index)}>
-                {crumb.name}
-              </button>
-            )}
-          </li>
-        ))}
-      </ol>
-    </nav>
-  );
-}
-
-/** Ficha da estrutura: o essencial à vista, e o resto em seções que se abrem. */
+/**
+ * Ficha da estrutura: só o que a ciência diz dela. Nome, classificação,
+ * descrição, função e, recolhido, o resto. A navegação está na barra de
+ * escalas e na aba Cenas; os controles de visualização, no painel da
+ * esquerda; fontes, créditos e licenças ficam para o ícone de informação.
+ */
 function StructureSection({
   structure,
-  navigation: { directDestination, representation, representationKind },
-  credits,
+  navigation: { representationKind },
   actions,
 }: {
   readonly structure: StructureView;
   readonly navigation: NavigationView;
-  readonly credits: readonly CreditView[];
   readonly actions: ExplorationActions;
 }) {
-  const { concealedBy, layer, scales = [] } = structure;
   return (
     <section className={styles.structure} aria-labelledby="exploration-structure" aria-live="polite">
       <div className={styles.title}>
@@ -238,78 +221,9 @@ function StructureSection({
           <p className={styles.text}>{structure.function}</p>
         </>
       ) : null}
-
-      <div className={styles.actions}>
-        {structure.exploration === "available" ? (
-          <Button variant="primary" onClick={() => actions.onExplore(structure.nodeId)}>
-            Explorar {structure.name}
-          </Button>
-        ) : null}
-        {concealedBy ? (
-          <Button onClick={() => actions.onSeeThrough(concealedBy.layerId)}>
-            Ver através da camada {concealedBy.label}
-          </Button>
-        ) : null}
-        {layer ? (
-          <Button aria-pressed={layer.isolated} onClick={() => actions.onIsolate(layer.isolated ? undefined : layer.id)}>
-            Isolar
-          </Button>
-        ) : null}
-        {directDestination && !structure.selected ? (
-          <Button variant="primary" onClick={() => actions.onExplore(directDestination.nodeId)}>
-            Ver mais de perto: {directDestination.name}
-          </Button>
-        ) : null}
-      </div>
       {structure.highlight ? <p className={styles.meta}>{structure.highlight}</p> : null}
       {structure.exploration === "unavailable" && !structure.partlyShown ? (
         <p className={styles.meta}>Representação visual ainda não disponível para esta estrutura.</p>
-      ) : null}
-
-      {structure.relations.length > 0 ? (
-        <details className={styles.details}>
-          <summary>Relações</summary>
-          <ul className={styles.list}>
-            {structure.relations.map((relation) => {
-              const other = (
-                <button type="button" className={styles.link} onClick={() => actions.onConsult(relation.nodeId)}>
-                  {relation.name}
-                </button>
-              );
-              return (
-                <li key={`${relation.direction}:${relation.phrase}:${relation.nodeId}`}>
-                  {relation.direction === "outgoing" ? (
-                    <>
-                      Esta estrutura {relation.phrase} {other}
-                    </>
-                  ) : (
-                    <>
-                      {other} {relation.phrase} esta estrutura
-                    </>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </details>
-      ) : null}
-
-      {scales.length > 0 ? (
-        <details className={styles.details}>
-          <summary>Outras escalas</summary>
-          <dl className={styles.scaleList}>
-            {scales.map(({ label, destinations }) => (
-              <div key={label}>
-                <dt>{label}</dt>
-                {destinations.map(({ nodeId, name }) => (
-                  <dd key={nodeId}>
-                    <button type="button" className={styles.link} onClick={() => actions.onGoToScale(nodeId)}>{name}</button>
-                  </dd>
-                ))}
-              </div>
-            ))}
-          </dl>
-        </details>
       ) : null}
 
       {structure.characteristics.length > 0 || structure.scale ? (
@@ -325,72 +239,6 @@ function StructureSection({
           ) : null}
         </details>
       ) : null}
-
-      <details className={styles.details}>
-        <summary>Fontes, modelo e licença</summary>
-        {structure.sources.length > 0 ? (
-          <ul className={styles.list}>
-            {structure.sources.map((source) => (
-              <li key={source.citation}>
-                {source.url ? (
-                  <a href={source.url} target="_blank" rel="noreferrer">
-                    {source.citation}
-                  </a>
-                ) : (
-                  source.citation
-                )}
-              </li>
-            ))}
-          </ul>
-        ) : null}
-        {structure.reviewStatus ? <p className={styles.meta}>Revisão científica: {structure.reviewStatus}.</p> : null}
-        {representation ? <p className={styles.meta}>{representation}</p> : null}
-        <CreditsSection credits={credits} />
-      </details>
     </section>
-  );
-}
-
-export function CreditsSection({ credits }: { readonly credits: readonly CreditView[] }) {
-  return (
-    <details className={styles.details}>
-      <summary>Créditos dos modelos 3D</summary>
-      <ul className={styles.list}>
-        {credits.map((credit) => (
-          <li key={credit.title} className={styles.credit}>
-            <strong>{credit.title}</strong>
-            <br />
-            {credit.creators}. {credit.publisher}.{" "}
-            <a href={credit.source.url} target="_blank" rel="noreferrer">
-              {credit.source.label}
-            </a>
-            .{" "}
-            {credit.license ? (
-              <>
-                Licença:{" "}
-                <a href={credit.license.url} target="_blank" rel="noreferrer license">
-                  {credit.license.label}
-                </a>
-                .
-              </>
-            ) : (
-              "Obra original do BioScale; licença ainda não definida pelo proprietário."
-            )}
-            <br />
-            {credit.origin === "bioscale"
-              ? `Gerado pelo BioScale. ${credit.modifications.join(" ")}`.trim()
-              : credit.modifications.length > 0
-                ? `Modificações do BioScale: ${credit.modifications.join(" ")}`
-                : "Arquivo original, sem modificações do BioScale."}
-            {credit.notices.map((notice) => (
-              <span key={notice}>
-                <br />
-                {notice}
-              </span>
-            ))}
-          </li>
-        ))}
-      </ul>
-    </details>
   );
 }

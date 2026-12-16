@@ -6,6 +6,7 @@ import {
   type ExplorationActions,
 } from "@/components/experience/exploration-panel";
 import {
+  useAssetLoadStore,
   useBiologicalGraph,
   useCameraDirector,
   useExperienceAssets,
@@ -14,25 +15,23 @@ import {
   useSceneTransitions,
 } from "./experience-runtime-provider";
 import {
-  describeAnatomicalDestinations,
   describeCamera,
   describeCredits,
-  describeDirectDestination,
-  describeRepresentation,
   describeRepresentationKind,
   describeLayers,
   describeLayerStructures,
   describeNavigation,
   describeStructure,
   destinationName,
+  sceneEntryOf,
 } from "./exploration-view-model";
 import type { ExperienceSnapshot } from "@/experience/engine/experience-snapshot";
-import type { NavigationState } from "@/experience/navigation/navigation-state";
 import { navigateTo } from "@/experience/engine/navigate-to";
 import { describeScales } from "./scale-navigation";
+import { describeScenes } from "./scene-catalog";
 import { createStructureSearch, revealStructure } from "./structure-search";
-import { moveCamera } from "@/rendering/camera/move-camera";
-import { describeView, isAnatomical, type ViewId } from "./scene-views";
+import type { ViewId } from "./scene-views";
+import { useAssetLoadState } from "./use-asset-load-state";
 import { useExperienceSnapshot } from "./use-experience-snapshot";
 
 /**
@@ -50,8 +49,11 @@ import { useExperienceSnapshot } from "./use-experience-snapshot";
  * Só existe em Explore Mode; em Guided Mode, a jornada tem a sua interface.
  *
  * O painel não depende da câmera: os estados que ele lê mantêm a referência
- * quando só a pose muda, e um passo do zoom não o renderiza de novo. Só a
- * leitura da vista atual, um texto à parte, acompanha a pose.
+ * quando só a pose muda, e um passo do zoom não o renderiza de novo.
+ *
+ * A região em foco é do CameraDirector, da cena atual: troca de cena e
+ * restaurar a câmera a desfazem. Ela muda o contexto (câmera, sistemas e
+ * cenas), não o grafo.
  */
 export function ExplorationInterface() {
   const { navigation, selection, layers } = useExperienceSnapshot();
@@ -70,20 +72,24 @@ const ExplorationContent = memo(function ExplorationContent({
   const transitions = useSceneTransitions();
   const currentNodeId = navigation.currentNode;
   const scene = scenes.getScene(currentNodeId);
-  const capabilities = scene?.capabilities ?? [];
   const director = useCameraDirector();
   const directed = useSyncExternalStore(director.subscribe, director.getState, director.getState);
+  const loadState = useAssetLoadState(useAssetLoadStore());
+  // A região em foco é do diretor de câmera, e só vale na cena em que foi escolhida.
+  const focusedRegionId = directed.nodeId === currentNodeId ? directed.region : undefined;
 
   const actions = useMemo<ExplorationActions>(
     () => ({
       onBack: () => runtime.experience.back(),
-      onReturnTo: (index) => runtime.experience.returnToBreadcrumb(index),
       onExplore: (nodeId) => {
         if (scenes.getScene(nodeId) !== undefined) {
           runtime.experience.enter(nodeId);
         }
       },
-      onGoToScale: (nodeId) => navigateTo(runtime, nodeId),
+      // Integrado de 6461051 (Codex): voltar à escala da cena atual limpa a seleção.
+      onGoToScale: (nodeId) => {
+        if (navigateTo(runtime, nodeId) === "unchanged") runtime.selection.clearSelection();
+      },
       onConsult: (nodeId) => runtime.selection.select(nodeId),
       onFind: ({ nodeId, sceneId }) => {
         if (sceneId !== undefined) {
@@ -116,6 +122,7 @@ const ExplorationContent = memo(function ExplorationContent({
       onResetGroup: (groupId) => runtime.layers.resetGroup(groupId),
       onIsolateGroup: (groupId) =>
         groupId === undefined ? runtime.layers.clearIsolation() : runtime.layers.isolateGroup(groupId),
+      onFocusRegion: (groupId) => director.focusRegion(groupId),
       onShowAll: () => runtime.layers.showAll(),
       onHideAll: () => runtime.layers.hideAll(),
       onRestore: () => {
@@ -126,14 +133,6 @@ const ExplorationContent = memo(function ExplorationContent({
       onResetCamera: () => director.reset(),
       onFrame: () => director.frame(),
       onShowView: (viewId) => director.showView(viewId as ViewId),
-      onPreviousView: () => director.previous(),
-      onMoveCamera: (move) => {
-        const preset = scenes.getScene(runtime.navigation.getState().currentNode)?.camera;
-        if (preset !== undefined) {
-          const { position, target } = moveCamera(runtime.camera.getState(), preset, move);
-          runtime.camera.setPositionAndTarget(position, target);
-        }
-      },
     }),
     [runtime, scenes, graph, director],
   );
@@ -159,40 +158,35 @@ const ExplorationContent = memo(function ExplorationContent({
     selection.selectedNodeId !== undefined,
     layers,
   );
-  const scalesOf = (at: Pick<NavigationState, "currentNode" | "history">) =>
-    describeScales({ graph, scenes, transitions, nameOf: (nodeId) => destinationName(graph, currentNodeId, nodeId) }, at);
+  const selectedNodeId = selection.selectedNodeId;
+  const sceneEntry = sceneEntryOf(graph, scenes, currentNodeId);
+  const navigationView = describeNavigation(graph, navigation);
+  const previous = navigationView.breadcrumbs.at(-2);
   return (
     <ExplorationPanel
-      navigation={{
-        ...describeNavigation(graph, navigation),
-        representation: describeRepresentation(scene),
-        representationKind: describeRepresentationKind(scene),
-        // Descida declarada pelas transições (ex.: corpo → medula, neurônio → corpo celular).
-        directDestination: describeDirectDestination(graph, transitions, navigation.currentNode),
-        relatedDestinations: describeAnatomicalDestinations(graph, scenes, navigation.currentNode),
+      navigation={{ ...navigationView, representationKind: describeRepresentationKind(scene) }}
+      scales={{
+        steps: describeScales(
+          { graph, scenes, transitions, nameOf: (nodeId) => destinationName(graph, currentNodeId, nodeId) },
+          navigation,
+          selectedNodeId,
+        ),
+        back: navigationView.canGoBack ? previous?.name : undefined,
       }}
-      scales={scalesOf(navigation)}
-      structure={structure && {
-        ...structure,
-        scales: scalesOf({ currentNode: shownNodeId, history: [] }).filter(({ state }) => state === "available"),
-      }}
-      layers={describeLayers(scene, layers, structuresByLayer)}
-      hints={{
-        select: capabilities.includes("select"),
-        rotate: capabilities.includes("rotate"),
-        zoom: capabilities.includes("zoom"),
-      }}
-      camera={describeCamera(scene, directed, selection.selectedNodeId, layers)}
-      orientation={scene !== undefined && isAnatomical(scene) ? <CurrentView /> : undefined}
+      structure={structure}
+      layers={describeLayers(scene, layers, structuresByLayer, { sceneEntry, loadingAssets: loadState.loading, focusedRegionId })}
+      scenes={describeScenes({
+        graph,
+        scenes,
+        transitions,
+        currentNodeId,
+        selectedNodeId,
+        region: scene?.layerGroups?.find(({ id }) => id === focusedRegionId),
+      })}
+      camera={describeCamera(scene, directed, selectedNodeId, layers)}
       credits={credits}
       actions={actions}
       search={search}
     />
   );
 });
-
-/** De onde se vê o modelo, em palavras: o mesmo que o indicador de orientação mostra. */
-function CurrentView() {
-  const { position, target } = useExperienceSnapshot().camera;
-  return `${describeView(position, target)}.`;
-}

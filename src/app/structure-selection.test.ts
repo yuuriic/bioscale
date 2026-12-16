@@ -78,9 +78,9 @@ function press(list: StructureList, key: "ArrowDown" | "ArrowUp" | "Home" | "End
 
 const noop = () => undefined;
 const actions: ExplorationActions = {
-  onBack: noop, onReturnTo: noop, onExplore: noop, onGoToScale: noop, onConsult: noop, onFind: noop, onClearSelection: noop, onSetVisibility: noop,
+  onBack: noop, onExplore: noop, onGoToScale: noop, onConsult: noop, onFind: noop, onClearSelection: noop, onSetVisibility: noop,
   onSetTransparent: noop, onSetOpacity: noop, onSeeThrough: noop, onIsolate: noop, onShowGroup: noop, onHideGroup: noop,
-  onSetGroupOpacity: noop, onResetGroup: noop, onIsolateGroup: noop, onShowAll: noop, onHideAll: noop, onRestore: noop, onResetCamera: noop,
+  onSetGroupOpacity: noop, onResetGroup: noop, onIsolateGroup: noop, onFocusRegion: noop, onShowAll: noop, onHideAll: noop, onRestore: noop, onResetCamera: noop,
 };
 
 const { graph, scenes } = createApplicationExperience();
@@ -97,10 +97,10 @@ describe("structure list keyboard navigation", () => {
       const layer: LayerView = { id: layerId, label: layerId, visible: true, transparent: false, opacity: 1, concealed: false, isolated: false, structures };
       const show = (selected: string | undefined) => structureLists(renderToString(createElement(ExplorationPanel, {
         navigation: { breadcrumbs: [], canGoBack: false },
-        scales: [],
+        scales: { steps: [] },
         structure: describeStructure(graph, scenes, selected ?? sceneId, sceneId, selected !== undefined),
         layers: { layers: [layer], canIsolate: false, canMakeTransparent: false, isolatedLayerId: undefined, canShowAll: false, canHideAll: true, empty: false },
-        hints: { select: true, rotate: true, zoom: true },
+        scenes: { groups: [] },
         credits: [],
         search: () => [],
         actions,
@@ -121,7 +121,10 @@ describe("structure list keyboard navigation", () => {
       expect(press(show(selected), "End"), `${layerId}: End`).toBe(expected.at(-1));
       expect(press(show(expected.at(-1)), "Home"), `${layerId}: Home`).toBe(expected[0]);
     }
-  }, 20_000);
+    // Bloco 09.2: o painel passou a ter abas, busca e folhas do celular (contrato novo), e cada tecla
+    // renderiza o painel inteiro no servidor. O atlas (~700 estruturas, ~2.800 renderizações) levava
+    // 8,5 s e passou a 14 s isolado, perto de 20 s com a suíte em paralelo. As verificações não mudam.
+  }, 60_000);
 });
 
 describe("structure list and the current selection", () => {

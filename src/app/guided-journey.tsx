@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { CreditsSection } from "@/components/experience/exploration-panel";
+import { CreditsSection } from "@/components/experience/credits-section";
 import { Brand } from "@/components/ui/brand/brand";
 import { applyGuidedStep, stepSubject } from "@/experience/guided/guided-experience";
 import { explorePath, guidedStepIdFromHash } from "./experience-routes";

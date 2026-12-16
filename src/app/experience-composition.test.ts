@@ -15,7 +15,7 @@ import type { ExperienceRuntime } from "@/experience/engine/create-experience";
 import { SceneNotAvailableError } from "@/experience/engine/experience-controller";
 import type { SceneDefinition } from "@/experience/scenes/scene-definition";
 import { createSceneRegistry, type SceneRegistry } from "@/experience/scenes/scene-registry";
-import { MESHOPT_MODIFICATION, originalSource } from "./delivery-variants";
+import { MESHOPT_MODIFICATION, originalSource, PREVIEW_MODIFICATION } from "./delivery-variants";
 import {
   assertSceneAssetsInCatalog,
   createApplicationExperience,
@@ -62,7 +62,9 @@ const withProvider = (children: ReactNode) =>
 describe("createApplicationExperience", () => {
   it("returns a frozen composition of references: runtime, graph, scenes, assets, transitions and guided experiences", () => {
     const composition = createApplicationExperience();
-    expect(Object.keys(composition).sort()).toEqual(["assets", "graph", "guided", "runtime", "scenes", "transitions"]);
+    // Bloco 09.2: "loads" leva o carregamento do Canvas ao painel, que distingue o que carrega do que não existe.
+    // Fica na composição, e não num segundo Context nem no Provider.
+    expect(Object.keys(composition).sort()).toEqual(["assets", "graph", "guided", "loads", "runtime", "scenes", "transitions"]);
     expect(Object.isFrozen(composition)).toBe(true);
   });
 
@@ -247,13 +249,15 @@ describe("application asset catalog", () => {
       expect.stringContaining("material neutro e opaco"),
       expect.stringContaining("referencial original do HRA"),
       MESHOPT_MODIFICATION,
+      // Bloco 09.2: os arquivos pesados ganharam prévia de carregamento, declarada no crédito.
+      PREVIEW_MODIFICATION,
     ]);
     expect(credits["human-spinal-cord"]).toMatchObject({
       title: "3D Reference Organ for Spinal Cord, Male v1.1",
       creators: ["Kristen Browne", "Heidi Schlehlein"],
       source: { url: "https://doi.org/10.48539/HBM575.VDJW.494" },
       license: { label: "CC BY 4.0" },
-      modifications: [MESHOPT_MODIFICATION],
+      modifications: [MESHOPT_MODIFICATION, PREVIEW_MODIFICATION],
     });
     for (const assetId of ["human-body-surface", "human-spinal-cord"]) {
       expect(credits[assetId]?.notices, assetId).toEqual([
@@ -603,7 +607,8 @@ describe("createApplicationExperience scene authority", () => {
     expect(body).toMatch(/const assets = createAssetCatalog\(/);
     expect(body).toMatch(/createSceneTransitions\(APPLICATION_TRANSITIONS, scenes\)/);
     expect(body).toMatch(/createGuidedExperienceRegistry\(APPLICATION_GUIDED_EXPERIENCES, scenes, graph\)/);
-    expect(body).toMatch(/return Object\.freeze\(\{ runtime, graph, scenes, assets, transitions, guided \}\);/);
+    // Bloco 09.2: mais o store de carregamento do Canvas, novo a cada composição.
+    expect(body).toMatch(/return Object\.freeze\(\{ runtime, graph, scenes, assets, transitions, guided, loads: createAssetLoadStore\(\) \}\);/);
   });
 });
 

@@ -1532,6 +1532,25 @@ com o `meshoptimizer` fixado em 1.1.1, e a compara byte a byte com a versionada.
 materiais de todas contra os originais, pelo mesmo leitor do navegador. O Khronos glTF Validator
 não aponta erros nem avisos; ele não lê os dados comprimidos, que só esse teste confere.
 
+### Prévias de carregamento (Bloco 09.2)
+
+Os arquivos com entrega de 150 kB ou mais têm também uma prévia, `<nome>.preview.vN.glb`, ao lado do
+original ([ADR 0034](adr/0034-exploracao-contextual.md)). Ela é mostrada só enquanto a entrega completa
+carrega e é trocada por ela assim que chega; nunca substitui um arquivo que falhou.
+
+| O que | Original | Prévia |
+| --- | --- | --- |
+| Nós, nomes, malhas, materiais, transformações, referencial | — | idênticos |
+| Posições que restam | float32 | as do original, sem arredondamento |
+| Triângulos | todos | cerca de 8%, com erro geométrico de até 2% do tamanho de cada malha (meshoptimizer 1.1.1, `simplify` com `Prune` e `Permissive`) |
+| Compressão | — | a mesma das entregas (Meshopt, normais em 12 bits) |
+
+**Reprodução:** `node scripts/assets/prepare-preview-variants.mjs --check` gera cada prévia de novo e a
+compara byte a byte. O [manifesto](assets/preview-variants.v1.json) liga cada prévia ao SHA-256 do
+original e registra os triângulos antes e depois. `src/app/preview-variants.test.ts` confere nomes,
+transformações e materiais, que cada malha fica dentro da caixa do original (com a folga do erro) e que o
+crédito declara a prévia como modificação. São 54 prévias, 5,2 MB, para 44,7 MB de entregas.
+
 | Asset | Entrega | Original | Bytes do original | Bytes da entrega | SHA-256 da entrega |
 | --- | --- | --- | ---: | ---: | --- |
 | `human-body-surface` | `public/assets/models/anatomy/human/human-body-surface.meshopt.v3.glb` | `human-body-surface.v3.glb` | 8.957.028 | 2.432.544 | `60bbb341aa3dfaaeafe4204762661c62470354df29b65411a411b28457bf6aca` |

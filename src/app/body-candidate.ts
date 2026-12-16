@@ -33,6 +33,8 @@ const ORGANS: readonly Organ[] = [
   ["bp3d-urinary", "candidate-urinary", "Rins, ureteres e bexiga",
     ["left-kidney", "right-kidney", "left-ureter", "right-ureter", "urinary-bladder"].map((id) => [id, id] as const)],
   ["bp3d-lymphoid", "candidate-lymphoid", "Baço e timo", [["spleen", "spleen"], ["thymus", "thymus"]]],
+  ["bp3d-salivary", "candidate-salivary", "Glândulas submandibulares e sublinguais",
+    ["left-submandibular-gland", "right-submandibular-gland", "left-sublingual-gland", "right-sublingual-gland"].map((id) => [id, id] as const)],
 ];
 
 const descriptor = (assetId: string, title: string): AssetDescriptor => ({
@@ -88,7 +90,7 @@ function groups(): readonly LayerGroup[] {
     system("pns", "Nervoso periférico"),
     system("cardiovascular", "Cardiovascular", ["candidate-heart"], "global-vascular"),
     system("respiratory", "Respiratório", ["candidate-airways"]),
-    system("digestive", "Digestório", ["candidate-liver", "candidate-pancreas"]),
+    system("digestive", "Digestório", ["candidate-salivary", "candidate-liver", "candidate-pancreas"]),
     system("endocrine", "Endócrino", ["candidate-pancreas"]),
     system("urinary", "Urinário", ["candidate-urinary"]),
     system("lymphatic", "Linfático", ["candidate-lymphoid"]),

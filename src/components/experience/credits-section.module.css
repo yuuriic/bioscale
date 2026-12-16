@@ -1,0 +1,26 @@
+.details {
+  max-width: 100%;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--font-size-small);
+}
+
+.details summary {
+  min-height: var(--size-target);
+  padding: 2px 0;
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+.list {
+  margin: var(--space-1) 0;
+  padding-left: 18px;
+}
+
+.list li + li {
+  margin-top: 4px;
+}
+
+.credit {
+  overflow-wrap: anywhere;
+}

@@ -2,9 +2,22 @@
   container-type: inline-size;
 }
 
+.row {
+  display: flex;
+  align-items: start;
+  gap: var(--space-1);
+}
+
+.row > button {
+  flex: none;
+  margin-top: 2px;
+}
+
 .list {
   display: flex;
+  flex: 1;
   justify-content: center;
+  min-width: 0;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -35,7 +48,7 @@
   width: calc(100% - 24px);
 }
 
-.step[data-state="future"]::before {
+.step[data-state="unavailable"]::before {
   border-top-style: dotted;
 }
 
@@ -74,7 +87,8 @@ button.mark:hover {
   background: var(--color-action-subtle);
 }
 
-.step[data-state="current"] .mark {
+.step[data-state="current"] .mark,
+.step[data-state="context"] .mark {
   font-weight: var(--font-weight-semibold);
 }
 
@@ -86,11 +100,20 @@ button.mark:hover {
   box-shadow: 0 0 0 1px var(--color-action);
 }
 
-.step[data-state="future"] .mark {
+/* A estrutura selecionada: um anel, distinto da cena atual. */
+.step[data-state="context"] .mark::before {
+  width: 18px;
+  height: 18px;
+  margin: 4px 0 1px;
+  border: 3px solid var(--color-action);
+  background: var(--color-surface);
+}
+
+.step[data-state="unavailable"] .mark {
   color: var(--color-text-secondary);
 }
 
-.step[data-state="future"] .mark::before {
+.step[data-state="unavailable"] .mark::before {
   border: 2px solid var(--color-border-strong);
   background: var(--color-surface);
 }
@@ -155,9 +178,30 @@ button.mark:hover {
   }
 }
 
-/* Sem espaço para todos os nomes, fica o da escala atual; os outros seguem no nome acessível e na dica. */
-@container (max-width: 440px) {
-  .step:not([data-state="current"]) .label {
+/* O que está em foco, por extenso: só quando os nomes não cabem sob os círculos. */
+.caption {
+  display: none;
+  margin: 0;
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-caption);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.caption strong {
+  color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
+}
+
+/*
+ * Sem espaço para os nomes, os círculos ficam sozinhos e a legenda diz a escala
+ * em foco, numa linha própria: nenhum nome encosta num círculo vizinho. Os
+ * nomes seguem no nome acessível e na dica.
+ */
+@container (max-width: 520px) {
+  .label {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -165,8 +209,12 @@ button.mark:hover {
     clip-path: inset(50%);
   }
 
-  .step[data-state="current"] .label {
-    white-space: nowrap;
+  .mark {
+    min-height: 1.75rem;
+  }
+
+  .caption {
+    display: block;
   }
 }
 

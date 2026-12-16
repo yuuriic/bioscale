@@ -22,13 +22,24 @@ describe("describeCamera", () => {
   const state = { nodeId: "human", canReturn: true, message: "Modelo enquadrado." };
   const layers = createApplicationExperience().runtime.layers.getState();
 
-  it("offers the views of the scene and the result of the last action in it", () => {
+  // Bloco 09.2: a barra tem exatamente três vistas, sempre com os mesmos nomes; a vista anatômica fica na dica,
+  // só nos modelos anatômicos. A nota de orientação e o "voltar à vista de antes" saíram da barra.
+  it("offers the three views of the camera bar and the result of the last action in the scene", () => {
     const view = describeCamera(scenes.getScene("human"), state, undefined, layers);
-    expect(view).toMatchObject({ canReturn: true, message: "Modelo enquadrado." });
-    expect(view?.views[2]).toEqual({ id: "left", label: "Lateral esquerda" });
-    expect(view?.note).toMatch(/lado esquerdo dele fica à sua direita/);
-    expect(describeCamera(scenes.getScene("dna"), state, undefined, layers)).toMatchObject({ canReturn: false, message: undefined });
-    expect(describeCamera(scenes.getScene("dna"), state, undefined, layers)?.note).toMatch(/não tem frente nem lados anatômicos/);
+    expect(view?.message).toBe("Modelo enquadrado.");
+    expect(view?.views).toEqual([
+      { id: "front", label: "De frente", detail: "Vista anterior" },
+      { id: "back", label: "De trás", detail: "Vista posterior" },
+      { id: "left", label: "De um lado", detail: "Vista lateral esquerda" },
+    ]);
+    const dna = describeCamera(scenes.getScene("dna"), state, undefined, layers);
+    expect(dna?.message).toBeUndefined();
+    // Sem referência anatômica, nenhuma direção anatômica é atribuída.
+    expect(dna?.views).toEqual([
+      { id: "front", label: "De frente" },
+      { id: "back", label: "De trás" },
+      { id: "left", label: "De um lado" },
+    ]);
     expect(describeCamera(undefined, state, undefined, layers)).toBeUndefined();
   });
 
@@ -46,32 +57,23 @@ describe("describeCamera", () => {
 });
 
 describe("the selected structure among the layers", () => {
+  // Bloco 09.2: a ficha não tem mais os botões "Ver através" e "Isolar", que repetiam o controle da pele e o
+  // isolamento do painel da esquerda. Ela continua a dizer, em texto, que a pele opaca encobre a estrutura.
   it("says which opaque layer hides the structure", () => {
     const { runtime } = createApplicationExperience();
-    const concealedBy = (nodeId: string) => describeStructure(graph, scenes, nodeId, "human", true, runtime.layers.getState())?.concealedBy;
-    expect(concealedBy("spinal-cord")).toEqual({ layerId: "surface", label: "pele" });
-    expect(concealedBy("trigeminal-nerve")).toBeUndefined();
+    const highlight = (nodeId: string) => describeStructure(graph, scenes, nodeId, "human", true, runtime.layers.getState())?.highlight ?? "";
+    expect(highlight("spinal-cord")).toMatch(/dentro da camada pele, que está opaca/);
     runtime.layers.setTransparent("surface", true);
-    expect(concealedBy("spinal-cord")).toBeUndefined();
+    expect(highlight("spinal-cord")).not.toMatch(/opaca/);
     runtime.layers.reset();
     runtime.layers.setVisibility("surface", false);
-    expect(concealedBy("spinal-cord")).toBeUndefined();
-  });
-
-  it("offers to isolate the only layer that draws it", () => {
-    const { runtime } = createApplicationExperience();
-    const layerOf = (nodeId: string) => describeStructure(graph, scenes, nodeId, "human", true, runtime.layers.getState())?.layer;
-    expect(layerOf("spinal-cord")).toBeUndefined(); // ainda não está à vista
-    runtime.layers.setTransparent("surface", true);
-    expect(layerOf("spinal-cord")).toEqual({ id: "central-nervous-system", isolated: false });
-    runtime.layers.isolate("central-nervous-system");
-    expect(layerOf("spinal-cord")).toEqual({ id: "central-nervous-system", isolated: true });
-    expect(layerOf("heart")).toBeUndefined(); // em duas camadas
+    expect(highlight("spinal-cord")).not.toMatch(/opaca/);
   });
 });
 
 describe("describeStructure", () => {
-  it("describes the selected spinal cord with its declared relations and an available scene", () => {
+  // Bloco 09.2: relações e fontes saíram da ficha; continuam no grafo, para o ícone de informação futuro.
+  it("describes the selected spinal cord with an available scene, keeping relations and sources in the graph", () => {
     const view = describeStructure(graph, scenes, "spinal-cord", "human", true);
     expect(view).toMatchObject({
       nodeId: "spinal-cord",
@@ -82,16 +84,22 @@ describe("describeStructure", () => {
       reviewStatus: "Fundamentado em fontes, aguardando revisão por especialista",
       scale: undefined,
     });
-    expect(view?.relations).toEqual([
-      { direction: "outgoing", phrase: "é composto(a) por", nodeId: "nervous-tissue", name: "Tecido nervoso" },
-      { direction: "outgoing", phrase: "tem como parte", nodeId: "spinal-cord-cervical", name: "Região cervical da medula espinal" },
-      { direction: "outgoing", phrase: "tem como parte", nodeId: "spinal-cord-thoracic", name: "Região torácica da medula espinal" },
-      { direction: "outgoing", phrase: "tem como parte", nodeId: "spinal-cord-lumbar", name: "Região lombar da medula espinal" },
-      { direction: "outgoing", phrase: "tem como parte", nodeId: "spinal-cord-sacral", name: "Região sacral da medula espinal" },
-      { direction: "incoming", phrase: "tem como parte", nodeId: "central-nervous-system", name: "Sistema nervoso central" },
-      { direction: "incoming", phrase: "conecta-se a", nodeId: "brainstem", name: "Tronco encefálico" },
+    expect(view).not.toHaveProperty("relations");
+    expect(view).not.toHaveProperty("sources");
+    const relations = [
+      ...graph.getOutgoingRelations("spinal-cord").map(({ type, target }) => ({ direction: "outgoing", type, nodeId: target })),
+      ...graph.getIncomingRelations("spinal-cord").map(({ type, source }) => ({ direction: "incoming", type, nodeId: source })),
+    ];
+    expect(relations.map(({ direction, nodeId }) => ({ direction, nodeId }))).toEqual([
+      { direction: "outgoing", nodeId: "nervous-tissue" },
+      { direction: "outgoing", nodeId: "spinal-cord-cervical" },
+      { direction: "outgoing", nodeId: "spinal-cord-thoracic" },
+      { direction: "outgoing", nodeId: "spinal-cord-lumbar" },
+      { direction: "outgoing", nodeId: "spinal-cord-sacral" },
+      { direction: "incoming", nodeId: "central-nervous-system" },
+      { direction: "incoming", nodeId: "brainstem" },
     ]);
-    expect(view?.sources.every((source) => source.url?.startsWith("https://"))).toBe(true);
+    expect(graph.getNode("spinal-cord")?.educationalContent?.sources.every((source) => source.url?.startsWith("https://"))).toBe(true);
   });
 
   it("offers no visual exploration for structures without a scene, but keeps their information", () => {

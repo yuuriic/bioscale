@@ -1,7 +1,7 @@
 "use client";
 
 import { Canvas } from "@react-three/fiber";
-import { memo, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
+import { memo, useEffect, useId, useMemo, useReducer, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { ACESFilmicToneMapping, NeutralToneMapping } from "three";
 import type { AssetCatalog } from "@/assets/registry/asset-catalog";
 import type { CameraState } from "@/experience/camera/camera-state";
@@ -18,6 +18,8 @@ import { CameraAdapter } from "@/rendering/camera/camera-adapter";
 import type { CameraMotion } from "@/rendering/camera/camera-motion";
 import { CameraProjection } from "@/rendering/camera/camera-projection";
 import { ExplorationControls } from "@/rendering/camera/exploration-controls";
+import { keyboardMove } from "@/rendering/camera/keyboard-move";
+import { moveCamera } from "@/rendering/camera/move-camera";
 import type { ViewInsets, Viewport } from "@/rendering/camera/framing";
 import { SCIENTIFIC_LIGHTING, type LightingProfile } from "@/rendering/lighting/lighting-profile";
 import { LightRig } from "@/rendering/lighting/light-rig";
@@ -27,6 +29,7 @@ import { TransitionDriver } from "@/rendering/transitions/transition-driver";
 import type { SceneSurvey } from "@/rendering/selection/scene-survey";
 import { SceneSurveyor } from "@/rendering/selection/scene-surveyor";
 import { SELECTION_HIGHLIGHT, type AssetSelection, type HighlightProfile } from "@/rendering/selection/selection-highlight";
+import type { AssetLoadState } from "@/rendering/assets/asset-load-state";
 import { AssetLoadStatus } from "./asset-load-status";
 import { Compass, CompassDriver, type CompassDescription } from "./compass";
 import { SelectionLabel, SelectionLabelDriver } from "./selection-label";
@@ -64,6 +67,8 @@ export interface CanvasInteraction {
   readonly onResize: (viewport: Viewport) => void;
   /** Medição da cena desenhada, enquanto o Canvas existe. */
   readonly onSurvey: (survey: SceneSurvey | undefined) => void;
+  /** O que ainda carrega ou falhou, a cada mudança: a interface o mostra por camada. */
+  readonly onLoadState?: (state: AssetLoadState) => void;
 }
 
 /** Preferências de apresentação decididas pela aplicação. */
@@ -168,7 +173,7 @@ export function ExperienceCanvas({
   const viewRef = useRef<HTMLDivElement>(null);
 
   // Nenhuma interação durante a troca: a câmera e a cena desenhada são da apresentação.
-  const { onSelect, onCameraChange, onResize, onSurvey } = interaction;
+  const { onSelect, onCameraChange, onResize, onSurvey, onLoadState } = interaction;
   const select = interaction.select && idle;
   const rotate = interaction.rotate && idle;
   const zoom = interaction.zoom && idle;
@@ -184,6 +189,18 @@ export function ExperienceCanvas({
     [presentation.displayed, presentation.displayedLayers, pending],
   );
 
+  useEffect(() => onLoadState?.(loadState), [loadState, onLoadState]);
+  const keysId = useId();
+  const preset = presentation.displayed?.camera;
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.target !== event.currentTarget || preset === undefined || event.altKey || event.ctrlKey || event.metaKey) return;
+    const move = keyboardMove(event.key, event.shiftKey);
+    if (move === undefined || (move.zoom === undefined ? !rotate : !zoom)) return;
+    event.preventDefault();
+    const { position, target } = moveCamera(camera, preset, move);
+    onCameraChange(position, target);
+  };
+
   const retry = () => {
     const next = new Map(attempts);
     for (const [assetId, descriptor] of loadState.failed) {
@@ -197,8 +214,24 @@ export function ExperienceCanvas({
     <>
       <div className={styles.viewport} data-layout={layout}>
         <WebGLBoundary>
+          {/* A dica das teclas fica fora do grupo: descreve a vista sem fazer parte do nome dela. */}
+          {rotate || zoom ? (
+            <p id={keysId} hidden>
+              {[rotate ? "Setas giram o modelo; Shift e setas o movem." : "", zoom ? "Mais e menos aproximam e afastam." : ""].join(" ").trim()}
+            </p>
+          ) : null}
           {/* Troca de cena: o TransitionDriver esmaece o modelo aqui, sem render do React; o fundo da página fica. */}
-          <div ref={viewRef} className={styles.view}>
+          <div
+            ref={viewRef}
+            className={styles.view}
+            {...(rotate || zoom ? {
+              tabIndex: 0,
+              role: "group",
+              "aria-label": label,
+              "aria-describedby": keysId,
+              onKeyDown,
+            } : {})}
+          >
             <Canvas
               frameloop="demand"
               gl={RENDERER[lighting.toneMapping]}

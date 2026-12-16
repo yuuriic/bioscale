@@ -3,6 +3,9 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ExplorationPanel, type ExplorationActions } from "@/components/experience/exploration-panel";
 import type { StructureView } from "@/components/experience/exploration-views";
+import { CreditsSection } from "@/components/experience/credits-section";
+import { createApplicationExperience } from "./experience-config";
+import { describeCredits } from "./exploration-view-model";
 import { MESHOPT_MODIFICATION } from "./delivery-variants";
 import { ExperienceRuntimeProvider } from "./experience-runtime-provider";
 import { ExplorationInterface } from "./exploration-interface";
@@ -14,20 +17,29 @@ const markup = renderToString(
 );
 const text = markup.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/\s+/g, " ");
 const regionOf = (label: string) => markup.slice(markup.indexOf(`aria-label="${label}"`, markup.indexOf("<aside")));
-const systems = regionOf("Sistemas").slice(0, regionOf("Sistemas").indexOf("</aside>"));
+const systems = regionOf("Explorar").slice(0, regionOf("Explorar").indexOf("</aside>"));
+const credits = renderToString(createElement(CreditsSection, { credits: describeCredits(createApplicationExperience().assets) }));
+const creditText = credits.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/\s+/g, " ");
 const bar = markup.slice(markup.indexOf('<div role="group" aria-label="Câmera"'));
 const button = (name: string) => new RegExp(`<button type="button"[^>]*aria-label="${name}"[^>]*>`).exec(markup)?.[0];
 
 describe("ExplorationInterface markup", () => {
   it("is a set of labelled regions around the model, with headed sections", () => {
-    expect([...markup.matchAll(/<aside[^>]*aria-label="([^"]*)"/g)].map(([, label]) => label)).toEqual(["Sistemas", "Estrutura"]);
+    expect([...markup.matchAll(/<aside[^>]*aria-label="([^"]*)"/g)].map(([, label]) => label)).toEqual(["Explorar", "Estrutura"]);
     expect([...markup.matchAll(/<nav[^>]*aria-label="([^"]*)"/g)].map(([, label]) => label)).toEqual(["Escalas"]);
     expect(markup).toMatch(/<div role="group" aria-label="Câmera"/);
     expect([...markup.matchAll(/<h2[^>]*>(.*?)<\/h2>/g)].map(([, title]) => title!.replace(/<[^>]+>/g, "").trim())).toEqual([
-      "Sistemas", "Corpo humano",
+      "Explorar", "Corpo humano",
     ]);
     // Na primeira cena, não há percurso a mostrar nem para onde voltar.
-    expect(markup).not.toMatch(/aria-label="(Percurso|Voltar|Limpar seleção)"/);
+    expect(markup).not.toMatch(/aria-label="(Percurso|Voltar[^"]*|Limpar seleção)"/);
+  });
+
+  // Bloco 09.2: o painel da esquerda explora por Sistemas | Regiões | Cenas, num só controle.
+  it("explores by systems, regions and scenes, in one panel", () => {
+    expect([...systems.matchAll(/name="exploration-tab"[^>]*\/><span>([^<]+)</g)].map(([, label]) => label))
+      .toEqual(["Sistemas", "Regiões", "Cenas"]);
+    expect(markup).not.toMatch(/Outras cenas/);
   });
 
   it("shows where the scene is among the scales, and which of them it leads to", () => {
@@ -41,19 +53,17 @@ describe("ExplorationInterface markup", () => {
     expect(text).toContain("Tecido : ir para Tecido nervoso");
   });
 
-  it("shows the current structure with its scientific content, without offering to explore it again", () => {
+  // Bloco 09.2: a ficha só traz o que a ciência diz da estrutura; navegação, relações, fontes e créditos saíram dela.
+  it("shows the current structure with its scientific content only", () => {
     expect(text).toContain("Corpo · Anatomia");
     expect(text).toContain("O corpo humano se organiza em níveis estruturais");
-    expect(text).not.toMatch(/Explorar Corpo humano/);
-    // O essencial à vista; o resto, em seções fechadas.
-    expect([...markup.matchAll(/<summary>([^<]*)<\/summary>/g)].map(([, title]) => title)).toEqual([
-      "Outras cenas", "Relações", "Outras escalas", "Fontes, modelo e licença", "Créditos dos modelos 3D",
-    ]);
+    const structure = regionOf("Estrutura").slice(0, regionOf("Estrutura").indexOf("</aside>"));
+    expect(structure).not.toMatch(/Explorar|Relações|Outras escalas|Fontes, modelo e licença|Créditos|Percurso|Ver mais de perto|<button/);
     expect(markup).not.toMatch(/<details[^>]* open/);
   });
 
   it("leaves technical diagnostics, identifiers and repeated headings out of the interface", () => {
-    const visible = text.slice(0, text.indexOf("Créditos dos modelos 3D"));
+    const visible = text;
     expect(visible).not.toMatch(/Você está explorando|Representação da cena|Características|Cena atual|Aparência|FMA|UBERON|\bBloco\b|\d+ de \d+/);
   });
 
@@ -84,7 +94,8 @@ describe("ExplorationInterface markup", () => {
     expect(systems.match(/>Parcial</g)).toHaveLength(names.length);
     expect(systems).not.toContain(">Completo<");
     // As linhas começam fechadas, e o que está nelas nem é montado.
-    expect(systems.match(/>Indisponível neste modelo</g)).toHaveLength(1);
+    // Bloco 09.2: o que este modelo não traz está em outra cena, não "indisponível".
+    expect(systems.match(/>Em outra cena</g)).toHaveLength(1);
     expect(systems.match(/aria-expanded="false"/g)).toHaveLength(names.length + 2); // e o botão do painel
     expect(systems).not.toMatch(/Enquadrar|<select/);
     for (const label of ["Mostrar todos", "Ocultar todos", "Restaurar visualização"]) {
@@ -100,46 +111,29 @@ describe("ExplorationInterface markup", () => {
     }
   });
 
-  it("offers buttons for every camera gesture", () => {
-    for (const name of [
-      "Girar para a esquerda", "Girar para a direita", "Girar para cima", "Girar para baixo", "Aproximar", "Afastar",
-      "Mover para a esquerda", "Mover para a direita", "Mover para cima", "Mover para baixo",
-    ]) {
-      expect(markup).toContain(`aria-label="${name}"`);
-    }
-  });
-
-  it("offers a single framing action and the six views by name, for the keyboard as for the mouse", () => {
-    for (const name of ["Anterior", "Posterior", "Lateral esquerda", "Lateral direita", "Superior", "Inferior"]) {
-      expect(bar).toMatch(new RegExp(`<button type="button"(?![^>]*disabled)[^>]*>${name}</button>`));
-    }
-    expect([...markup.matchAll(/aria-label="(Enquadrar[^"]*)"/g)].map(([, name]) => name)).toEqual(["Enquadrar"]);
+  // Bloco 09.2: exatamente cinco controles, nesta ordem, sem menus, gestos em botões nem textos explicativos.
+  // Girar, mover e aproximar continuam diretos sobre o modelo, com o mouse, o toque e o teclado.
+  it("has a camera bar with exactly five controls, in order", () => {
+    const group = bar.slice(0, bar.indexOf("</div>"));
+    const controls = [...group.matchAll(/<button[^>]*>/g)].map(([tag]) => tag);
+    expect(controls).toHaveLength(5);
+    const names = [...group.matchAll(/<button([^>]*)>([^<]*)/g)].map(([, attributes, content]) => /aria-label="([^"]+)"/.exec(attributes!)?.[1] ?? content);
+    expect(names).toEqual(["De frente", "De trás", "De um lado", "Enquadrar", "Restaurar câmera"]);
+    // A vista anatômica fica na dica, num modelo anatômico.
+    expect(group).toMatch(/title="Vista anterior"[^>]*>De frente</);
+    expect(group).toMatch(/title="Vista lateral esquerda"[^>]*>De um lado</);
     for (const name of ["Enquadrar", "Restaurar câmera"]) {
       expect(button(name), name).not.toContain("disabled");
     }
-    expect(button("Voltar à vista de antes")).toContain('disabled=""');
-    expect(text).toContain("Vista anterior.");
-    expect(text).toContain("Esquerda e direita são as do corpo mostrado");
+    expect(markup).not.toMatch(/popover="auto"[^>]*aria-label="Vistas|Girar para|Mover para|aria-label="(Aproximar|Afastar)"|Do outro lado|De cima|De baixo|Voltar à vista de antes|Arraste para girar/);
     // O resultado das ações é anunciado numa região que já existe antes delas.
     expect(markup).toMatch(/<p role="status"[^>]*><\/p>/);
   });
 
-  it("names the direct spinal cord destination as a navigation button, with a gender-neutral label", () => {
-    // O rótulo anterior ("Ir à cena da …") só concordava com nomes femininos;
-    // as novas descidas levam ao corpo celular e ao núcleo.
-    expect(markup).toMatch(/<button type="button"[^>]*>Ver mais de perto: <!-- -->Medula espinal<\/button>/);
-    expect(text).not.toContain("Ir à cena da");
-    expect(markup).toMatch(/<button type="button"[^>]*>Atlas esquelético \(outro modelo anatômico\)<\/button>/);
-    expect(markup).toMatch(/<button type="button"[^>]*>Atlas muscular \(outro modelo anatômico\)<\/button>/);
-  });
-
-  it("explains the camera interaction and offers to restore the view", () => {
-    expect(text).toContain("Arraste para girar");
-    expect(text).toContain("clique ou toque numa estrutura para selecioná-la");
-    expect(text).toContain("Restaurar visualização");
-  });
-
+  // Bloco 09.2: os créditos saíram da ficha. A CC BY 4.0 exige atribuição: ela segue na aba Cenas e na jornada.
   it("credits every 3D model with authors, source, license (or its absence), modifications and notices", () => {
+    const markup = credits;
+    const text = creditText;
     expect(text).toContain("Créditos dos modelos 3D");
     expect(text).toContain("3D Reference Organ for Skin, Male v1.4");
     expect(text).toContain("3D Reference Organ for Spinal Cord, Male v1.1");
@@ -166,10 +160,10 @@ describe("ExplorationInterface markup", () => {
     renderToString(
       createElement(ExplorationPanel, {
         navigation: { breadcrumbs: [], canGoBack: true },
-        scales: [],
+        scales: { steps: [] },
         structure,
         layers: { layers: [], canIsolate: false, canMakeTransparent: false, isolatedLayerId: undefined, canShowAll: false, canHideAll: false, empty: false },
-        hints: { select: true, rotate: true, zoom: true },
+        scenes: { groups: [] },
         credits: [],
         search: () => [],
         actions,
@@ -179,7 +173,7 @@ describe("ExplorationInterface markup", () => {
   it("does not call unavailable a structure that the scene shows in part", () => {
     const heart: StructureView = {
       nodeId: "heart", name: "Coração", selected: true, level: "Órgão · Anatomia", summary: undefined, characteristics: [],
-      scale: undefined, relations: [], sources: [], reviewStatus: undefined, exploration: "unavailable",
+      scale: undefined, reviewStatus: undefined, exploration: "unavailable",
     };
     expect(panel(heart)).toContain("Representação visual ainda não disponível");
     expect(panel({ ...heart, partlyShown: true })).not.toContain("Representação visual ainda não disponível");
@@ -188,34 +182,33 @@ describe("ExplorationInterface markup", () => {
   it("keeps the search in a scene without systems, and says where a hidden structure is", () => {
     const cord: StructureView = {
       nodeId: "spinal-cord", name: "Medula espinal", selected: true, level: "Órgão · Anatomia", summary: undefined, characteristics: [],
-      scale: undefined, relations: [], sources: [], reviewStatus: undefined, exploration: "available",
-      systems: "Sistema nervoso central", concealedBy: { layerId: "surface", label: "pele" },
+      scale: undefined, reviewStatus: undefined, exploration: "available",
+      systems: "Sistema nervoso central", highlight: "Está dentro da camada pele, que está opaca.",
     };
     const alone = panel(cord);
     expect(alone).toContain('role="search" aria-label="Estruturas"');
     expect(alone).not.toMatch(/Mostrar todos|Ocultar todos/);
     expect(alone).toContain("Órgão · Anatomia · Sistema nervoso central");
-    expect(alone).toMatch(/<button type="button"[^>]*>Ver através da camada <!-- -->pele<\/button>/);
-    expect(alone).toMatch(/<button type="button"[^>]*>Explorar <!-- -->Medula espinal<\/button>/);
+    // Bloco 09.2: a ficha diz onde ela está; a pele e a navegação ficam no painel da esquerda e na barra de escalas.
+    expect(alone).toContain("Está dentro da camada pele, que está opaca.");
+    expect(alone).not.toMatch(/Ver através da camada|Explorar <!-- -->Medula espinal/);
   });
 
   it("opens with the function, and offers to leave the selection", () => {
     const femur: StructureView = {
       nodeId: "left-femur", name: "Fêmur esquerdo", selected: true, level: "Estrutura anatômica · Anatomia", summary: "Osso da coxa.", function: "Sustenta o corpo.",
-      characteristics: ["É par."], scale: undefined, relations: [], sources: [], reviewStatus: undefined, exploration: "represented",
-      layer: { id: "thigh", isolated: false },
-      scales: [{ label: "Sistema", state: "available", destinations: [{ nodeId: "skeletal-system", name: "Sistema esquelético" }] }],
+      characteristics: ["É par."], scale: undefined, reviewStatus: undefined, exploration: "represented",
     };
     const shown = panel(femur);
     expect(shown).toMatch(/Função<\/h3><p[^>]*>Sustenta o corpo\.<\/p>/);
-    expect(shown).toMatch(/aria-pressed="false"[^>]*>Isolar<\/button>/);
     expect(shown).toMatch(/aria-label="Limpar seleção"/);
-    expect(shown).toMatch(/<summary>Outras escalas<\/summary>.*Sistema esquelético<\/button>/);
-    expect(shown).not.toContain("<summary>Relações</summary>");
+    expect(shown).toContain("<summary>Mais informações</summary>");
+    // Bloco 09.2: sem "Isolar", "Outras escalas" nem "Relações" na ficha.
+    expect(shown).not.toMatch(/>Isolar<|Outras escalas|<summary>Relações<\/summary>/);
   });
 
   it("opens external links safely", () => {
-    for (const anchor of markup.match(/<a [^>]+>/g) ?? []) {
+    for (const anchor of [...markup.match(/<a [^>]+>/g) ?? [], ...credits.match(/<a [^>]+>/g) ?? []]) {
       expect(anchor).toMatch(/target="_blank"/);
       expect(anchor).toMatch(/rel="noreferrer( license)?"/);
     }

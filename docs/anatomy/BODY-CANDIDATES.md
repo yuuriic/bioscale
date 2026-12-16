@@ -41,6 +41,11 @@ mistura os dois (`body-candidate.test.ts` confere).
 
 ## O que falta ao candidato
 
+**Glândulas salivares (Bloco 09.2).** As submandibulares e as sublinguais entraram no candidato, com os
+arquivos do BodyParts3D 4.0 já baixados (FJ2766/FJ2768 e FJ2765/FJ2767). O lado e o tipo foram conferidos pela
+geometria: +x é a esquerda do corpo, e as sublinguais são menores, mais anteriores e mais mediais. As
+parótidas não existem no BodyParts3D: o sistema digestório do candidato diz "Faltam as parótidas".
+
 **Pulmões e medula.** A jornada desce do corpo ao neurônio pela medula. Com a variável ligada, a etapa
 da medula no corpo some, e a seguinte mostra a medula do HRA, **de outro indivíduo**, com um aviso no texto.
 

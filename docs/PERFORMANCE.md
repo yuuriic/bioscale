@@ -502,6 +502,33 @@ Girar o modelo custa o mesmo com e sem ondas. O cursor custa o mesmo que na vers
 não pede quadros ao modelo. Em repouso, nenhum quadro pendente. Na mesma sessão, a versão publicada gasta
 97–103 ms/s com o corpo girando: o ganho da bússola continua.
 
+## Bloco 09.2: o atlas que levava 23 s
+
+**Causa.** A abertura do atlas não ficou mais lenta por código: o atlas ficou 14 vezes maior. Na versão
+publicada (`7ca4fcf`) ele baixava 1,8 MB e ficava pronto em 2,4 s a 10 Mbit/s; desde o 09.1, com o esqueleto
+e a musculatura do BodyParts3D, baixa 26,3 MB e ficava pronto em 22,8 s. A 10 Mbit/s, 26 MB levam pelo menos
+21 s. Desligar camadas para abrir mais rápido foi descartado: o proprietário quer tudo ligado.
+
+**Mudança.** Prévias de carregamento ([ADR 0034](adr/0034-exploracao-contextual.md)): os arquivos maiores
+chegam primeiro numa versão com cerca de 8% dos triângulos, com prioridade alta, e o arquivo completo vem
+depois, com prioridade baixa, e a substitui. O painel diz "Carregando…" na linha de cada sistema que ainda
+chega.
+
+**Medida.** Chrome 159, RTX 3050, 1440×900, sem cache, 10 Mbit/s e 40 ms de latência, mediana de 3 aberturas
+(`.bioscale-work/block-08c12/tools/load.mjs`, fora do Git). "Tudo à vista" é o primeiro quadro em que todas as
+malhas da cena estão desenhadas, prévia ou completa.
+
+| Cena | Antes: primeiro quadro | Antes: pronta | Agora: primeiro quadro | Agora: tudo à vista | Agora: pronta | Bytes |
+| --- | --- | --- | --- | --- | --- | --- |
+| Atlas (`anatomy`) | 1,4 s | 22,8 s | 1,3 s | **6,9 s** | 25,3 s | 26,3 → 28,9 MB |
+| Sistema muscular | — | — | 1,5 s | 4,7 s | 18,9 s | 21,2 MB |
+| Sistema esquelético | — | — | 1,3 s | 2,4 s | 4,3 s | 3,8 MB |
+| Corpo (`human`) | 2,8 s | 2,8 s | 1,3 s | 1,3 s | 3,0 s | 2,1 → 2,3 MB |
+
+"Antes" é a mesma árvore sem prévias, medida no início do bloco com a mesma ferramenta. O custo: o modelo
+completo do atlas chega 2,5 s mais tarde, porque as prévias somam 2,6 MB. O primeiro quadro e a interação
+(0,9 s) não mudaram.
+
 ## Custos aceitos
 
 - O repositório cresce 47,6 MB na árvore de trabalho e 41,2 MB comprimidos: as variantes e os originais convivem.
@@ -513,7 +540,7 @@ não pede quadros ao modelo. Em repouso, nenhum quadro pendente. Na mesma sessã
 
 ## Limites conhecidos
 
-- A musculatura ainda leva cerca de 12 s para ficar completa a 10 Mbit/s; os primeiros músculos aparecem antes. Reduzir mais exige perder precisão (Draco) ou partes (simplificação).
+- A musculatura leva cerca de 19 s para ficar completa a 10 Mbit/s; desde o 09.2 ela toda aparece, em prévia, em menos de 5 s. Reduzir o modelo completo exige perder precisão (Draco) ou carregá-lo só sob demanda.
 - Só há medida de uma máquina com placa dedicada. Em GPU integrada e por software, ver [ACCESSIBILITY.md](ACCESSIBILITY.md).
 - Sem medida em Firefox, Safari ou aparelho físico.
 - A memória de vídeo não é mensurável pelo navegador.
@@ -527,7 +554,7 @@ O site não coleta nada: não há telemetria, e nenhum instrumento fica ligado e
 | Abertura, transferência, desenho, repouso e contexto, por cena | `npm run build && npm start`, depois `node scripts/performance/measure-scenes.mjs --url=http://127.0.0.1:3000 --mbps=10` |
 | O mesmo, como celular | acrescentar `--size=390x844 --cpu=4 --mbps=4` |
 | Comparar com outra versão | servir a outra em outra porta e repetir com `--json` em cada uma |
-| Integridade das variantes | `node scripts/assets/prepare-meshopt-variants.mjs --check` e `npm test` |
+| Integridade das variantes | `node scripts/assets/prepare-meshopt-variants.mjs --check`, `node scripts/assets/prepare-preview-variants.mjs --check` e `npm test` |
 | Clique | `src/rendering/selection/block-raycast.test.ts` compara cada interseção com a do Three.js; `src/rendering/canvas/pointer-events.test.ts` conta os raycasts |
 | Cancelamento e falhas | `src/rendering/assets/gltf-loading.test.ts`; à mão, DevTools → Network → Offline |
 | Memória | DevTools → Memory, um snapshot depois de visitar as 32 cenas e outro depois de visitá-las de novo: a comparação deve mostrar só código e listas internas |

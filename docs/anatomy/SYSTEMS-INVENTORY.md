@@ -8,6 +8,10 @@ Há dois modelos anatômicos, de indivíduos diferentes, e os ADRs 0010, 0011 e 
 - **HRA masculino**, na cena do corpo (`human`) e nas jornadas;
 - **BodyParts3D 4.0**, no atlas (`anatomy`) e em cenas próprias.
 
+Desde o Bloco 09.2, um sistema que só existe no outro modelo aparece na aba Sistemas com "Em outra cena" e
+um botão que abre essa cena (`ELSEWHERE` em `system-presentation.ts`). Indisponível é só o que não existe em
+nenhum dos dois.
+
 | Sistema | No corpo (HRA) | No atlas ou em cena própria (BodyParts3D) | Ausente nos dois |
 | --- | --- | --- | --- |
 | Pele | superfície externa | — | camadas da pele, unhas |

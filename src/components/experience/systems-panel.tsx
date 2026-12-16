@@ -4,81 +4,102 @@ import { SegmentedControl } from "@/components/ui/action/group";
 import { Slider } from "@/components/ui/form/slider";
 import { Icon } from "@/components/ui/icon/icon";
 import { chevronDownIcon, chevronRightIcon, eyeIcon, eyeOffIcon, isolateIcon, transparencyIcon } from "@/components/ui/icon/icons";
+import { CreditsSection } from "./credits-section";
 import type { ExplorationActions } from "./exploration-panel";
-import type { EnclosingLayerView, LayerGroupView, LayersView, LayerView, NavigationView, StructureSearchEntry, UnavailableSystemView } from "./exploration-views";
+import type {
+  CreditView,
+  ElsewhereView,
+  EnclosingLayerView,
+  LayerGroupView,
+  LayersView,
+  LayerView,
+  SceneEntryView,
+  ScenesView,
+  StructureSearchEntry,
+  UnavailableSystemView,
+} from "./exploration-views";
 import { StructureSearch } from "./structure-search";
 import styles from "./systems-panel.module.css";
 
+export type ExplorationTab = "systems" | "regions" | "scenes";
+
 export interface SystemsPanelProps {
+  readonly tab: ExplorationTab;
+  readonly tabs: readonly { readonly value: ExplorationTab; readonly label: string }[];
+  readonly onTab: (tab: ExplorationTab) => void;
   readonly layers: LayersView;
-  readonly destinations: NonNullable<NavigationView["relatedDestinations"]>;
+  readonly scenes: ScenesView;
   readonly selectedNodeId: string | undefined;
   readonly search: (query: string) => readonly StructureSearchEntry[];
+  readonly credits: readonly CreditView[];
   readonly actions: ExplorationActions;
 }
 
 /**
- * Painel de sistemas: o que o modelo mostra, uma linha por sistema (ou
- * região), com visibilidade e isolamento à mão e o resto dentro da linha. A
- * busca vem primeiro; a camada que envolve as outras, a pele, tem controle
- * próprio.
+ * Painel de exploração, à esquerda: Sistemas, Regiões e Cenas, três abas de um
+ * mesmo controle. Sistemas e Regiões mostram o que o modelo da cena traz, com
+ * visibilidade, isolamento e transparência; escolher uma região a põe em
+ * foco e muda o contexto (câmera, sistemas e cenas). Cenas oferece primeiro as
+ * cenas do que se explora agora e, abaixo, todas, em grupos. A busca vem
+ * antes das abas; o controle da pele, antes das listas.
  */
-export function SystemsPanel({ layers, destinations, selectedNodeId, search, actions }: SystemsPanelProps) {
+export function SystemsPanel({ tab, tabs, onTab, layers, scenes, selectedNodeId, search, credits, actions }: SystemsPanelProps) {
   const { groups, enclosing } = layers;
-  const [grouping, setGrouping] = useState<"systems" | "regions">("systems");
-  const both = groups !== undefined && groups.systems.length > 0 && groups.regions.length > 0;
-  const shown = groups === undefined ? [] : both ? groups[grouping] : groups.systems.length > 0 ? groups.systems : groups.regions;
-  const isolated = groups === undefined ? undefined : isolatedName(layers);
+  const hasLayers = layers.layers.length > 0;
+  const regions = groups?.regions ?? [];
   const row = { layers, selectedNodeId, actions };
+  const focused = groups?.regions.find(({ id }) => id === layers.focusedRegionId);
+  const systems = (groups?.systems ?? []).filter(({ inRegion }) => focused === undefined || inRegion === true);
+  // Sem grupos de sistema (cenas de um órgão, divididas só em regiões), a aba Sistemas lista as partes da cena.
+  const byLayer = groups === undefined || groups.systems.length === 0;
+  const isolated = groups === undefined ? undefined : isolatedName(layers);
   return (
     <>
       <div className={styles.content}>
         <StructureSearch search={search} onFind={actions.onFind} />
-        {enclosing ? <EnclosingControls enclosing={enclosing} actions={actions} /> : null}
-        {both ? (
-          <SegmentedControl
-            fill
-            label="Agrupar por"
-            name="layer-grouping"
-            value={grouping}
-            options={[{ value: "systems", label: "Sistemas" }, { value: "regions", label: "Regiões" }]}
-            onChange={setGrouping}
-          />
-        ) : null}
-        {isolated ? (
-          <p className={styles.notice}>
-            Só {isolated} aparece.{" "}
-            <Button variant="ghost" onClick={() => actions.onIsolate(undefined)}>Sair do isolamento</Button>
-          </p>
-        ) : null}
-        {layers.layers.length > 0 ? (
+        <div className={styles.tabs}>
+          <SegmentedControl fill label="Explorar por" name="exploration-tab" value={tab} options={tabs} onChange={onTab} />
+        </div>
+        {tab === "scenes" ? <SceneList scenes={scenes} credits={credits} onOpen={actions.onExplore} /> : (
           <>
-            <ul className={styles.rows}>
-              {groups === undefined
-                ? layers.layers.map((layer) => <LayerRow key={layer.id} layer={layer} {...row} />)
-                : shown.map((group) => <GroupRow key={group.id} group={group} {...row} />)}
-              {groups === undefined || (both && grouping === "regions") ? null :
-                groups.unavailable?.map((system) => <UnavailableRow key={system.id} system={system} />)}
-            </ul>
-            <p role="status" className={styles.notice} data-empty={!layers.empty || undefined}>
-              {layers.empty ? "Nada está à vista. Mostre um sistema para continuar." : ""}
-            </p>
+            {enclosing ? <EnclosingControls enclosing={enclosing} actions={actions} /> : null}
+            {focused ? (
+              <p className={styles.notice}>
+                Em foco: {focused.label}.{" "}
+                <Button variant="ghost" onClick={() => actions.onFocusRegion(undefined)}>Sair do foco</Button>
+              </p>
+            ) : null}
+            {isolated ? (
+              <p className={styles.notice}>
+                Só {isolated} aparece.{" "}
+                <Button variant="ghost" onClick={() => actions.onIsolate(undefined)}>Sair do isolamento</Button>
+              </p>
+            ) : null}
+            {!hasLayers ? (
+              <p className={styles.note}>Esta cena não tem camadas para mostrar ou ocultar.</p>
+            ) : tab === "regions" && regions.length === 0 ? (
+              <p className={styles.note}>Esta cena não divide o modelo em regiões. As partes dela estão na aba Sistemas.</p>
+            ) : (
+              <>
+                {byLayer && tab === "systems" ? <h3 className={styles.listHeading}>Partes desta cena</h3> : null}
+                <ul className={styles.rows}>
+                  {tab === "regions"
+                    ? regions.map((group) => <GroupRow key={group.id} group={group} focused={group.id === focused?.id} {...row} />)
+                    : byLayer
+                      ? layers.layers.map((layer) => <LayerRow key={layer.id} layer={layer} {...row} />)
+                      : systems.map((group) => <GroupRow key={group.id} group={group} {...row} />)}
+                  {groups === undefined || tab === "regions" || focused !== undefined ? null :
+                    groups.unavailable?.map((system) => <ElsewhereRow key={system.id} system={system} onOpen={actions.onExplore} />)}
+                </ul>
+                <p role="status" className={styles.notice} data-empty={!layers.empty || undefined}>
+                  {layers.empty ? "Nada está à vista. Mostre um sistema para continuar." : ""}
+                </p>
+              </>
+            )}
           </>
-        ) : null}
-        {destinations.length > 0 ? (
-          <details className={styles.more} open={layers.layers.length === 0 || undefined}>
-            <summary>Outras cenas</summary>
-            <ul className={styles.destinations}>
-              {destinations.map(({ nodeId, label }) => (
-                <li key={nodeId}>
-                  <button type="button" className={styles.link} onClick={() => actions.onExplore(nodeId)}>{label}</button>
-                </li>
-              ))}
-            </ul>
-          </details>
-        ) : null}
+        )}
       </div>
-      {layers.layers.length > 0 ? (
+      {tab !== "scenes" && hasLayers ? (
         <div role="group" aria-label="Todas as camadas" className={styles.global}>
           <Button disabled={!layers.canShowAll} onClick={actions.onShowAll}>Mostrar todos</Button>
           <Button disabled={!layers.canHideAll} onClick={actions.onHideAll}>Ocultar todos</Button>
@@ -92,6 +113,55 @@ export function SystemsPanel({ layers, destinations, selectedNodeId, search, act
 function isolatedName({ layers, groups, isolatedLayerId, isolatedGroupId }: LayersView): string | undefined {
   return layers.find(({ id }) => id === isolatedLayerId)?.label ??
     [...(groups?.systems ?? []), ...(groups?.regions ?? [])].find(({ id }) => id === isolatedGroupId)?.label;
+}
+
+/** As cenas: as do contexto primeiro; depois todas, num grupo que se abre por vez. */
+function SceneList({ scenes: { context, groups }, credits, onOpen }: {
+  readonly scenes: ScenesView;
+  readonly credits: readonly CreditView[];
+  readonly onOpen: (nodeId: string) => void;
+}) {
+  return (
+    <div className={styles.scenes}>
+      {context && context.scenes.length > 0 ? (
+        <section aria-label={context.label}>
+          <h3 className={styles.sceneHeading}>{context.label}</h3>
+          <SceneEntries scenes={context.scenes} onOpen={onOpen} />
+        </section>
+      ) : null}
+      <section aria-label="Todas as cenas">
+        <h3 className={styles.sceneHeading}>Todas as cenas</h3>
+        {groups.map(({ id, label, scenes, open }) => (
+          <details key={id} className={styles.sceneGroup} open={open || undefined}>
+            <summary>{label}</summary>
+            <SceneEntries scenes={scenes} onOpen={onOpen} />
+          </details>
+        ))}
+      </section>
+      <CreditsSection credits={credits} />
+    </div>
+  );
+}
+
+function SceneEntries({ scenes, onOpen }: { readonly scenes: readonly SceneEntryView[]; readonly onOpen: (nodeId: string) => void }) {
+  return (
+    <ul className={styles.sceneEntries}>
+      {scenes.map(({ nodeId, label, note, current }) => (
+        <li key={nodeId}>
+          <button
+            type="button"
+            className={styles.scene}
+            aria-current={current ? "page" : undefined}
+            disabled={current}
+            onClick={() => onOpen(nodeId)}
+          >
+            <span className={styles.sceneName}>{label}</span>
+            {current ? <span className={styles.detail}>Cena atual</span> : note ? <span className={styles.detail}>{note}</span> : null}
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 const percent = (opacity: number) => Math.round(opacity * 100);
@@ -145,13 +215,18 @@ interface RowProps {
   readonly actions: ExplorationActions;
 }
 
-/** Linha que se abre: o nome é o botão que a abre, e as ações rápidas ficam ao lado. */
-function Row({ name, detail, color, muted, quick, children }: {
+/**
+ * Linha que se abre. Sem `onChoose`, o nome é o botão que a abre; com ele (as
+ * regiões), o nome escolhe e uma seta à parte abre. As ações rápidas ficam ao lado.
+ */
+function Row({ name, detail, color, muted, quick, onChoose, chosen, children }: {
   readonly name: string;
   readonly detail?: string | undefined;
   readonly color?: string | undefined;
   readonly muted: boolean;
   readonly quick: ReactNode;
+  readonly onChoose?: (() => void) | undefined;
+  readonly chosen?: boolean | undefined;
   readonly children?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -165,15 +240,27 @@ function Row({ name, detail, color, muted, quick, children }: {
       </span>
     </>
   );
+  const expand = children === undefined ? null : onChoose === undefined ? (
+    <button type="button" className={styles.title} aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
+      <Icon icon={open ? chevronDownIcon : chevronRightIcon} size="small" />
+      {title}
+    </button>
+  ) : (
+    <>
+      <IconButton
+        icon={open ? chevronDownIcon : chevronRightIcon}
+        label={`${open ? "Fechar" : "Abrir"} ${name}`}
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen(!open)}
+      />
+      <button type="button" className={styles.title} aria-pressed={chosen === true} onClick={onChoose}>{title}</button>
+    </>
+  );
   return (
-    <li className={styles.row} data-muted={muted || undefined}>
+    <li className={styles.row} data-muted={muted || undefined} data-chosen={chosen || undefined}>
       <div className={styles.head}>
-        {children === undefined ? <span className={styles.title}>{title}</span> : (
-          <button type="button" className={styles.title} aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
-            <Icon icon={open ? chevronDownIcon : chevronRightIcon} size="small" />
-            {title}
-          </button>
-        )}
+        {expand ?? <span className={styles.title}>{title}</span>}
         {quick}
       </div>
       {children === undefined ? null : <div id={id} className={styles.body} hidden={!open}>{open ? children : null}</div>}
@@ -181,15 +268,21 @@ function Row({ name, detail, color, muted, quick, children }: {
   );
 }
 
-function GroupRow({ group, layers, selectedNodeId, actions }: RowProps & { readonly group: LayerGroupView }) {
-  const { id, label, availability, visibleCount, total } = group;
+function GroupRow({ group, layers, selectedNodeId, actions, focused }: RowProps & {
+  readonly group: LayerGroupView;
+  readonly focused?: boolean | undefined;
+}) {
+  const { id, label, availability, visibleCount, total, elsewhere = [] } = group;
   const [first] = group.layers;
+  const region = group.kind === "region";
   return (
     <Row
       name={label}
-      detail={availability?.kind === "partial" ? "Parcial" : undefined}
+      detail={group.loading ? "Carregando…" : availability?.kind === "partial" ? "Parcial" : undefined}
       color={group.color}
       muted={visibleCount === 0}
+      onChoose={region ? () => actions.onFocusRegion(focused ? undefined : id) : undefined}
+      chosen={region ? focused === true : undefined}
       quick={
         <>
           {layers.canIsolate ? (
@@ -211,6 +304,7 @@ function GroupRow({ group, layers, selectedNodeId, actions }: RowProps & { reado
       }
     >
       {availability ? <p className={styles.note}>{availability.note}</p> : null}
+      <Elsewhere elsewhere={elsewhere} onOpen={actions.onExplore} />
       {layers.canMakeTransparent ? (
         <Slider
           label="Opacidade"
@@ -243,8 +337,28 @@ function GroupRow({ group, layers, selectedNodeId, actions }: RowProps & { reado
   );
 }
 
-function UnavailableRow({ system: { label, note } }: { readonly system: UnavailableSystemView }) {
-  return <Row name={label} detail="Indisponível neste modelo" muted quick={null}><p className={styles.note}>{note}</p></Row>;
+/** Onde ver o que falta aqui: cenas de outro modelo, que não se sobrepõem a este. */
+function Elsewhere({ elsewhere, onOpen }: { readonly elsewhere: readonly ElsewhereView[]; readonly onOpen: (nodeId: string) => void }) {
+  return elsewhere.length === 0 ? null : (
+    <div role="group" aria-label="Em outras cenas" className={styles.elsewhere}>
+      {elsewhere.map(({ nodeId, label }) => (
+        <Button key={nodeId} variant="ghost" onClick={() => onOpen(nodeId)}>Abrir {label}</Button>
+      ))}
+    </div>
+  );
+}
+
+/** Um sistema que o modelo desta cena não traz, mas que outra cena mostra: não é indisponível. */
+function ElsewhereRow({ system: { label, note, elsewhere }, onOpen }: {
+  readonly system: UnavailableSystemView;
+  readonly onOpen: (nodeId: string) => void;
+}) {
+  return (
+    <Row name={label} detail="Em outra cena" muted quick={null}>
+      <p className={styles.note}>{note}</p>
+      <Elsewhere elsewhere={elsewhere} onOpen={onOpen} />
+    </Row>
+  );
 }
 
 function LayerRow({ layer, layers, selectedNodeId, actions }: RowProps & { readonly layer: LayerView }) {

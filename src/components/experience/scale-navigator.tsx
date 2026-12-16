@@ -1,47 +1,72 @@
 import { useId } from "react";
-import { Button } from "@/components/ui/action/button";
+import { Button, IconButton } from "@/components/ui/action/button";
+import { arrowLeftIcon } from "@/components/ui/icon/icons";
 import type { ScaleView } from "./exploration-views";
 import styles from "./scale-navigator.module.css";
 
 /**
- * As escalas, do organismo à molécula, e a posição da cena entre elas. As que
- * têm cena ligada à atual são botões, com uma lista quando há várias; as
- * futuras aparecem, sem ação.
+ * As escalas, do organismo à molécula, a partir do que se explora: a
+ * estrutura selecionada ou, sem seleção, a cena. Uma escala com cena ligada
+ * pelo grafo é um botão, com uma lista quando há várias; sem cena, fica
+ * indisponível, sem ação. Voltar refaz o percurso, cena a cena.
  */
-export function ScaleNavigator({ scales, onGo }: { readonly scales: readonly ScaleView[]; readonly onGo: (nodeId: string) => void }) {
+export function ScaleNavigator({ scales, back, onGo, onBack }: {
+  readonly scales: readonly ScaleView[];
+  /** Nome da cena anterior do percurso, quando há uma. */
+  readonly back?: string | undefined;
+  readonly onGo: (nodeId: string) => void;
+  readonly onBack: () => void;
+}) {
+  const shown = scales.find(({ state }) => state === "context") ?? scales.find(({ state }) => state === "current");
   return (
     <nav className={styles.scales} aria-label="Escalas">
-      <ol className={styles.list}>
-        {scales.map((scale) => (
-          <li key={scale.label} className={styles.step} data-state={scale.state}>
-            <Step scale={scale} onGo={onGo} />
-          </li>
-        ))}
-      </ol>
+      <div className={styles.row}>
+        {back === undefined ? null : (
+          <IconButton icon={arrowLeftIcon} label={`Voltar para ${back}`} onClick={onBack} />
+        )}
+        <ol className={styles.list}>
+          {scales.map((scale) => (
+            <li key={scale.label} className={styles.step} data-state={scale.state}>
+              <Step scale={scale} onGo={onGo} />
+            </li>
+          ))}
+        </ol>
+      </div>
+      {shown === undefined ? null : (
+        <p className={styles.caption} aria-hidden="true">
+          <strong>{shown.label}</strong>
+          {shown.name === undefined ? null : ` · ${shown.name}`}
+        </p>
+      )}
     </nav>
   );
 }
 
-function Step({ scale: { label, state, destinations }, onGo }: { readonly scale: ScaleView; readonly onGo: (nodeId: string) => void }) {
+const UNAVAILABLE = "sem cena ligada a esta estrutura";
+
+function Step({ scale: { label, state, name, destinations }, onGo }: { readonly scale: ScaleView; readonly onGo: (nodeId: string) => void }) {
   const id = useId();
   const [first] = destinations;
-  const name = <span className={styles.label}>{label}</span>;
-  if (state !== "available" || first === undefined) {
+  const text = <span className={styles.label}>{label}</span>;
+  if (state === "current" || state === "unavailable" || first === undefined) {
+    const detail = state === "unavailable" ? UNAVAILABLE : (name ?? first?.name ?? "");
     return (
-      <span
-        className={styles.mark}
-        aria-current={state === "current" ? "step" : undefined}
-        title={`${label}: ${state === "current" ? first?.name : "ainda sem cena a partir daqui"}`}
-      >
-        {name}
-        {state === "future" ? <span className={styles.hidden}> (ainda sem cena a partir daqui)</span> : null}
+      <span className={styles.mark} aria-current={state === "current" || state === "context" ? "step" : undefined} title={`${label}: ${detail}`}>
+        {text}
+        <span className={styles.hidden}>: {detail}</span>
       </span>
     );
   }
   if (destinations.length === 1) {
     return (
-      <button type="button" className={styles.mark} title={`${label}: ${first.name}`} onClick={() => onGo(first.nodeId)}>
-        {name}
+      <button
+        type="button"
+        className={styles.mark}
+        aria-current={state === "context" ? "step" : undefined}
+        title={`${label}: ${first.name}`}
+        onClick={() => onGo(first.nodeId)}
+      >
+        {text}
         <span className={styles.hidden}>: ir para {first.name}</span>
       </button>
     );
@@ -49,7 +74,7 @@ function Step({ scale: { label, state, destinations }, onGo }: { readonly scale:
   return (
     <>
       <button type="button" className={styles.mark} popoverTarget={id} aria-haspopup="dialog" title={`${label}: ${destinations.length} cenas`}>
-        {name}
+        {text}
         <span className={styles.hidden}>: escolher entre {destinations.length} cenas</span>
       </button>
       <div id={id} popover="auto" role="dialog" aria-label={`Cenas: ${label}`} className={styles.popover}>

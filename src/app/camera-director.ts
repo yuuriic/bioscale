@@ -31,6 +31,12 @@ export interface DirectorState {
   readonly message: string | undefined;
   /** A estrutura que a última ação enquadrou e as camadas de então: com outras, o resultado pode não valer mais. */
   readonly structure?: { readonly nodeId: string; readonly layers: LayerControllerState };
+  /**
+   * A região em foco (Bloco 09.2): escolhida no painel, ela muda o contexto da
+   * exploração (câmera, sistemas e cenas). Vale só nesta cena, e restaurar a
+   * câmera a desfaz.
+   */
+  readonly region?: string;
 }
 
 export interface CameraDirectorDependencies {
@@ -66,6 +72,7 @@ export class CameraDirector {
   #home: CameraState | undefined;
   #history: Pose[] = [];
   #historyNodeId: string | undefined;
+  #region: string | undefined;
   #state: DirectorState;
 
   constructor({ runtime, scenes, graph }: CameraDirectorDependencies) {
@@ -213,11 +220,32 @@ export class CameraDirector {
     }
   }
 
-  /** Volta à abertura da cena, ajustada ao tamanho atual da janela. */
+  /**
+   * Põe uma região da cena em foco, ou tira o foco. Com a vista que a cena
+   * declara para ela, a câmera vai até lá; sem ela, só o contexto muda.
+   */
+  focusRegion(groupId: string | undefined): void {
+    this.#sameScene();
+    const group = groupId === undefined
+      ? undefined
+      : this.#context().scene?.layerGroups?.find(({ id, kind }) => id === groupId && kind === "region");
+    this.#region = group?.id;
+    if (group === undefined) {
+      this.#emit("Sem região em foco.");
+    } else if (group.focus !== undefined) {
+      this.#go(group.focus, `Região em foco: ${group.label}.`);
+    } else {
+      this.#emit(`Região em foco: ${group.label}.`);
+    }
+  }
+
+  /** Volta à abertura da cena, ajustada ao tamanho atual da janela. Desfaz o foco numa região. */
   reset(): void {
+    this.#region = undefined;
     const { runtime, scene, area } = this.#context();
     if (scene === undefined || area === undefined) {
       runtime.camera.reset();
+      this.#emit("Visualização restaurada.");
       return;
     }
     const before = runtime.camera.getState();
@@ -290,6 +318,7 @@ export class CameraDirector {
     const { currentNode } = this.#runtime.navigation.getState();
     if (this.#historyNodeId !== currentNode) {
       this.#history = [];
+      this.#region = undefined;
       this.#historyNodeId = currentNode;
     }
     return currentNode;
@@ -310,6 +339,7 @@ export class CameraDirector {
       nodeId,
       canReturn: this.#history.length > 0,
       message,
+      ...(this.#region === undefined ? {} : { region: this.#region }),
       ...(selectedNodeId === undefined
         ? {}
         : { structure: { nodeId: selectedNodeId, layers: this.#runtime.layers.getState() } }),

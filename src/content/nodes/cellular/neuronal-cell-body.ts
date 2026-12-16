@@ -9,6 +9,8 @@ export const neuronalCellBody: BiologicalNode = {
   scientificName: "soma",
   domain: "cellular",
   type: "cellular_structure",
+  // O corpo celular é parte da célula (GO:0043025, "cell body"), não organela.
+  organizationLevel: "cell",
   educationalContent: {
     summary: "O corpo celular (soma) contém o núcleo e a maior parte das principais organelas do neurônio.",
     characteristics: [

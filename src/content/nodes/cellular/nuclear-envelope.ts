@@ -15,6 +15,8 @@ export const nuclearEnvelope: BiologicalNode = {
   name: "Envelope nuclear",
   domain: "cellular",
   type: "cellular_structure",
+  // Parte do núcleo (GO:0005635, envoltório de organela).
+  organizationLevel: "organelle",
   educationalContent: {
     summary:
       "O envelope nuclear é a membrana dupla que forma a parte mais externa do núcleo e separa seu conteúdo do citoplasma.",

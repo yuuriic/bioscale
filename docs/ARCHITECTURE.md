@@ -1199,6 +1199,12 @@ O Engine não é um armazenamento de estado de frame: não tem conceito de frame
 
 Valores intermediários não são adicionados ao Engine apenas para animar frames.
 
+**Carregamento visto pela interface (Bloco 09.2).** O estado de carregamento continua do rendering. Para o
+painel dizer "Carregando…" na linha certa, o Canvas o publica num store da composição
+(`ApplicationExperience.loads`, `src/app/asset-load-store.ts`), que a interface lê com
+`useSyncExternalStore`. O Engine, o Provider e a `ExplorationInterface` continuam sem esse estado. A região
+em foco é estado do `CameraDirector` da aplicação, como o enquadramento ([ADR 0034](adr/0034-exploracao-contextual.md)).
+
 ### Classificação
 
 - **Layers — DECLARATIVE.** Fonte da verdade: LayerController. Fluxo atual: `LayerController → ExperienceSnapshot → useExperienceSnapshot → ExperienceRenderingBridge → ExperienceCanvas → LayerGroups` (§17.4). Visibilidade e isolamento são declarativos; valores intermediários de fades futuros pertencem ao rendering.

@@ -101,7 +101,9 @@ describe("ExplorationInterface flows", () => {
     props.actions.onExplore("spinal-cord");
     const crumbs = propsFor(experience).navigation.breadcrumbs;
     expect(crumbs.map((crumb) => crumb.nodeId)).toEqual(["human", "spinal-cord"]);
-    props.actions.onReturnTo(0);
+    // Bloco 09.2: o percurso em migalhas saiu da ficha; Voltar está na barra de escalas.
+    expect(propsFor(experience).scales.back).toBe("Corpo humano");
+    props.actions.onBack();
     expect(runtime.navigation.getState()).toMatchObject({ currentNode: "human", history: [] });
   });
 
@@ -121,35 +123,64 @@ describe("ExplorationInterface flows", () => {
     expect(runtime.selection.getState()).toEqual({});
   });
 
+  // Bloco 09.2: a descida declarada pelas transições é oferecida na barra de escalas e na aba Cenas, não na ficha.
+  const step = (props: ExplorationPanelProps, label: string) => props.scales.steps.find((scale) => scale.label === label);
   it("offers a direct route from the body to the spinal cord without changing selection", () => {
     const { runtime, experience, props } = render();
-    expect(props.navigation.directDestination).toEqual({ nodeId: "spinal-cord", name: "Medula espinal" });
+    expect(step(props, "Órgão")?.destinations).toContainEqual({ nodeId: "spinal-cord", name: "Medula espinal" });
+    expect(props.scenes.context?.scenes.map(({ nodeId }) => nodeId)).toContain("spinal-cord");
     expect(runtime.selection.getState()).toEqual({});
-    props.actions.onExplore(props.navigation.directDestination!.nodeId);
+    props.actions.onGoToScale("spinal-cord");
     expect(runtime.navigation.getState()).toMatchObject({ currentNode: "spinal-cord", history: ["human"] });
     expect(runtime.selection.getState()).toEqual({});
-    // Desde o Bloco 05, a descida direta vem das transições declaradas, também a partir da medula.
-    expect(propsFor(experience).navigation.directDestination).toEqual({ nodeId: "nervous-tissue", name: "Tecido nervoso" });
+    expect(step(propsFor(experience), "Tecido")?.destinations).toEqual([{ nodeId: "nervous-tissue", name: "Tecido nervoso" }]);
+  });
+
+  // Bloco 09.2: a barra acompanha a seleção, e a aba Cenas também.
+  it("follows the selection in the scale bar and in the scenes tab", () => {
+    const { runtime, experience } = render();
+    runtime.selection.select("spinal-cord");
+    const props = propsFor(experience);
+    expect(step(props, "Órgão")).toMatchObject({ state: "context", name: "Medula espinal" });
+    expect(step(props, "Organismo")).toMatchObject({ state: "current" });
+    expect(props.scenes.context).toMatchObject({ label: "Ligadas a Medula espinal" });
+    expect(props.scenes.context?.scenes[0]).toMatchObject({ nodeId: "spinal-cord", current: false });
+    // Voltar à escala da cena atual limpa a seleção (integrado de 6461051, Codex).
+    props.actions.onGoToScale("human");
+    expect(runtime.selection.getState()).toEqual({});
+  });
+
+  // Bloco 09.2: uma região escolhida leva a câmera até ela, sem navegar, selecionar nem mexer nas camadas.
+  // O contexto que ela muda (sistemas e cenas) está em systems-panel-markup.test.ts e camera-director.test.ts.
+  it("puts a region in focus through the camera director only", () => {
+    const { runtime, experience } = render();
+    runtime.experience.enter("anatomy");
+    const others = [runtime.navigation.getState(), runtime.layers.getState(), runtime.selection.getState()];
+    const before = runtime.camera.getState();
+    propsFor(experience).actions.onFocusRegion("global-head");
+    expect(runtime.camera.getState().position).not.toEqual(before.position);
+    expect([runtime.navigation.getState(), runtime.layers.getState(), runtime.selection.getState()]).toEqual(others);
   });
 
   it("descends directly from the neuron to the cell body, to the nucleus and to the chromatin", () => {
     const { runtime, experience } = render();
     runtime.experience.enter("neuron");
     const atNeuron = propsFor(experience);
-    expect(atNeuron.navigation.directDestination).toEqual({ nodeId: "neuronal-cell-body", name: "Corpo celular do neurônio" });
-    expect(atNeuron.navigation.representation).toMatch(/^Reconstrução de dados experimentais/);
+    // O corpo celular é parte do neurônio, no nível da célula; a cena dele é oferecida na aba Cenas.
+    expect(atNeuron.scenes.context?.scenes.map(({ nodeId }) => nodeId)).toContain("neuronal-cell-body");
+    expect(atNeuron.navigation.representationKind).toBe("Reconstrução experimental, em escala real");
 
     atNeuron.actions.onExplore("neuronal-cell-body");
     const atSoma = propsFor(experience);
     expect(runtime.navigation.getState()).toMatchObject({ currentNode: "neuronal-cell-body", history: ["human", "neuron"] });
-    expect(atSoma.navigation.representation).toMatch(/^Representação esquemática do BioScale, fora de escala\. .*não é o interior do motoneurônio reconstruído/);
-    expect(atSoma.navigation.directDestination).toEqual({ nodeId: "nucleus", name: "Núcleo" });
+    expect(atSoma.navigation.representationKind).toBe("Esquema do BioScale, fora de escala");
+    expect(step(atSoma, "Organela")?.destinations).toEqual([{ nodeId: "nucleus", name: "Núcleo" }]);
 
-    atSoma.actions.onExplore(atSoma.navigation.directDestination!.nodeId);
+    atSoma.actions.onGoToScale("nucleus");
     const atNucleus = propsFor(experience);
     expect(runtime.navigation.getState().currentNode).toBe("nucleus");
     expect(atNucleus.navigation.breadcrumbs.map((crumb) => crumb.nodeId)).toEqual(["human", "neuron", "neuronal-cell-body", "nucleus"]);
-    expect(atNucleus.navigation.directDestination).toEqual({ nodeId: "chromatin", name: "Cromatina" });
+    expect(step(atNucleus, "Molécula")?.destinations.map(({ nodeId }) => nodeId)).toContain("chromatin");
 
     atNucleus.actions.onBack();
     expect(runtime.navigation.getState().currentNode).toBe("neuronal-cell-body");
@@ -181,14 +212,15 @@ describe("ExplorationInterface flows", () => {
     runtime.experience.enter("nucleus");
     propsFor(experience).actions.onExplore("chromatin");
     const atChromatin = propsFor(experience);
-    expect(atChromatin.navigation.representation).toMatch(/Cromatina em intérfase/);
-    expect(atChromatin.structure?.relations).toContainEqual({ direction: "incoming", phrase: "é composto(a) por", nodeId: "chromosome", name: "Cromossomo" });
+    expect(atChromatin.navigation.representationKind).toBe("Esquema do BioScale, fora de escala");
+    expect(experience.graph.getIncomingRelations("chromatin")).toContainEqual(expect.objectContaining({ source: "chromosome", type: "composed_of" }));
     atChromatin.actions.onConsult("chromosome");
     expect(propsFor(experience).structure).toMatchObject({ nodeId: "chromosome", exploration: "available" });
+    expect(propsFor(experience).scenes.context?.scenes[0]).toMatchObject({ nodeId: "chromosome" });
     propsFor(experience).actions.onExplore("chromosome");
     const atChromosome = propsFor(experience);
     expect(runtime.navigation.getState()).toMatchObject({ currentNode: "chromosome", history: ["human", "nucleus", "chromatin"] });
-    expect(atChromosome.navigation.representation).toMatch(/No núcleo em intérfase, a cromatina não forma esta estrutura/);
+    expect(experience.scenes.getScene("chromosome")?.representation).toMatchObject({ note: expect.stringMatching(/No núcleo em intérfase, a cromatina não forma esta estrutura/) });
     atChromosome.actions.onBack();
     expect(runtime.navigation.getState().currentNode).toBe("chromatin");
   });
@@ -258,9 +290,9 @@ describe("ExplorationInterface flows", () => {
     expect(runtime.navigation.getState()).toMatchObject({ currentNode: "human", history: [] });
   });
 
-  it("derives the interaction hints from the scene capabilities", () => {
+  // Bloco 09.2: as dicas de gestos saíram da barra; os gestos e o teclado seguem as capacidades no Canvas.
+  it("derives the layer controls from the scene capabilities", () => {
     const { props, runtime, experience } = render();
-    expect(props.hints).toEqual({ select: true, rotate: true, zoom: true });
     expect(props.layers).toMatchObject({ canIsolate: true, canMakeTransparent: true });
     runtime.experience.enter("spinal-cord");
     expect(propsFor(experience).layers).toMatchObject({ layers: [], canIsolate: false });
@@ -275,8 +307,8 @@ describe("camera commands", () => {
     const opened = runtime.camera.getState();
     props.actions.onShowView!("back");
     expect(runtime.camera.getState().position[2]).toBeCloseTo(-3);
-    props.actions.onPreviousView!();
-    expect(runtime.camera.getState()).toMatchObject({ position: opened.position, target: opened.target });
+    props.actions.onShowView!("front");
+    expect(runtime.camera.getState().position[2]).toBeCloseTo(opened.position[2]);
     props.actions.onFrame!();
     expect(runtime.camera.getState().position).not.toEqual(opened.position);
     props.actions.onResetCamera();
@@ -284,12 +316,13 @@ describe("camera commands", () => {
     expect([runtime.navigation.getState(), runtime.layers.getState(), runtime.selection.getState()]).toEqual(others);
   });
 
-  it("offers to see the selected structure through the skin", () => {
+  // Bloco 09.2: o botão "Ver através" saiu da ficha; ela diz que a pele encobre, e o controle da pele resolve.
+  it("says that the skin hides the selected structure, until it is seen through", () => {
     const { props, experience } = render();
     experience.runtime.selection.select("spinal-cord");
-    expect(propsFor(experience).structure).toMatchObject({ concealedBy: { layerId: "surface", label: "pele" } });
+    expect(propsFor(experience).structure?.highlight).toMatch(/dentro da camada pele, que está opaca/);
     props.actions.onSeeThrough("surface");
-    expect(propsFor(experience).structure?.concealedBy).toBeUndefined();
+    expect(propsFor(experience).structure?.highlight ?? "").not.toMatch(/opaca/);
     expect(() => props.actions.onFrame!()).not.toThrow();
   });
 });
@@ -310,7 +343,7 @@ describe("structure search", () => {
     const state = runtime.layers.getState().layers;
     expect(state.find(({ layerId }) => layerId === "surface")?.transparent).toBe(true);
     expect(state.every(({ visible }) => visible)).toBe(true);
-    expect(propsFor(experience).structure?.concealedBy).toBeUndefined();
+    expect(propsFor(experience).structure?.highlight ?? "").not.toMatch(/opaca/);
   });
 
   it("goes to the scene that draws a structure of another one, and selects it there", () => {
@@ -338,7 +371,8 @@ describe("exploration interface structure", () => {
   it("navigates only through the ExperienceController and keeps no state of its own", () => {
     expect(code).toMatch(/runtime\.experience\.enter\(nodeId\)/);
     expect(code).toMatch(/runtime\.experience\.back\(\)/);
-    expect(code).toMatch(/runtime\.experience\.returnToBreadcrumb\(index\)/);
+    // Bloco 09.2: o percurso em migalhas saiu do painel; o retorno pelo percurso é o de navigateTo (returnToBreadcrumb).
+    expect(code).toMatch(/navigateTo\(runtime, nodeId\)/);
     expect(code).not.toMatch(/\b(useState|useReducer|useEffect|applyLayers|applyPreset|navigation\.navigate)\b/);
   });
 

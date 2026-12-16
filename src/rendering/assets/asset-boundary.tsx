@@ -42,3 +42,20 @@ export class AssetBoundary extends Component<AssetBoundaryProps, AssetBoundarySt
     return this.state.failed ? null : this.props.children;
   }
 }
+
+/**
+ * Boundary da prévia de carregamento (Bloco 09.2): uma prévia que falha só
+ * deixa de ser desenhada. Não é informada como falha, porque quem decide se o
+ * asset carregou é o arquivo completo, que segue sendo esperado.
+ */
+export class PreviewBoundary extends Component<{ readonly children: ReactNode }, AssetBoundaryState> {
+  override state: AssetBoundaryState = { failed: false };
+
+  static getDerivedStateFromError(): AssetBoundaryState {
+    return { failed: true };
+  }
+
+  override render(): ReactNode {
+    return this.state.failed ? null : this.props.children;
+  }
+}

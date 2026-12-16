@@ -40,6 +40,8 @@
 }
 
 .brand a {
+  /* Alvo de 24 px de altura sem mover a marca: o preenchimento vertical de um elemento em linha não muda a linha. */
+  padding-block: 3px;
   color: inherit;
   text-decoration: none;
 }

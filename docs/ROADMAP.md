@@ -18,7 +18,9 @@ Os blocos do BioScale e o estado de cada um. Criado no Bloco 09.1: não havia um
 | 08C.1–08C.6 | Luz, acabamento dos modelos, destaque e enquadramento | Concluído |
 | 08D–08E | Redesenho de Explore e de Guided | Absorvidos pelos Blocos 09 e 09.1 |
 | 09 | Interface em volta do modelo, camadas, candidato de corpo | Concluído; não publicado |
-| **09.1** | Interface consolidada, jornada única, busca, tudo ligado ao abrir; fundo de ondas mantido | **Aguardando aprovação** visual |
+| 09.1 | Interface consolidada, jornada única, busca, tudo ligado ao abrir | Aguardando aprovação visual |
+| 09.1C | Fundo de ondas aprovado restaurado | Concluído; aguardando aprovação visual |
+| **09.2** | Sistemas, Regiões e Cenas; ficha só com ciência; escalas que seguem a seleção; câmera com cinco botões; prévias de carregamento; glândulas salivares no candidato ([ADR 0034](adr/0034-exploracao-contextual.md)) | **Aguardando aprovação** visual e de uso; não publicado |
 
 ## Adiante
 
@@ -26,14 +28,14 @@ A numeração e a ordem são propostas e dependem do proprietário.
 
 | Bloco | O que é | Estado | Depende de |
 | --- | --- | --- | --- |
-| 09.2 | Corpo anatômico definitivo | Aguardando aprovação | escolha entre os caminhos de [BODY-CANDIDATES.md](anatomy/BODY-CANDIDATES.md) |
-| 09.3 | Publicar o 09 e o 09.1 | Aguardando aprovação | autorização de push e deploy |
+| — | Corpo anatômico definitivo | Aguardando aprovação | escolha entre os caminhos de [BODY-CANDIDATES.md](anatomy/BODY-CANDIDATES.md) |
+| — | Publicar o 09, o 09.1 e o 09.2 | Aguardando aprovação | autorização de push e deploy |
 | 10.1 | Revisão do conteúdo por especialista em anatomia | Pendente | um especialista |
 | 10.2 | Teste com leitor de tela e em aparelhos físicos | Pendente | aparelhos e pessoas ([roteiros](ACCESSIBILITY.md)) |
 | 10.3 | Teste com estudantes e professores | Pendente | participantes |
 | 11 | Biblioteca e página inicial (antigo 08F) | Pendente | aprovação do 09.1 |
 | 12 | Sistemas que faltam ([inventário](anatomy/SYSTEMS-INVENTORY.md)) | Bloqueado | modelos de licença aberta, no referencial escolhido no 09.2 |
-| 13 | Abertura mais leve dos atlas | Pendente | decidir se vale perder precisão |
+| 13 | Abertura mais leve dos atlas | Em andamento: prévias no 09.2 | decidir se o modelo completo pode chegar sob demanda |
 
 No 12, o que falta nos dois modelos: rede completa de vasos, linfonodos, tireoide, nervos fora da órbita, via
 aérea superior, reto do abdome e latíssimo do dorso.

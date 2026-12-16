@@ -1,12 +1,14 @@
 import { isNodeTypeOfDomain, type BiologicalNode } from "./biological-node";
 import type { BiologicalRelation } from "./biological-relation";
 import { isValidExternalIdentifier } from "./external-identifier";
+import { typeHasOrganizationLevel } from "./organization-level";
 import { isValidScale } from "./scale";
 import { isIsoCalendarDate } from "./scientific-reference";
 
 export type BiologicalGraphIssue =
   | { readonly code: "duplicate_node_id"; readonly nodeId: string }
   | { readonly code: "domain_type_mismatch"; readonly nodeId: string }
+  | { readonly code: "missing_organization_level"; readonly nodeId: string }
   | { readonly code: "invalid_scale"; readonly nodeId: string }
   | { readonly code: "missing_references"; readonly nodeId: string }
   | {
@@ -92,6 +94,10 @@ export function validateBiologicalNodes(
 
     if (!isNodeTypeOfDomain(node.type, node.domain)) {
       issues.push({ code: "domain_type_mismatch", nodeId: node.id });
+    }
+
+    if (node.organizationLevel === undefined && !typeHasOrganizationLevel(node.type)) {
+      issues.push({ code: "missing_organization_level", nodeId: node.id });
     }
 
     if (node.scale && !isValidScale(node.scale)) {

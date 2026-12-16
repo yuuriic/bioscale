@@ -14,6 +14,7 @@ import type { HighlightProfile } from "@/rendering/selection/selection-highlight
 import { BODY_CANDIDATE, CANDIDATE_LIGHTING } from "./body-candidate";
 import {
   useBiologicalGraph,
+  useAssetLoadStore,
   useCameraDirector,
   useExperienceAssets,
   useExperienceRuntime,
@@ -88,6 +89,7 @@ export function ExperienceRenderingBridge({ study }: ExperienceRenderingBridgePr
   );
   const guided = navigation.mode === "guided";
   const director = useCameraDirector();
+  const loads = useAssetLoadStore();
   const freeInsets = useViewInsets(navigation.mode);
   const originalFraming = study?.framing === "original";
   const insets = originalFraming ? NO_INSETS : freeInsets;
@@ -116,8 +118,9 @@ export function ExperienceRenderingBridge({ study }: ExperienceRenderingBridgePr
       onCameraChange: (position, target) => runtime.camera.setPositionAndTarget(position, target),
       onResize: director.setViewport,
       onSurvey: director.setSurvey,
+      onLoadState: loads.publish,
     }),
-    [capabilities, runtime, director],
+    [capabilities, runtime, director, loads],
   );
   // Antes da pintura: a cena nova, a janela redimensionada e o modo recebem o enquadramento da área útil.
   useLayoutEffect(() => {

@@ -1,6 +1,7 @@
 import type { BiologicalRelation } from "./biological-relation";
 import type { EducationalContent } from "./educational-content";
 import type { ExternalIdentifier } from "./external-identifier";
+import type { OrganizationLevel } from "./organization-level";
 import type { Scale } from "./scale";
 
 /**
@@ -38,6 +39,11 @@ export interface BiologicalNode {
   readonly scientificName?: string;
   readonly domain: BiologicalDomain;
   readonly type: BiologicalNodeType;
+  /**
+   * Nível de organização, quando o tipo não o diz (organization-level.ts).
+   * Obrigatório para `cellular_structure`.
+   */
+  readonly organizationLevel?: OrganizationLevel;
   readonly scale?: Scale;
   /**
    * Termos equivalentes em ontologias externas (ex.: UBERON), com a fonte da

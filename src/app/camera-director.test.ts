@@ -250,6 +250,30 @@ describe("framing actions", () => {
     expect(camera()).toBe(last);
   });
 
+  // Bloco 09.2: a região escolhida no painel fica em foco nesta cena, até restaurar a câmera ou trocar de cena.
+  it("keeps a region in focus in its scene, until the camera is restored or the scene changes", () => {
+    const { runtime, scenes, director, camera } = setup();
+    runtime.experience.enter("anatomy");
+    const head = scenes.getScene("anatomy")!.layerGroups!.find(({ id }) => id === "global-head")!;
+    director.focusRegion(head.id);
+    expect(director.getState()).toMatchObject({ nodeId: "anatomy", region: "global-head", message: "Região em foco: Cabeça e pescoço." });
+    expect(camera()).toMatchObject({ position: head.focus!.position, target: head.focus!.target });
+    director.showView("back");
+    expect(director.getState().region).toBe("global-head");
+    director.focusRegion(undefined);
+    expect(director.getState().region).toBeUndefined();
+    director.focusRegion("global-skeletal"); // um sistema não é região
+    expect(director.getState().region).toBeUndefined();
+    director.focusRegion(head.id);
+    director.reset();
+    expect(director.getState().region).toBeUndefined();
+    director.focusRegion(head.id);
+    runtime.experience.enter("brain");
+    director.frame();
+    expect(director.getState()).toMatchObject({ nodeId: "brain" });
+    expect(director.getState().region).toBeUndefined();
+  });
+
   it("frames what is in focus: the selection at sight, the isolated region or the model", () => {
     const { runtime, scenes, director, survey } = setup();
     const framed = () => {

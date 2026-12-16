@@ -467,11 +467,11 @@ function LayoutSection() {
       </Example>
       <Example name="Abas" note="Uma parada de Tab; as setas trocam de aba.">
         <Tabs
-          label="Estrutura"
+          label="Explorar por"
           tabs={[
-            { id: "about", label: "Sobre", content: "O que é e o que faz." },
-            { id: "relations", label: "Relações", content: "De que faz parte e do que é feita." },
-            { id: "sources", label: "Fontes", content: "De onde vem cada informação." },
+            { id: "systems", label: "Sistemas", content: "O que o modelo traz de cada sistema." },
+            { id: "regions", label: "Regiões", content: "A região escolhida muda o contexto." },
+            { id: "scenes", label: "Cenas", content: "As cenas do que se explora agora." },
           ]}
         />
       </Example>

@@ -13,15 +13,40 @@ export interface BreadcrumbView {
 }
 
 export interface NavigationView {
-  /** O que a cena representa, e de onde vem; ausente sem cena. */
-  readonly representation?: string | undefined;
   /** Em poucas palavras, quando não é um modelo anatômico: um esquema nunca parece uma reconstrução. */
   readonly representationKind?: string | undefined;
   readonly breadcrumbs: readonly BreadcrumbView[];
   readonly canGoBack: boolean;
-  readonly directDestination?: { readonly nodeId: string; readonly name: string } | undefined;
-  /** Outros modelos anatômicos ligados por relação declarada (corpo, atlas esquelético, atlas muscular). */
-  readonly relatedDestinations?: readonly { readonly nodeId: string; readonly label: string }[] | undefined;
+}
+
+/** Uma cena oferecida na aba Cenas. */
+export interface SceneEntryView {
+  readonly nodeId: string;
+  readonly label: string;
+  /** Aviso curto quando a cena é de outro modelo anatômico ou é um esquema. */
+  readonly note?: string | undefined;
+  readonly current: boolean;
+}
+
+/** Um grupo da aba Cenas: do corpo inteiro às moléculas, por sistema. */
+export interface SceneGroupView {
+  readonly id: string;
+  readonly label: string;
+  readonly scenes: readonly SceneEntryView[];
+  /** Aberto ao mostrar a aba: o grupo do contexto ou da cena atual. */
+  readonly open: boolean;
+}
+
+/** A barra de escalas e, quando há percurso, a cena a que Voltar leva. */
+export interface ScalesView {
+  readonly steps: readonly ScaleView[];
+  readonly back?: string | undefined;
+}
+
+/** As cenas, em contexto: as do que se explora agora e, abaixo, todas, em grupos. */
+export interface ScenesView {
+  readonly context?: { readonly label: string; readonly scenes: readonly SceneEntryView[] } | undefined;
+  readonly groups: readonly SceneGroupView[];
 }
 
 export interface LayerView {
@@ -43,11 +68,18 @@ export interface SystemAvailability {
   readonly note: string;
 }
 
-/** Sistema do corpo que o modelo da cena não traz. */
+/** Uma cena em que o que falta aqui está representado. */
+export interface ElsewhereView {
+  readonly nodeId: string;
+  readonly label: string;
+}
+
+/** Sistema do corpo que o modelo da cena não traz, e onde ele está. */
 export interface UnavailableSystemView {
   readonly id: string;
   readonly label: string;
   readonly note: string;
+  readonly elsewhere: readonly ElsewhereView[];
 }
 
 /** Estrutura encontrada na busca: nesta cena, em outra (`sceneId`) ou só com informação. */
@@ -69,10 +101,17 @@ export interface EnclosingLayerView {
   readonly opacity: number;
 }
 
-/** Uma das escalas, do organismo à molécula. `future`: ainda sem cena a partir da atual. */
+/**
+ * Uma das escalas, do organismo à molécula, vista a partir do que se explora:
+ * a estrutura selecionada ou, sem seleção, a cena. `current`: a escala da
+ * cena; `context`: a da estrutura selecionada, quando é outra; `unavailable`:
+ * sem cena ligada ao contexto pelo grafo.
+ */
 export interface ScaleView {
   readonly label: string;
-  readonly state: "current" | "available" | "future";
+  readonly state: "current" | "context" | "available" | "unavailable";
+  /** O que está nesta escala agora: a cena (`current`) ou a estrutura selecionada (`context`). */
+  readonly name?: string | undefined;
   /** Aonde ela leva; mais de um quando há escolha. */
   readonly destinations: readonly { readonly nodeId: string; readonly name: string }[];
 }
@@ -94,6 +133,12 @@ export interface LayerGroupView {
   /** Cor que identifica o sistema. */
   readonly color?: string | undefined;
   readonly availability?: SystemAvailability | undefined;
+  /** Onde está o que falta a este sistema nesta cena. */
+  readonly elsewhere?: readonly ElsewhereView[] | undefined;
+  /** Alguma camada do grupo à vista ainda está carregando. */
+  readonly loading?: boolean | undefined;
+  /** Só com uma região em foco: o grupo tem camadas nela. */
+  readonly inRegion?: boolean | undefined;
   readonly isolated: boolean;
   /** Mostrar tornaria visível alguma layer padrão do grupo. */
   readonly canShow: boolean;
@@ -105,22 +150,12 @@ export interface LayerGroupView {
 }
 
 /**
- * Passo de câmera pedido por um botão, no sentido em que o modelo se move na
- * tela: positivo para a direita, para cima e para perto.
+ * As três vistas da barra da câmera, sempre com os mesmos nomes. Nos modelos
+ * anatômicos, `detail` diz a vista anatômica; nos demais, as vistas partem da
+ * vista inicial e não têm nome anatômico.
  */
-export interface CameraMoveView {
-  readonly turn?: readonly [horizontal: number, vertical: number];
-  readonly zoom?: number;
-  readonly shift?: readonly [horizontal: number, vertical: number];
-}
-
-/** Ações de enquadramento da cena e o resultado da última. */
 export interface CameraView {
-  readonly views: readonly { readonly id: string; readonly label: string }[];
-  /** O que as vistas querem dizer nesta cena. */
-  readonly note: string;
-  /** Há uma vista anterior a que voltar. */
-  readonly canReturn: boolean;
+  readonly views: readonly { readonly id: string; readonly label: string; readonly detail?: string | undefined }[];
   readonly message: string | undefined;
 }
 
@@ -138,28 +173,13 @@ export interface LayersView {
   readonly canMakeTransparent: boolean;
   readonly isolatedLayerId: string | undefined;
   readonly enclosing?: EnclosingLayerView | undefined;
+  /** A região em foco, que muda o contexto: sistemas e cenas dela. */
+  readonly focusedRegionId?: string | undefined;
   readonly canShowAll: boolean;
   readonly canHideAll: boolean;
   /** Nenhuma camada está à vista. */
   readonly empty: boolean;
   readonly isolatedGroupId?: string;
-}
-
-/**
- * Relação declarada no grafo, lida a partir da origem. `outgoing`: "esta
- * estrutura <frase> <outra>"; `incoming`: "<outra> <frase> esta estrutura".
- * Nenhuma relação inversa é inferida.
- */
-export interface RelationView {
-  readonly direction: "outgoing" | "incoming";
-  readonly phrase: string;
-  readonly nodeId: string;
-  readonly name: string;
-}
-
-export interface SourceView {
-  readonly citation: string;
-  readonly url: string | undefined;
 }
 
 /**
@@ -183,20 +203,13 @@ export interface StructureView {
   readonly function?: string | undefined;
   readonly characteristics: readonly string[];
   readonly scale: string | undefined;
-  readonly relations: readonly RelationView[];
-  /** As outras escalas que o grafo liga a ela, com cena para explorar. */
-  readonly scales?: readonly ScaleView[] | undefined;
-  readonly sources: readonly SourceView[];
+  /** Estado da revisão científica do conteúdo; a jornada o mostra, a ficha não. */
   readonly reviewStatus: string | undefined;
   readonly exploration: ExplorationAvailability;
   /** O que a cena destaca da estrutura selecionada, quando não é só ela mesma, à vista. */
   readonly highlight?: string | undefined;
   /** Sem geometria nem cena próprias, mas a cena atual mostra parte dela. */
   readonly partlyShown?: boolean | undefined;
-  /** A camada opaca que encobre a estrutura selecionada inteira. */
-  readonly concealedBy?: { readonly layerId: string; readonly label: string } | undefined;
-  /** A única camada que a desenha nesta cena, quando pode ser isolada. */
-  readonly layer?: { readonly id: string; readonly isolated: boolean } | undefined;
 }
 
 export interface CreditView {

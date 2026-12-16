@@ -107,6 +107,20 @@ movimento".
 - **"Ocultar" e "Isolar"** mantêm o foco no mesmo controle.
 - **Nada se move sozinho** em repouso: as ondas só respondem ao cursor.
 
+### Exploração contextual (Bloco 09.2)
+
+- **Abas "Explorar por"** (Sistemas, Regiões, Cenas) são um grupo de rádios nativo, com legenda; as setas
+  trocam de aba. No celular, uma fileira só (Estrutura, Sistemas, Regiões, Cenas) faz o mesmo.
+- **Escolher uma região** é um botão com `aria-pressed`; abrir a lista dela é outro botão, separado. O aviso
+  "Em foco" traz "Sair do foco", e a mudança é anunciada pela região de status da câmera.
+- **"Carregando…"** aparece na linha do sistema que ainda chega, em texto, e não só por cor.
+- **Barra de escalas:** cada passo diz o nome e o estado no título; os indisponíveis são texto, não botões, e
+  dizem por quê. Quando há vários destinos, o botão diz quantos ("Órgão: escolher entre 8 cenas").
+- **Câmera:** um grupo rotulado "Câmera" com cinco botões, todos com nome acessível e dica. Sem menus.
+- **Modelo pelo teclado:** a vista 3D é focável (`role="group"`, contorno visível no foco) e descreve as
+  teclas por `aria-describedby`: setas giram, Shift e setas movem, mais e menos aproximam. As teclas só agem
+  com a própria vista em foco, sem Alt, Ctrl ou Cmd.
+
 ### Limitações conhecidas
 
 

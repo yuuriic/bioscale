@@ -2,9 +2,10 @@ import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { ExplorationActions } from "@/components/experience/exploration-panel";
-import { SystemsPanel } from "@/components/experience/systems-panel";
+import { SystemsPanel, type ExplorationTab } from "@/components/experience/systems-panel";
 import { createApplicationExperience } from "./experience-config";
-import { describeLayers, describeLayerStructures } from "./exploration-view-model";
+import { describeLayers, describeLayerStructures, sceneEntryOf } from "./exploration-view-model";
+import { describeScenes } from "./scene-catalog";
 
 // Painel de sistemas com as linhas abertas, sobre as cenas reais. Sem DOM nos testes: o que se confere é a marcação.
 vi.mock("react", async (importOriginal) => {
@@ -14,15 +15,35 @@ vi.mock("react", async (importOriginal) => {
 
 const actions = new Proxy({} as ExplorationActions, { get: () => () => undefined });
 
-function panel(sceneId: string, prepare: (layers: ReturnType<typeof createApplicationExperience>["runtime"]["layers"]) => void = () => undefined) {
-  const { runtime, graph, scenes } = createApplicationExperience({ initialNodeId: sceneId, mode: "explore" });
+const TABS = [
+  { value: "systems", label: "Sistemas" },
+  { value: "regions", label: "Regiões" },
+  { value: "scenes", label: "Cenas" },
+] as const;
+
+function panel(
+  sceneId: string,
+  prepare: (layers: ReturnType<typeof createApplicationExperience>["runtime"]["layers"]) => void = () => undefined,
+  { tab = "systems", focusedRegionId, selectedNodeId }: { tab?: ExplorationTab; focusedRegionId?: string; selectedNodeId?: string } = {},
+) {
+  const { runtime, graph, scenes, transitions } = createApplicationExperience({ initialNodeId: sceneId, mode: "explore" });
   prepare(runtime.layers);
   const scene = scenes.getScene(sceneId);
   return renderToString(createElement(SystemsPanel, {
-    layers: describeLayers(scene, runtime.layers.getState(), describeLayerStructures(graph, scene)),
-    destinations: [],
+    tab,
+    tabs: TABS,
+    onTab: () => undefined,
+    layers: describeLayers(scene, runtime.layers.getState(), describeLayerStructures(graph, scene), {
+      sceneEntry: sceneEntryOf(graph, scenes, sceneId),
+      focusedRegionId,
+    }),
+    scenes: describeScenes({
+      graph, scenes, transitions, currentNodeId: sceneId, selectedNodeId,
+      region: scene?.layerGroups?.find(({ id }) => id === focusedRegionId),
+    }),
     selectedNodeId: undefined,
     search: () => [],
+    credits: [],
     actions,
   }));
 }
@@ -85,14 +106,49 @@ describe("systems panel", () => {
     expect(empty).toMatch(/<button type="button"[^>]*disabled=""[^>]*>Ocultar todos<\/button>/);
   });
 
-  it("names the systems that the model does not have, apart from those it has in part", () => {
+  // Bloco 09.2: o que o modelo da cena não traz não é "indisponível": está em outra cena, aberta dali mesmo.
+  // Um limite do HRA não é uma indisponibilidade do BioScale.
+  it("names the systems that the model does not have as in another scene, with access to it", () => {
     const rows = (markup: string, detail: string) =>
       [...markup.matchAll(/>([^<>]+)<span class="[^"]*">([^<]+)<\/span>/g)].filter(([, , found]) => found === detail).map(([, name]) => name);
-    expect(rows(panel("human"), "Indisponível neste modelo")).toEqual(["Muscular"]);
-    expect(rows(panel("anatomy"), "Indisponível neste modelo")).toEqual(["Respiratório", "Linfático"]);
+    expect(rows(panel("human"), "Em outra cena")).toEqual(["Muscular"]);
+    expect(rows(panel("anatomy"), "Em outra cena")).toEqual(["Respiratório", "Linfático"]);
     expect(rows(panel("human"), "Parcial")).toHaveLength(9);
     expect(panel("human")).toContain("Este modelo não publica músculos.");
-    expect(rows(panel("brain"), "Indisponível neste modelo")).toEqual([]);
+    expect(panel("human")).toContain(">Abrir <!-- -->Atlas muscular (outro modelo anatômico)</button>");
+    expect(panel("human")).toContain(">Abrir <!-- -->Atlas esquelético (outro modelo anatômico)</button>");
+    expect(panel("anatomy")).toContain(">Abrir <!-- -->Sistema respiratório (outro modelo anatômico)</button>");
+    expect(rows(panel("brain"), "Em outra cena")).toEqual([]);
+    for (const sceneId of ["human", "anatomy", "brain"]) {
+      expect(panel(sceneId)).not.toMatch(/Indisponível neste modelo|Outras cenas/);
+    }
+  });
+
+  it("shows the three tabs, with regions that put the model in focus", () => {
+    const markup = panel("anatomy", undefined, { tab: "regions" });
+    expect([...markup.matchAll(/name="exploration-tab"[^>]*value="([a-z]+)"/g)].map(([, value]) => value)).toEqual(["systems", "regions", "scenes"]);
+    expect(markup).toContain(">Cabeça e pescoço<");
+    expect(markup).toMatch(/aria-pressed="false"[^>]*>.*Cabeça e pescoço/);
+    const focused = panel("anatomy", undefined, { tab: "regions", focusedRegionId: "global-head" });
+    expect(focused).toMatch(/Em foco: <!-- -->Cabeça e pescoço/);
+    expect(focused).toMatch(/aria-pressed="true"[^>]*>.*Cabeça e pescoço/);
+    // Em foco, a aba Sistemas mostra só os sistemas que têm camadas na região.
+    const systems = panel("anatomy", undefined, { focusedRegionId: "global-head" });
+    expect(systems).toContain(">Esquelético<");
+    expect(panel("brain", undefined, { tab: "regions" })).not.toContain("não divide o modelo em regiões");
+    expect(panel("dna", undefined, { tab: "regions" })).toContain("Esta cena não divide o modelo em regiões");
+    expect(panel("spinal-cord", undefined, { tab: "regions" })).toContain("Esta cena não tem camadas");
+  });
+
+  it("offers scenes as elements of the panel, in context and in groups, never as a list of links", () => {
+    const markup = panel("anatomy", undefined, { tab: "scenes", focusedRegionId: "global-head" });
+    expect(markup).not.toMatch(/<a /);
+    expect(markup).toMatch(/Na região cabeça e pescoço/);
+    expect(markup).toContain("Neuroanatomia da cabeça");
+    for (const group of ["Corpo inteiro", "Sistema nervoso", "Tecidos, células e moléculas"]) {
+      expect(markup, group).toContain(`<summary>${group}</summary>`);
+    }
+    expect(markup).toMatch(/aria-current="page" disabled=""[^>]*><span[^>]*>Atlas integrado</);
   });
 
   it("offers the global controls in every scene with layers, and nothing in a scene without them", () => {

@@ -7,6 +7,8 @@ export const plasmaMembrane: BiologicalNode = {
   name: "Membrana plasmática",
   domain: "cellular",
   type: "cellular_structure",
+  // Limite da própria célula (GO:0005886), não organela.
+  organizationLevel: "cell",
   educationalContent: {
     summary:
       "A membrana plasmática é uma bicamada fosfolipídica com proteínas associadas que envolve a célula e separa seu conteúdo do meio externo.",

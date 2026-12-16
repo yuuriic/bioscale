@@ -7,6 +7,8 @@ export const axon: BiologicalNode = {
   name: "Axônio",
   domain: "cellular",
   type: "cellular_structure",
+  // Parte da célula (prolongamento do neurônio, GO:0030424), não organela.
+  organizationLevel: "cell",
   educationalContent: {
     summary: "O axônio é o prolongamento que propaga o impulso nervoso; em geral, cada neurônio tem um único axônio.",
     characteristics: [
