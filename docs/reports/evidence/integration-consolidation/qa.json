@@ -1,0 +1,184 @@
+{
+  "assertions": [
+    "home sem legado",
+    "axe home",
+    "soma sem legado",
+    "axe soma",
+    "nucleus sem legado",
+    "axe nucleus",
+    "nucleosome sem legado",
+    "axe nucleosome",
+    "dna sem legado",
+    "axe dna",
+    "hela sem legado",
+    "axe hela",
+    "7 máscaras",
+    "axe rat",
+    "neuron sem legado",
+    "sem arquivo",
+    "axe neuron"
+  ],
+  "perf": {
+    "home": {
+      "triangles": 377740,
+      "draws": 4,
+      "first": 2053,
+      "driver": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025E2) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "contexts": 1,
+      "files": [
+        "/assets/models/anatomy/human/human-body-surface.meshopt.v3.glb"
+      ],
+      "bytes": 2120866
+    },
+    "soma": {
+      "triangles": 62478,
+      "draws": 10,
+      "first": 1772,
+      "driver": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025E2) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "contexts": 1,
+      "files": [
+        "/assets/models/cellular/neuronal-cell-body/neuronal-soma-surface.schematic.meshopt.v1.glb",
+        "/assets/models/cellular/neuronal-cell-body/neuronal-soma-processes.schematic.v1.glb",
+        "/assets/models/cellular/neuronal-cell-body/neuronal-soma-nucleus.schematic.v1.glb",
+        "/assets/models/cellular/neuronal-cell-body/neuronal-soma-rough-er.schematic.meshopt.v1.glb",
+        "/assets/models/cellular/neuronal-cell-body/neuronal-soma-golgi.schematic.v1.glb",
+        "/assets/models/cellular/neuronal-cell-body/neuronal-soma-mitochondria.schematic.v1.glb"
+      ],
+      "bytes": 436769
+    },
+    "nucleus": {
+      "triangles": 111308,
+      "draws": 6,
+      "first": 1225,
+      "driver": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025E2) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "contexts": 1,
+      "files": [
+        "/assets/models/cellular/nucleus/nucleus-envelope.schematic.meshopt.v1.glb",
+        "/assets/models/cellular/nucleus/nucleus-chromatin.schematic.meshopt.v1.glb",
+        "/assets/models/cellular/nucleus/nucleus-nucleolus.schematic.v1.glb"
+      ],
+      "bytes": 666901
+    },
+    "nucleosome": {
+      "triangles": 96684,
+      "draws": 11,
+      "first": 1103,
+      "driver": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025E2) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "contexts": 1,
+      "files": [
+        "/assets/models/molecular/nucleosome/nucleosome-6ke9-dna.meshopt.v1.glb",
+        "/assets/models/molecular/nucleosome/nucleosome-6ke9-histones.meshopt.v2.glb"
+      ],
+      "bytes": 690455
+    },
+    "dna": {
+      "triangles": 48236,
+      "draws": 3,
+      "first": 1133,
+      "driver": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025E2) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "contexts": 1,
+      "files": [
+        "/assets/models/molecular/nucleosome/nucleosome-6ke9-dna.meshopt.v1.glb"
+      ],
+      "bytes": 394889
+    },
+    "hela": {
+      "triangles": 241032,
+      "draws": 3,
+      "first": 2441,
+      "driver": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025E2) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "contexts": 1,
+      "files": [
+        "/assets/models/cellular/hela/hela-nucleolus.meshopt.v1.glb",
+        "/assets/models/cellular/hela/hela-mito.meshopt.v1.glb",
+        "/assets/models/cellular/hela/hela-golgi.meshopt.v1.glb"
+      ],
+      "bytes": 1065439
+    },
+    "rat": {
+      "triangles": 106596,
+      "draws": 3,
+      "first": 896,
+      "driver": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025E2) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "contexts": 1,
+      "files": [
+        "/assets/models/cellular/neuron/rat-spinal-motoneuron-nmo32021.v1.glb"
+      ],
+      "bytes": 1171383
+    },
+    "neuron": {
+      "first": 0,
+      "driver": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025E2) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "contexts": 1,
+      "files": [],
+      "bytes": 0
+    }
+  },
+  "a11y": {
+    "home": {
+      "version": "4.10.3",
+      "checks": 29,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    "soma": {
+      "version": "4.10.3",
+      "checks": 28,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    "nucleus": {
+      "version": "4.10.3",
+      "checks": 28,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    "nucleosome": {
+      "version": "4.10.3",
+      "checks": 28,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    "dna": {
+      "version": "4.10.3",
+      "checks": 28,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    "hela": {
+      "version": "4.10.3",
+      "checks": 27,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    "rat": {
+      "version": "4.10.3",
+      "checks": 23,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    "neuron": {
+      "version": "4.10.3",
+      "checks": 28,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    }
+  },
+  "env": {}
+}

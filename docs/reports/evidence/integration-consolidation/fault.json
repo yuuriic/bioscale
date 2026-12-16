@@ -1,0 +1,34 @@
+{
+  "assertions": [
+    "GLB recuperado",
+    "Contexto restaurado"
+  ],
+  "perf": {
+    "restore": {
+      "driver": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025E2) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "firstDrawMs": 1424,
+      "recentDrawCalls": 3,
+      "recentTriangles": 48236,
+      "longTasks": [
+        [
+          97,
+          52
+        ],
+        [
+          202,
+          56
+        ],
+        [
+          1374,
+          50
+        ]
+      ],
+      "jsHeapBytes": 13324017,
+      "contexts": 1,
+      "loss": 1,
+      "restoration": 1
+    }
+  },
+  "a11y": {},
+  "env": {}
+}

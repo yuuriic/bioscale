@@ -1,0 +1,11 @@
+src/app/exploration-view-model.ts
+src/app/guided-journey.tsx
+src/app/scale-navigation.test.ts
+src/app/scale-navigation.ts
+src/components/experience/exploration-panel.module.css
+src/components/experience/exploration-panel.tsx
+src/components/experience/exploration-views.ts
+src/components/experience/systems-panel.tsx
+src/content/nodes/cellular/chromatin.ts
+src/content/nodes/molecular/nucleosome.ts
+src/content/nodes/mvp-nodes.test.ts
