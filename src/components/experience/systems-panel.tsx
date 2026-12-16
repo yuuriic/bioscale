@@ -25,40 +25,50 @@ export interface SystemsPanelProps {
  */
 export function SystemsPanel({ layers, destinations, selectedNodeId, search, actions }: SystemsPanelProps) {
   const { groups, enclosing } = layers;
-  const [grouping, setGrouping] = useState<"systems" | "regions">("systems");
-  const both = groups !== undefined && groups.systems.length > 0 && groups.regions.length > 0;
-  const shown = groups === undefined ? [] : both ? groups[grouping] : groups.systems.length > 0 ? groups.systems : groups.regions;
-  const isolated = groups === undefined ? undefined : isolatedName(layers);
+  const [requested, setGrouping] = useState<"systems" | "regions" | "scenes">("systems");
+  const hasSystems = groups === undefined ? layers.layers.length > 0 : groups.systems.length > 0;
+  const options = [
+    ...(hasSystems ? [{ value: "systems" as const, label: groups ? "Sistemas" : "Camadas" }] : []),
+    ...(groups?.regions.length ? [{ value: "regions" as const, label: "Regiões" }] : []),
+    ...(destinations.length ? [{ value: "scenes" as const, label: "Cenas" }] : []),
+  ];
+  const grouping = options.some(({ value }) => value === requested) ? requested : options[0]?.value;
+  const shown = grouping === "regions" ? groups?.regions : groups?.systems;
+  const isolated = isolatedName(layers);
+  const panel = useRef<HTMLDivElement>(null);
   const row = { layers, selectedNodeId, actions };
   return (
     <>
-      <div className={styles.content}>
+      <div className={styles.content} ref={panel}>
         <StructureSearch search={search} onFind={actions.onFind} />
         {enclosing ? <EnclosingControls enclosing={enclosing} actions={actions} /> : null}
-        {both ? (
+        {options.length > 1 && grouping ? (
           <SegmentedControl
             fill
             label="Agrupar por"
             name="layer-grouping"
             value={grouping}
-            options={[{ value: "systems", label: "Sistemas" }, { value: "regions", label: "Regiões" }]}
+            options={options}
             onChange={setGrouping}
           />
         ) : null}
         {isolated ? (
           <p className={styles.notice}>
             Só {isolated} aparece.{" "}
-            <Button variant="ghost" onClick={() => actions.onIsolate(undefined)}>Sair do isolamento</Button>
+            <Button variant="ghost" onClick={() => {
+              panel.current?.querySelector<HTMLElement>('input[type="radio"]:checked, input[type="search"]')?.focus();
+              actions.onIsolate(undefined);
+            }}>Sair do isolamento</Button>
           </p>
         ) : null}
-        {layers.layers.length > 0 ? (
+        {grouping !== "scenes" && layers.layers.length > 0 ? (
           <>
             <ul className={styles.rows}>
               {groups === undefined
                 ? layers.layers.map((layer) => <LayerRow key={layer.id} layer={layer} {...row} />)
-                : shown.map((group) => <GroupRow key={group.id} group={group} {...row} />)}
-              {groups === undefined || (both && grouping === "regions") ? null :
-                groups.unavailable?.map((system) => <UnavailableRow key={system.id} system={system} />)}
+                : shown?.map((group) => <GroupRow key={group.id} group={group} {...row} />)}
+              {groups === undefined || grouping === "regions" ? null :
+                groups.unavailable?.map((system) => <UnavailableRow key={system.id} system={system} destinations={destinations} actions={actions} />)}
             </ul>
             <p role="status" className={styles.notice} data-empty={!layers.empty || undefined}>
               {layers.empty ? "Nada está à vista. Mostre um sistema para continuar." : ""}
@@ -66,8 +76,7 @@ export function SystemsPanel({ layers, destinations, selectedNodeId, search, act
           </>
         ) : null}
         {destinations.length > 0 ? (
-          <details className={styles.more} open={layers.layers.length === 0 || undefined}>
-            <summary>Outras cenas</summary>
+          <section hidden={grouping !== "scenes"} className={styles.more} aria-label="Outras cenas">
             <ul className={styles.destinations}>
               {destinations.map(({ nodeId, label }) => (
                 <li key={nodeId}>
@@ -75,7 +84,7 @@ export function SystemsPanel({ layers, destinations, selectedNodeId, search, act
                 </li>
               ))}
             </ul>
-          </details>
+          </section>
         ) : null}
       </div>
       {layers.layers.length > 0 ? (
@@ -243,8 +252,14 @@ function GroupRow({ group, layers, selectedNodeId, actions }: RowProps & { reado
   );
 }
 
-function UnavailableRow({ system: { label, note } }: { readonly system: UnavailableSystemView }) {
-  return <Row name={label} detail="Indisponível neste modelo" muted quick={null}><p className={styles.note}>{note}</p></Row>;
+function UnavailableRow({ system: { id, label, note }, destinations, actions }: Pick<SystemsPanelProps, "actions" | "destinations"> & { readonly system: UnavailableSystemView }) {
+  const destination = destinations.find(({ nodeId }) => nodeId === id + "-system");
+  return (
+    <Row name={label} detail={destination ? "Em outra cena" : "Indisponível neste modelo"} muted quick={null}>
+      <p className={styles.note}>{note}</p>
+      {destination && <button className={styles.link} type="button" onClick={() => actions.onExplore(destination.nodeId)}>{destination.label}</button>}
+    </Row>
+  );
 }
 
 function LayerRow({ layer, layers, selectedNodeId, actions }: RowProps & { readonly layer: LayerView }) {

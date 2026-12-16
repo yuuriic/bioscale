@@ -2,7 +2,7 @@ import type { BiologicalNode } from "@/biology/graph/biological-node";
 import { drewBDnaDodecamer1981, shuiBDnaDodecamer1998 } from "@/content/references/literature";
 import { medlinePlusDna } from "@/content/references/medlineplus";
 import { openStaxBiologyDnaStructure } from "@/content/references/openstax";
-import { pdbEntry355d } from "@/content/references/protein-data-bank";
+import { pdbEntry6ke9, somanTelomericNucleosome2020 } from "@/content/references/protein-data-bank";
 
 export const dna: BiologicalNode = {
   id: "dna",
@@ -22,9 +22,9 @@ export const dna: BiologicalNode = {
       "Na conformação B, a distância média entre pares de bases consecutivos é de 0,34 nm, e cada volta da hélice mede cerca de 3,4 nm: cerca de 10 pares de bases por volta.",
       "O enrolamento das fitas forma dois sulcos regularmente espaçados ao longo da hélice: o sulco maior e o sulco menor.",
       "No núcleo, o DNA se enrola em octâmeros de histonas, formando nucleossomos.",
-      "Na estrutura cristalográfica 355D, um fragmento sintético de 12 pares de bases (o dodecâmero de Dickerson–Drew) forma pouco mais de uma volta de hélice B dextrógira; o contato com moléculas vizinhas no cristal curva levemente o eixo da hélice.",
+      "A estrutura cristalográfica 6KE9 contém DNA telomérico de laboratório com 145 pares de bases. A fita I tem 23 repetições centrais de TTAGGG, e a fita J é complementar. A curvatura corresponde ao DNA ligado às histonas.",
     ],
-    sources: [medlinePlusDna, openStaxBiologyDnaStructure, drewBDnaDodecamer1981, shuiBDnaDodecamer1998, pdbEntry355d],
+    sources: [medlinePlusDna, openStaxBiologyDnaStructure, drewBDnaDodecamer1981, shuiBDnaDodecamer1998, pdbEntry6ke9, somanTelomericNucleosome2020],
     reviewStatus: "pending_review",
   },
   relations: [

@@ -130,10 +130,15 @@ function GlbModel({
   useEffect(() => () => disposeAssetInstance(instance), [instance]);
   useLayoutEffect(() => {
     setAssetOpacity(instance, opacity);
-    setAssetHighlight(instance, nodeIds);
-    setAssetInteractive(instance, interactive);
     invalidate();
-  }, [instance, opacity, nodeIds, interactive, invalidate]);
+  }, [instance, opacity, invalidate]);
+  useLayoutEffect(() => {
+    setAssetHighlight(instance, nodeIds);
+    invalidate();
+  }, [instance, nodeIds, invalidate]);
+  useLayoutEffect(() => {
+    setAssetInteractive(instance, interactive);
+  }, [instance, interactive]);
 
   const handleClick =
     interactive && onPick !== undefined

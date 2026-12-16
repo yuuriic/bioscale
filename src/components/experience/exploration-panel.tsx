@@ -70,6 +70,7 @@ export interface ExplorationPanelProps {
   readonly camera?: CameraView | undefined;
   /** De onde se vê o modelo agora; à parte, para que a câmera não renderize o painel. */
   readonly orientation?: ReactNode;
+  readonly comparison?: ReactNode;
   readonly credits: readonly CreditView[];
   readonly search: (query: string) => readonly StructureSearchEntry[];
   readonly actions: ExplorationActions;
@@ -91,6 +92,7 @@ export function ExplorationPanel({
   camera,
   orientation,
   credits,
+  comparison,
   search,
   actions,
 }: ExplorationPanelProps) {
@@ -142,17 +144,18 @@ export function ExplorationPanel({
         </div>
       </aside>
       <aside className={styles.panel} aria-label="Estrutura">
+        {comparison && <div className={styles.comparison}>{comparison}</div>}
         {navigation.canGoBack ? <PathSection navigation={navigation} actions={actions} /> : null}
         {structure ? (
           <StructureSection structure={structure} navigation={navigation} credits={credits} actions={actions} />
         ) : null}
       </aside>
-      <CameraBar
+      {(hints.rotate || hints.zoom) && <CameraBar
         hints={hints}
         camera={camera}
         orientation={orientation}
         actions={actions}
-      />
+      />}
     </div>
   );
 }
@@ -271,7 +274,7 @@ function StructureSection({
           <summary>Relações</summary>
           <ul className={styles.list}>
             {structure.relations.map((relation) => {
-              const other = (
+              const other = relation.informational ? <span>{relation.name}</span> : (
                 <button type="button" className={styles.link} onClick={() => actions.onConsult(relation.nodeId)}>
                   {relation.name}
                 </button>

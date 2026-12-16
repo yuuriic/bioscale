@@ -17,9 +17,9 @@ const SCALE_OF_TYPE: Readonly<Record<BiologicalNodeType, number>> = {
   tissue: 3,
   tissue_structure: 3,
   cell: 4,
-  cellular_structure: 5,
+  cellular_structure: 4,
   organelle: 5,
-  chromosome: 5,
+  chromosome: 6,
   dna: 6,
   protein: 6,
   molecule: 6,
@@ -49,6 +49,7 @@ export function describeScales(
   const scaleOf = (nodeId: string) => {
     const type = graph.getNode(nodeId)?.type;
     // O atlas integrado mostra o corpo inteiro, embora no grafo seja um conjunto de estruturas.
+    if (nodeId === "chromatin") return SCALE_OF_TYPE.molecular_complex;
     return nodeId === ANATOMY_NODE_ID ? SCALE_OF_TYPE.body : type === undefined ? undefined : SCALE_OF_TYPE[type];
   };
   const current = scaleOf(currentNode) ?? 0;
@@ -73,13 +74,16 @@ const CONTAINING: ReadonlySet<string> = new Set(["has_part", "contains", "compos
 
 /** O que o grafo declara conter o nó. */
 const wholesOf = (graph: BiologicalGraph, nodeId: string): readonly string[] => [
-  ...graph.getIncomingRelations(nodeId).filter(({ type }) => CONTAINING.has(type)).map(({ source }) => source),
+  ...graph.getIncomingRelations(nodeId).filter(({ type, source }) =>
+    CONTAINING.has(type) && !(source === "mitochondrion" && nodeId === "dna")).map(({ source }) => source),
   ...graph.getOutgoingRelations(nodeId).filter(({ type }) => type === "part_of").map(({ target }) => target),
 ];
 
 /** O que o grafo declara estar contido no nó. */
 const partsOf = (graph: BiologicalGraph, nodeId: string): readonly string[] => [
-  ...graph.getOutgoingRelations(nodeId).filter(({ type }) => CONTAINING.has(type)).map(({ target }) => target),
+  // A cena de DNA mostra o telômero nuclear de 6KE9, sem relação com o genoma mitocondrial.
+  ...graph.getOutgoingRelations(nodeId).filter(({ type, target }) =>
+    CONTAINING.has(type) && !(nodeId === "mitochondrion" && target === "dna")).map(({ target }) => target),
   ...graph.getIncomingRelations(nodeId).filter(({ type }) => type === "part_of").map(({ source }) => source),
 ];
 

@@ -48,7 +48,13 @@ describe("describeScales", () => {
     for (const nodeId of ["urinary-system", "digestive-system", "cardiovascular-system", "salivary-glands"]) {
       expect(offered(nodeId), nodeId).toMatchObject({ Tecido: [], Célula: [], Organela: [], Molécula: [] });
     }
-    expect(offered("spinal-cord")).toMatchObject({ Tecido: ["nervous-tissue"], Célula: ["neuron"] });
+    expect(offered("spinal-cord")).toMatchObject({ Tecido: ["nervous-tissue"], Célula: ["neuron", "neuronal-cell-body"] });
+    expect(at("neuronal-cell-body").find(({ state }) => state === "current")?.label).toBe("Célula");
+  });
+
+  it("preserves mitochondrial DNA as knowledge without offering the nuclear telomere", () => {
+    expect(graph.getOutgoingRelations("mitochondrion").some(r => r.target === "dna")).toBe(true);
+    expect(offered("mitochondrion")["Molécula"]).toEqual([]);
   });
 
   it("reads the integrated atlas as the whole body", () => {

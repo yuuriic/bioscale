@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { memo, useCallback, useMemo, useSyncExternalStore } from "react";
 import {
   ExplorationPanel,
@@ -171,7 +173,15 @@ const ExplorationContent = memo(function ExplorationContent({
         directDestination: describeDirectDestination(graph, transitions, navigation.currentNode),
         relatedDestinations: describeAnatomicalDestinations(graph, scenes, navigation.currentNode),
       }}
-      scales={scalesOf(navigation)}
+      scales={scalesOf(selection.selectedNodeId ? { currentNode: shownNodeId, history: [] } : navigation)}
+      comparison={currentNodeId === "neuron" ? (
+        <>
+          <button type="button" onClick={() => actions.onExplore("neuronal-cell-body")}>Ver esquema do corpo celular</button>
+          <Link prefetch={false} href="/scientific/comparativo-rato">Comparar com motoneurônio de rato</Link>
+        </>
+      ) : currentNodeId === "neuronal-cell-body" || currentNodeId === "nucleus" ? (
+        <Link prefetch={false} href="/scientific/hela">Comparar com uma célula HeLa</Link>
+      ) : undefined}
       structure={structure && {
         ...structure,
         scales: scalesOf({ currentNode: shownNodeId, history: [] }).filter(({ state }) => state === "available"),

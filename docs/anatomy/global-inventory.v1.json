@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "active": 115,
-  "tracked": 195,
+  "active": 112,
+  "tracked": 203,
   "scenes": [
     {
       "id": "human",
@@ -39,14 +39,13 @@
         "hra-seminal-tract"
       ],
       "initialAssets": [
-        "human-body-surface",
-        "human-spinal-cord"
+        "human-body-surface"
       ],
       "layers": 26,
       "systemGroups": 10,
       "regionalGroups": 6,
       "selectableNodes": 102,
-      "initialGlbBytes": 2614844
+      "initialGlbBytes": 2432544
     },
     {
       "id": "spinal-cord",
@@ -88,20 +87,14 @@
     },
     {
       "id": "neuron",
-      "references": [
-        "NMO_32021"
-      ],
-      "assets": [
-        "rat-spinal-motoneuron"
-      ],
-      "initialAssets": [
-        "rat-spinal-motoneuron"
-      ],
+      "references": [],
+      "assets": [],
+      "initialAssets": [],
       "layers": 0,
       "systemGroups": 0,
       "regionalGroups": 0,
-      "selectableNodes": 3,
-      "initialGlbBytes": 722144
+      "selectableNodes": 0,
+      "initialGlbBytes": 0
     },
     {
       "id": "neuronal-cell-body",
@@ -188,40 +181,38 @@
     {
       "id": "nucleosome",
       "references": [
-        "PDB_1KX5"
+        "PDB_6KE9"
       ],
       "assets": [
-        "nucleosome-1kx5-dna",
-        "nucleosome-1kx5-histones"
+        "nucleosome-6ke9-dna",
+        "nucleosome-6ke9-histones"
       ],
       "initialAssets": [
-        "nucleosome-1kx5-dna",
-        "nucleosome-1kx5-histones"
+        "nucleosome-6ke9-dna",
+        "nucleosome-6ke9-histones"
       ],
       "layers": 2,
       "systemGroups": 0,
       "regionalGroups": 0,
       "selectableNodes": 5,
-      "initialGlbBytes": 981932
+      "initialGlbBytes": 880332
     },
     {
       "id": "dna",
       "references": [
-        "PDB_355D"
+        "PDB_6KE9"
       ],
       "assets": [
-        "dna-355d-strand-a",
-        "dna-355d-strand-b"
+        "nucleosome-6ke9-dna"
       ],
       "initialAssets": [
-        "dna-355d-strand-a",
-        "dna-355d-strand-b"
+        "nucleosome-6ke9-dna"
       ],
-      "layers": 2,
+      "layers": 0,
       "systemGroups": 0,
       "regionalGroups": 0,
       "selectableNodes": 2,
-      "initialGlbBytes": 569632
+      "initialGlbBytes": 520984
     },
     {
       "id": "skeletal-system",
@@ -279,12 +270,16 @@
         "bp3d-muscles-foot"
       ],
       "initialAssets": [
+        "bp3d-muscles-head",
         "bp3d-muscles-neck",
         "bp3d-muscles-back-extrinsic",
         "bp3d-muscles-back-postvertebral",
+        "bp3d-muscles-back-deep",
         "bp3d-muscles-thorax-abdomen",
+        "bp3d-muscles-thoracic-wall",
         "bp3d-muscles-shoulder-arm",
         "bp3d-muscles-forearm-superficial",
+        "bp3d-muscles-forearm-deep",
         "bp3d-muscles-hand",
         "bp3d-muscles-pelvis-hip",
         "bp3d-muscles-thigh",
@@ -295,7 +290,7 @@
       "systemGroups": 0,
       "regionalGroups": 0,
       "selectableNodes": 398,
-      "initialGlbBytes": 11809068
+      "initialGlbBytes": 21564548
     },
     {
       "id": "musculoskeletal-system",
@@ -338,12 +333,16 @@
         "bp3d-hand-bones",
         "bp3d-lower-limb-bones",
         "bp3d-foot-bones",
+        "bp3d-muscles-head",
         "bp3d-muscles-neck",
         "bp3d-muscles-back-extrinsic",
         "bp3d-muscles-back-postvertebral",
+        "bp3d-muscles-back-deep",
         "bp3d-muscles-thorax-abdomen",
+        "bp3d-muscles-thoracic-wall",
         "bp3d-muscles-shoulder-arm",
         "bp3d-muscles-forearm-superficial",
+        "bp3d-muscles-forearm-deep",
         "bp3d-muscles-hand",
         "bp3d-muscles-pelvis-hip",
         "bp3d-muscles-thigh",
@@ -354,7 +353,7 @@
       "systemGroups": 2,
       "regionalGroups": 8,
       "selectableNodes": 596,
-      "initialGlbBytes": 15694476
+      "initialGlbBytes": 25449956
     },
     {
       "id": "central-nervous-system",
@@ -396,13 +395,15 @@
         "bp3d-neuro-left-hemisphere",
         "bp3d-neuro-right-hemisphere",
         "bp3d-neuro-cerebellum",
-        "bp3d-neuro-brainstem"
+        "bp3d-neuro-brainstem",
+        "bp3d-neuro-deep",
+        "bp3d-neuro-ventricles"
       ],
       "layers": 6,
       "systemGroups": 0,
       "regionalGroups": 3,
       "selectableNodes": 33,
-      "initialGlbBytes": 1336424
+      "initialGlbBytes": 2182056
     },
     {
       "id": "peripheral-nervous-system",
@@ -416,13 +417,14 @@
       ],
       "initialAssets": [
         "bp3d-neuro-orbit-left",
-        "bp3d-neuro-orbit-right"
+        "bp3d-neuro-orbit-right",
+        "bp3d-neuro-orbit-ciliary"
       ],
       "layers": 3,
       "systemGroups": 0,
       "regionalGroups": 3,
       "selectableNodes": 31,
-      "initialGlbBytes": 276036
+      "initialGlbBytes": 307200
     },
     {
       "id": "head-neuroanatomy",
@@ -443,16 +445,23 @@
         "bp3d-neuro-orbit-ciliary"
       ],
       "initialAssets": [
+        "bp3d-skull",
+        "bp3d-muscles-head",
         "bp3d-neuro-left-hemisphere",
         "bp3d-neuro-right-hemisphere",
+        "bp3d-neuro-cerebellum",
+        "bp3d-neuro-brainstem",
+        "bp3d-neuro-deep",
+        "bp3d-neuro-ventricles",
         "bp3d-neuro-orbit-left",
-        "bp3d-neuro-orbit-right"
+        "bp3d-neuro-orbit-right",
+        "bp3d-neuro-orbit-ciliary"
       ],
       "layers": 11,
       "systemGroups": 4,
       "regionalGroups": 3,
       "selectableNodes": 138,
-      "initialGlbBytes": 966864
+      "initialGlbBytes": 6350468
     },
     {
       "id": "cardiovascular-system",
@@ -465,13 +474,15 @@
         "hra-heart-papillary"
       ],
       "initialAssets": [
-        "hra-heart-chambers"
+        "hra-heart-chambers",
+        "hra-heart-valves",
+        "hra-heart-papillary"
       ],
       "layers": 3,
       "systemGroups": 0,
       "regionalGroups": 2,
       "selectableNodes": 10,
-      "initialGlbBytes": 823020
+      "initialGlbBytes": 1095220
     },
     {
       "id": "great-vessels",
@@ -489,14 +500,18 @@
       ],
       "initialAssets": [
         "bp3d-arteries",
+        "bp3d-coronary-arteries",
+        "bp3d-regional-arteries",
         "bp3d-veins",
-        "bp3d-pulmonary-veins"
+        "bp3d-pulmonary-veins",
+        "bp3d-regional-veins",
+        "bp3d-renal-vessels"
       ],
       "layers": 7,
       "systemGroups": 0,
       "regionalGroups": 3,
       "selectableNodes": 34,
-      "initialGlbBytes": 250728
+      "initialGlbBytes": 872760
     },
     {
       "id": "respiratory-system",
@@ -516,13 +531,14 @@
         "hra-lung-right",
         "hra-larynx",
         "hra-trachea",
-        "hra-main-bronchi"
+        "hra-main-bronchi",
+        "hra-lobar-bronchi"
       ],
       "layers": 6,
       "systemGroups": 0,
       "regionalGroups": 2,
       "selectableNodes": 22,
-      "initialGlbBytes": 1035588
+      "initialGlbBytes": 1157280
     },
     {
       "id": "digestive-system",
@@ -537,6 +553,7 @@
       ],
       "initialAssets": [
         "hra-liver-surface",
+        "hra-liver-lobes",
         "hra-pancreas",
         "hra-small-intestine"
       ],
@@ -544,7 +561,7 @@
       "systemGroups": 0,
       "regionalGroups": 3,
       "selectableNodes": 14,
-      "initialGlbBytes": 1182044
+      "initialGlbBytes": 1316496
     },
     {
       "id": "gastrointestinal-tract",
@@ -605,16 +622,21 @@
       ],
       "initialAssets": [
         "hra-kidney-left",
+        "hra-kidney-inner-left",
+        "hra-collecting-left",
         "hra-kidney-right",
+        "hra-kidney-inner-right",
+        "hra-collecting-right",
         "hra-ureter-left",
         "hra-ureter-right",
-        "hra-bladder"
+        "hra-bladder",
+        "hra-bladder-inner"
       ],
       "layers": 10,
       "systemGroups": 0,
       "regionalGroups": 3,
       "selectableNodes": 23,
-      "initialGlbBytes": 554304
+      "initialGlbBytes": 1792492
     },
     {
       "id": "endocrine-system",
@@ -660,13 +682,14 @@
         "bp3d-neuro-deep"
       ],
       "initialAssets": [
-        "bp3d-cranial-endocrine"
+        "bp3d-cranial-endocrine",
+        "bp3d-neuro-deep"
       ],
       "layers": 2,
       "systemGroups": 0,
       "regionalGroups": 2,
       "selectableNodes": 18,
-      "initialGlbBytes": 33940
+      "initialGlbBytes": 574204
     },
     {
       "id": "lymphatic-system",
@@ -748,6 +771,7 @@
       ],
       "initialAssets": [
         "hra-uterus",
+        "hra-uterus-inner",
         "hra-ovary-left",
         "hra-uterine-tube-left",
         "hra-ovary-right",
@@ -757,7 +781,7 @@
       "systemGroups": 2,
       "regionalGroups": 3,
       "selectableNodes": 17,
-      "initialGlbBytes": 342096
+      "initialGlbBytes": 503080
     },
     {
       "id": "anatomy",
@@ -819,49 +843,70 @@
       "initialAssets": [
         "bp3d-skull",
         "bp3d-spine",
+        "bp3d-thorax",
+        "bp3d-shoulder-girdle",
         "bp3d-bony-pelvis",
         "bp3d-upper-limb-bones",
+        "bp3d-hand-bones",
         "bp3d-lower-limb-bones",
+        "bp3d-foot-bones",
+        "bp3d-muscles-head",
+        "bp3d-muscles-neck",
+        "bp3d-muscles-back-extrinsic",
+        "bp3d-muscles-back-postvertebral",
+        "bp3d-muscles-back-deep",
+        "bp3d-muscles-thorax-abdomen",
+        "bp3d-muscles-thoracic-wall",
+        "bp3d-muscles-shoulder-arm",
+        "bp3d-muscles-forearm-superficial",
+        "bp3d-muscles-forearm-deep",
+        "bp3d-muscles-hand",
+        "bp3d-muscles-pelvis-hip",
+        "bp3d-muscles-thigh",
+        "bp3d-muscles-leg",
+        "bp3d-muscles-foot",
+        "bp3d-neuro-left-hemisphere",
+        "bp3d-neuro-right-hemisphere",
+        "bp3d-neuro-cerebellum",
+        "bp3d-neuro-brainstem",
+        "bp3d-neuro-deep",
+        "bp3d-neuro-ventricles",
+        "bp3d-neuro-orbit-left",
+        "bp3d-neuro-orbit-right",
+        "bp3d-neuro-orbit-ciliary",
         "bp3d-arteries",
-        "bp3d-veins"
+        "bp3d-coronary-arteries",
+        "bp3d-regional-arteries",
+        "bp3d-veins",
+        "bp3d-pulmonary-veins",
+        "bp3d-regional-veins",
+        "bp3d-renal-vessels",
+        "bp3d-upper-digestive",
+        "bp3d-small-intestine",
+        "bp3d-large-intestine",
+        "bp3d-biliary",
+        "bp3d-adrenal",
+        "bp3d-cranial-endocrine",
+        "bp3d-testes",
+        "bp3d-male-ducts",
+        "bp3d-male-accessory",
+        "bp3d-penile"
       ],
       "layers": 50,
       "systemGroups": 10,
       "regionalGroups": 10,
       "selectableNodes": 727,
-      "initialGlbBytes": 2005584
+      "initialGlbBytes": 29638788
     }
   ],
   "guided": [
-    "do-corpo-ao-neuronio",
-    "do-neuronio-ao-nucleo",
     "do-corpo-ao-dna"
   ],
   "references": {
-    "HRA_VHM": {
-      "assets": 40,
-      "bytes": 47730276,
-      "selectableNodes": 158
-    },
     "BIOSCALE_SCHEMATIC": {
       "assets": 14,
       "bytes": 6206476,
       "selectableNodes": 14
-    },
-    "NMO_32021": {
-      "assets": 1,
-      "bytes": 2629320,
-      "selectableNodes": 3
-    },
-    "PDB_1KX5": {
-      "assets": 2,
-      "bytes": 3105636,
-      "selectableNodes": 5
-    },
-    "PDB_355D": {
-      "assets": 2,
-      "bytes": 569632,
-      "selectableNodes": 2
     },
     "BODYPARTS3D_4": {
       "assets": 50,
@@ -872,6 +917,16 @@
       "assets": 6,
       "bytes": 1343020,
       "selectableNodes": 17
+    },
+    "HRA_VHM": {
+      "assets": 40,
+      "bytes": 47730276,
+      "selectableNodes": 158
+    },
+    "PDB_6KE9": {
+      "assets": 2,
+      "bytes": 2743820,
+      "selectableNodes": 7
     }
   },
   "count": "Uma seleção por identidade de nó em cada referencial; o mesmo nó em outro referencial é relatado separadamente. Arquivos versionados fora do catálogo não contam para cenas.",
@@ -879,8 +934,67 @@
     {
       "path": "public/assets/models/anatomy/human/human-body-surface.v2.glb",
       "bytes": 19902280,
-      "sha256": "e4e7f12ced700b81539b4b64d4386bad9e81e22056990d73c6b8809a0b26a99b",
-      "reference": "HRA_VHM"
+      "sha256": "e4e7f12ced700b81539b4b64d4386bad9e81e22056990d73c6b8809a0b26a99b"
+    },
+    {
+      "path": "public/assets/models/cellular/hela/hela-golgi.meshopt.v1.glb",
+      "bytes": 272700,
+      "sha256": "7095f21173e5c1321cb38efe5590fcf8aba39279f10f88f80e9573f93b8b81bc"
+    },
+    {
+      "path": "public/assets/models/cellular/hela/hela-mito.meshopt.v1.glb",
+      "bytes": 860012,
+      "sha256": "bdf67386a963fb6e0332575dea664ba610a1cad0d451e70f6278cbe749fb718d"
+    },
+    {
+      "path": "public/assets/models/cellular/hela/hela-nucleolus.meshopt.v1.glb",
+      "bytes": 419140,
+      "sha256": "5ad08def96933a3fd6b290ffa97a0c5d4544888d46d84622077a2857fae353b8"
+    },
+    {
+      "path": "public/assets/models/cellular/hela/hela-nucleus.meshopt.v1.glb",
+      "bytes": 631504,
+      "sha256": "9c38d09a1a0e25090d5dffe1cf5cd6051b8d979ec2503e4e806f6537183adfae"
+    },
+    {
+      "path": "public/assets/models/cellular/neuron/rat-spinal-motoneuron-nmo32021.meshopt.v1.glb",
+      "bytes": 722144,
+      "sha256": "60948dc4fd00aae3e8e2c54af402857237a532b661135018597b73e293a06cb0"
+    },
+    {
+      "path": "public/assets/models/cellular/neuron/rat-spinal-motoneuron-nmo32021.v1.glb",
+      "bytes": 2629320,
+      "sha256": "7818400f6ad7ebaf1840cb2f3bccb99b5db9fff7857c4ab77d641a440060fce9"
+    },
+    {
+      "path": "public/assets/models/molecular/dna/dna-355d-strand-a.v1.glb",
+      "bytes": 284812,
+      "sha256": "d5e64e1050b4622f3eda6501c54088644c3a3d87df017877d8c38ff425574ee4"
+    },
+    {
+      "path": "public/assets/models/molecular/dna/dna-355d-strand-b.v1.glb",
+      "bytes": 284820,
+      "sha256": "e4159cdc5ec9af697589728916f12532b24ee09198c01bfd69998e2e0de717b0"
+    },
+    {
+      "path": "public/assets/models/molecular/nucleosome/nucleosome-1kx5-dna.meshopt.v1.glb",
+      "bytes": 528516,
+      "sha256": "e0c061232b5d36d32bce0bdf77828d3fb2d123793b4e2e3f335a80380facef78"
+    },
+    {
+      "path": "public/assets/models/molecular/nucleosome/nucleosome-1kx5-dna.v1.glb",
+      "bytes": 1593928,
+      "sha256": "9156a2fd7f6721042be8ada2a047fd20a887fd0535989ba20dfd0f1a519a9525"
+    },
+    {
+      "path": "public/assets/models/molecular/nucleosome/nucleosome-1kx5-histones.meshopt.v1.glb",
+      "bytes": 453416,
+      "sha256": "3ef4694a17e03f845c32f744eff2f1f8824552062fe5ac821be1f263c026b70f"
+    },
+    {
+      "path": "public/assets/models/molecular/nucleosome/nucleosome-1kx5-histones.v1.glb",
+      "bytes": 1511708,
+      "sha256": "88145f28e16bf2e5dcaca369e938ebda4ae1cae91d31ed82791d86d41cedfad1"
     }
   ],
   "assets": [
@@ -941,23 +1055,6 @@
       "selectableNodes": [
         "axon"
       ]
-    },
-    {
-      "id": "rat-spinal-motoneuron",
-      "path": "public/assets/models/cellular/neuron/rat-spinal-motoneuron-nmo32021.meshopt.v1.glb",
-      "reference": "NMO_32021",
-      "bytes": 722144,
-      "sha256": "60948dc4fd00aae3e8e2c54af402857237a532b661135018597b73e293a06cb0",
-      "selectableNodes": [
-        "axon",
-        "dendrite",
-        "neuronal-cell-body"
-      ],
-      "original": {
-        "path": "public/assets/models/cellular/neuron/rat-spinal-motoneuron-nmo32021.v1.glb",
-        "bytes": 2629320,
-        "sha256": "7818400f6ad7ebaf1840cb2f3bccb99b5db9fff7857c4ab77d641a440060fce9"
-      }
     },
     {
       "id": "neuronal-soma-surface",
@@ -1102,26 +1199,28 @@
       }
     },
     {
-      "id": "nucleosome-1kx5-dna",
-      "path": "public/assets/models/molecular/nucleosome/nucleosome-1kx5-dna.meshopt.v1.glb",
-      "reference": "PDB_1KX5",
-      "bytes": 528516,
-      "sha256": "e0c061232b5d36d32bce0bdf77828d3fb2d123793b4e2e3f335a80380facef78",
+      "id": "nucleosome-6ke9-dna",
+      "path": "public/assets/models/molecular/nucleosome/nucleosome-6ke9-dna.meshopt.v1.glb",
+      "reference": "PDB_6KE9",
+      "bytes": 520984,
+      "sha256": "6f4af146a85d643b77cce8406f49f0a9a05de8dac8f461766272b15d912b3a8c",
       "selectableNodes": [
-        "dna"
+        "dna",
+        "nucleobase",
+        "sugar-phosphate-backbone"
       ],
       "original": {
-        "path": "public/assets/models/molecular/nucleosome/nucleosome-1kx5-dna.v1.glb",
-        "bytes": 1593928,
-        "sha256": "9156a2fd7f6721042be8ada2a047fd20a887fd0535989ba20dfd0f1a519a9525"
+        "path": "public/assets/models/molecular/nucleosome/nucleosome-6ke9-dna.v1.glb",
+        "bytes": 1571948,
+        "sha256": "b1e91cc5bb003dbf9fafe2233009399de3a973ffe3a7b2f276d7d893ec312dc3"
       }
     },
     {
-      "id": "nucleosome-1kx5-histones",
-      "path": "public/assets/models/molecular/nucleosome/nucleosome-1kx5-histones.meshopt.v1.glb",
-      "reference": "PDB_1KX5",
-      "bytes": 453416,
-      "sha256": "3ef4694a17e03f845c32f744eff2f1f8824552062fe5ac821be1f263c026b70f",
+      "id": "nucleosome-6ke9-histones",
+      "path": "public/assets/models/molecular/nucleosome/nucleosome-6ke9-histones.meshopt.v2.glb",
+      "reference": "PDB_6KE9",
+      "bytes": 359348,
+      "sha256": "1ef7a4c26eedd78a2afcd06c1c5213321b6bb45f5b5fcac85048b974b7c792ed",
       "selectableNodes": [
         "histone-h2a",
         "histone-h2b",
@@ -1129,32 +1228,10 @@
         "histone-h4"
       ],
       "original": {
-        "path": "public/assets/models/molecular/nucleosome/nucleosome-1kx5-histones.v1.glb",
-        "bytes": 1511708,
-        "sha256": "88145f28e16bf2e5dcaca369e938ebda4ae1cae91d31ed82791d86d41cedfad1"
+        "path": "public/assets/models/molecular/nucleosome/nucleosome-6ke9-histones.v2.glb",
+        "bytes": 1171872,
+        "sha256": "e69bb58e9584a0d08876644a0315c9ffe924b31fc5fd305a63002b3fff509bea"
       }
-    },
-    {
-      "id": "dna-355d-strand-a",
-      "path": "public/assets/models/molecular/dna/dna-355d-strand-a.v1.glb",
-      "reference": "PDB_355D",
-      "bytes": 284812,
-      "sha256": "d5e64e1050b4622f3eda6501c54088644c3a3d87df017877d8c38ff425574ee4",
-      "selectableNodes": [
-        "nucleobase",
-        "sugar-phosphate-backbone"
-      ]
-    },
-    {
-      "id": "dna-355d-strand-b",
-      "path": "public/assets/models/molecular/dna/dna-355d-strand-b.v1.glb",
-      "reference": "PDB_355D",
-      "bytes": 284820,
-      "sha256": "e4159cdc5ec9af697589728916f12532b24ee09198c01bfd69998e2e0de717b0",
-      "selectableNodes": [
-        "nucleobase",
-        "sugar-phosphate-backbone"
-      ]
     },
     {
       "id": "human-pelvis-reference",

@@ -274,7 +274,7 @@ const bilateralDetails: Readonly<Record<string, string>> = {
   "major-calyces": "Grupo de espaços que recebem a urina dos cálices menores e convergem na pelve renal.",
   "minor-calyces": "Grupo de espaços que recebem urina das papilas renais.",
   "ureteral-orifice": "Abertura do ureter na bexiga, em um dos ângulos do trígono.",
-  "thymus-lobe": "Um dos dois lobos macroscópicos do timo. A malha delimita o lobo junto ao mediastino anterior.",
+  "thymus-lobe": "Um dos dois lobos do timo, no mediastino anterior. Lateralidade não confirmada. Os nomes seguem os rótulos do HRA, mas a posição das malhas não permite confirmar a identificação dos lados.",
   "palatine-tonsil": "Órgão linfoide situado na parede lateral da orofaringe.",
   ovary: "Gônada pélvica que produz oócitos e hormônios. A cena mostra a superfície macroscópica no referencial feminino.",
   "uterine-tube-infundibulum": "Extremidade afunilada da tuba, voltada para o ovário.",

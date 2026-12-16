@@ -40,7 +40,11 @@ function distance(a: Color, b: Color): number {
 }
 
 describe("highlight contrast", () => {
-  const measured = scenes.scenes.map((scene) => {
+  it("excludes only the unavailable human neuron from geometric checks", () => {
+    expect(scenes.scenes.filter(({ assets }) => !assets.length).map(({ nodeId }) => nodeId)).toEqual(["neuron"]);
+  });
+
+  const measured = scenes.scenes.filter(({ assets }) => assets.length).map((scene) => {
     const descriptors = scene.assets.map(({ assetId }) => assets.getAsset(assetId)!);
     const palette = descriptors.flatMap(({ source }) => baseColors(source));
     const closest = (alternate: boolean) => {
@@ -49,7 +53,7 @@ describe("highlight contrast", () => {
       return Math.min(...palette.flatMap((base) =>
         palette.map((other) => distance(base.clone().lerp(color, tint!.amount), other))));
     };
-    return { nodeId: scene.nodeId, flags: new Set(descriptors.map((d) => d.alternateHighlight === true)), closest };
+    return { nodeId: scene.nodeId, descriptors, flags: new Set(descriptors.map((d) => d.alternateHighlight === true)), closest };
   });
 
   it("keeps the selected color apart from every color of every scene", () => {
@@ -59,9 +63,14 @@ describe("highlight contrast", () => {
     }
   });
 
-  it("uses the alternative only where teal is not distinct enough", () => {
-    for (const { nodeId, flags, closest } of measured) {
-      expect(flags.has(true), nodeId).toBe(closest(false) < MINIMUM_DISTANCE);
+  it("uses the alternative only for assets that need it in at least one scene", () => {
+    // The very same DNA is drawn first beside the histones, then alone.
+    const requireAlternate = new Set(measured.filter(({ closest }) => closest(false) < MINIMUM_DISTANCE)
+      .flatMap(({ descriptors }) => descriptors.map(d => d.assetId)));
+    for (const { nodeId, descriptors } of measured) {
+      for (const descriptor of descriptors) {
+        expect(descriptor.alternateHighlight === true, nodeId).toBe(requireAlternate.has(descriptor.assetId));
+      }
     }
   });
 });

@@ -162,7 +162,7 @@ export function describeLayers(
     }),
     canShowAll: isolated || layers.some(({ visible }) => !visible) || enclosing?.transparent === false,
     canHideAll: others.some(({ visible }) => visible),
-    empty: scene?.assets.every(({ layerId }) => layerId !== undefined) === true &&
+    empty: scene !== undefined && scene.assets.length > 0 && scene.assets.every(({ layerId }) => layerId !== undefined) === true &&
       state.layers.every((layer) => !isLayerRendered(layer, state)),
     ...(state.isolatedGroup === undefined ? {} : { isolatedGroupId: state.isolatedGroup.id }),
   };
@@ -392,7 +392,9 @@ export function describeStructure(
     direction: "outgoing" as const,
     phrase: RELATION_PHRASES[relation.type],
     nodeId: relation.target,
-    name: nameOf(graph, relation.target),
+    name: relation.source === "mitochondrion" && relation.target === "dna"
+      ? "DNA mitocondrial" : nameOf(graph, relation.target),
+    ...(relation.source === "mitochondrion" && relation.target === "dna" ? { informational: true } : {}),
   }));
   const incoming = graph.getIncomingRelations(nodeId).map((relation) => ({
     direction: "incoming" as const,
@@ -515,6 +517,7 @@ export function describeCredits(assets: AssetCatalog): readonly CreditView[] {
  */
 export function describeRepresentation(scene: SceneDefinition | undefined): string | undefined {
   const representation = scene?.representation;
+  if (scene?.assets.length === 0 && representation?.kind === "schematic") return representation.note;
   switch (representation?.kind) {
     case undefined:
       return undefined;
@@ -536,6 +539,7 @@ export function describeRepresentation(scene: SceneDefinition | undefined): stri
 
 /** O mesmo, em poucas palavras, quando a cena não é um modelo anatômico de referência. */
 export function describeRepresentationKind(scene: SceneDefinition | undefined): string | undefined {
+  if (scene?.assets.length === 0) return "Modelo 3D indisponível";
   switch (scene?.representation.kind) {
     case undefined:
     case "reference-model":

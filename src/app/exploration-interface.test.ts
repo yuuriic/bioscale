@@ -132,17 +132,19 @@ describe("ExplorationInterface flows", () => {
     expect(propsFor(experience).navigation.directDestination).toEqual({ nodeId: "nervous-tissue", name: "Tecido nervoso" });
   });
 
-  it("descends directly from the neuron to the cell body, to the nucleus and to the chromatin", () => {
+  it("distinguishes the blocked neuron from the schematic cell body, to the nucleus and to the chromatin", () => {
     const { runtime, experience } = render();
     runtime.experience.enter("neuron");
     const atNeuron = propsFor(experience);
-    expect(atNeuron.navigation.directDestination).toEqual({ nodeId: "neuronal-cell-body", name: "Corpo celular do neurônio" });
-    expect(atNeuron.navigation.representation).toMatch(/^Reconstrução de dados experimentais/);
+    expect(atNeuron.navigation.directDestination).toBeUndefined();
+    expect(atNeuron.navigation.representation).toMatch(/motoneurônio espinal humano indisponível/);
+    expect(atNeuron.comparison).toBeDefined();
+    expect(atNeuron.layers.empty).toBe(false);
 
     atNeuron.actions.onExplore("neuronal-cell-body");
     const atSoma = propsFor(experience);
     expect(runtime.navigation.getState()).toMatchObject({ currentNode: "neuronal-cell-body", history: ["human", "neuron"] });
-    expect(atSoma.navigation.representation).toMatch(/^Representação esquemática do BioScale, fora de escala\. .*não é o interior do motoneurônio reconstruído/);
+    expect(atSoma.navigation.representation).toMatch(/^Representação esquemática do BioScale, fora de escala\. .*sem vínculo com um motoneurônio individual/);
     expect(atSoma.navigation.directDestination).toEqual({ nodeId: "nucleus", name: "Núcleo" });
 
     atSoma.actions.onExplore(atSoma.navigation.directDestination!.nodeId);

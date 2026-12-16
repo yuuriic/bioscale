@@ -15,3 +15,7 @@ HEAD encontrado 5a690dc assinado. O 09.2 do Claude segue sem liberação, HEAD 8
 ## IC04–07 · primeiro ciclo integrado
 
 A suíte passou em 84 arquivos, 1.245 testes. As novas verificações isolam o dado de rato e as estruturas arquivadas das cenas principais. O inventário global foi recalculado a partir do runtime e dos GLBs. A rota humana não carrega o rato, a etapa vazia não tem câmera, o botão de comparação sai da jornada. O DNA mitocondrial permanece no grafo e ficou fora dos destinos nucleares. A revisão detectou que o DNA 6KE9 precisa do perfil de contraste alternativo ao lado das histonas. O perfil é único por arquivo, com limiar verificado nas duas cenas. Aguardar os portões finais do build e a rodada após a última revisão geométrica. Arquivos da jornada em src/app/guided*, experience-routes* e journey-navigation-markup.test.ts.
+
+## IC03–08 · candidato funcional de 16/12
+
+91a1f0c assinou a jornada. Tipos, ESLint e build integrado passaram (49 saídas). Revisão geometry completou 82 testes geométricos específicos, com dados históricos isolados. independent apontou risco mitocondrial e controles inertes, ambos corrigidos. As mudanças abaixo abrangem docs/ASSETS.md, docs/ARCHITECTURE.md, docs/anatomy/global-inventory.v1.json, src/app, src/components/experience, src/content, src/rendering/assets/asset-model.tsx, src/types e tsconfig. Consultar git show --stat para o detalhe. Prévia iniciada com npm run dev em 127.0.0.1:3190. Portões pendentes de navegador, desempenho, segurança, assinatura final e revisão de disponibilidade do 09.2.

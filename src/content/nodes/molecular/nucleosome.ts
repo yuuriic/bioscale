@@ -7,7 +7,7 @@ import {
 } from "@/content/references/literature";
 import { goNucleosome } from "@/content/references/ontology-terms";
 import { openStaxBiologyDnaStructure } from "@/content/references/openstax";
-import { pdbEntry1kx5 } from "@/content/references/protein-data-bank";
+import { pdbEntry6ke9, somanTelomericNucleosome2020 } from "@/content/references/protein-data-bank";
 
 /**
  * Nucleossomo (GO:0000786): complexo de DNA e histonas, distinto da
@@ -27,11 +27,11 @@ export const nucleosome: BiologicalNode = {
     characteristics: [
       "O núcleo é um octâmero de histonas: duas moléculas de cada uma de quatro histonas, H2A, H2B, H3 e H4.",
       "As histonas são proteínas conservadas na evolução e ricas em aminoácidos básicos; o DNA, de carga negativa por causa dos grupos fosfato, fica firmemente enrolado ao redor delas.",
-      "Na partícula central do nucleossomo, 146 a 147 pares de bases de DNA formam uma superhélice ao redor do octâmero; o DNA se desvia de uma superhélice ideal porque os pontos de contato com as histonas não são uniformes.",
+      "Em partículas centrais típicas, 146 a 147 pares de bases de DNA formam uma superhélice ao redor do octâmero; o DNA se desvia de uma superhélice ideal porque os pontos de contato com as histonas não são uniformes.",
       "As caudas das histonas, na ponta amino-terminal, passam sobre e entre as voltas do DNA.",
       "Um trecho de DNA de ligação une um nucleossomo ao seguinte, no arranjo conhecido como “contas num colar”.",
       "A histona H1, chamada histona de ligação, não faz parte do octâmero: ela se liga ao nucleossomo e forma o cromatossomo. O estudo de Simpson identificou uma partícula com cerca de 160 pares de bases de DNA protegidos da digestão enzimática.",
-      "Na estrutura cristalográfica 1KX5, o DNA enrolado forma um disco de 10,3 a 11,3 nm de largura e cerca de 5,5 nm de altura, medidos nas coordenadas dos átomos.",
+      "A estrutura cristalográfica 6KE9, determinada por difração de raios X a 2,22 Å, contém 145 pares de bases de DNA telomérico de laboratório e um octâmero de histonas humanas recombinantes.",
     ],
     sources: [
       goNucleosome,
@@ -40,7 +40,8 @@ export const nucleosome: BiologicalNode = {
       daveyNucleosomeCoreParticle2002,
       fyodorovLinkerHistones2018,
       simpsonChromatosome1978,
-      pdbEntry1kx5,
+      pdbEntry6ke9,
+      somanTelomericNucleosome2020,
     ],
     reviewStatus: "pending_review",
   },

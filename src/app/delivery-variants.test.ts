@@ -15,6 +15,9 @@ const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const manifest = JSON.parse(readFileSync(`${ROOT}docs/assets/meshopt-variants.v1.json`, "utf8")) as {
   variants: { assetId: string; source: string; sourceSha256: string; output: string; bytes: number; sha256: string }[];
 };
+const scientific = JSON.parse(readFileSync(ROOT + "docs/assets/scientific-meshopt-variants.v1.json", "utf8")) as typeof manifest;
+const archived = new Set(["rat-spinal-motoneuron", "nucleosome-1kx5-dna", "nucleosome-1kx5-histones"]);
+const variants = [...manifest.variants, ...scientific.variants];
 const sha256 = (path: string) => createHash("sha256").update(readFileSync(ROOT + path)).digest("hex");
 const { assets } = createApplicationExperience();
 
@@ -76,19 +79,19 @@ function surfaceDigest(mesh: Mesh) {
 describe("Meshopt delivery variants", () => {
   it("keeps the manifest, the list of sources and the served files in agreement", () => {
     expect(manifest.variants.length).toBeGreaterThan(0);
-    expect(manifest.variants.map(({ source }) => source.replace(/^public/, "")).sort()).toEqual([...MESHOPT_SOURCES].sort());
-    for (const { assetId, source, sourceSha256, output, bytes, sha256: expected } of manifest.variants) {
+    expect(variants.filter(({ assetId }) => !archived.has(assetId)).map(({ source }) => source.replace(/^public/, "")).sort()).toEqual([...MESHOPT_SOURCES].sort());
+    for (const { assetId, source, sourceSha256, output, bytes, sha256: expected } of variants) {
       expect(sha256(source), source).toBe(sourceSha256);
       expect(sha256(output), output).toBe(expected);
       expect(readFileSync(ROOT + output).length, output).toBe(bytes);
       expect(output).toBe("public" + meshoptSource(source.replace(/^public/, "")));
-      expect(assets.getAsset(assetId)?.source, assetId).toBe(output.replace(/^public/, ""));
+      expect(assets.getAsset(assetId)?.source, assetId).toBe(archived.has(assetId) ? undefined : output.replace(/^public/, ""));
     }
   });
 
   it("delivers one address per asset and credits the compression, without touching the identity", () => {
     const served = assets.assets.map(({ source }) => source);
-    expect(new Set(served).size).toBe(115);
+    expect(new Set(served).size).toBe(112);
     for (const source of MESHOPT_SOURCES) {
       expect(served).not.toContain(source);
       expect(existsSync(`${ROOT}public${source}`)).toBe(true);
@@ -101,7 +104,7 @@ describe("Meshopt delivery variants", () => {
   });
 
   it("preserves every position, triangle, winding, name, transform and material of the originals", async () => {
-    for (const { source, output } of manifest.variants) {
+    for (const { source, output } of variants) {
       const before = await load(source);
       const after = await load(output);
       const names = (root: Object3D) => { const out: string[] = []; root.traverse(({ name, type }) => out.push(`${type}:${name}`)); return out; };

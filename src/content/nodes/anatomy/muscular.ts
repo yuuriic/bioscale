@@ -129,8 +129,19 @@ export function boneLinksOf(nodeId: string): BiologicalRelation[] {
 const parentOf = new Map<string, string>(atlasMuscles.flatMap(([id, , , , , , parent]) => (parent === null ? [] : [[id, parent] as const])));
 const childrenOf = (parent: string) => atlasMuscles.filter(([, , , , , , p]) => p === parent).map(([id]) => id);
 
+// BP3D 4.0, isa_element_parts.txt e OBJ FJ1469/FJ1469M e FJ2754/FJ2742.
+// A divergência precede a conversão. Manter os nomes e identificadores da fonte.
+const uncertainSide = new Set<string>([
+  "left-flexor-pollicis-brevis", "right-flexor-pollicis-brevis",
+  "left-middle-pharyngeal-constrictor", "right-middle-pharyngeal-constrictor",
+]);
+
 const structureNodes: BiologicalNode[] = atlasMuscles.map(([id, name, , layer, term, kind, parent, depth]) => {
   const region = regionOfLayer(layer);
+  const summary = `${KIND_SUMMARY[kind]}, do grupo ${region.name.toLocaleLowerCase("pt-BR")}.`
+    + (uncertainSide.has(id)
+      ? " Lateralidade não confirmada. O lado indicado no nome vem do BodyParts3D e diverge da posição da malha no atlas."
+      : "");
   const extra = specific(id);
   const parentName = parent === null ? undefined
     : atlasMuscleParents.find(([p]) => p === parent)?.[1] ?? atlasMuscles.find(([p]) => p === parent)?.[1];
@@ -141,7 +152,7 @@ const structureNodes: BiologicalNode[] = atlasMuscles.map(([id, name, , layer, t
     ...(kind === "set" && !/(lado|da mão)/.test(name) ? ["A distribuição representa os dois lados numa única malha."] : []),
   ];
   return {
-    ...node(id, name, content(`${KIND_SUMMARY[kind]}, do grupo ${region.name.toLocaleLowerCase("pt-BR")}.`, [...new Set([...region.sources, ...(extra ? [extra.source] : []), bodyParts])], characteristics, roleOf(region)),
+    ...node(id, name, content(summary, [...new Set([...region.sources, ...(extra ? [extra.source] : []), bodyParts])], characteristics, roleOf(region)),
       [...hasParts(id, childrenOf(id)), ...boneLinksOf(id)]),
     externalIds: [{ scheme: "FMA", id: term, source: bodyParts }],
   };

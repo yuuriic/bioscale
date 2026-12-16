@@ -151,6 +151,7 @@ export interface LayersView {
  * Nenhuma relação inversa é inferida.
  */
 export interface RelationView {
+  readonly informational?: boolean;
   readonly direction: "outgoing" | "incoming";
   readonly phrase: string;
   readonly nodeId: string;
