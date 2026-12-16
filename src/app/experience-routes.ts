@@ -24,7 +24,7 @@ export interface GuidedRouteTarget {
 
 /** Jornadas reunidas em "Do corpo humano ao DNA": os endereços antigos abrem a etapa em que cada uma começava. */
 export const guidedRouteAliases: ReadonlyMap<string, GuidedRouteTarget> = new Map([
-  ["do-corpo-ao-neuronio", { experienceId: "do-corpo-ao-dna" }],
+  ["do-corpo-ao-neuronio", { experienceId: "do-corpo-ao-dna", startStepId: "corpo-humano" }],
   ["do-neuronio-ao-nucleo", { experienceId: "do-corpo-ao-dna", startStepId: "neuronio" }],
 ]);
 

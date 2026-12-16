@@ -31,12 +31,13 @@ describe("experience URLs", () => {
 });
 
 describe("experience start from a URL", () => {
-  it("starts Explore Mode directly in a node with a scene, without adding it to the session path", () => {
+  it("opens the historical neuron route without session history or an animal model", () => {
     const start = applicationStartFor(parseExperiencePath("/explore/neuron"));
     expect(start).toEqual({ initialNodeId: "neuron", mode: "explore" });
-    const { runtime } = createApplicationExperience(start);
+    const { runtime, scenes } = createApplicationExperience(start);
     expect(runtime.navigation.getState()).toEqual({ currentNode: "neuron", history: [], mode: "explore" });
-    expect(runtime.camera.getState()).toMatchObject({ position: [3.67, 0.52, 0.02] });
+    expect(scenes.getScene("neuron")?.assets).toEqual([]);
+    expect(runtime.camera.getState()).toMatchObject({ position: [0, 0, 5], target: [0, 0, 0] });
   });
 
   it("falls back to the start node for nodes without a scene and unknown nodes", () => {
@@ -145,7 +146,7 @@ describe("route pages and synchronization", () => {
     expect(journey).toMatch(/const height = document\.documentElement\.clientHeight;/);
     expect(journey).toMatch(/addEventListener\("resize", observe\)/);
     expect(journey).toMatch(/applyGuidedStep\(runtime, step\);/);
-    expect(journey).toMatch(/window\.history\.replaceState\(null, "", `#\$\{step\.id\}`\);/);
+    expect(journey).toMatch(/window\.history\.replaceState\(null, "", `#\$\{encodeURIComponent\(step\.id\)\}`\);/);
     expect(journey).not.toMatch(/\b(pushState|preventDefault|wheel|addEventListener\("scroll"|requestAnimationFrame|gsap|lenis)\b/i);
   });
 
@@ -162,11 +163,12 @@ describe("route pages and synchronization", () => {
     for (const [alias, stepId] of [["do-corpo-ao-neuronio", "corpo-humano"], ["do-neuronio-ao-nucleo", "neuronio"]] as const) {
       const target = resolveGuidedRoute(alias);
       expect(target.experienceId, alias).toBe("do-corpo-ao-dna");
-      expect(target.startStepId ?? guided.experiences[0]!.steps[0]!.id, alias).toBe(stepId);
+      expect(target.startStepId, alias).toBe(stepId);
       expect(scenes.getScene(steps.get(stepId)!.sceneNodeId), alias).toBeDefined();
     }
     const page = code("./guided/[experienceId]/page.tsx");
     expect(page).toMatch(/\.\.\.guidedRouteAliases\.keys\(\)/);
-    expect(page).toMatch(/<GuidedJourney experienceId=\{experienceId\} startStepId=\{startStepId\} \/>/);
+    expect(page).toContain("const target = resolveGuidedRoute(routeId)");
+    expect(page).toContain("<GuidedJourney key={routeId} routeId={routeId} {...target} />");
   });
 });
