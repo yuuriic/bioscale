@@ -189,6 +189,7 @@ export function GuidedJourney({
   const entryIndex = Math.max(0, experience.steps.findIndex(({ id }) => id === startStepId));
   const currentStep = typeof activeIndex === "number" ? activeIndex : activeIndex === "intro" ? 0 : entryIndex;
   const activeStep = experience.steps[currentStep];
+  const pausedBeforeEnd = paused && currentStep < total - 1;
   const setPlaybackPaused = (value: boolean) => {
     pausedRef.current = value;
     setPaused(value);
@@ -296,8 +297,10 @@ export function GuidedJourney({
       })}
       {nextStepHref === undefined ? (
         <footer ref={outroRef} className={styles.outro} aria-labelledby="guided-completion">
-          <h2 id="guided-completion" className={styles.stepTitle}>Jornada concluída</h2>
-          {experience.closing ? <p>{experience.closing}</p> : null}
+          <h2 id="guided-completion" className={styles.stepTitle}>
+            {pausedBeforeEnd ? "Jornada pausada" : "Jornada concluída"}
+          </h2>
+          {pausedBeforeEnd ? <p>Retome a jornada para acompanhar a etapa visível.</p> : experience.closing ? <p>{experience.closing}</p> : null}
           <CreditsSection credits={describeCredits(assets)} />
         </footer>
       ) : null}

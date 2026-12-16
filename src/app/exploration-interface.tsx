@@ -85,7 +85,9 @@ const ExplorationContent = memo(function ExplorationContent({
           runtime.experience.enter(nodeId);
         }
       },
-      onGoToScale: (nodeId) => navigateTo(runtime, nodeId),
+      onGoToScale: (nodeId) => {
+        if (navigateTo(runtime, nodeId) === "unchanged") runtime.selection.clearSelection();
+      },
       onConsult: (nodeId) => runtime.selection.select(nodeId),
       onFind: ({ nodeId, sceneId }) => {
         if (sceneId !== undefined) {

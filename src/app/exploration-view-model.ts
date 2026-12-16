@@ -396,12 +396,14 @@ export function describeStructure(
       ? "DNA mitocondrial" : nameOf(graph, relation.target),
     ...(relation.source === "mitochondrion" && relation.target === "dna" ? { informational: true } : {}),
   }));
-  const incoming = graph.getIncomingRelations(nodeId).map((relation) => ({
-    direction: "incoming" as const,
-    phrase: RELATION_PHRASES[relation.type],
-    nodeId: relation.source,
-    name: nameOf(graph, relation.source),
-  }));
+  const incoming = graph.getIncomingRelations(nodeId)
+    .filter(({ source, target }) => !(source === "mitochondrion" && target === "dna"))
+    .map((relation) => ({
+      direction: "incoming" as const,
+      phrase: RELATION_PHRASES[relation.type],
+      nodeId: relation.source,
+      name: nameOf(graph, relation.source),
+    }));
   return {
     nodeId,
     name: node.name,

@@ -17,6 +17,8 @@ const catalog = process.env.NODE_ENV !== "production" || process.env.BIOSCALE_CA
 
 const nextConfig: NextConfig = {
   agentRules: false,
+  // O indicador do Next cobre os links de navegação em telas estreitas.
+  devIndicators: false,
   pageExtensions: catalog ? ["catalog.tsx", "tsx", "ts"] : ["tsx", "ts"],
   async headers() {
     return [

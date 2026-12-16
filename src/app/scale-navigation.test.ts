@@ -43,6 +43,10 @@ describe("describeScales", () => {
     }
   });
 
+  it("excludes unrelated search history from biological ancestors", () => {
+    expect(offered("neuron", ["human", "digestive-system"])).toEqual(offered("neuron"));
+  });
+
   it("does not take one organ down to the cell of another", () => {
     // O neurônio do BioScale é da medula e do encéfalo; nada o liga a estes.
     for (const nodeId of ["urinary-system", "digestive-system", "cardiovascular-system", "salivary-glands"]) {

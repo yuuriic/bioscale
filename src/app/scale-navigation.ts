@@ -54,10 +54,13 @@ export function describeScales(
   };
   const current = scaleOf(currentNode) ?? 0;
   // Para cima, por onde se veio e, depois, o que contém a cena atual. Para baixo, o que ela contém.
-  const above = [
-    ...[...history].reverse(),
-    ...reach(currentNode, (id) => [...transitions.filter(({ to }) => to === id).map(({ from }) => from), ...wholesOf(graph, id)]),
-  ];
+  // Uma busca pode ter vindo de outro sistema. O histórico só ordena ancestrais válidos.
+  const ancestors = reach(currentNode, (id) => [
+    ...transitions.filter(({ to }) => to === id).map(({ from }) => from),
+    ...wholesOf(graph, id),
+  ]);
+  const valid = new Set(ancestors);
+  const above = [...history.filter(id => valid.has(id)).reverse(), ...ancestors];
   const below = reach(currentNode, (id) => [...transitions.filter(({ from }) => from === id).map(({ to }) => to), ...partsOf(graph, id)]);
   return SCALES.map((label, scale) => {
     if (scale === current) {

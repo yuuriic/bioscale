@@ -71,6 +71,14 @@ describe("the selected structure among the layers", () => {
 });
 
 describe("describeStructure", () => {
+  it("distinguishes mitochondrial DNA from the nuclear telomere in both directions", () => {
+    const mitochondrial = describeStructure(graph, scenes, "mitochondrion", "neuronal-cell-body", true);
+    expect(mitochondrial?.relations).toContainEqual(expect.objectContaining({ nodeId: "dna", informational: true }));
+    const telomere = describeStructure(graph, scenes, "dna", "dna", false);
+    expect(telomere?.relations.map(r => r.nodeId)).not.toContain("mitochondrion");
+    expect(telomere?.relations.map(r => r.nodeId)).toContain("nucleosome");
+  });
+
   it("describes the selected spinal cord with its declared relations and an available scene", () => {
     const view = describeStructure(graph, scenes, "spinal-cord", "human", true);
     expect(view).toMatchObject({
