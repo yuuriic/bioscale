@@ -1,0 +1,74 @@
+name: BioScale final integration
+on:
+  push:
+    branches: [codex/final-integration-01-09]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bioscale-final-integration-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+
+jobs:
+  repository:
+    name: Types, lint, tests and dependency audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.19.0'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Unit, integration, architecture, science and geometry
+        run: npm test -- --maxWorkers=2 --reporter=default --reporter=junit --outputFile.junit=ci-diagnostics/vitest.xml
+      - run: npm run typecheck
+      - run: npm exec -- tsc --noEmit --project preview/scientific/tsconfig.json
+      - run: npm run lint
+      - name: Dependency audit
+        run: |
+          mkdir -p ci-diagnostics
+          npm audit --json > ci-diagnostics/npm-audit.json
+      - name: Diagnostic reports
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: quality-${{ github.sha }}
+          path: ci-diagnostics/
+          if-no-files-found: ignore
+          retention-days: 5
+
+  browser:
+    name: Build, assets, browser and accessibility
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.19.0'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Build production application
+        run: npm run build
+      - name: Install pinned Chromium and system dependencies
+        run: npm exec -- playwright install --with-deps chromium
+      - name: Test served assets, journey, exploration and accessibility
+        run: node scripts/testing/ci-browser.mjs
+      - name: Smoke and browser diagnostics
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: browser-${{ github.sha }}
+          path: ci-diagnostics/
+          if-no-files-found: ignore
+          retention-days: 5

@@ -1,0 +1,42 @@
+{
+  "structure": {
+    "width": 320,
+    "height": 225,
+    "dpr": 4,
+    "pageWidth": 320,
+    "sheetWidth": 305,
+    "sheetContentWidth": 305,
+    "canScroll": true,
+    "cameraCount": 5
+  },
+  "systems": {
+    "width": 320,
+    "height": 225,
+    "dpr": 4,
+    "pageWidth": 320,
+    "sheetWidth": 305,
+    "sheetContentWidth": 305,
+    "canScroll": true,
+    "cameraCount": 5
+  },
+  "regions": {
+    "width": 320,
+    "height": 225,
+    "dpr": 4,
+    "pageWidth": 320,
+    "sheetWidth": 305,
+    "sheetContentWidth": 305,
+    "canScroll": true,
+    "cameraCount": 5
+  },
+  "scenes": {
+    "width": 320,
+    "height": 225,
+    "dpr": 4,
+    "pageWidth": 320,
+    "sheetWidth": 305,
+    "sheetContentWidth": 305,
+    "canScroll": true,
+    "cameraCount": 5
+  }
+}

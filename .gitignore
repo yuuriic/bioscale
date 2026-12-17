@@ -20,6 +20,7 @@ coverage/
 
 # logs
 npm-debug.log*
+/ci-diagnostics/
 
 # os
 .DS_Store

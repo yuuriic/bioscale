@@ -23,3 +23,22 @@ A escala da cena atual volta a limpar a seleção, com apenas um `aria-current`.
 Medição ON em `perf-on.json` no servidor de produção 3252. O atlas frio a 10 Mbit/s ganhou cobertura inicial aos 6,8 s e completou em 25,8 s. Há ensaio específico `on-switch` com medição da opacidade do contêiner da cena. Comparar com `NEXT_PUBLIC_BIOSCALE_PREVIEWS=off` em build separado. Revisão `arch_review` verificou guardas das rotas e apontou que uma prévia oculta não deve liberar a cobertura. O driver agora recebe a disponibilidade só dos ativos visíveis. Novo portão após esse delta. O candidato experimental não faz parte da árvore pública da candidata.
 
 Pesquisa nova: 4.3 possui FJ4426 (tecido neural medular) e FJ6595–FJ6612 (segmentos dos cinco lobos). Licença CC BY-SA 2.1 Japão no canal dessa versão, cobertura e registro espacial pendentes. Parótidas ausentes em metadados 4.0/4.3. Dois estudos Golgi de motoneurônios humanos confirmados sem traçado 3D redistribuível disponível. Manter as lacunas explícitas e os modelos HRA separados.
+
+## FI07–FI10 · medição e descarte de prévias
+
+`344475f` assinado. As comparações usam a câmera comum com cinco comandos. O ensaio de falha validou retry, falha isolada da prévia, recuperação WebGL e cancelamento de 71 downloads após trocar de cena. Em produção, o atlas frio a 10 Mbit/s mostrou a cobertura nominal em 6,8 s com prévias e 23,4 s sem elas. Arquivo integral em 25,8 s e 23,4 s, respectivamente. A primeira rodada também evidenciou 1.349 geometrias registradas no renderer após carga com prévias, contra 727 na estratégia direta. Foi implementada liberação dos buffers de GPU da prévia após a última desmontagem, preservando dados do loader e evitando liberar uma geometria compartilhada por instâncias em uso. Após o teste focado, repetir a medição na build definitiva e executar a suíte completa.
+
+## 17/12 · retomada e GitHub Actions
+
+Worktree isolada recuperada em `344475f` verificado. A correção de descarte, sua prova de arquitetura e o relatório já existiam como alterações locais. Build definitiva anterior passou. A matriz de GPU física confirmou 727 geometrias do atlas depois da substituição das prévias. As quatro abas passaram sem estouro horizontal no viewport de 320 × 225, DPR 4. Os resultados estão em `perf-final.json`, `zoom-fi08.json` e capturas no laboratório. Não repetir os ensaios físicos sem mudança de runtime.
+
+| Área | Propriedade e limite |
+| --- | --- |
+| 09.2 e candidato BP3D | Claude. `feat/interface-consolidation` limpa em `00bba6e`; atual, preservada e somente leitura. As portas 3247 e 3248 pertencem à frente de origem. |
+| Consolidação e recuperação | Worktrees de origem Codex, preservadas. `codex/full-consolidation` em `2f36039`. Os checkpoints são ancestrais do merge assinado `294924b`. |
+| Activos, grafo, câmera, transições e renderização | Contratos usados pelas duas frentes. Este fechamento só registra o delta de limpeza de buffers já aprovado pelo teste focal, em `src/rendering/assets/` e no respectivo teste de arquitetura. Nenhuma alteração no candidato ou nas regras do grafo. |
+| Validação remota | Integração Codex. `.github/workflows/final-integration.yml`, `scripts/testing/ci-browser.mjs`, dependências de teste, lockfile e registros. Isolados da lógica da aplicação. |
+
+`origin` aponta para o repositório público `yuuriic/bioscale`. `main` remoto em `7ca4fcf`, sem branch isolada remota nem workflow prévio. GitHub CLI ausente. Git usa Git Credential Manager. Acompanhar a API pública e recorrer ao conector GitHub para leituras ou PR se necessário.
+
+Workflow restrito ao push da branch isolada, credenciais de checkout não persistidas, token `contents: read`, dois runners padrão e artefatos de diagnóstico por cinco dias. Execução local de confirmação do harness em Chrome software, usando a build anterior idêntica no código de produção. A primeira execução remota ainda não existe. Após o commit, verificar o diff publicável, confirmar assinaturas, enviar exclusivamente a branch de integração e registrar SHA e ID assim que o GitHub agendar.

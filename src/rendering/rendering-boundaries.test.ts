@@ -255,6 +255,7 @@ describe("rendering layer boundaries", () => {
       "./asset-instance",
       "./asset-load-state",
       "./gltf-loading",
+      "./preview-geometry",
     ]);
     // Bloco 09.2: o fallback do Suspense é o AssetPending, acompanhado da prévia de carregamento quando há.
     expect(read(file)).toMatch(
@@ -262,6 +263,7 @@ describe("rendering layer boundaries", () => {
     );
     expect(read(file)).toMatch(/const pending = <AssetPending /);
     expect(read(file)).toMatch(/descriptor\.preview === undefined \? \(\s*pending\s*\) : \(\s*<>\s*\{pending\}\s*<PreviewBoundary>/);
+    expect(read(file)).toMatch(/preview \? retainPreviewGeometry\(gltf\.scene\) : undefined/);
     expect(read(file)).not.toMatch(/\b(position|rotation|scale|visible)=\{|\buseFrame\b/);
   });
 

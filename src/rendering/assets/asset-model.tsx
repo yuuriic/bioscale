@@ -19,6 +19,7 @@ import {
 } from "./asset-instance";
 import type { AssetLoadEvent, AssetLoading } from "./asset-load-state";
 import { AssetLoader, awaitDownload, deferBehindPreview } from "./gltf-loading";
+import { retainPreviewGeometry } from "./preview-geometry";
 
 const NO_OBJECTS: readonly SceneObject[] = [];
 
@@ -48,9 +49,10 @@ export interface AssetModelProps {
  *   esperar pelo mesmo arquivo.
  */
 export function AssetModel({ descriptor, objects, opacity, loading, selection }: AssetModelProps) {
-  const model = (source: string) => (
+  const model = (source: string, preview = false) => (
     <GlbModel
       source={source}
+      preview={preview}
       objects={objects ?? NO_OBJECTS}
       opacity={opacity}
       selection={selection}
@@ -74,7 +76,7 @@ export function AssetModel({ descriptor, objects, opacity, loading, selection }:
         {pending}
         <PreviewBoundary>
           <Suspense fallback={null}>
-            {model(descriptor.preview)}
+            {model(descriptor.preview, true)}
             <PreviewMounted assetId={descriptor.assetId} report={loading.report} />
           </Suspense>
         </PreviewBoundary>
@@ -142,6 +144,7 @@ function AssetPending({
  */
 function GlbModel({
   source,
+  preview,
   objects,
   opacity,
   selection: { nodeIds, onPick, profile: highlight },
@@ -150,6 +153,7 @@ function GlbModel({
   surfaceFinish,
 }: {
   readonly source: string;
+  readonly preview: boolean;
   readonly objects: readonly SceneObject[];
   readonly opacity: number;
   readonly selection: AssetSelection;
@@ -165,6 +169,7 @@ function GlbModel({
   const interactive = objects.length > 0 && onPick !== undefined;
 
   useEffect(() => () => disposeAssetInstance(instance), [instance]);
+  useLayoutEffect(() => preview ? retainPreviewGeometry(gltf.scene) : undefined, [preview, gltf]);
   useLayoutEffect(() => {
     setAssetOpacity(instance, opacity);
     invalidate();

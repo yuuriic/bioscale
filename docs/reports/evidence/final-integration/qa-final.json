@@ -1,0 +1,500 @@
+{
+  "environment": "Chrome Headless CDP com GPU física RTX 3050, sobre a prévia localhost:3251",
+  "a11y": {
+    "desktop-scenes": {
+      "version": "4.10.3",
+      "checks": 28,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    "soma": {
+      "version": "4.10.3",
+      "checks": 29,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    "nucleus": {
+      "version": "4.10.3",
+      "checks": 29,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    "nucleosome": {
+      "version": "4.10.3",
+      "checks": 28,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    "dna": {
+      "version": "4.10.3",
+      "checks": 28,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    "skeleton": {
+      "version": "4.10.3",
+      "checks": 28,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    "muscular": {
+      "version": "4.10.3",
+      "checks": 29,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    "hela": {
+      "version": "4.10.3",
+      "checks": 27,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    "rat": {
+      "version": "4.10.3",
+      "checks": 23,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    "neuron": {
+      "version": "4.10.3",
+      "checks": 28,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    "phone": {
+      "version": "4.10.3",
+      "checks": 26,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    "reflow-400": {
+      "version": "4.10.3",
+      "checks": 26,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    "tablet": {
+      "version": "4.10.3",
+      "checks": 25,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    "phone-journey": {
+      "version": "4.10.3",
+      "checks": 26,
+      "incomplete": [
+        "aria-prohibited-attr",
+        "color-contrast",
+        "link-in-text-block"
+      ],
+      "violations": []
+    },
+    "mobile-comparison": {
+      "version": "4.10.3",
+      "checks": 27,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    "journey": {
+      "version": "4.10.3",
+      "checks": 25,
+      "incomplete": [
+        "aria-prohibited-attr",
+        "link-in-text-block"
+      ],
+      "violations": []
+    },
+    "rato-camera": {
+      "version": "4.10.3",
+      "checks": 23,
+      "incomplete": [],
+      "violations": []
+    },
+    "hela-camera": {
+      "version": "4.10.3",
+      "checks": 27,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    "hela-camera-mobile": {
+      "version": "4.10.3",
+      "checks": 27,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    }
+  },
+  "checks": {
+    "matrix": [
+      {
+        "name": "physical GPU at home",
+        "pass": true,
+        "value": true
+      },
+      {
+        "name": "camera has exactly 5 approved controls",
+        "pass": true,
+        "value": true
+      },
+      {
+        "name": "canonical tabs",
+        "pass": true,
+        "value": true
+      },
+      {
+        "name": "science card may describe medula, without removed controls",
+        "pass": true,
+        "value": true
+      },
+      {
+        "name": "one aria-current on selected scale",
+        "pass": true,
+        "value": true
+      },
+      {
+        "name": "Organismo clears selection",
+        "pass": true,
+        "value": true
+      },
+      {
+        "name": "region gets focus",
+        "pass": true,
+        "value": true
+      },
+      {
+        "name": "region limits first contextual scene",
+        "pass": true,
+        "value": true
+      },
+      {
+        "name": "credits separate from the scientific card",
+        "pass": true,
+        "value": true
+      },
+      "axe desktop-scenes",
+      {
+        "name": "regional navigation",
+        "pass": true,
+        "value": true
+      },
+      {
+        "name": "Voltar returns within session",
+        "pass": true,
+        "value": true
+      },
+      {
+        "name": "skin changes opacity in state",
+        "pass": true,
+        "value": true
+      },
+      {
+        "name": "soma renders geometry",
+        "pass": true,
+        "value": true
+      },
+      {
+        "name": "soma no legacy GLB",
+        "pass": true,
+        "value": true
+      },
+      {
+        "name": "soma shows comparison in Cenas",
+        "pass": true,
+        "value": true
+      },
+      "axe soma",
+      {
+        "name": "nucleus renders geometry",
+        "pass": true,
+        "value": true
+      },
+      {
+        "name": "nucleus no legacy GLB",
+        "pass": true,
+        "value": true
+      },
+      {
+        "name": "nucleus shows comparison in Cenas",
+        "pass": true,
+        "value": true
+      },
+      "axe nucleus",
+      {
+        "name": "nucleosome renders geometry",
+        "pass": true,
+        "value": true
+      },
+      {
+        "name": "nucleosome no legacy GLB",
+        "pass": true,
+        "value": true
+      },
+      "axe nucleosome",
+      {
+        "name": "dna renders geometry",
+        "pass": true,
+        "value": true
+      },
+      {
+        "name": "dna no legacy GLB",
+        "pass": true,
+        "value": true
+      },
+      "axe dna",
+      {
+        "name": "skeleton renders geometry",
+        "pass": true,
+        "value": true
+      },
+      {
+        "name": "skeleton no legacy GLB",
+        "pass": true,
+        "value": true
+      },
+      "axe skeleton",
+      {
+        "name": "muscular renders geometry",
+        "pass": true,
+        "value": true
+      },
+      {
+        "name": "muscular no legacy GLB",
+        "pass": true,
+        "value": true
+      },
+      "axe muscular",
+      {
+        "name": "hela renders geometry",
+        "pass": true,
+        "value": true
+      },
+      {
+        "name": "hela no legacy GLB",
+        "pass": true,
+        "value": true
+      },
+      {
+        "name": "HeLa context and seven section choices",
+        "pass": true,
+        "value": true
+      },
+      {
+        "name": "HeLa distinct selectable layers",
+        "pass": true,
+        "value": true
+      },
+      "axe hela",
+      {
+        "name": "rat renders geometry",
+        "pass": true,
+        "value": true
+      },
+      "axe rat",
+      {
+        "name": "blocked neuron does not load GLB or show inert camera",
+        "pass": true,
+        "value": true
+      },
+      "axe neuron",
+      {
+        "name": "phone no side overflow",
+        "pass": true,
+        "value": true
+      },
+      "axe phone",
+      {
+        "name": "reflow-400 no side overflow",
+        "pass": true,
+        "value": true
+      },
+      "axe reflow-400",
+      {
+        "name": "tablet no side overflow",
+        "pass": true,
+        "value": true
+      },
+      "axe tablet",
+      {
+        "name": "phone-journey no side overflow",
+        "pass": true,
+        "value": true
+      },
+      "axe phone-journey",
+      {
+        "name": "mobile-comparison no side overflow",
+        "pass": true,
+        "value": true
+      },
+      "axe mobile-comparison"
+    ],
+    "journey": [
+      "14 etapas",
+      "sem conclusão durante pausa",
+      "pausa",
+      "medula-no-corpo",
+      "medula-espinal",
+      "tecido-nervoso",
+      "neuronio",
+      "corpo-celular-reconstruido",
+      "corpo-celular",
+      "organizacao-intracelular",
+      "nucleo",
+      "cromatina-e-nucleolo",
+      "cromatina",
+      "cromossomo-condensado",
+      "nucleossomo",
+      "dna",
+      "sem legado",
+      "conclusão final",
+      "axe journey",
+      "do-neuronio-ao-nucleo",
+      "do-corpo-ao-neuronio"
+    ],
+    "retest": [
+      {
+        "name": "keyboard focus wrapper",
+        "value": true
+      },
+      {
+        "name": "keyboard pose changed",
+        "value": true
+      },
+      {
+        "name": "isolateGroup button names",
+        "value": [
+          "Isolar Nervoso",
+          "Isolar Esquelético",
+          "Isolar Cardiovascular",
+          "Isolar Respiratório",
+          "Isolar Digestório",
+          "Isolar Endócrino",
+          "Isolar Urinário",
+          "Isolar Linfático",
+          "Isolar Reprodutor masculino"
+        ]
+      },
+      {
+        "name": "cardiovascular isolated",
+        "value": true
+      },
+      {
+        "name": "restored camera and opaque skin",
+        "value": [
+          true,
+          true
+        ]
+      },
+      {
+        "name": "rato expected scientific context",
+        "value": true
+      },
+      {
+        "name": "rato five approved controls",
+        "value": true
+      },
+      {
+        "name": "rato keyboard changes camera",
+        "value": true
+      },
+      {
+        "name": "rato selected part can frame Corpo celular",
+        "value": true
+      },
+      {
+        "name": "rato camera reset",
+        "value": true
+      },
+      "axe rato-camera",
+      {
+        "name": "HeLa expected scientific context",
+        "value": true
+      },
+      {
+        "name": "HeLa five approved controls",
+        "value": true
+      },
+      {
+        "name": "HeLa keyboard changes camera",
+        "value": true
+      },
+      {
+        "name": "HeLa camera reset",
+        "value": true
+      },
+      "axe hela-camera",
+      {
+        "name": "found scenes inputs",
+        "value": [
+          [
+            "exploration-sheet",
+            0
+          ],
+          [
+            "exploration-tab",
+            1
+          ]
+        ]
+      },
+      {
+        "name": "rat link appears in scenes",
+        "value": "/scientific/comparativo-rato"
+      },
+      {
+        "name": "HeLa selected nucleus frame",
+        "value": {
+          "initial": "{\"position\":[3,4.2,20.5]}",
+          "end": "{\"position\":[2.350098644972224,4.6032710310339935,23.00694606557381]}",
+          "changed": true,
+          "status": "Núcleo em foco.",
+          "triangles": 450096
+        }
+      },
+      {
+        "name": "HeLa camera reset after frame",
+        "value": true
+      },
+      {
+        "name": "HeLa mobile with common camera has no horizontal overflow",
+        "value": true
+      },
+      "axe hela-camera-mobile"
+    ]
+  },
+  "limitations": {
+    "reflow": "Desktop efetivo de 320px para verificar o reflow correspondente a 1280px com zoom de 400%.",
+    "automatedAccessibility": "Regras selecionadas WCAG 2.0/2.1 A e AA. O axe marcou contraste como inconclusivo nas camadas translúcidas. Os pares de tokens principais no pior caso de fundo #f2f2f2 dão 11,58:1 (primário), 5,41:1 (secundário) e 5,40:1 (link).",
+    "testsRetried": "Teclado com foco no grupo interativo; isolamento após preparar o estado; espécie pelo título e Rattus norvegicus; aba Cenas após hidratação; enquadramento HeLa após geometria do núcleo chegar.",
+    "pending": []
+  }
+}
