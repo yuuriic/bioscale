@@ -5,10 +5,14 @@ import dynamic from "next/dynamic";
 import { createAssetCatalog } from "@/assets/registry/asset-catalog";
 import type { CellularModels, Part } from "@/scientific/cellular";
 import { RAT_STEP, scientificPath, type ScientificStep } from "@/scientific/recovery";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
+import { CAMERA_BAR_VIEWS, GEOMETRIC_LABELS, viewPosition, viewsOf } from "@/app/scene-views";
 import { useReducedMotion } from "@/app/use-reduced-motion";
+import { CameraBar } from "@/components/experience/camera-bar";
 import { ExperienceCanvas } from "@/rendering/canvas/experience-canvas";
-import { moveCamera, type CameraMove } from "@/rendering/camera/move-camera";
+import { explorationLimits } from "@/rendering/camera/exploration-limits";
+import { framePoints, NO_INSETS, type Viewport } from "@/rendering/camera/framing";
+import type { SceneSurvey } from "@/rendering/selection/scene-survey";
 import type { Vec3 } from "@/experience/scenes/scene-definition";
 import {
   COMPARATIVE_CAMERA, COMPARATIVE_SCENE, MOLECULAR_CAMERA, MOLECULAR_SCENE,
@@ -17,17 +21,7 @@ import {
 import styles from "./scientific.module.css";
 
 const MaskExplorer = dynamic(() => import("./mask-explorer").then(m => m.MaskExplorer));
-const NOOP = () => undefined;
-const INSETS = { left: 0, right: 0, top: 0, bottom: 0 };
 const TRANSITIONS = [] as const;
-const CAMERA_CONTROLS = [
-  { label: "Girar à esquerda", text: "←", move: { turn: [-1, 0] } },
-  { label: "Girar à direita", text: "→", move: { turn: [1, 0] } },
-  { label: "Girar para cima", text: "↑", move: { turn: [0, 1] } },
-  { label: "Girar para baixo", text: "↓", move: { turn: [0, -1] } },
-  { label: "Aproximar", text: "+", move: { zoom: 1 } },
-  { label: "Afastar", text: "−", move: { zoom: -1 } },
-] as const satisfies readonly { label: string; text: string; move: CameraMove }[];
 
 export function ScientificViewer({ title, step, models }: {
   readonly title: string;
@@ -46,6 +40,11 @@ export function ScientificViewer({ title, step, models }: {
   const [isolated, setIsolated] = useState<string>();
   const [showNucleus, setShowNucleus] = useState(false);
   const [lastScene, setLastScene] = useState(scene.nodeId);
+  const [cameraMessage, setCameraMessage] = useState<string>();
+  const viewport = useRef<Viewport>(undefined);
+  const survey = useRef<SceneSurvey>(undefined);
+  const onResize = useCallback((value: Viewport) => { viewport.current = value; }, []);
+  const onSurvey = useCallback((value: SceneSurvey | undefined) => { survey.current = value; }, []);
   const reducedMotion = useReducedMotion();
   const withHistones = step === "nucleossomo" && showHistones;
   const layers = useMemo(() => cell ? {
@@ -68,6 +67,7 @@ export function ScientificViewer({ title, step, models }: {
   const onCameraChange = useCallback((position: Vec3, target: Vec3) => {
     setCamera((current) => ({ ...current, position, target }));
   }, []);
+  const views = viewsOf(scene).filter(({ id }) => CAMERA_BAR_VIEWS.includes(id));
 
   function toggleHistones() {
     if (withHistones && selection?.startsWith("histone-")) setSelection(undefined);
@@ -84,12 +84,23 @@ export function ScientificViewer({ title, step, models }: {
     setSelection(target?.id);
   }
 
-  function reset() {
-    setCamera(preset);
-    if (cell) {
-      setSelection(undefined);
-      setIsolated(undefined);
-      setShowNucleus(false);
+  function frame() {
+    const measured = survey.current;
+    const area = viewport.current;
+    if (!measured?.complete() || area === undefined) {
+      setCameraMessage("Aguarde o carregamento do modelo para enquadrar.");
+      return;
+    }
+    const corners = measured.corners(part ? selectedNodeIds : undefined);
+    const pose = framePoints(corners, camera, { ...area, insets: NO_INSETS }, {
+      fill: part ? 0.66 : 0.78,
+      ...explorationLimits(preset, camera),
+    });
+    if (pose) {
+      setCamera({ ...camera, ...pose });
+      setCameraMessage(part ? `${part.label} em foco.` : "Modelo enquadrado.");
+    } else {
+      setCameraMessage("Nada está à vista para enquadrar.");
     }
   }
 
@@ -112,28 +123,34 @@ export function ScientificViewer({ title, step, models }: {
             zoom: true,
             onSelect: select,
             onCameraChange,
-            onResize: NOOP,
-            onSurvey: NOOP,
+            onResize,
+            onSurvey,
           }}
           transitions={cell ? models.transitions : TRANSITIONS}
           presentation={{
             reducedMotion,
             animateCamera: false,
-            insets: INSETS,
+            insets: NO_INSETS,
             compass: undefined,
             layout: "explore",
             label: title,
           }}
         />
       </div>
-      <div className={styles.controls} role="group" aria-label="Controles da câmera">
-        {CAMERA_CONTROLS.map(({ label, text, move }) => (
-          <button key={label} type="button" aria-label={label} onClick={() => {
-            setCamera((current) => ({ ...current, ...moveCamera(current, preset, move) }));
-          }}>{text}</button>
-        ))}
-        <button type="button" onClick={reset}>Restaurar vista</button>
-      </div>
+      <CameraBar inline
+        camera={{ views: views.map(({ id }) => ({ id, label: GEOMETRIC_LABELS[id] })), message: cameraMessage }}
+        actions={{
+          onShowView: (id) => {
+            const view = views.find((candidate) => candidate.id === id);
+            if (view) setCamera((current) => ({ ...current, position: viewPosition(current.position, current.target, view.direction) }));
+          },
+          onFrame: frame,
+          onResetCamera: () => {
+            setCamera(preset);
+            setCameraMessage("Câmera restaurada.");
+          },
+        }}
+      />
       <div className={styles.parts}>
         {step === "nucleossomo" ? (
           <label><input type="checkbox" checked={showHistones} onChange={toggleHistones} /> Mostrar histonas</label>

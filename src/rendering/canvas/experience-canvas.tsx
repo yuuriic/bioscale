@@ -30,6 +30,7 @@ import type { SceneSurvey } from "@/rendering/selection/scene-survey";
 import { SceneSurveyor } from "@/rendering/selection/scene-surveyor";
 import { SELECTION_HIGHLIGHT, type AssetSelection, type HighlightProfile } from "@/rendering/selection/selection-highlight";
 import type { AssetLoadState } from "@/rendering/assets/asset-load-state";
+import { isLayerRendered } from "@/rendering/layers/layer-visibility";
 import { AssetLoadStatus } from "./asset-load-status";
 import { Compass, CompassDriver, type CompassDescription } from "./compass";
 import { SelectionLabel, SelectionLabelDriver } from "./selection-label";
@@ -185,6 +186,11 @@ export function ExperienceCanvas({
   // O que está à vista, para o rótulo da seleção medir de novo a estrutura.
   const pending = loadState.loading.size;
   const { previews } = loadState;
+  const visibleAssets = useMemo(() => {
+    const effective = presentation.displayedLayers;
+    const visible = new Set(effective.layers.filter((layer) => isLayerRendered(layer, effective)).map(({ layerId }) => layerId));
+    return presentation.displayed?.assets.filter(({ layerId }) => layerId === undefined || visible.has(layerId)) ?? [];
+  }, [presentation.displayed, presentation.displayedLayers]);
   const onView = useMemo(
     () => ({ displayed: presentation.displayed, layers: presentation.displayedLayers, pending, previews }),
     [presentation.displayed, presentation.displayedLayers, pending, previews],
@@ -262,8 +268,8 @@ export function ExperienceCanvas({
                 layers={layers}
                 camera={camera}
                 transitions={transitions}
-                pending={loadState.loading.size}
-                previewReady={presentation.displayed?.assets.some(({ assetId }) => previews.has(assetId)) ?? false}
+                pending={visibleAssets.filter(({ assetId }) => loadState.loading.has(assetId)).length}
+                previewReady={visibleAssets.some(({ assetId }) => previews.has(assetId))}
                 viewRef={viewRef}
                 appliedRef={appliedRef}
               />

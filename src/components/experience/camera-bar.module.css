@@ -67,3 +67,8 @@
     box-shadow: none;
   }
 }
+
+.area[data-inline] {
+  position: static;
+  margin: var(--space-2) 0;
+}

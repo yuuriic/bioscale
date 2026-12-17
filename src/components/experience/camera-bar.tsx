@@ -10,13 +10,14 @@ import styles from "./camera-bar.module.css";
  * gestos diretos sobre o modelo, com o mouse, o toque ou o teclado (com o
  * modelo em foco: setas, Shift e setas, + e −).
  */
-export function CameraBar({ camera, actions }: {
+export function CameraBar({ camera, actions, inline = false }: {
   readonly camera: CameraView | undefined;
   readonly actions: Pick<ExplorationActions, "onShowView" | "onFrame" | "onResetCamera">;
+  readonly inline?: boolean;
 }) {
   const { onShowView, onFrame, onResetCamera } = actions;
   return (
-    <section className={styles.area} aria-label="Controles da câmera">
+    <section className={styles.area} data-inline={inline || undefined} aria-label="Controles da câmera">
       <p role="status" className={styles.status}>
         {camera?.message === undefined ? null : <span key={camera.message}>{camera.message}</span>}
       </p>
