@@ -29,7 +29,11 @@ describe("body candidate", () => {
     const assets = createAssetCatalog(withBodyCandidateAssets(product.assets.assets, true));
     assertSceneAssetsInCatalog(scenes, assets);
     createSceneTransitions(withBodyCandidateTransitions(product.transitions, true), scenes);
-    createGuidedExperienceRegistry(withBodyCandidateJourneys(product.guided.experiences, true), scenes, graph);
+    const guided = createGuidedExperienceRegistry(withBodyCandidateJourneys(product.guided.experiences, true), scenes, graph);
+    const steps = guided.experiences[0]!.steps;
+    expect(steps.map(({ id }) => id)).toEqual(product.guided.experiences[0]!.steps.map(({ id }) => id));
+    expect(steps[1]).toMatchObject({ id: "medula-no-corpo", sceneNodeId: "human", lead: expect.stringContaining("não tem uma malha") });
+    expect(steps[1]?.highlight).toBeUndefined();
     for (const scene of product.scenes.scenes) {
       if (scene.nodeId !== "human") expect(scenes.getScene(scene.nodeId)).toEqual(scene);
     }

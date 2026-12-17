@@ -172,7 +172,7 @@ export function describeLayers(
     }),
     canShowAll: isolated || layers.some(({ visible }) => !visible) || enclosing?.transparent === false,
     canHideAll: others.some(({ visible }) => visible),
-    empty: scene?.assets.every(({ layerId }) => layerId !== undefined) === true &&
+    empty: scene !== undefined && scene.assets.length > 0 && scene.assets.every(({ layerId }) => layerId !== undefined) === true &&
       state.layers.every((layer) => !isLayerRendered(layer, state)),
     ...(state.isolatedGroup === undefined ? {} : { isolatedGroupId: state.isolatedGroup.id }),
   };
@@ -497,7 +497,7 @@ export function describeCamera(
   selectedNodeId: string | undefined,
   layers: LayerControllerState,
 ): CameraView | undefined {
-  if (scene === undefined) {
+  if (!scene?.capabilities.some((capability) => capability === "rotate" || capability === "zoom")) {
     return undefined;
   }
   const here = nodeId === scene.nodeId;
@@ -533,6 +533,7 @@ export function describeCredits(assets: AssetCatalog): readonly CreditView[] {
  */
 export function describeRepresentation(scene: SceneDefinition | undefined): string | undefined {
   const representation = scene?.representation;
+  if (scene?.assets.length === 0 && representation?.kind === "schematic") return representation.note;
   switch (representation?.kind) {
     case undefined:
       return undefined;
@@ -554,6 +555,7 @@ export function describeRepresentation(scene: SceneDefinition | undefined): stri
 
 /** O mesmo, em poucas palavras, quando a cena não é um modelo anatômico de referência. */
 export function describeRepresentationKind(scene: SceneDefinition | undefined): string | undefined {
+  if (scene?.assets.length === 0) return "Modelo 3D indisponível";
   switch (scene?.representation.kind) {
     case undefined:
     case "reference-model":

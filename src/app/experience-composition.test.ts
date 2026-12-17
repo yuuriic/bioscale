@@ -157,7 +157,6 @@ describe("application asset catalog", () => {
       "nervous-tissue-neurons",
       "nervous-tissue-glia",
       "nervous-tissue-axons",
-      "rat-spinal-motoneuron",
       "neuronal-soma-surface",
       "neuronal-soma-processes",
       "neuronal-soma-nucleus",
@@ -169,10 +168,8 @@ describe("application asset catalog", () => {
       "nucleus-nucleolus",
       "interphase-chromatin",
       "condensed-chromosome",
-      "nucleosome-1kx5-dna",
-      "nucleosome-1kx5-histones",
-      "dna-355d-strand-a",
-      "dna-355d-strand-b",
+      "nucleosome-6ke9-dna",
+      "nucleosome-6ke9-histones",
       "human-pelvis-reference",
       "human-left-knee",
       "human-right-knee",
@@ -216,16 +213,14 @@ describe("application asset catalog", () => {
       "bp3d-neuro-orbit-ciliary",
       ...[...hraOrganAssets, ...dbclsOrganAssets].map(([id]) => id),
     ]);
-    expect(assets.getAsset("nucleosome-1kx5-histones")?.source).toBe(
-      "/assets/models/molecular/nucleosome/nucleosome-1kx5-histones.meshopt.v1.glb",
+    expect(assets.getAsset("nucleosome-6ke9-histones")?.source).toBe(
+      "/assets/models/molecular/nucleosome/nucleosome-6ke9-histones.meshopt.v2.glb",
     );
-    expect(assets.getAsset("dna-355d-strand-b")?.source).toBe("/assets/models/molecular/dna/dna-355d-strand-b.v1.glb");
+    expect(assets.getAsset("nucleosome-6ke9-dna")?.source).toBe("/assets/models/molecular/nucleosome/nucleosome-6ke9-dna.meshopt.v1.glb");
     expect(assets.getAsset("nucleus-chromatin")?.source).toBe(
       "/assets/models/cellular/nucleus/nucleus-chromatin.schematic.meshopt.v1.glb",
     );
-    expect(assets.getAsset("rat-spinal-motoneuron")?.source).toBe(
-      "/assets/models/cellular/neuron/rat-spinal-motoneuron-nmo32021.meshopt.v1.glb",
-    );
+    expect(assets.getAsset("rat-spinal-motoneuron")).toBeUndefined();
     expect(assets.getAsset("human-body-surface")?.source).toBe(
       "/assets/models/anatomy/human/human-body-surface.meshopt.v3.glb",
     );
@@ -266,19 +261,12 @@ describe("application asset catalog", () => {
     }
   });
 
-  it("credits the neuron reconstruction with its three required NeuroMorpho.Org citations and CC BY 4.0", () => {
-    const credit = createApplicationExperience().assets.getAsset("rat-spinal-motoneuron")?.credit;
-    expect(credit).toMatchObject({
-      origin: "third-party",
-      creators: ["Rotterman TM", "Nardelli P", "Cope TC", "Alvarez FJ"],
-      source: { url: "https://doi.org/10.1523/JNEUROSCI.4768-13.2014" },
-      license: { label: "CC BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/" },
-    });
-    const text = [credit?.publisher, ...(credit?.notices ?? [])].join(" ");
-    expect(text).toContain("NeuroMorpho.Org (RRID:SCR_002145)");
-    expect(text).toContain("doi:10.1096/fba.2024-00048");
-    expect(text).toMatch(/rato/);
-    expect(credit?.modifications.join(" ")).toMatch(/simplificados com tolerância de 1,5 µm/);
+  it("excludes incompatible species and unrelated fragments from all application scenes", () => {
+    const { assets, scenes } = createApplicationExperience();
+    for (const { source } of assets.assets) {
+      expect(source).not.toMatch(/1kx5|355d|rat-spinal|nmo32021/i);
+    }
+    expect(scenes.getScene("neuron")).toMatchObject({ assets: [], capabilities: [], layers: [] });
   });
 
   it("marks the nervous tissue assets as original BioScale schematics, without claiming a license", () => {
@@ -303,7 +291,7 @@ describe("application asset catalog", () => {
         "https://github.com/yuuriic/bioscale/blob/main/scripts/assets/generate-subcellular-schematic.mjs",
       );
       const notices = credit.notices.join(" ");
-      expect(notices, assetId).toMatch(/esquemática fora de escala: não é o interior do motoneurônio NMO_32021/);
+      expect(notices, assetId).toMatch(/esquemática fora de escala: sem vínculo com um espécime individual/);
       expect(notices, assetId).toMatch(/corte frontal.*recursos de visualização/);
       expect(notices, assetId).toMatch(/OpenStax Biology 2e.*Gene Ontology.*Neuroscience Online/);
     }
@@ -324,13 +312,10 @@ describe("application asset catalog", () => {
 
   it("credits the PDB structures to their depositors, under CC0 1.0, with the article and the derivation (Block 06B)", () => {
     const { assets } = createApplicationExperience();
-    const entries = [
-      ["nucleosome-1kx5-dna", "1kx5", ["Davey CA", "Sargent DF", "Luger K", "Maeder AW", "Richmond TJ"], "doi:10.1016/S0022-2836(02)00386-8"],
-      ["nucleosome-1kx5-histones", "1kx5", ["Davey CA", "Sargent DF", "Luger K", "Maeder AW", "Richmond TJ"], "doi:10.1016/S0022-2836(02)00386-8"],
-      ["dna-355d-strand-a", "355d", ["Hu LD", "Shui X", "McFail-Isom L", "Williams GG"], "doi:10.1021/bi973073c"],
-      ["dna-355d-strand-b", "355d", ["Hu LD", "Shui X", "McFail-Isom L", "Williams GG"], "doi:10.1021/bi973073c"],
-    ] as const;
-    for (const [assetId, pdb, creators, article] of entries) {
+    const pdb = "6ke9";
+    const article = "doi:10.1093/nar/gkaa289";
+    const creators = ["Soman A", "Liew CW", "Teo HL", "Berezhnoy N", "Korolev N", "Rhodes D", "Nordenskiöld L"];
+    for (const assetId of ["nucleosome-6ke9-dna", "nucleosome-6ke9-histones"]) {
       const credit = assets.getAsset(assetId)?.credit;
       expect(credit, assetId).toMatchObject({
         origin: "third-party",
@@ -339,7 +324,7 @@ describe("application asset catalog", () => {
         source: { label: `doi:10.2210/pdb${pdb}/pdb`, url: `https://doi.org/10.2210/pdb${pdb}/pdb` },
         license: { label: "CC0 1.0", url: "https://creativecommons.org/publicdomain/zero/1.0/" },
       });
-      expect(credit?.title, assetId).toContain(`(PDB ${pdb.toUpperCase()}, revisão 1.3)`);
+      expect(credit?.title, assetId).toContain(`(PDB ${pdb.toUpperCase()}, revisão 1.2)`);
       const notices = credit?.notices.join(" ") ?? "";
       expect(notices, assetId).toContain(article);
       expect(notices, assetId).toMatch(/CC0 1\.0 \(domínio público\)/);
@@ -348,24 +333,24 @@ describe("application asset catalog", () => {
       expect(modifications, assetId).toMatch(/ângstrons para nanômetros e movidas por uma transformação rígida/);
       expect(modifications, assetId).toMatch(/Água.*íons.*omitidos/);
     }
-    expect(assets.getAsset("dna-355d-strand-a")?.credit.modifications.join(" ")).toMatch(/Ligações de hidrogênio entre bases pareadas não desenhadas/);
-    expect(assets.getAsset("nucleosome-1kx5-dna")?.credit.notices.join(" ")).toMatch(/sem DNA de ligação nem histona H1/);
+    expect(assets.getAsset("nucleosome-6ke9-dna")?.credit.modifications.join(" ")).toMatch(/Ligações de hidrogênio entre bases pareadas não desenhadas/);
+    expect(assets.getAsset("nucleosome-6ke9-dna")?.credit.notices.join(" ")).toMatch(/sem DNA de ligação nem histona H1/);
   });
 
   it("pins every molecular asset to its versioned wwPDB source and output SHA-256 in the pipeline manifest", () => {
-    const manifest = readFileSync(fileURLToPath(new URL("../../scripts/assets/molecular-assets.mjs", import.meta.url)), "utf8");
-    for (const pdb of ["1kx5", "355d"]) {
-      expect(manifest).toContain(`/pdb_0000${pdb}/pdb_0000${pdb}_xyz_v1-3.cif.gz`);
+    const manifest = readFileSync(fileURLToPath(new URL("../../scripts/assets/6ke9.mjs", import.meta.url)), "utf8");
+    for (const pdb of ["6ke9"]) {
+      expect(manifest).toContain(`/pdb_0000${pdb}/pdb_0000${pdb}_xyz_v1-2.cif.gz`);
       expect(manifest).toContain(`"https://files-versioned.wwpdb.org/pdb_versioned/data/entries/${pdb.slice(1, 3)}/pdb_0000${pdb}/`);
     }
     const molecular = createApplicationExperience().assets.assets.filter(({ source }) => source.startsWith("/assets/models/molecular/") && !source.includes("chromosome"));
-    expect(molecular).toHaveLength(4);
+    expect(molecular).toHaveLength(2);
     for (const { source } of molecular) {
       // O pipeline molecular gera o original; a variante de entrega deriva dele (ADR 0018).
       const original = originalSource(source);
       const hash = createHash("sha256").update(readFileSync(`${PUBLIC}${original}`)).digest("hex");
       expect(manifest, source).toContain(`file: "public${original}",
-        sha256: "${hash}",`);
+      sha256: "${hash}",`);
     }
   });
 
@@ -436,6 +421,17 @@ describe("application asset catalog", () => {
   });
 });
 
+describe("availability of the integrated catalog", () => {
+  it("preserves the registered scenes and nodes of the atlas", () => {
+    const { graph, scenes, assets } = createApplicationExperience();
+    expect(scenes.scenes).toHaveLength(32);
+    expect(graph.nodes).toHaveLength(1019);
+    expect(scenes.getScene("neuron")?.assets).toEqual([]);
+    expect(assets.assets).toHaveLength(112);
+    expect(assets.assets.filter(({ preview }) => preview !== undefined)).toHaveLength(51);
+  });
+});
+
 describe("complete journey from the human body to DNA (Block 06C)", () => {
   const { guided, scenes, transitions } = createApplicationExperience();
   const complete = guided.getExperience("do-corpo-ao-dna")!;
@@ -454,7 +450,7 @@ describe("complete journey from the human body to DNA (Block 06C)", () => {
       ["medula-espinal", "spinal-cord"],
       ["tecido-nervoso", "nervous-tissue"],
       ["neuronio", "neuron"],
-      ["corpo-celular-reconstruido", "neuron"],
+      ["corpo-celular-reconstruido", "neuronal-cell-body"],
       ["corpo-celular", "neuronal-cell-body"],
       ["organizacao-intracelular", "neuronal-cell-body"],
       ["nucleo", "nucleus"],
@@ -485,27 +481,30 @@ describe("complete journey from the human body to DNA (Block 06C)", () => {
 
   it("names every change of representation and keeps the sources apart", () => {
     expect(lead("tecido-nervoso")).toMatch(/esquema do BioScale, fora de escala/);
-    expect(lead("neuronio")).toMatch(/muda o organismo.*rato.*Não é uma célula da pessoa representada no modelo do corpo/);
-    expect(lead("corpo-celular")).toMatch(/Não é o interior do motoneurônio reconstruído/);
+    expect(lead("neuronio")).toMatch(/reconstrução 3D humana está indisponível/);
+    expect(lead("corpo-celular")).toMatch(/As posições são ilustrativas/);
     expect(lead("cromatina")).toMatch(/são ilustrativos/);
-    expect(lead("nucleossomo")).toMatch(/estrutura experimental \(PDB 1KX5\).*não foi extraída do esquema da cromatina/);
-    expect(lead("dna")).toMatch(/PDB 355D.*Não é o DNA do nucleossomo da etapa anterior/);
-    expect(complete.closing).toMatch(/não descrevem um mesmo indivíduo, célula ou molécula/);
+    expect(lead("nucleossomo")).toMatch(/partícula experimental \(PDB 6KE9\).*não pertence ao neurônio ilustrado/);
+    expect(lead("dna")).toMatch(/mesmo DNA telomérico do nucleossomo.*PDB 6KE9.*145 pares de bases/);
+    expect(complete.closing).toMatch(/mesma estrutura com e sem as histonas visíveis/);
     const kinds = complete.steps.map((step) => scenes.getScene(step.sceneNodeId)!.representation.kind);
-    expect([...new Set(kinds)]).toEqual(["reference-model", "schematic", "reconstruction", "molecular-structure"]);
+    expect([...new Set(kinds)]).toEqual(["reference-model", "schematic", "molecular-structure"]);
   });
 
   it("keeps every step of the earlier journeys, with what each one highlights", () => {
     expect(complete.steps.filter((step) => step.highlight ?? step.subjectNodeId).map((step) => [step.id, step.subjectNodeId, step.highlight ?? null])).toEqual([
       ["medula-no-corpo", "spinal-cord", "spinal-cord"],
-      ["corpo-celular-reconstruido", "neuronal-cell-body", "neuronal-cell-body"],
       ["organizacao-intracelular", "rough-endoplasmic-reticulum", "rough-endoplasmic-reticulum"],
       ["cromatina-e-nucleolo", "chromatin", "chromatin"],
     ]);
   });
 
-  it("says where the model changes from the reconstruction to the schematic, and what is illustrative", () => {
-    expect(lead("corpo-celular-reconstruido")).toMatch(/registra a forma do neurônio, não o seu interior/);
+  it("replaces the old reconstruction close-up with the schematic surface before revealing organelles", () => {
+    expect(lead("corpo-celular-reconstruido")).toMatch(/esquema fora de escala/);
+    expect(complete.steps[5]?.layers).toEqual(
+      ["nucleus", "rough-er", "golgi", "mitochondria"].map((layerId) => ({ layerId, visible: false })),
+    );
+    expect(complete.steps[6]?.layers).toBeUndefined();
     expect(lead("corpo-celular")).toMatch(/esquema do BioScale, fora de escala/);
     expect(lead("corpo-celular")).toMatch(/corte ilustrativo/);
     expect(lead("cromatina-e-nucleolo")).toMatch(/não mostra cromossomos individualizados/);

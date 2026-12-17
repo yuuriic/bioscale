@@ -684,24 +684,24 @@ describe("nucleosome and DNA structure (Block 06B)", () => {
       expect(histone?.type, id).toBe("protein");
       expect(histone?.name, id).toBe(`Histona ${id.slice("histone-".length).toUpperCase()}`);
       expect(histone?.educationalContent?.summary, id).toMatch(/duas moléculas de .* integram o octâmero/);
-      expect(sourcesOf(id), id).toEqual(expect.arrayContaining(["luger-1997-nucleosome-core-particle", "pdb-1kx5"]));
+      expect(sourcesOf(id), id).toEqual(expect.arrayContaining(["luger-1997-nucleosome-core-particle", "pdb-6ke9"]));
       expect(graph.getOutgoingRelations(id), id).toEqual([]);
     }
     expect(ids.filter((id) => /octamer|h1$|linker/.test(id))).toEqual([]);
   });
 
-  it("states the chain lengths of the deposited 1KX5 histones, qualified by the structure", () => {
-    const lengths = { "histone-h2a": 128, "histone-h2b": 125, "histone-h3": 135, "histone-h4": 102 } as const;
+  it("states the deposited entity sequence lengths of the 6KE9 histones, qualified by the structure", () => {
+    const lengths = { "histone-h2a": 105, "histone-h2b": 95, "histone-h3": 96, "histone-h4": 87 } as const;
     for (const [id, residues] of Object.entries(lengths)) {
-      expect(textOf(id), id).toContain(`Na estrutura 1KX5, de histonas da rã Xenopus laevis, cada cadeia de`);
-      expect(textOf(id), id).toContain(`tem ${residues} aminoácidos.`);
+      expect(textOf(id), id).toContain(`No PDB 6KE9, a sequência depositada da histona humana`);
+      expect(textOf(id), id).toContain(`tem ${residues} resíduos.`);
     }
   });
 
   it("distinguishes the core particle, the linker DNA and the chromatosome with H1, with their sources", () => {
     const text = textOf("nucleosome");
     expect(text).toMatch(/octâmero de histonas: duas moléculas de cada uma de quatro histonas, H2A, H2B, H3 e H4/);
-    expect(text).toMatch(/partícula central do nucleossomo, 146 a 147 pares de bases/);
+    expect(text).toMatch(/partículas centrais típicas, 146 a 147 pares de bases/);
     expect(text).toMatch(/DNA de ligação/);
     expect(text).toMatch(/histona H1, chamada histona de ligação, não faz parte do octâmero.*cromatossomo/);
     expect(text).toMatch(/estudo de Simpson.*160 pares de bases/);
@@ -713,14 +713,14 @@ describe("nucleosome and DNA structure (Block 06B)", () => {
         "davey-2002-nucleosome-core-particle",
         "fyodorov-2018-linker-histones",
         "simpson-1978-chromatosome",
-        "pdb-1kx5",
+        "pdb-6ke9",
       ]),
     );
   });
 
-  it("gives the nucleosome the size measured in the 1KX5 coordinates, stated with its context", () => {
+  it("separates typical nucleosome diameter from the measured 6KE9 particle", () => {
     expect(nucleosome?.scale).toEqual({ dimension: "diameter", value: 11, unit: "nm" });
-    expect(textOf("nucleosome")).toMatch(/Na estrutura cristalográfica 1KX5, o DNA enrolado forma um disco de 10,3 a 11,3 nm de largura e cerca de 5,5 nm de altura/);
+    expect(textOf("nucleosome")).toMatch(/estrutura cristalográfica 6KE9.*difração de raios X a 2,22 Å.*145 pares de bases.*histonas humanas recombinantes/);
   });
 
   it("describes the B-DNA double helix with context for its dimensions and handedness", () => {
@@ -731,9 +731,9 @@ describe("nucleosome and DNA structure (Block 06B)", () => {
     expect(text).toMatch(/0,34 nm.*3,4 nm.*cerca de 10 pares de bases por volta/);
     expect(text).toMatch(/sulco maior e o sulco menor/);
     // A estrutura da cena é um caso particular, citado como tal.
-    expect(text).toMatch(/Na estrutura cristalográfica 355D, um fragmento sintético de 12 pares de bases/);
+    expect(text).toMatch(/estrutura cristalográfica 6KE9.*145 pares de bases.*23 repetições centrais de TTAGGG/);
     expect(sourcesOf("dna")).toEqual(
-      expect.arrayContaining(["drew-1981-b-dna-dodecamer", "shui-1998-b-dna-dodecamer", "pdb-355d"]),
+      expect.arrayContaining(["drew-1981-b-dna-dodecamer", "shui-1998-b-dna-dodecamer", "pdb-6ke9", "soman-2020-telomeric-nucleosome"]),
     );
   });
 
@@ -772,11 +772,12 @@ describe("nucleosome and DNA structure (Block 06B)", () => {
     expect(references.get("davey-2002-nucleosome-core-particle")?.doi).toBe("10.1016/S0022-2836(02)00386-8");
     expect(references.get("fyodorov-2018-linker-histones")?.doi).toBe("10.1038/nrm.2017.94");
     expect(references.get("simpson-1978-chromatosome")?.doi).toBe("10.1021/bi00618a030");
-    expect(references.get("pdb-1kx5")?.doi).toBe("10.2210/pdb1kx5/pdb");
-    expect(references.get("pdb-1kx5")?.url).toBe("https://www.rcsb.org/structure/1KX5");
+    expect(references.get("pdb-6ke9")?.doi).toBe("10.2210/pdb6ke9/pdb");
+    expect(references.get("pdb-6ke9")?.url).toBe("https://www.rcsb.org/structure/6KE9");
     expect(references.get("drew-1981-b-dna-dodecamer")?.doi).toBe("10.1073/pnas.78.4.2179");
     expect(references.get("shui-1998-b-dna-dodecamer")?.doi).toBe("10.1021/bi973073c");
-    expect(references.get("pdb-355d")?.doi).toBe("10.2210/pdb355d/pdb");
+    expect(references.has("pdb-355d")).toBe(false);
+    expect(references.get("soman-2020-telomeric-nucleosome")?.doi).toBe("10.1093/nar/gkaa289");
   });
 });
 

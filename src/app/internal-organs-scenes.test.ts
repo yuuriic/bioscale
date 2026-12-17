@@ -49,8 +49,8 @@ describe("internal anatomical systems", () => {
 
   it("pins every distributed GLB and preserves unique catalog URLs", () => {
     expect(published).toHaveLength(53);
-    expect(assets.assets).toHaveLength(115);
-    expect(new Set(assets.assets.map(a => a.source)).size).toBe(115);
+    expect(assets.assets).toHaveLength(112);
+    expect(new Set(assets.assets.map(a => a.source)).size).toBe(112);
     for (const {id, file, bytes, sha256} of published) {
       const binary = readFileSync(new URL(file, publicPath));
       expect(binary.length, file).toBe(bytes);

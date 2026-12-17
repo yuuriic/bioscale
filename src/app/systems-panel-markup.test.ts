@@ -136,7 +136,8 @@ describe("systems panel", () => {
     const systems = panel("anatomy", undefined, { focusedRegionId: "global-head" });
     expect(systems).toContain(">Esquelético<");
     expect(panel("brain", undefined, { tab: "regions" })).not.toContain("não divide o modelo em regiões");
-    expect(panel("dna", undefined, { tab: "regions" })).toContain("Esta cena não divide o modelo em regiões");
+    // A cena 6KE9 mostra apenas o DNA telomérico. Não há camada extra de histonas.
+    expect(panel("dna", undefined, { tab: "regions" })).toContain("Esta cena não tem camadas");
     expect(panel("spinal-cord", undefined, { tab: "regions" })).toContain("Esta cena não tem camadas");
   });
 

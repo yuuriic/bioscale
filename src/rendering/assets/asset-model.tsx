@@ -73,7 +73,10 @@ export function AssetModel({ descriptor, objects, opacity, loading, selection }:
       <>
         {pending}
         <PreviewBoundary>
-          <Suspense fallback={null}>{model(descriptor.preview)}</Suspense>
+          <Suspense fallback={null}>
+            {model(descriptor.preview)}
+            <PreviewMounted assetId={descriptor.assetId} report={loading.report} />
+          </Suspense>
         </PreviewBoundary>
       </>
     );
@@ -93,6 +96,14 @@ export function clearLoadedAsset(descriptor: AssetDescriptor): void {
   if (descriptor.preview !== undefined) {
     useLoader.clear(AssetLoader, descriptor.preview);
   }
+}
+
+function PreviewMounted({ assetId, report }: Pick<AssetDescriptor, "assetId"> & Pick<AssetLoading, "report">) {
+  useLayoutEffect(() => {
+    report({ type: "previews", assetId, active: true });
+    return () => report({ type: "previews", assetId, active: false });
+  }, [assetId, report]);
+  return null;
 }
 
 /**
@@ -156,10 +167,15 @@ function GlbModel({
   useEffect(() => () => disposeAssetInstance(instance), [instance]);
   useLayoutEffect(() => {
     setAssetOpacity(instance, opacity);
-    setAssetHighlight(instance, nodeIds);
-    setAssetInteractive(instance, interactive);
     invalidate();
-  }, [instance, opacity, nodeIds, interactive, invalidate]);
+  }, [instance, opacity, invalidate]);
+  useLayoutEffect(() => {
+    setAssetHighlight(instance, nodeIds);
+    invalidate();
+  }, [instance, nodeIds, invalidate]);
+  useLayoutEffect(() => {
+    setAssetInteractive(instance, interactive);
+  }, [instance, interactive]);
 
   const handleClick =
     interactive && onPick !== undefined

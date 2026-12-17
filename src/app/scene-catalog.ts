@@ -4,7 +4,7 @@ import type { LayerGroup, SceneDefinition } from "@/experience/scenes/scene-defi
 import type { SceneRegistry } from "@/experience/scenes/scene-registry";
 import type { SceneTransition } from "@/experience/transitions/scene-transition";
 import { describeAnatomicalDestinations, sceneLabel, sceneNote } from "./exploration-view-model";
-import { scaleOfNode } from "./scale-navigation";
+import { sceneWholesOf as wholesOf, scenePartsOf as partsOf, scaleOfNode } from "./scale-navigation";
 import { regionScenesOf } from "./system-presentation";
 
 /**
@@ -25,18 +25,6 @@ export interface SceneContext {
 
 /** Quantas cenas o contexto oferece, no máximo: o resto está nos grupos. */
 const CONTEXT_LIMIT = 8;
-
-const CONTAINING: ReadonlySet<string> = new Set(["has_part", "contains", "composed_of"]);
-
-const wholesOf = (graph: BiologicalGraph, nodeId: string): readonly string[] => [
-  ...graph.getOutgoingRelations(nodeId).filter(({ type }) => type === "part_of").map(({ target }) => target),
-  ...graph.getIncomingRelations(nodeId).filter(({ type }) => CONTAINING.has(type)).map(({ source }) => source),
-];
-
-const partsOf = (graph: BiologicalGraph, nodeId: string): readonly string[] => [
-  ...graph.getOutgoingRelations(nodeId).filter(({ type }) => CONTAINING.has(type)).map(({ target }) => target),
-  ...graph.getIncomingRelations(nodeId).filter(({ type }) => type === "part_of").map(({ source }) => source),
-];
 
 /** Do mais próximo ao mais distante, sem repetir. */
 function reach(starts: readonly string[], next: (nodeId: string) => readonly string[]): readonly string[] {
@@ -66,6 +54,11 @@ export function describeScenes(context: SceneContext): ScenesView {
   const anchor = offered?.ids[0] ?? currentNodeId;
   return {
     ...(offered === undefined ? {} : { context: { label: offered.label, scenes: offered.ids.map(entry) } }),
+    comparisons: currentNodeId === "neuron"
+      ? [{ href: "/scientific/comparativo-rato", label: "Comparar com motoneurônio de rato" }]
+      : currentNodeId === "neuronal-cell-body" || currentNodeId === "nucleus"
+        ? [{ href: "/scientific/hela", label: "Comparar com uma célula HeLa" }]
+        : undefined,
     groups: groups.map(({ id, label, nodeIds }) => ({
       id,
       label,
@@ -125,8 +118,14 @@ function nodesOfRegion(scene: SceneDefinition, region: LayerGroup): readonly str
 export function groupScenes(graph: BiologicalGraph, scenes: SceneRegistry) {
   const isSystem = (id: string) => graph.getNode(id)?.type === "system";
   const broadest = (id: string): string => {
-    const whole = wholesOf(graph, id).find(isSystem);
-    return whole === undefined ? id : broadest(whole);
+    let current = id;
+    const visited = new Set([current]);
+    for (;;) {
+      const parent = wholesOf(graph, current).find(isSystem);
+      if (parent === undefined || visited.has(parent)) return current;
+      visited.add(parent);
+      current = parent;
+    }
   };
   const nearestSystem = (id: string) => reach([id], (other) => (isSystem(other) ? [] : wholesOf(graph, other))).find(isSystem);
   const groups = new Map<string, { id: string; label: string; nodeIds: string[] }>();

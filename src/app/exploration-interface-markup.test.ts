@@ -6,6 +6,7 @@ import type { StructureView } from "@/components/experience/exploration-views";
 import { CreditsSection } from "@/components/experience/credits-section";
 import { createApplicationExperience } from "./experience-config";
 import { describeCredits } from "./exploration-view-model";
+import { MESHOPT_SOURCES } from "./meshopt-sources";
 import { MESHOPT_MODIFICATION } from "./delivery-variants";
 import { ExperienceRuntimeProvider } from "./experience-runtime-provider";
 import { ExplorationInterface } from "./exploration-interface";
@@ -139,19 +140,19 @@ describe("ExplorationInterface markup", () => {
     expect(text).toContain("3D Reference Organ for Spinal Cord, Male v1.1");
     expect(markup).toContain('href="https://doi.org/10.48539/HBM953.DCMN.563"');
     expect(markup).toContain('href="https://doi.org/10.48539/HBM575.VDJW.494"');
-    expect(markup.match(/href="https:\/\/creativecommons\.org\/licenses\/by\/4\.0\/"/g)).toHaveLength(97);
-    expect(markup).toContain('href="https://doi.org/10.1523/JNEUROSCI.4768-13.2014"');
-    expect(text).toContain("NeuroMorpho.Org (RRID:SCR_002145)");
+    expect(markup.match(/href="https:\/\/creativecommons\.org\/licenses\/by\/4\.0\/"/g)).toHaveLength(96);
+    expect(markup.match(/href="https:\/\/doi\.org\/10\.2210\/pdb6ke9\/pdb"/g)).toHaveLength(2);
+    expect(text).not.toMatch(/NeuroMorpho|1KX5|355D/);
     // 3 esquemas do tecido nervoso, 9 intracelulares (Bloco 05) e 2 de cromatina e cromossomo (Bloco 06A).
     expect(text.match(/Obra original do BioScale; licença ainda não definida pelo proprietário\./g)).toHaveLength(14);
     expect(text.match(/Representação esquemática fora de escala/g)).toHaveLength(14);
-    expect(text.match(/não é o interior do motoneurônio NMO_32021 nem de outro espécime/g)).toHaveLength(9);
+    expect(text.match(/sem vínculo com um espécime individual/g)).toHaveLength(9);
     expect(text.match(/são recursos de visualização, não estruturas biológicas/g)).toHaveLength(9);
     expect(text).toContain("Kristen Browne, Heidi Schlehlein");
     expect(text).toContain("Modificações do BioScale: Material de visualização substituído");
     // Os arquivos oficiais em uso chegam comprimidos, e a modificação é declarada (ADR 0018).
     expect(text).not.toContain("Arquivo original, sem modificações do BioScale.");
-    expect(text.split(MESHOPT_MODIFICATION)).toHaveLength(1 + 79);
+    expect(text.split(MESHOPT_MODIFICATION)).toHaveLength(1 + MESHOPT_SOURCES.length);
     expect(text.match(/Courtesy of the U\.S\. National Library of Medicine/g)).toHaveLength(46);
   });
 

@@ -6,11 +6,14 @@
 // por files.rcsb.org na data da consulta (2026-12-08). Os arquivos de origem
 // não são versionados no repositório: o pipeline recebe o caminho local.
 
+import { TELOMERIC_NUCLEOSOME } from "./6ke9.mjs";
+
 const PDB_LICENSE =
   "PDB archive data are available under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/); " +
   "the wwPDB encourages attribution to the original authors.";
 
 export const MOLECULAR_STRUCTURES = {
+  "6ke9": TELOMERIC_NUCLEOSOME,
   "1kx5": {
     pdbId: "1KX5",
     title: "X-ray structure of the nucleosome core particle, NCP147, at 1.9 Å resolution",

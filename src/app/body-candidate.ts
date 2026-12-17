@@ -138,18 +138,22 @@ export function withBodyCandidateTransitions(transitions: readonly SceneTransiti
 }
 
 /**
- * As etapas no corpo abrem com a pele; a da medula no corpo não existe neste
- * candidato, e a da medula avisa que ela vem de outro modelo.
+ * As etapas no corpo abrem com a pele. A ausência da medula é explícita na
+ * própria etapa, e a cena seguinte avisa que vem de outro modelo.
  */
 export function withBodyCandidateJourneys(journeys: readonly GuidedExperience[], enabled = BODY_CANDIDATE): readonly GuidedExperience[] {
   if (!enabled) return journeys;
   return journeys.map((journey) => ({
     ...journey,
-    steps: journey.steps
-      .filter(({ sceneNodeId, subjectNodeId }) => !(sceneNodeId === BODY && subjectNodeId === CORD))
-      .map((step) => step.sceneNodeId === CORD ? {
+    steps: journey.steps.map((step) => step.sceneNodeId === CORD ? {
         ...step,
-        lead: `O corpo da etapa anterior não tem medula: esta vem de outro modelo anatômico, o HRA. ${step.lead}`,
+        lead: `O corpo da etapa anterior não tem medula. Esta vem de outro modelo anatômico, o HRA. ${step.lead}`,
+      } : step.sceneNodeId === BODY && step.subjectNodeId === CORD ? {
+        id: step.id,
+        title: "A medula neste corpo de referência",
+        lead: "O candidato BodyParts3D não tem uma malha da medula espinal. Na próxima etapa, a medula abre em um modelo anatômico separado, do HRA.",
+        sceneNodeId: BODY,
+        layers: layers().filter(({ id }) => id !== SKIN).map(({ id }) => ({ layerId: id, visible: false })),
       } : step.sceneNodeId !== BODY ? step : {
         ...step,
         layers: layers().filter(({ id }) => id !== SKIN).map(({ id }) => ({ layerId: id, visible: false })),

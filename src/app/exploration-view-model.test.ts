@@ -113,7 +113,7 @@ describe("describeStructure", () => {
   });
 
   it("tells apart structures drawn in the current scene without a scene of their own", () => {
-    expect(describeStructure(graph, scenes, "dendrite", "neuron", true)?.exploration).toBe("represented");
+    expect(describeStructure(graph, scenes, "dendrite", "neuron", true)?.exploration).toBe("unavailable");
     expect(describeStructure(graph, scenes, "golgi-apparatus", "neuronal-cell-body", true)?.exploration).toBe("represented");
     expect(describeStructure(graph, scenes, "golgi-apparatus", "nucleus", true)?.exploration).toBe("unavailable");
     expect(describeStructure(graph, scenes, "nucleus", "neuronal-cell-body", true)?.exploration).toBe("available");
@@ -135,13 +135,11 @@ describe("describeStructure", () => {
 });
 
 describe("describeRepresentation", () => {
-  it("identifies the change from the experimental reconstruction to the intracellular schematic", () => {
-    expect(describeRepresentation(scenes.getScene("neuron"))).toBe(
-      "Reconstrução de dados experimentais, em escala real: motoneurônio de rato (Rattus norvegicus), medula espinal lombar; NeuroMorpho.Org NMO_32021.",
-    );
+  it("identifies the unavailable human neuron and the intracellular schematic", () => {
+    expect(describeRepresentation(scenes.getScene("neuron"))).toContain("Reconstrução 3D do motoneurônio espinal humano indisponível");
     const soma = describeRepresentation(scenes.getScene("neuronal-cell-body"));
     expect(soma).toMatch(/^Representação esquemática do BioScale, fora de escala\. /);
-    expect(soma).toContain("não é o interior do motoneurônio reconstruído (NMO_32021)");
+    expect(soma).toContain("sem vínculo com um motoneurônio individual");
     expect(soma).toContain("corte ilustrativo");
     const nucleus = describeRepresentation(scenes.getScene("nucleus"));
     expect(nucleus).toContain("Núcleo em intérfase");
@@ -150,20 +148,19 @@ describe("describeRepresentation", () => {
     const tissue = describeRepresentation(scenes.getScene("nervous-tissue"));
     expect(tissue).toMatch(/^Representação esquemática do BioScale, fora de escala\./);
     expect(tissue).toContain("sistema nervoso central");
-    expect(tissue).toContain("reconstrução experimental da medula de um rato");
+    expect(tissue).toContain("O neurônio em destaque é ilustrativo");
   });
 
   it("tells experimental molecular structures apart from schematics, saying what is measured and what is drawn (Block 06B)", () => {
     const nucleosome = describeRepresentation(scenes.getScene("nucleosome"));
-    expect(nucleosome).toMatch(/^Estrutura molecular experimental, com as posições dos átomos em escala real: partícula central do nucleossomo, PDB 1KX5 \(difração de raios X, 1,9 Å\)/);
+    expect(nucleosome).toMatch(/^Estrutura molecular experimental, com as posições dos átomos em escala real: partícula central do nucleossomo, PDB 6KE9 \(difração de raios X, 2,22 Å\)/);
     expect(nucleosome).toContain("Tubos, bastões e placas são formas desenhadas a partir dessas posições.");
-    expect(nucleosome).toContain("sem DNA de ligação nem histona H1; não foi extraída do esquema da cromatina");
+    expect(nucleosome).toContain("sem DNA de ligação nem histona H1");
     const dna = describeRepresentation(scenes.getScene("dna"));
-    expect(dna).toContain("PDB 355D");
-    expect(dna).toContain("não é o DNA do nucleossomo, e esta conformação não vale para todo DNA");
+    expect(dna).toContain("PDB 6KE9");
+    expect(dna).toContain("mantêm a conformação ligada ao octâmero, com as histonas ocultas");
     expect(dna).toContain("As ligações de hidrogênio entre bases pareadas não são desenhadas");
-    // A cor não é o único meio: as purinas têm dois anéis, as pirimidinas um.
-    expect(dna).toMatch(/purinas \(adenina em vermelho, guanina em verde\) têm dois anéis, e as pirimidinas \(timina em amarelo, citosina em roxo\), um/);
+    expect(dna).toContain("Os tubos seguem os carbonos C4′ e as placas mostram os anéis das bases");
     // A cromatina esquemática continua dizendo que não mostra nucleossomos nem DNA.
     expect(describeRepresentation(scenes.getScene("chromatin"))).toContain("Nucleossomos e DNA não são representados.");
   });
@@ -172,12 +169,12 @@ describe("describeRepresentation", () => {
 describe("describeDirectDestination", () => {
   it("follows the declared descending transitions, never the ascending ones", () => {
     expect(describeDirectDestination(graph, transitions, "human")).toEqual({ nodeId: "spinal-cord", name: "Medula espinal" });
-    expect(describeDirectDestination(graph, transitions, "neuron")).toEqual({ nodeId: "neuronal-cell-body", name: "Corpo celular do neurônio" });
+    expect(describeDirectDestination(graph, transitions, "neuron")).toBeUndefined();
     expect(describeDirectDestination(graph, transitions, "neuronal-cell-body")).toEqual({ nodeId: "nucleus", name: "Núcleo" });
     expect(describeDirectDestination(graph, transitions, "nucleus")).toEqual({ nodeId: "chromatin", name: "Cromatina" });
     // Condensação não é aproximação: nenhuma descida declarada parte do cromossomo.
     expect(describeDirectDestination(graph, transitions, "chromosome")).toBeUndefined();
-    // Bloco 06B: da cromatina ao nucleossomo; o fragmento de DNA não é uma aproximação do nucleossomo.
+    // Bloco 06B: da cromatina ao nucleossomo; o DNA permanece no mesmo referencial do nucleossomo.
     expect(describeDirectDestination(graph, transitions, "chromatin")).toEqual({ nodeId: "nucleosome", name: "Nucleossomo" });
     expect(describeDirectDestination(graph, transitions, "nucleosome")).toBeUndefined();
     expect(describeDirectDestination(graph, transitions, "dna")).toBeUndefined();
@@ -408,7 +405,6 @@ describe("describeCredits", () => {
       "Tecido nervoso, esquema do BioScale: neurônios",
       "Tecido nervoso, esquema do BioScale: células da glia e mielina",
       "Tecido nervoso, esquema do BioScale: axônios",
-      "Alvarez-Control-Cell-1 (NeuroMorpho.Org NMO_32021)",
       "Corpo celular neuronal, esquema do BioScale: membrana plasmática",
       "Corpo celular neuronal, esquema do BioScale: início dos dendritos e do axônio",
       "Corpo celular neuronal, esquema do BioScale: núcleo",
@@ -420,10 +416,8 @@ describe("describeCredits", () => {
       "Núcleo em intérfase, esquema do BioScale: nucléolo",
       "Cromatina em intérfase, esquema do BioScale: territórios cromossômicos",
       "Cromossomo condensado, esquema do BioScale: cromátides-irmãs",
-      "X-Ray Structure of the Nucleosome Core Particle, NCP147, at 1.9 A Resolution (PDB 1KX5, revisão 1.3): DNA",
-      "X-Ray Structure of the Nucleosome Core Particle, NCP147, at 1.9 A Resolution (PDB 1KX5, revisão 1.3): histonas",
-      "The B-DNA dodecamer at high resolution (PDB 355D, revisão 1.3): fita A",
-      "The B-DNA dodecamer at high resolution (PDB 355D, revisão 1.3): fita B",
+      "Human telomeric nucleosome (PDB 6KE9, revisão 1.2): DNA",
+      "Human telomeric nucleosome (PDB 6KE9, revisão 1.2): histonas",
       "3D Reference Organ for Pelvis, Male v1.3",
       "3D Reference Organ for Knee, Male, Left v1.2",
       "3D Reference Organ for Knee, Male, Right v1.2",
@@ -470,9 +464,9 @@ describe("describeCredits", () => {
     ]);
     const thirdParty = credits.filter((credit) => credit.origin === "third-party");
     expect(thirdParty.slice(0, 2).every((credit) => credit.creators === "Kristen Browne, Heidi Schlehlein")).toBe(true);
-    // Modelos do HRA e reconstrução: CC BY 4.0; estruturas do arquivo PDB (Bloco 06B): CC0 1.0.
+    // Modelos HRA e BodyParts3D: CC BY 4.0; estruturas do arquivo PDB (Bloco 06B): CC0 1.0.
     expect(thirdParty.map((credit) => credit.license?.label)).toEqual([
-      ...Array(3).fill("CC BY 4.0"), ...Array(4).fill("CC0 1.0"), ...Array(94).fill("CC BY 4.0"),
+      ...Array(2).fill("CC BY 4.0"), ...Array(2).fill("CC0 1.0"), ...Array(94).fill("CC BY 4.0"),
     ]);
     expect(credits.filter((credit) => credit.origin === "bioscale").every((credit) => credit.license === undefined)).toBe(true);
   });

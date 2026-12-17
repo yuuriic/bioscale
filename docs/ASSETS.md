@@ -583,7 +583,7 @@ confirmou a identidade da matriz objeto → corpo e as dimensões do `graph.json
 | --- | --- | --- |
 | pelve | `VH_M_pelvis` → `bony-pelvis`; sacro, cóccix, ílio, púbis e ísquio → nós homônimos | UBERON 0001270, 0003690, 0001350, 0001273, 0001275, 0001274 |
 | joelhos | `VH_M_knee_L/R` → `left-knee`/`right-knee`; fêmur, tíbia, fíbula e patela de cada lado → nós dos ossos do atlas | FMA 24978/24977; fêmur 24475/24474, tíbia 24478/24477, fíbula 24481/24480, patela 24487/24486 |
-| discos | `VH_M_intervertebral_disk` → `intervertebral-disks`; cada disco → `disc-<nível>`; cada núcleo pulposo → o disco do mesmo nível | UBERON 0001066; C2–C7 UBERON 0007265 e 0007260–0007264; T1–T12 e L1–L4 FMA (`src/content/nodes/anatomy/hra-discs.ts`, 22 de 22 conferidos no crosswalk em 2026-12-09) |
+| discos | `VH_M_intervertebral_disk` → `intervertebral-disks`; cada disco → `disc-<nível>`; núcleos pulposos → conjunto `intervertebral-disks` devido à divergência entre nível e posição na fonte | UBERON 0001066; C2–C7 UBERON 0007265 e 0007260–0007264; T1–T12 e L1–L4 FMA (`src/content/nodes/anatomy/hra-discs.ts`, 22 de 22 conferidos no crosswalk em 2026-12-09) |
 
 Ílio, púbis e ísquio do HRA juntam os dois lados e as partes compacta e
 esponjosa; a seleção usa o grupo bilateral. Os lados não viram nós próprios.
@@ -1636,3 +1636,19 @@ crédito declara a prévia como modificação. São 54 prévias, 5,2 MB, para 44
 ## Superfície humana e materiais
 
 A superfície padrão segue a origem HRA Skin Male v1.4 CC BY 4.0 e sua variante Meshopt. A v2 histórica qualificada está disponível no catálogo de desenvolvimento. O acabamento usa parâmetros de renderização. [Superfície HRA](./anatomy/HUMAN-SURFACE.md) · [Inventário de materiais](./rendering/MATERIALS.md)
+
+## Consolidação 01–09 · referências moleculares ativas
+
+A cena humana do motoneurônio fica sem geometria. NMO_32021 permanece apenas para comparação explícita de espécie. As descrições de 1KX5 e 355D acima registram o histórico do pipeline. As duas cenas moleculares da aplicação passam a usar o mesmo referencial do [PDB 6KE9](https://doi.org/10.2210/pdb6ke9/pdb).
+
+- Human telomeric nucleosome (PDB 6KE9, revisão 1.2): DNA
+- Human telomeric nucleosome (PDB 6KE9, revisão 1.2): histonas
+
+Dados do wwPDB sob CC0 1.0. Soman A, Liew CW, Teo HL, Berezhnoy N, Korolev N, Rhodes D e Nordenskiöld L. [Publicação](https://doi.org/10.1093/nar/gkaa289). Difração de raios X a 2,22 Å, histonas humanas recombinantes e trecho de DNA telomérico de laboratório de 145 pares de bases. Rotação e translação comuns em nanômetros. A vista do DNA oculta as histonas, conservando as posições. As fitas e os anéis das bases permitem selecionar o esqueleto e as bases. O GLB único de DNA preserva as duas fitas em conjunto. A representação não identifica um neurônio ou cromossomo particular.
+
+[Proveniência, limitações e hashes](reports/SCIENTIFIC-MODEL-RECOVERY.md) · [Manifesto de entrega](assets/scientific-meshopt-variants.v1.json)
+
+- `public/assets/models/molecular/nucleosome/nucleosome-6ke9-histones.v2.glb` — SHA-256 `e69bb58e9584a0d08876644a0315c9ffe924b31fc5fd305a63002b3fff509bea`
+- `public/assets/models/molecular/nucleosome/nucleosome-6ke9-histones.meshopt.v2.glb` — SHA-256 `1ef7a4c26eedd78a2afcd06c1c5213321b6bb45f5b5fcac85048b974b7c792ed`
+- `public/assets/models/molecular/nucleosome/nucleosome-6ke9-dna.v1.glb` — SHA-256 `b1e91cc5bb003dbf9fafe2233009399de3a973ffe3a7b2f276d7d893ec312dc3`
+- `public/assets/models/molecular/nucleosome/nucleosome-6ke9-dna.meshopt.v1.glb` — SHA-256 `6f4af146a85d643b77cce8406f49f0a9a05de8dac8f461766272b15d912b3a8c`

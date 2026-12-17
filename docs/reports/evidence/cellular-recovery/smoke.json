@@ -1,0 +1,178 @@
+[
+  {
+    "path": "/",
+    "status": 200
+  },
+  {
+    "path": "/_global-error",
+    "status": 500
+  },
+  {
+    "path": "/_not-found",
+    "status": 404
+  },
+  {
+    "path": "/assets/models/cellular/chromatin/interphase-chromatin.schematic.meshopt.v1.glb",
+    "status": 200,
+    "bytes": 246708,
+    "sha256": "49f7c2ed0bdc5f22cd19d69e324581eaa6309c697779c39f1d961a78f102790f"
+  },
+  {
+    "path": "/assets/models/cellular/hela/hela-golgi.meshopt.v1.glb",
+    "status": 200,
+    "bytes": 272700,
+    "sha256": "7095f21173e5c1321cb38efe5590fcf8aba39279f10f88f80e9573f93b8b81bc"
+  },
+  {
+    "path": "/assets/models/cellular/hela/hela-mito.meshopt.v1.glb",
+    "status": 200,
+    "bytes": 860012,
+    "sha256": "bdf67386a963fb6e0332575dea664ba610a1cad0d451e70f6278cbe749fb718d"
+  },
+  {
+    "path": "/assets/models/cellular/hela/hela-nucleolus.meshopt.v1.glb",
+    "status": 200,
+    "bytes": 419140,
+    "sha256": "5ad08def96933a3fd6b290ffa97a0c5d4544888d46d84622077a2857fae353b8"
+  },
+  {
+    "path": "/assets/models/cellular/hela/hela-nucleus.meshopt.v1.glb",
+    "status": 200,
+    "bytes": 631504,
+    "sha256": "9c38d09a1a0e25090d5dffe1cf5cd6051b8d979ec2503e4e806f6537183adfae"
+  },
+  {
+    "path": "/assets/models/cellular/neuron/rat-spinal-motoneuron-nmo32021.v1.glb",
+    "status": 200,
+    "bytes": 2629320,
+    "sha256": "7818400f6ad7ebaf1840cb2f3bccb99b5db9fff7857c4ab77d641a440060fce9"
+  },
+  {
+    "path": "/assets/models/cellular/neuronal-cell-body/neuronal-soma-golgi.schematic.v1.glb",
+    "status": 200,
+    "bytes": 93148,
+    "sha256": "de18721bef346b2045829d49b12cd96211e39b5c20eba7032589d668eee6767a"
+  },
+  {
+    "path": "/assets/models/cellular/neuronal-cell-body/neuronal-soma-mitochondria.schematic.v1.glb",
+    "status": 200,
+    "bytes": 123956,
+    "sha256": "c8e29c555aebdb7a7bfb55ea6f5ab32f2071aead8157ba8fa9e0e9f5aacdcee4"
+  },
+  {
+    "path": "/assets/models/cellular/neuronal-cell-body/neuronal-soma-nucleus.schematic.v1.glb",
+    "status": 200,
+    "bytes": 92756,
+    "sha256": "1c20b12d8757f3cba99642743120391394e54dd164c6a21105439e80b1ebe8c9"
+  },
+  {
+    "path": "/assets/models/cellular/neuronal-cell-body/neuronal-soma-processes.schematic.v1.glb",
+    "status": 200,
+    "bytes": 46464,
+    "sha256": "a625295ee564f26b30e1e63410aa240c2496240d36f2aedc4d4a993d0b432ed9"
+  },
+  {
+    "path": "/assets/models/cellular/neuronal-cell-body/neuronal-soma-rough-er.schematic.meshopt.v1.glb",
+    "status": 200,
+    "bytes": 221640,
+    "sha256": "e161f49188f8344e288fc7a69673e050035a6b677315f7f1a7adb944be9765fa"
+  },
+  {
+    "path": "/assets/models/cellular/neuronal-cell-body/neuronal-soma-surface.schematic.meshopt.v1.glb",
+    "status": 200,
+    "bytes": 148380,
+    "sha256": "14104293e6abb5f959ad092211551e57e8b65c3daa5d78f2711f2b5f1606388b"
+  },
+  {
+    "path": "/assets/models/cellular/nucleus/nucleus-chromatin.schematic.meshopt.v1.glb",
+    "status": 200,
+    "bytes": 284092,
+    "sha256": "e8a8fa0083c1cb9083978221068a2e08a089d421bee26919b0cd6f14c54ea95d"
+  },
+  {
+    "path": "/assets/models/cellular/nucleus/nucleus-envelope.schematic.meshopt.v1.glb",
+    "status": 200,
+    "bytes": 520800,
+    "sha256": "bc5250a94e169a13d12a098e818bc3a7955edb2d66ac8792c8cbaa70f06b5a52"
+  },
+  {
+    "path": "/assets/models/cellular/nucleus/nucleus-nucleolus.schematic.v1.glb",
+    "status": 200,
+    "bytes": 58616,
+    "sha256": "416762a45d5f55a39d24cad5047a956ccff25e599bc26ee0376426bac712468e"
+  },
+  {
+    "path": "/assets/models/molecular/chromosome/condensed-chromosome.schematic.meshopt.v1.glb",
+    "status": 200,
+    "bytes": 186100,
+    "sha256": "1fa5e1361312f27cca8957fc8187d2c7e29dfca83bced07f3385529d1d38c58c"
+  },
+  {
+    "path": "/assets/models/molecular/nucleosome/nucleosome-6ke9-dna.meshopt.v1.glb",
+    "status": 200,
+    "bytes": 520984,
+    "sha256": "6f4af146a85d643b77cce8406f49f0a9a05de8dac8f461766272b15d912b3a8c"
+  },
+  {
+    "path": "/assets/models/molecular/nucleosome/nucleosome-6ke9-histones.meshopt.v2.glb",
+    "status": 200,
+    "bytes": 359348,
+    "sha256": "1ef7a4c26eedd78a2afcd06c1c5213321b6bb45f5b5fcac85048b974b7c792ed"
+  },
+  {
+    "path": "/scientific",
+    "status": 200
+  },
+  {
+    "path": "/scientific/comparativo-rato",
+    "status": 200
+  },
+  {
+    "path": "/scientific/cromatina",
+    "status": 200
+  },
+  {
+    "path": "/scientific/cromossomo",
+    "status": 200
+  },
+  {
+    "path": "/scientific/dna",
+    "status": 200
+  },
+  {
+    "path": "/scientific/hela",
+    "status": 200
+  },
+  {
+    "path": "/scientific/motoneuronio",
+    "status": 200
+  },
+  {
+    "path": "/scientific/nucleo",
+    "status": 200
+  },
+  {
+    "path": "/scientific/nucleossomo",
+    "status": 200
+  },
+  {
+    "path": "/scientific/soma",
+    "status": 200
+  },
+  {
+    "path": "/scientific/bad",
+    "status": 404
+  },
+  {
+    "path": "/assets/models/molecular/nucleosome/nucleosome-1kx5-dna.meshopt.v1.glb",
+    "status": 404
+  },
+  {
+    "path": "/assets/models/cellular/hela/hela-golgi.v1.glb",
+    "status": 404
+  },
+  {
+    "path": "/assets/models/bad.glb",
+    "status": 404
+  }
+]

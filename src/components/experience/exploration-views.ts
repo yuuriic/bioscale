@@ -47,6 +47,7 @@ export interface ScalesView {
 export interface ScenesView {
   readonly context?: { readonly label: string; readonly scenes: readonly SceneEntryView[] } | undefined;
   readonly groups: readonly SceneGroupView[];
+  readonly comparisons?: readonly { readonly href: string; readonly label: string }[] | undefined;
 }
 
 export interface LayerView {

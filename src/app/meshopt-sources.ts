@@ -1,6 +1,6 @@
 /**
  * GLBs originais entregues pela variante Meshopt (ADR 0018). Espelha
- * docs/assets/meshopt-variants.v1.json; o teste confere a igualdade.
+ * os manifestos de entrega ativos, excluindo as três variantes históricas.
  */
 export const MESHOPT_SOURCES: readonly string[] = [
   "/assets/models/anatomy/human/human-body-surface.v3.glb",
@@ -74,12 +74,11 @@ export const MESHOPT_SOURCES: readonly string[] = [
   "/assets/models/anatomy/skeleton/bp3d-thorax.v1.glb",
   "/assets/models/anatomy/skeleton/bp3d-upper-limb-bones.v1.glb",
   "/assets/models/cellular/chromatin/interphase-chromatin.schematic.v1.glb",
-  "/assets/models/cellular/neuron/rat-spinal-motoneuron-nmo32021.v1.glb",
   "/assets/models/cellular/neuronal-cell-body/neuronal-soma-rough-er.schematic.v1.glb",
   "/assets/models/cellular/neuronal-cell-body/neuronal-soma-surface.schematic.v1.glb",
   "/assets/models/cellular/nucleus/nucleus-chromatin.schematic.v1.glb",
   "/assets/models/cellular/nucleus/nucleus-envelope.schematic.v1.glb",
   "/assets/models/molecular/chromosome/condensed-chromosome.schematic.v1.glb",
-  "/assets/models/molecular/nucleosome/nucleosome-1kx5-dna.v1.glb",
-  "/assets/models/molecular/nucleosome/nucleosome-1kx5-histones.v1.glb",
+  "/assets/models/molecular/nucleosome/nucleosome-6ke9-dna.v1.glb",
+  "/assets/models/molecular/nucleosome/nucleosome-6ke9-histones.v2.glb",
 ];

@@ -154,7 +154,7 @@ export function ExplorationPanel({
       <aside className={styles.panel} aria-label="Estrutura">
         {structure ? <StructureSection structure={structure} navigation={navigation} actions={actions} /> : null}
       </aside>
-      <CameraBar camera={camera} actions={actions} />
+      {camera && <CameraBar camera={camera} actions={actions} />}
     </div>
   );
 }

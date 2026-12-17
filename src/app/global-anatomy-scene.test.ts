@@ -48,7 +48,7 @@ describe("global anatomy", () => {
   });
 
   it("references the exact union of the qualified BodyParts3D views without duplicating catalog files", () => {
-    expect(baseline.assets.assets).toHaveLength(115);
+    expect(baseline.assets.assets).toHaveLength(112);
     const byId = new Map(anatomySourceScenes.flatMap(id => baseline.scenes.getScene(id)!.assets.map(asset => [asset.assetId, asset] as const)));
     expect(globalScene.assets.map(({ assetId }) => assetId).sort()).toEqual([...byId.keys()].sort());
     expect(globalScene.assets).toHaveLength(50);

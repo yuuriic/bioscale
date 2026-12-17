@@ -32,6 +32,19 @@ const apply = (state: AssetLoadState, ...events: AssetLoadEvent[]) =>
   events.reduce(reduceAssetLoadState, state);
 
 describe("reduceAssetLoadState", () => {
+  it("tracks a mounted preview without treating the complete model as loaded", () => {
+    const visible = apply(
+      INITIAL_ASSET_LOAD_STATE,
+      { type: "loading", assetId: "skin", active: true },
+      { type: "previews", assetId: "skin", active: true },
+    );
+    expect([...visible.previews]).toEqual(["skin"]);
+    expect([...visible.loading]).toEqual(["skin"]);
+    const hidden = apply(visible, { type: "previews", assetId: "skin", active: false });
+    expect(hidden.previews.size).toBe(0);
+    expect(hidden.loading).toBe(visible.loading);
+  });
+
   it("tracks loading per asset and ends it", () => {
     const loading = apply(INITIAL_ASSET_LOAD_STATE, { type: "loading", assetId: "skin", active: true });
     expect([...loading.loading]).toEqual(["skin"]);

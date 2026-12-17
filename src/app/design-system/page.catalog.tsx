@@ -249,8 +249,8 @@ const TYPE: readonly (readonly [size: string, use: string, sample: string, weigh
   ["title-3", "Título de painel", "Medula espinal", "semibold"],
   ["reading", "Leitura", "O nucleossomo é a unidade básica de empacotamento do DNA na cromatina.", "regular"],
   ["interface", "Interface", "Mostrar todas as camadas", "medium"],
-  ["small", "Apoio", "Diâmetro: 11 nm · 1,9 Å · 5′ → 3′", "regular"],
-  ["caption", "Legenda", "PDB 1KX5, revisão 1.3", "regular"],
+  ["small", "Apoio", "Diâmetro: 11 nm · 2,22 Å · 5′ → 3′", "regular"],
+  ["caption", "Legenda", "PDB 6KE9, revisão 1.2", "regular"],
 ];
 
 function TypeSection() {
@@ -370,7 +370,7 @@ function ActionSection() {
       <Example name="Links">
         <p className={styles.note}>
           Texto com um <TextLink href="#acoes">link interno</TextLink> e um{" "}
-          <TextLink href="https://www.rcsb.org/structure/1KX5" external>
+          <TextLink href="https://www.rcsb.org/structure/6KE9" external>
             link externo
           </TextLink>
           .
@@ -517,9 +517,9 @@ function ScienceSection() {
       </Example>
       <Example name="Crédito">
         <Attribution
-          title="X-Ray Structure of the Nucleosome Core Particle, NCP147, at 1.9 A Resolution (PDB 1KX5)"
-          creators="Davey, C. A.; Sargent, D. F.; Luger, K.; Maeder, A. W.; Richmond, T. J."
-          source={{ label: "doi:10.2210/pdb1kx5/pdb", url: "https://doi.org/10.2210/pdb1kx5/pdb" }}
+          title="Human telomeric nucleosome (PDB 6KE9)"
+          creators="Soman A, Liew CW, Teo HL, Berezhnoy N, Korolev N, Rhodes D, Nordenskiöld L"
+          source={{ label: "doi:10.2210/pdb6ke9/pdb", url: "https://doi.org/10.2210/pdb6ke9/pdb" }}
         />
       </Example>
     </Section>

@@ -26,12 +26,17 @@ function load(source: string): Promise<Object3D> {
 }
 
 describe("scene bounds", () => {
-  it("covers every scene of the application, and only them", () => {
-    expect(Object.keys(SCENE_BOUNDS).sort()).toEqual(scenes.scenes.map(({ nodeId }) => nodeId).sort());
+  it("frames exactly the scenes with geometry and excludes the blocked neuron", () => {
+    expect(Object.keys(SCENE_BOUNDS).sort()).toEqual(scenes.scenes.filter(({ assets }) => assets.length).map(({ nodeId }) => nodeId).sort());
   });
 
   it("matches the models each scene shows when it opens, vertex by vertex", async () => {
     for (const scene of scenes.scenes) {
+      if (!scene.assets.length) {
+        expect(scene.nodeId).toBe("neuron");
+        expect(SCENE_BOUNDS[scene.nodeId]).toBeUndefined();
+        continue;
+      }
       const hidden = new Set(scene.layers.filter(({ initiallyHidden }) => initiallyHidden).map(({ id }) => id));
       const { right, up, back } = cameraAxes(scene.camera);
       const box = new Box3();

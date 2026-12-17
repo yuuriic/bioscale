@@ -35,11 +35,11 @@ export function originalSource(source: string): string {
  * do asset não muda. Os maiores ganham também uma prévia de carregamento
  * (Bloco 09.2), que só aparece enquanto a variante completa chega.
  */
-export function withDeliveryVariant(descriptor: AssetDescriptor): AssetDescriptor {
+export function withDeliveryVariant(descriptor: AssetDescriptor, previewsEnabled = process.env.NEXT_PUBLIC_BIOSCALE_PREVIEWS !== "off"): AssetDescriptor {
   if (!COMPRESSED.has(descriptor.source)) {
     return descriptor;
   }
-  const previewed = PREVIEWED.has(descriptor.source);
+  const previewed = previewsEnabled && PREVIEWED.has(descriptor.source);
   return {
     ...descriptor,
     source: meshoptSource(descriptor.source),

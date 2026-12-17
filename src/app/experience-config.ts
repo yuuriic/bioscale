@@ -72,23 +72,6 @@ const HUMAN_SPINAL_CORD_CREDIT: AssetCredit = {
   notices: [NLM_NOTICE],
 };
 
-/** Reconstrução experimental do NeuroMorpho.Org (docs/ASSETS.md). */
-const RAT_SPINAL_MOTONEURON_CREDIT: AssetCredit = {
-  origin: "third-party",
-  title: "Alvarez-Control-Cell-1 (NeuroMorpho.Org NMO_32021)",
-  creators: ["Rotterman TM", "Nardelli P", "Cope TC", "Alvarez FJ"],
-  publisher: "NeuroMorpho.Org (RRID:SCR_002145)",
-  source: { label: "doi:10.1523/JNEUROSCI.4768-13.2014", url: "https://doi.org/10.1523/JNEUROSCI.4768-13.2014" },
-  license: CC_BY_4,
-  modifications: [
-    "Reconstrução SWC convertida em malha de tubos; micrômetros convertidos em milímetros; trechos sem ramificação simplificados com tolerância de 1,5 µm; cores de visualização do BioScale.",
-  ],
-  notices: [
-    "Neurônio de rato (Rattus norvegicus, Wistar, adulto): motoneurônio alfa do gastrocnêmio, medula espinal lombar (L4–L5), corno ventral. Axônio incompleto na reconstrução original.",
-    "Cite também: NeuroMorpho.Org (RRID:SCR_002145); Tecuatl C, Ljungquist B, Ascoli GA. FASEB Bioadv. 2024;6(7):207-221. doi:10.1096/fba.2024-00048.",
-  ],
-};
-
 /** Representação esquemática original do BioScale (docs/ASSETS.md). */
 function nervousTissueSchematicCredit(part: string): AssetCredit {
   return {
@@ -115,7 +98,7 @@ const SUBCELLULAR_GENERATOR = {
 
 /**
  * Esquemas intracelulares originais do BioScale (docs/ASSETS.md): fora de
- * escala e sem relação geométrica com o motoneurônio reconstruído.
+ * escala e sem vínculo com um espécime individual.
  */
 function subcellularSchematicCredit(title: string): AssetCredit {
   return {
@@ -126,7 +109,7 @@ function subcellularSchematicCredit(title: string): AssetCredit {
     source: SUBCELLULAR_GENERATOR,
     modifications: [],
     notices: [
-      "Representação esquemática fora de escala: não é o interior do motoneurônio NMO_32021 nem de outro espécime; quantidade, tamanho, posição e cor das estruturas são ilustrativos.",
+      "Representação esquemática fora de escala: sem vínculo com um espécime individual. Quantidade, tamanho, posição e cor das estruturas são ilustrativos.",
       "O corte frontal, a face clara do corte e o truncamento dos prolongamentos são recursos de visualização, não estruturas biológicas.",
       "Baseada em fatos de OpenStax Biology 2e (seções 4.3 e 4.4), definições da Gene Ontology e Neuroscience Online (UTHealth, seção 1, capítulo 8), sem cópia de texto ou figuras.",
     ],
@@ -155,7 +138,7 @@ const PDB_PUBLISHER = "Worldwide Protein Data Bank (wwPDB), arquivo PDB";
 const PDB_LICENSE_NOTICE =
   "Dados do arquivo PDB sob CC0 1.0 (domínio público); o wwPDB incentiva a atribuição aos autores do depósito.";
 const MOLECULAR_PIPELINE_NOTICE =
-  "Gerado por scripts/assets/prepare-molecular-structure.mjs a partir do arquivo versionado do wwPDB (revisão 1.3), conferido por SHA-256 (docs/ASSETS.md).";
+  "Gerado por scripts/assets/prepare-molecular-structure.mjs a partir do arquivo versionado do wwPDB (revisão 1.2), conferido por SHA-256 (scripts/assets/6ke9.mjs).";
 
 /**
  * Estruturas experimentais do arquivo PDB (Bloco 06B, docs/ASSETS.md): as
@@ -165,40 +148,19 @@ const MOLECULAR_PIPELINE_NOTICE =
 function nucleosomeStructureCredit(part: string, modification: string): AssetCredit {
   return {
     origin: "third-party",
-    title: `X-Ray Structure of the Nucleosome Core Particle, NCP147, at 1.9 A Resolution (PDB 1KX5, revisão 1.3): ${part}`,
-    creators: ["Davey CA", "Sargent DF", "Luger K", "Maeder AW", "Richmond TJ"],
+    title: `Human telomeric nucleosome (PDB 6KE9, revisão 1.2): ${part}`,
+    creators: ["Soman A", "Liew CW", "Teo HL", "Berezhnoy N", "Korolev N", "Rhodes D", "Nordenskiöld L"],
     publisher: PDB_PUBLISHER,
-    source: { label: "doi:10.2210/pdb1kx5/pdb", url: "https://doi.org/10.2210/pdb1kx5/pdb" },
+    source: { label: "doi:10.2210/pdb6ke9/pdb", url: "https://doi.org/10.2210/pdb6ke9/pdb" },
     license: CC0_1,
     modifications: [
       modification,
-      "Coordenadas do modelo 1 convertidas de ângstrons para nanômetros e movidas por uma transformação rígida: origem no centroide dos carbonos alfa das histonas, eixo Z no eixo da superhélice de DNA. Água e íons do cristal omitidos; cores de visualização do BioScale.",
+      "Coordenadas convertidas de ângstrons para nanômetros e movidas por uma transformação rígida comum ao DNA e às histonas. Água e íons omitidos. Cores ilustrativas.",
     ],
     notices: [
       PDB_LICENSE_NOTICE,
-      "Artigo: Davey CA, Sargent DF, Luger K, Maeder AW, Richmond TJ. J Mol Biol. 2002;319:1097–1113. doi:10.1016/S0022-2836(02)00386-8.",
-      "Histonas de Xenopus laevis e DNA de 147 pares de bases derivado de α-satélite humano; partícula central cristalizada, sem DNA de ligação nem histona H1.",
-      MOLECULAR_PIPELINE_NOTICE,
-    ],
-  };
-}
-
-function dnaDodecamerCredit(strand: string): AssetCredit {
-  return {
-    origin: "third-party",
-    title: `The B-DNA dodecamer at high resolution (PDB 355D, revisão 1.3): ${strand}`,
-    creators: ["Hu LD", "Shui X", "McFail-Isom L", "Williams GG"],
-    publisher: PDB_PUBLISHER,
-    source: { label: "doi:10.2210/pdb355d/pdb", url: "https://doi.org/10.2210/pdb355d/pdb" },
-    license: CC0_1,
-    modifications: [
-      "Ligações covalentes do esqueleto açúcar-fosfato e das bases, conferidas nas coordenadas (1,2–1,9 Å), desenhadas como bastões; anéis do açúcar e das bases como placas; esferas nos fósforos. Ligações de hidrogênio entre bases pareadas não desenhadas.",
-      "Coordenadas do modelo 1 convertidas de ângstrons para nanômetros e movidas por uma transformação rígida: origem no centro dos 12 pares de bases, eixo Y no eixo da hélice. Água, íons e espermina do cristal omitidos; cores de visualização do BioScale.",
-    ],
-    notices: [
-      PDB_LICENSE_NOTICE,
-      "Autores do depósito como constam na entrada. Artigo: Shui X, McFail-Isom L, Hu GG, Williams LD. Biochemistry. 1998;37:8341–8355. doi:10.1021/bi973073c.",
-      "Dodecâmero sintético d(CGCGAATTCGCG)₂ (dodecâmero de Dickerson–Drew), cristalizado a 136 K.",
+      "Artigo de Soman e colaboradores. Nucleic Acids Res. 2020, 48, 5383–5396. doi:10.1093/nar/gkaa289.",
+      "Histonas humanas recombinantes e DNA telomérico de 145 pares de bases. Partícula central cristalizada, sem DNA de ligação nem histona H1.",
       MOLECULAR_PIPELINE_NOTICE,
     ],
   };
@@ -249,12 +211,6 @@ const APPLICATION_ASSETS: readonly AssetDescriptor[] = withBodyCandidateAssets([
     source: "/assets/models/histology/nervous-tissue/nervous-tissue-axons.schematic.v1.glb",
     format: "glb",
     credit: nervousTissueSchematicCredit("axônios"),
-  },
-  {
-    assetId: "rat-spinal-motoneuron",
-    source: "/assets/models/cellular/neuron/rat-spinal-motoneuron-nmo32021.v1.glb",
-    format: "glb",
-    credit: RAT_SPINAL_MOTONEURON_CREDIT,
   },
   {
     assetId: "neuronal-soma-surface",
@@ -329,34 +285,22 @@ const APPLICATION_ASSETS: readonly AssetDescriptor[] = withBodyCandidateAssets([
     ),
   },
   {
-    assetId: "nucleosome-1kx5-dna",
-    source: "/assets/models/molecular/nucleosome/nucleosome-1kx5-dna.v1.glb",
+    assetId: "nucleosome-6ke9-dna",
+    source: "/assets/models/molecular/nucleosome/nucleosome-6ke9-dna.v1.glb",
     format: "glb",
     credit: nucleosomeStructureCredit(
       "DNA",
-      "Cadeias de DNA I e J desenhadas como tubos pelos átomos C4′ de cada fita, com bastões das ligações do açúcar à base e placas dos anéis das bases.",
+      "Cadeias de DNA I e J desenhadas como tubos pelos átomos C4′ de cada fita, com placas dos anéis das bases. Ligações de hidrogênio entre bases pareadas não desenhadas.",
     ),
   },
   {
-    assetId: "nucleosome-1kx5-histones",
-    source: "/assets/models/molecular/nucleosome/nucleosome-1kx5-histones.v1.glb",
+    assetId: "nucleosome-6ke9-histones",
+    source: "/assets/models/molecular/nucleosome/nucleosome-6ke9-histones.v2.glb",
     format: "glb",
     credit: nucleosomeStructureCredit(
       "histonas",
-      "Cadeias de histonas A–H desenhadas como tubos pelos carbonos alfa, mais grossos nas hélices α anotadas no depósito.",
+      "Cadeias de histonas A–H desenhadas como tubos pelos carbonos alfa com coordenadas depositadas.",
     ),
-  },
-  {
-    assetId: "dna-355d-strand-a",
-    source: "/assets/models/molecular/dna/dna-355d-strand-a.v1.glb",
-    format: "glb",
-    credit: dnaDodecamerCredit("fita A"),
-  },
-  {
-    assetId: "dna-355d-strand-b",
-    source: "/assets/models/molecular/dna/dna-355d-strand-b.v1.glb",
-    format: "glb",
-    credit: dnaDodecamerCredit("fita B"),
   },
   ...HRA_SKELETAL_ASSETS.map(({ assetId, file, title, doi }): AssetDescriptor => ({
     assetId, source: `/assets/models/anatomy/human/${file}`, format: "glb",
@@ -400,8 +344,7 @@ const SPINAL_CORD_OBJECT = { name: "VH_M_spinal_cord", nodeId: "spinal-cord" } a
  * - `nervous-tissue`: esquema original do BioScale (fora de escala), mais alto
  *   que largo (substância cinzenta em cima, branca embaixo), visto de frente e
  *   levemente de cima, a 5,2 SU do centro.
- * - `neuron`: reconstrução NMO_32021 em escala (1 SU = 1 mm), vista de lado
- *   (eixo +X), a 3,8 SU do centro da caixa envolvente.
+ * - `neuron`: etapa textual até haver uma reconstrução humana elegível.
  * - `neuronal-cell-body`: esquema original (fora de escala) com corte frontal
  *   em z = 0,25. Enquadra membrana, núcleo e organelas (2,44 × 3,03 × 1,22 SU,
  *   centro (0,042; −0,109; −0,288)), de frente, um pouco acima e à direita,
@@ -415,19 +358,15 @@ const SPINAL_CORD_OBJECT = { name: "VH_M_spinal_cord", nodeId: "spinal-cord" } a
  *   Conteúdo arredondado: a largura de um celular em retrato limita a
  *   ocupação vertical.
  *
- * - `nucleosome`: estrutura 1KX5 em escala (1 SU = 1 nm). Caixa das histonas
- *   e do DNA de 11,91 × 14,75 × 6,92 SU, centro (0,717; 1,793; −0,162): as
- *   caudas das histonas vão além do disco de DNA (até y = 9,17). Vista quase
- *   de frente para a superhélice (eixo +Z), um pouco acima e à direita, a
- *   37 SU; em retrato, a largura das caudas limita a altura ocupada.
- * - `dna`: dodecâmero 355D em escala (1 SU = 1 nm), hélice vertical
- *   (2,40 × 4,26 × 2,17 SU, centro (−0,028; 0,070; 0,003)), vista de frente e
- *   levemente de cima, a 8 SU.
+ * - Nucleossomo e DNA compartilham o mesmo referencial em nm e o mesmo
+ *   enquadramento de partida. A vista do DNA omite as histonas.
  *
  * Não há cenas para o sistema nervoso central nem para o encéfalo: o modelo
  * de encéfalo disponível no HRA está bloqueado por licenciamento
  * (docs/ASSETS.md), e uma cena do SNC sem o encéfalo o representaria mal.
  */
+const TELOMERE_CAMERA = { position: [8.423, 11.624, 37.442], target: [-0.016, 0.213, 0.044] } as const;
+
 const APPLICATION_SCENES: readonly SceneDefinition[] = withBodyCandidateScenes([
   {
     nodeId: INITIAL_NODE_ID,
@@ -488,28 +427,18 @@ const APPLICATION_SCENES: readonly SceneDefinition[] = withBodyCandidateScenes([
     capabilities: ["rotate", "zoom", "select", "isolate", "transparent"],
     representation: {
       kind: "schematic",
-      note: "Ilustra células e fibras do sistema nervoso central. A cena do neurônio usa uma reconstrução experimental da medula de um rato",
+      note: "Ilustra células e fibras do sistema nervoso central. O neurônio em destaque é ilustrativo",
     },
   },
   {
     nodeId: "neuron",
-    assets: [
-      {
-        assetId: "rat-spinal-motoneuron",
-        objects: [
-          { name: "neuron_soma", nodeId: "neuronal-cell-body" },
-          { name: "neuron_dendrites", nodeId: "dendrite" },
-          { name: "neuron_axon", nodeId: "axon" },
-        ],
-      },
-    ],
-    camera: { position: [3.67, 0.52, 0.02], target: [-0.09, -0.05, 0.02] },
+    assets: [],
+    camera: { position: [0, 0, 5], target: [0, 0, 0] },
     layers: [],
-    capabilities: ["rotate", "zoom", "select"],
+    capabilities: [],
     representation: {
-      kind: "reconstruction",
-      sceneUnit: { value: 1, unit: "mm" },
-      origin: "motoneurônio de rato (Rattus norvegicus), medula espinal lombar; NeuroMorpho.Org NMO_32021",
+      kind: "schematic",
+      note: "Reconstrução 3D do motoneurônio espinal humano indisponível. A próxima cena mostra um esquema do corpo celular.",
     },
   },
   {
@@ -548,7 +477,7 @@ const APPLICATION_SCENES: readonly SceneDefinition[] = withBodyCandidateScenes([
     capabilities: ["rotate", "zoom", "select", "isolate", "transparent"],
     representation: {
       kind: "schematic",
-      note: "Organização intracelular típica de corpos celulares neuronais, segundo a literatura; não é o interior do motoneurônio reconstruído (NMO_32021). A abertura na membrana é um corte ilustrativo e os prolongamentos foram truncados.",
+      note: "Organização intracelular típica de corpos celulares neuronais, segundo a literatura; sem vínculo com um motoneurônio individual. A abertura na membrana é um corte ilustrativo e os prolongamentos foram truncados.",
     },
   },
   {
@@ -612,9 +541,9 @@ const APPLICATION_SCENES: readonly SceneDefinition[] = withBodyCandidateScenes([
   {
     nodeId: "nucleosome",
     assets: [
-      { assetId: "nucleosome-1kx5-dna", layerId: "dna", objects: [{ name: "nucleosomal_dna", nodeId: "dna" }] },
+      { assetId: "nucleosome-6ke9-dna", layerId: "dna", objects: [{ name: "nucleosomal_dna", nodeId: "dna" }] },
       {
-        assetId: "nucleosome-1kx5-histones",
+        assetId: "nucleosome-6ke9-histones",
         layerId: "histones",
         objects: [
           { name: "histone_h3", nodeId: "histone-h3" },
@@ -624,51 +553,39 @@ const APPLICATION_SCENES: readonly SceneDefinition[] = withBodyCandidateScenes([
         ],
       },
     ],
-    camera: { position: [6.147, 7.223, 36.033], target: [0.717, 1.793, -0.162] },
+    camera: TELOMERE_CAMERA,
     layers: [
-      { id: "dna", label: "DNA (147 pares de bases)" },
+      { id: "dna", label: "DNA telomérico (145 pares de bases)" },
       { id: "histones", label: "Octâmero de histonas" },
     ],
     capabilities: ["rotate", "zoom", "select", "isolate", "transparent"],
     representation: {
       kind: "molecular-structure",
       sceneUnit: { value: 1, unit: "nm" },
-      origin:
-        "partícula central do nucleossomo, PDB 1KX5 (difração de raios X, 1,9 Å), com histonas de rã (Xenopus laevis) e 147 pares de bases de DNA derivado de α-satélite humano",
-      note: "É uma partícula purificada e cristalizada, com uma sequência de DNA específica, sem DNA de ligação nem histona H1; não foi extraída do esquema da cromatina. As histonas são tubos que seguem a cadeia principal, mais grossos nas hélices α; o DNA é um tubo por fita, com as bases entre elas. As caudas das histonas que se estendem para fora do disco tocam partículas vizinhas no cristal. Água e íons do cristal foram omitidos.",
+      origin: "partícula central do nucleossomo, PDB 6KE9 (difração de raios X, 2,22 Å), com histonas humanas recombinantes e 145 pares de bases de DNA telomérico de laboratório",
+      note: "A partícula foi reconstituída em laboratório, sem DNA de ligação nem histona H1. As histonas mostram apenas regiões com coordenadas depositadas. As cores e espessuras são ilustrativas.",
     },
   },
   {
     nodeId: "dna",
     assets: [
       {
-        assetId: "dna-355d-strand-a",
-        layerId: "strand-a",
+        assetId: "nucleosome-6ke9-dna",
         objects: [
-          { name: "strand_a_backbone", nodeId: "sugar-phosphate-backbone" },
-          { name: "strand_a_bases", nodeId: "nucleobase" },
-        ],
-      },
-      {
-        assetId: "dna-355d-strand-b",
-        layerId: "strand-b",
-        objects: [
-          { name: "strand_b_backbone", nodeId: "sugar-phosphate-backbone" },
-          { name: "strand_b_bases", nodeId: "nucleobase" },
+          { name: "dna_strand_I", nodeId: "sugar-phosphate-backbone" },
+          { name: "dna_strand_J", nodeId: "sugar-phosphate-backbone" },
+          { name: "dna_bases", nodeId: "nucleobase" },
         ],
       },
     ],
-    camera: { position: [-0.028, 1.639, 7.847], target: [-0.028, 0.07, 0.003] },
-    layers: [
-      { id: "strand-a", label: "Fita 1: extremidade 5′ no alto, 3′ embaixo" },
-      { id: "strand-b", label: "Fita 2: extremidade 3′ no alto, 5′ embaixo" },
-    ],
-    capabilities: ["rotate", "zoom", "select", "isolate", "transparent"],
+    camera: TELOMERE_CAMERA,
+    layers: [],
+    capabilities: ["rotate", "zoom", "select"],
     representation: {
       kind: "molecular-structure",
       sceneUnit: { value: 1, unit: "nm" },
-      origin: "dodecâmero sintético de DNA B, d(CGCGAATTCGCG)₂, PDB 355D (difração de raios X, 1,4 Å)",
-      note: "É um fragmento de 12 pares de bases, pouco mais de uma volta da hélice: não é o DNA do nucleossomo, e esta conformação não vale para todo DNA. A leve curvatura vem do contato entre moléculas no cristal. O esqueleto é desenhado por bastões das ligações, com esferas nos fósforos; as bases, por placas dos anéis: as purinas (adenina em vermelho, guanina em verde) têm dois anéis, e as pirimidinas (timina em amarelo, citosina em roxo), um. As ligações de hidrogênio entre bases pareadas não são desenhadas; o espaço entre elas é real. Água, íons e espermina do cristal foram omitidos.",
+      origin: "DNA telomérico do nucleossomo PDB 6KE9 (difração de raios X, 2,22 Å)",
+      note: "As duas fitas de 145 bases mantêm a conformação ligada ao octâmero, com as histonas ocultas. Os tubos seguem os carbonos C4′ e as placas mostram os anéis das bases. As ligações de hidrogênio entre bases pareadas não são desenhadas.",
     },
   },
   skeletalAtlasScene,
@@ -682,13 +599,6 @@ const APPLICATION_SCENES: readonly SceneDefinition[] = withBodyCandidateScenes([
 
 /** Ponto sobre a medula, na meia altura (centroide medido; anatomical-scenes.test.ts). */
 const SPINAL_CORD_MIDPOINT = [-0.0092, 0.517, -0.0717] as const;
-
-/**
- * Centroide dos vértices do soma da reconstrução NMO_32021, em mm (medido no
- * GLB; anatomical-scenes.test.ts). É um ponto da morfologia publicada, não a
- * posição de um núcleo: o SWC não registra organelas.
- */
-const RECONSTRUCTED_SOMA_CENTROID = [-0.0032, 0.0121, -0.0225] as const;
 
 /** Vértice de uma fibra de cromatina na cena do núcleo (`nucleus-chromatin`; anatomical-scenes.test.ts). */
 const NUCLEUS_CHROMATIN_POINT = [0.3077, -0.3007, 0.0794] as const;
@@ -708,22 +618,20 @@ const SCHEMATIC_SOMA_NUCLEUS_CENTER = [0.03, 0.05, 0] as const;
  * conteúdo da cena de origem, medidos nos arquivos: a medula no referencial
  * do HRA (comum às cenas `human` e `spinal-cord`), o corpo celular do
  * neurônio em destaque no esquema do tecido (`FEATURED_NEURON_CENTER` do
- * gerador), o soma da reconstrução e o núcleo do esquema do corpo celular.
- * Não são posicionamentos anatômicos, e a passagem da reconstrução ao esquema
- * não afirma continuidade geométrica entre as duas representações.
+ * gerador) e o núcleo do esquema do corpo celular. Sem modelo humano, não
+ * há ponto físico que justifique uma aproximação a partir de neuron.
  */
 const APPLICATION_TRANSITIONS: readonly SceneTransition[] = withBodyCandidateTransitions([
   { from: "human", to: "spinal-cord", focus: SPINAL_CORD_MIDPOINT },
   { from: "spinal-cord", to: "nervous-tissue", focus: SPINAL_CORD_MIDPOINT },
   { from: "nervous-tissue", to: "neuron", focus: [0.05, 0.45, 0.15] },
-  { from: "neuron", to: "neuronal-cell-body", focus: RECONSTRUCTED_SOMA_CENTROID },
   { from: "neuronal-cell-body", to: "nucleus", focus: SCHEMATIC_SOMA_NUCLEUS_CENTER },
   // Cromatina ↔ cromossomo não é uma descida de escala (é condensação), então
   // não há transição declarada: a navegação passa pelas relações do grafo.
   { from: "nucleus", to: "chromatin", focus: NUCLEUS_CHROMATIN_POINT },
   // Da cromatina esquemática à estrutura experimental do nucleossomo: muda a
   // escala e a natureza do modelo. Nucleossomo → DNA e cromossomo → DNA não
-  // são aproximações (o fragmento de DNA é independente): passam pelo grafo.
+  // são aproximações. O nucleossomo e o DNA têm a mesma escala.
   { from: "chromatin", to: "nucleosome", focus: CHROMATIN_FIBRE_POINT },
 ]);
 
@@ -763,7 +671,7 @@ const STEP_TISSUE: GuidedStep = {
 const STEP_SOMA: GuidedStep = {
   id: "corpo-celular",
   title: "Dentro do corpo celular",
-  lead: "A partir daqui o modelo muda de natureza: esta cena é um esquema do BioScale, fora de escala, baseado na literatura. Não é o interior do motoneurônio reconstruído, e a abertura na membrana é um corte ilustrativo.",
+  lead: "Neste esquema do BioScale, fora de escala, um corte ilustrativo revela o núcleo e as organelas. As posições são ilustrativas.",
   sceneNodeId: "neuronal-cell-body",
 };
 const STEP_NUCLEUS: GuidedStep = {
@@ -779,18 +687,16 @@ const STEP_NUCLEUS: GuidedStep = {
  * é mostrado; o conteúdo científico exibido vem dos BiologicalNodes, com suas
  * referências.
  *
- * Cada mudança de representação, e de organismo, é dita na etapa em que
- * acontece; o cromossomo condensado é um desvio declarado, não uma
- * aproximação, e as duas estruturas moleculares são independentes.
+ * A origem muda ao chegar ao PDB 6KE9. O DNA conserva a conformação ligada.
  */
 const APPLICATION_GUIDED_EXPERIENCES: readonly GuidedExperience[] = withBodyCandidateJourneys([
   {
     id: "do-corpo-ao-dna",
     title: "Do corpo humano ao DNA",
     description:
-      "Da anatomia humana de referência a estruturas moleculares experimentais do nucleossomo e do DNA, passando por um esquema de tecido, a reconstrução de um neurônio de rato e esquemas subcelulares.",
+      "Do organismo humano ao DNA telomérico, passando por esquemas de tecido e organização celular e pela estrutura experimental de um nucleossomo.",
     closing:
-      "As representações desta jornada vêm de fontes diferentes: um modelo anatômico humano de referência, esquemas do BioScale, a reconstrução de um neurônio de rato e duas estruturas cristalográficas independentes. Elas não descrevem um mesmo indivíduo, célula ou molécula.",
+      "A anatomia de referência, os esquemas celulares e a partícula experimental têm origens distintas. As duas últimas etapas mostram a mesma estrutura com e sem as histonas visíveis.",
     steps: [
       STEP_HUMAN,
       STEP_CORD_IN_BODY,
@@ -798,18 +704,17 @@ const APPLICATION_GUIDED_EXPERIENCES: readonly GuidedExperience[] = withBodyCand
       STEP_TISSUE,
       {
         id: "neuronio",
-        title: "Um neurônio de rato",
-        lead: "Aqui muda o organismo: um motoneurônio da medula espinal de rato, reconstruído a partir de dados experimentais. Não é uma célula da pessoa representada no modelo do corpo.",
+        title: "O motoneurônio espinal humano",
+        lead: "O motoneurônio conduz sinais da medula até os músculos. A reconstrução 3D humana está indisponível. A seguir, um esquema mostra a organização do corpo celular.",
         sceneNodeId: "neuron",
       },
       {
+        // ID histórico preservado para links e progresso. Não há espécime reconstruído.
         id: "corpo-celular-reconstruido",
-        title: "O corpo celular na reconstrução",
-        lead: "O corpo celular destacado pertence à reconstrução do neurônio de rato. Ela registra a forma do neurônio, não o seu interior.",
-        sceneNodeId: "neuron",
-        subjectNodeId: "neuronal-cell-body",
-        camera: { position: [0.6098, 0.1044, -0.0225], target: [-0.0032, 0.0121, -0.0225], fieldOfView: 24 },
-        highlight: "neuronal-cell-body",
+        title: "O corpo celular",
+        lead: "Neste esquema fora de escala, observe o contorno do corpo celular e o início dos prolongamentos. A posição e o tamanho das estruturas são ilustrativos.",
+        sceneNodeId: "neuronal-cell-body",
+        layers: ["nucleus", "rough-er", "golgi", "mitochondria"].map((layerId) => ({ layerId, visible: false })),
       },
       STEP_SOMA,
       {
@@ -847,13 +752,13 @@ const APPLICATION_GUIDED_EXPERIENCES: readonly GuidedExperience[] = withBodyCand
       {
         id: "nucleossomo",
         title: "O nucleossomo",
-        lead: "De volta à cromatina em intérfase, agora em escala molecular. Esta é uma estrutura experimental (PDB 1KX5), com histonas da rã Xenopus laevis e DNA derivado de α-satélite humano: não foi extraída do esquema da cromatina.",
+        lead: "De volta à organização da cromatina, observe uma partícula experimental (PDB 6KE9) com histonas humanas e DNA telomérico. Ela foi reconstituída em laboratório e não pertence ao neurônio ilustrado.",
         sceneNodeId: "nucleosome",
       },
       {
         id: "dna",
         title: "A dupla hélice de DNA",
-        lead: "Por fim, a dupla hélice: outra estrutura experimental (PDB 355D), um fragmento sintético de 12 pares de bases. Não é o DNA do nucleossomo da etapa anterior nem o de uma célula específica.",
+        lead: "As histonas saem de vista. Este é o mesmo DNA telomérico do nucleossomo (PDB 6KE9), com 145 pares de bases na conformação ligada.",
         sceneNodeId: "dna",
       },
     ],

@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "tool": "meshoptimizer 1.1.1",
+  "script": "scripts/assets/prepare-meshopt-variants.mjs",
+  "extension": "EXT_meshopt_compression",
+  "selection": "Assets whose gzip transfer drops by at least 100000 bytes.",
+  "positions": "float32, bit-identical",
+  "normals": {
+    "encoding": "octahedral",
+    "bits": 12,
+    "maxErrorDegrees": 0.1
+  },
+  "variants": [
+    {
+      "assetId": "nucleosome-6ke9-histones",
+      "source": "public/assets/models/molecular/nucleosome/nucleosome-6ke9-histones.v2.glb",
+      "sourceSha256": "e69bb58e9584a0d08876644a0315c9ffe924b31fc5fd305a63002b3fff509bea",
+      "sourceBytes": 1171872,
+      "output": "public/assets/models/molecular/nucleosome/nucleosome-6ke9-histones.meshopt.v2.glb",
+      "bytes": 359348,
+      "sha256": "1ef7a4c26eedd78a2afcd06c1c5213321b6bb45f5b5fcac85048b974b7c792ed"
+    },
+    {
+      "assetId": "nucleosome-6ke9-dna",
+      "source": "public/assets/models/molecular/nucleosome/nucleosome-6ke9-dna.v1.glb",
+      "sourceSha256": "b1e91cc5bb003dbf9fafe2233009399de3a973ffe3a7b2f276d7d893ec312dc3",
+      "sourceBytes": 1571948,
+      "output": "public/assets/models/molecular/nucleosome/nucleosome-6ke9-dna.meshopt.v1.glb",
+      "bytes": 520984,
+      "sha256": "6f4af146a85d643b77cce8406f49f0a9a05de8dac8f461766272b15d912b3a8c"
+    }
+  ]
+}

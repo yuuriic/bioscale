@@ -27,7 +27,7 @@ export function ScaleNavigator({ scales, back, onGo, onBack }: {
         <ol className={styles.list}>
           {scales.map((scale) => (
             <li key={scale.label} className={styles.step} data-state={scale.state}>
-              <Step scale={scale} onGo={onGo} />
+              <Step scale={scale} active={scale === shown} onGo={onGo} />
             </li>
           ))}
         </ol>
@@ -44,14 +44,18 @@ export function ScaleNavigator({ scales, back, onGo, onBack }: {
 
 const UNAVAILABLE = "sem cena ligada a esta estrutura";
 
-function Step({ scale: { label, state, name, destinations }, onGo }: { readonly scale: ScaleView; readonly onGo: (nodeId: string) => void }) {
+function Step({ scale: { label, state, name, destinations }, active, onGo }: {
+  readonly scale: ScaleView;
+  readonly active: boolean;
+  readonly onGo: (nodeId: string) => void;
+}) {
   const id = useId();
   const [first] = destinations;
   const text = <span className={styles.label}>{label}</span>;
-  if (state === "current" || state === "unavailable" || first === undefined) {
+  if ((state === "current" && active) || state === "unavailable" || first === undefined) {
     const detail = state === "unavailable" ? UNAVAILABLE : (name ?? first?.name ?? "");
     return (
-      <span className={styles.mark} aria-current={state === "current" || state === "context" ? "step" : undefined} title={`${label}: ${detail}`}>
+      <span className={styles.mark} aria-current={active ? "step" : undefined} title={`${label}: ${detail}`}>
         {text}
         <span className={styles.hidden}>: {detail}</span>
       </span>
@@ -62,7 +66,7 @@ function Step({ scale: { label, state, name, destinations }, onGo }: { readonly 
       <button
         type="button"
         className={styles.mark}
-        aria-current={state === "context" ? "step" : undefined}
+        aria-current={active ? "step" : undefined}
         title={`${label}: ${first.name}`}
         onClick={() => onGo(first.nodeId)}
       >

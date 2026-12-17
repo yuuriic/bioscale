@@ -1,0 +1,199 @@
+{
+  "assertions": [
+    "camera turn changes the viewport",
+    "zoomed view differs from preset",
+    "exact viewport reset",
+    "WebGL pointer selects a component",
+    "solid surface text and control contrast",
+    "40 toggles retain one context and no extra downloads"
+  ],
+  "heapSamples": [
+    {
+      "toggles": 0,
+      "usedSize": 6927844,
+      "embedderHeapUsedSize": 1210672,
+      "backingStorageSize": 3908204
+    },
+    {
+      "toggles": 10,
+      "usedSize": 6997592,
+      "embedderHeapUsedSize": 1015856,
+      "backingStorageSize": 3908248
+    },
+    {
+      "toggles": 20,
+      "usedSize": 7091032,
+      "embedderHeapUsedSize": 1198488,
+      "backingStorageSize": 3908248
+    },
+    {
+      "toggles": 30,
+      "usedSize": 7133756,
+      "embedderHeapUsedSize": 992440,
+      "backingStorageSize": 3908248
+    },
+    {
+      "toggles": 40,
+      "usedSize": 7150220,
+      "embedderHeapUsedSize": 1119920,
+      "backingStorageSize": 3908248
+    }
+  ],
+  "timings": {
+    "baselineNucleosome": [
+      {
+        "firstMs": 1543,
+        "completeMs": 1804
+      },
+      {
+        "firstMs": 1519,
+        "completeMs": 1777
+      },
+      {
+        "firstMs": 1558,
+        "completeMs": 1820
+      }
+    ],
+    "baselineDNA": [
+      {
+        "firstMs": 1129,
+        "completeMs": 1129
+      },
+      {
+        "firstMs": 1142,
+        "completeMs": 1142
+      },
+      {
+        "firstMs": 1130,
+        "completeMs": 1130
+      }
+    ],
+    "scientificNucleosome": [
+      {
+        "firstMs": 1415,
+        "completeMs": 1673
+      },
+      {
+        "firstMs": 1410,
+        "completeMs": 1668
+      },
+      {
+        "firstMs": 1468,
+        "completeMs": 1726
+      }
+    ],
+    "scientificDNA": [
+      {
+        "firstMs": 1282,
+        "completeMs": 1282
+      },
+      {
+        "firstMs": 1238,
+        "completeMs": 1238
+      },
+      {
+        "firstMs": 1264,
+        "completeMs": 1264
+      }
+    ]
+  },
+  "chrome": "Chrome/159.0.8154.58",
+  "viewport": {
+    "shot": "f13c96534135b1ee255cea1911b74ad1c8f7ce3d0c0115a6536355b4fdcf7dfc",
+    "zoom": "630d0b561912aa4affd54ec0d86f7bae5ef9cbbc3d17c5887d55fcf670deea0d",
+    "restored": "f13c96534135b1ee255cea1911b74ad1c8f7ce3d0c0115a6536355b4fdcf7dfc"
+  },
+  "hits": [
+    {
+      "dx": 0,
+      "dy": 0
+    },
+    {
+      "dx": -52,
+      "dy": -88,
+      "label": "Histona H2A"
+    },
+    {
+      "dx": -3,
+      "dy": 27,
+      "label": "Histona H2B"
+    },
+    {
+      "dx": -72,
+      "dy": -14,
+      "label": "Histona H2A"
+    },
+    {
+      "dx": 52,
+      "dy": -73,
+      "label": "Histona H4"
+    },
+    {
+      "dx": 150,
+      "dy": -35,
+      "label": "Fita I"
+    },
+    {
+      "dx": -135,
+      "dy": 7,
+      "label": "Fita J"
+    }
+  ],
+  "picked": true,
+  "contrast": {
+    "body": {
+      "colors": [
+        "rgb(32, 52, 61)",
+        "rgb(255, 255, 255)"
+      ],
+      "ratio": 12.96
+    },
+    "link": {
+      "colors": [
+        "rgb(23, 110, 105)",
+        "rgb(255, 255, 255)"
+      ],
+      "ratio": 6.05
+    },
+    "selection": {
+      "colors": [
+        "rgb(13, 70, 66)",
+        "rgb(205, 231, 228)"
+      ],
+      "ratio": 8.19
+    },
+    "buttonEdge": {
+      "colors": [
+        "rgb(111, 135, 145)",
+        "rgb(255, 255, 255)"
+      ],
+      "ratio": 3.78
+    },
+    "headerOnBase": {
+      "colors": [
+        "rgb(79, 102, 112)",
+        "rgb(245, 247, 250)"
+      ],
+      "ratio": 5.64
+    }
+  },
+  "contexts": 1,
+  "assets": [
+    {
+      "path": "/assets/models/molecular/nucleosome/nucleosome-6ke9-dna.meshopt.v1.glb",
+      "encoded": 520984,
+      "decoded": 520984,
+      "transfer": 521284,
+      "start": 552,
+      "end": 557
+    },
+    {
+      "path": "/assets/models/molecular/nucleosome/nucleosome-6ke9-histones.meshopt.v2.glb",
+      "encoded": 359348,
+      "decoded": 359348,
+      "transfer": 359648,
+      "start": 553,
+      "end": 560
+    }
+  ]
+}

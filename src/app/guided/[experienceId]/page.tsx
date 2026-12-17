@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { createApplicationExperience } from "@/app/experience-config";
-import { guidedRouteAliases, resolveGuidedRoute } from "@/app/experience-routes";
 import { GuidedJourney } from "@/app/guided-journey";
+import { guidedRouteAliases, resolveGuidedRoute } from "@/app/experience-routes";
 
 const { guided } = createApplicationExperience();
 
-/** Só existem páginas para experiências registradas, e para os endereços antigos delas; qualquer outro caminho é 404. */
+/** Uma rota por jornada registrada, com endereços históricos como entradas equivalentes. */
 export const dynamicParams = false;
 
 export function generateStaticParams(): { experienceId: string }[] {
@@ -18,15 +18,17 @@ interface GuidedPageProps {
 }
 
 export async function generateMetadata({ params }: GuidedPageProps): Promise<Metadata> {
-  const experience = guided.getExperience(resolveGuidedRoute((await params).experienceId).experienceId);
+  const target = resolveGuidedRoute((await params).experienceId);
+  const experience = guided.getExperience(target.experienceId);
   return experience === undefined ? {} : { title: `${experience.title} — BioScale`, description: experience.description };
 }
 
 /** Guided Mode: uma experiência guiada percorrida por rolagem. */
 export default async function GuidedPage({ params }: GuidedPageProps) {
-  const { experienceId, startStepId } = resolveGuidedRoute((await params).experienceId);
-  if (guided.getExperience(experienceId) === undefined) {
+  const { experienceId: routeId } = await params;
+  const target = resolveGuidedRoute(routeId);
+  if (guided.getExperience(target.experienceId) === undefined) {
     notFound();
   }
-  return <GuidedJourney experienceId={experienceId} startStepId={startStepId} />;
+  return <GuidedJourney key={routeId} routeId={routeId} {...target} />;
 }

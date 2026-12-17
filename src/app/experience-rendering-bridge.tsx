@@ -21,6 +21,7 @@ import {
   useExperienceScenes,
   useSceneTransitions,
 } from "./experience-runtime-provider";
+import styles from "./unavailable.module.css";
 import { compassOf } from "./scene-views";
 import { SelectionAnnotation } from "./selection-annotation";
 import { selectionCoverage } from "./selection-coverage";
@@ -143,6 +144,15 @@ export function ExperienceRenderingBridge({ study }: ExperienceRenderingBridgePr
   );
 
   return (
+    <>
+    {scene?.nodeId === "neuron" && scene.assets.length === 0 && (
+      <div className={styles.notice} data-guided={guided} role="status">
+        <div>
+          <strong>Motoneurônio humano · 3D indisponível</strong>
+          <p>Ainda não há um traçado humano com origem, escala e licença verificadas no acervo.</p>
+        </div>
+      </div>
+    )}
     <ExperienceCanvas
       scene={scene}
       camera={camera}
@@ -153,5 +163,6 @@ export function ExperienceRenderingBridge({ study }: ExperienceRenderingBridgePr
       transitions={transitions}
       presentation={presentation}
     />
+    </>
   );
 }

@@ -95,6 +95,11 @@ describe("describeScales", () => {
   });
 });
 
+  it("separates the nuclear telomere from the mitochondrial genome in both directions", () => {
+    expect(offered("mitochondrion")["Molécula"]).toEqual([]);
+    expect(offered("dna")["Organela"]).not.toContain("mitochondrion");
+  });
+
 describe("systemsOf", () => {
   it("finds the closest systems that contain a structure, and none for a system", () => {
     expect(systemsOf(graph, "spinal-cord")).toEqual(["central-nervous-system"]);

@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import Link from "next/link";
 import { Button, IconButton } from "@/components/ui/action/button";
 import { SegmentedControl } from "@/components/ui/action/group";
 import { Slider } from "@/components/ui/form/slider";
@@ -52,10 +53,14 @@ export function SystemsPanel({ tab, tabs, onTab, layers, scenes, selectedNodeId,
   const systems = (groups?.systems ?? []).filter(({ inRegion }) => focused === undefined || inRegion === true);
   // Sem grupos de sistema (cenas de um órgão, divididas só em regiões), a aba Sistemas lista as partes da cena.
   const byLayer = groups === undefined || groups.systems.length === 0;
-  const isolated = groups === undefined ? undefined : isolatedName(layers);
+  const isolated = isolatedName(layers);
+  const panel = useRef<HTMLDivElement>(null);
+  const focusPanelControl = () => {
+    panel.current?.querySelector<HTMLElement>('input[type="search"]')?.focus();
+  };
   return (
     <>
-      <div className={styles.content}>
+      <div className={styles.content} ref={panel}>
         <StructureSearch search={search} onFind={actions.onFind} />
         <div className={styles.tabs}>
           <SegmentedControl fill label="Explorar por" name="exploration-tab" value={tab} options={tabs} onChange={onTab} />
@@ -66,13 +71,19 @@ export function SystemsPanel({ tab, tabs, onTab, layers, scenes, selectedNodeId,
             {focused ? (
               <p className={styles.notice}>
                 Em foco: {focused.label}.{" "}
-                <Button variant="ghost" onClick={() => actions.onFocusRegion(undefined)}>Sair do foco</Button>
+                <Button variant="ghost" onClick={() => {
+                  focusPanelControl();
+                  actions.onFocusRegion(undefined);
+                }}>Sair do foco</Button>
               </p>
             ) : null}
             {isolated ? (
               <p className={styles.notice}>
                 Só {isolated} aparece.{" "}
-                <Button variant="ghost" onClick={() => actions.onIsolate(undefined)}>Sair do isolamento</Button>
+                <Button variant="ghost" onClick={() => {
+                  focusPanelControl();
+                  actions.onIsolate(undefined);
+                }}>Sair do isolamento</Button>
               </p>
             ) : null}
             {!hasLayers ? (
@@ -116,7 +127,7 @@ function isolatedName({ layers, groups, isolatedLayerId, isolatedGroupId }: Laye
 }
 
 /** As cenas: as do contexto primeiro; depois todas, num grupo que se abre por vez. */
-function SceneList({ scenes: { context, groups }, credits, onOpen }: {
+function SceneList({ scenes: { context, groups, comparisons }, credits, onOpen }: {
   readonly scenes: ScenesView;
   readonly credits: readonly CreditView[];
   readonly onOpen: (nodeId: string) => void;
@@ -127,6 +138,14 @@ function SceneList({ scenes: { context, groups }, credits, onOpen }: {
         <section aria-label={context.label}>
           <h3 className={styles.sceneHeading}>{context.label}</h3>
           <SceneEntries scenes={context.scenes} onOpen={onOpen} />
+        </section>
+      ) : null}
+      {comparisons?.length ? (
+        <section aria-label="Comparações experimentais">
+          <h3 className={styles.sceneHeading}>Comparações experimentais</h3>
+          <ul className={styles.sceneEntries}>
+            {comparisons.map(({ href, label }) => <li key={href}><Link className={styles.scene} href={href} prefetch={false}><span className={styles.sceneName}>{label}</span></Link></li>)}
+          </ul>
         </section>
       ) : null}
       <section aria-label="Todas as cenas">

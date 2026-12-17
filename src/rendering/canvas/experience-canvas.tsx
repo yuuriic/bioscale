@@ -184,9 +184,10 @@ export function ExperienceCanvas({
 
   // O que está à vista, para o rótulo da seleção medir de novo a estrutura.
   const pending = loadState.loading.size;
+  const { previews } = loadState;
   const onView = useMemo(
-    () => ({ displayed: presentation.displayed, layers: presentation.displayedLayers, pending }),
-    [presentation.displayed, presentation.displayedLayers, pending],
+    () => ({ displayed: presentation.displayed, layers: presentation.displayedLayers, pending, previews }),
+    [presentation.displayed, presentation.displayedLayers, pending, previews],
   );
 
   useEffect(() => onLoadState?.(loadState), [loadState, onLoadState]);
@@ -262,6 +263,7 @@ export function ExperienceCanvas({
                 camera={camera}
                 transitions={transitions}
                 pending={loadState.loading.size}
+                previewReady={presentation.displayed?.assets.some(({ assetId }) => previews.has(assetId)) ?? false}
                 viewRef={viewRef}
                 appliedRef={appliedRef}
               />

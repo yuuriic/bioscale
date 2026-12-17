@@ -1,0 +1,123 @@
+{
+  "assertions": [
+    "human blocker without assets",
+    "contextual link soma to nucleus",
+    "soma nucleus highlight",
+    "isolated nucleus on GPU",
+    "soma reset clears selection",
+    "contextual link nucleus to chromatin",
+    "same canvas during transition",
+    "nucleolus in context",
+    "chromosome territories citation",
+    "selection cleared on scale change",
+    "chromosome off path",
+    "molecular continuity and no rat",
+    "HeLa experimental context explicit",
+    "HeLa back and forward",
+    "physical adapter",
+    "hidden nucleus not downloaded",
+    "axe hela",
+    "select shows hidden nucleus",
+    "five draws include selected nucleus outline",
+    "nucleolus exposed after nucleus selection",
+    "covering nucleus clears nucleolus and removes outline",
+    "isolation follows new selection",
+    "nucleolus exposed after exiting isolation",
+    "outline removed",
+    "HeLa restored to original three surfaces",
+    "7 masks retain depth and navigate to actual peaks",
+    "range via keyboard",
+    "one context four files",
+    "HeLa geometry redrawn after WebGL restore",
+    "soma reflow 320",
+    "nucleo reflow 320",
+    "hela reflow 320",
+    "soma reflow 390",
+    "axe somaMobile",
+    "nucleo reflow 390",
+    "axe nucleoMobile",
+    "hela reflow 390",
+    "axe helaMobile",
+    "soma reflow 844",
+    "nucleo reflow 844",
+    "hela reflow 844",
+    "network error recovery",
+    "atlas image recovered without changing field",
+    "sections available without WebGL"
+  ],
+  "perf": {},
+  "a11y": {
+    "hela": {
+      "version": "4.10.3",
+      "checks": 29,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    "somaMobile": {
+      "version": "4.10.3",
+      "checks": 26,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    "nucleoMobile": {
+      "version": "4.10.3",
+      "checks": 26,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    "helaMobile": {
+      "version": "4.10.3",
+      "checks": 29,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    }
+  },
+  "env": {
+    "browser": "Chrome headless, RTX 3050, DPR 1",
+    "width": 1440,
+    "height": 960
+  },
+  "routingWarnings": [
+    "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+    "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+    "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+    "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+    "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+    "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+  ],
+  "heap": [
+    {
+      "cycles": 0,
+      "usedSize": 10432660,
+      "backingStorageSize": 8682158
+    },
+    {
+      "cycles": 5,
+      "usedSize": 10567664,
+      "backingStorageSize": 8682158
+    },
+    {
+      "cycles": 10,
+      "usedSize": 10608400,
+      "backingStorageSize": 8682158
+    },
+    {
+      "cycles": 15,
+      "usedSize": 10673508,
+      "backingStorageSize": 8682158
+    },
+    {
+      "cycles": 20,
+      "usedSize": 10686168,
+      "backingStorageSize": 8682158
+    }
+  ]
+}

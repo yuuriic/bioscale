@@ -1,0 +1,104 @@
+{
+  "assertions": [
+    "28 GLBs sem duplicação",
+    "reuso de GLBs"
+  ],
+  "perf": {
+    "root": {
+      "triangles": 377740,
+      "draws": 4,
+      "first": 940,
+      "driver": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025E2) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "contexts": 1,
+      "files": [
+        "/assets/models/anatomy/human/human-body-surface.meshopt.v3.glb"
+      ],
+      "bytes": 2120866
+    },
+    "idleRoot": 0,
+    "timings": [
+      33,
+      654
+    ],
+    "open": {
+      "triangles": 1377045,
+      "draws": 229,
+      "first": 940,
+      "driver": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025E2) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "contexts": 1,
+      "files": [
+        "/assets/models/anatomy/human/human-body-surface.meshopt.v3.glb",
+        "/assets/models/anatomy/human/human-spinal-cord.meshopt.v1.glb",
+        "/assets/models/anatomy/human/human-pelvis-hra.meshopt.v1.glb",
+        "/assets/models/anatomy/human/human-left-knee-hra.meshopt.v1.glb",
+        "/assets/models/anatomy/human/human-right-knee-hra.meshopt.v1.glb",
+        "/assets/models/anatomy/human/human-intervertebral-disks-hra.meshopt.v1.glb",
+        "/assets/models/anatomy/internal-organs/hra-heart-chambers.meshopt.v1.glb",
+        "/assets/models/anatomy/internal-organs/hra-heart-valves.meshopt.v1.glb",
+        "/assets/models/anatomy/internal-organs/hra-lung-left.v1.glb",
+        "/assets/models/anatomy/internal-organs/hra-lung-right.v1.glb",
+        "/assets/models/anatomy/internal-organs/hra-larynx.meshopt.v1.glb",
+        "/assets/models/anatomy/internal-organs/hra-trachea.meshopt.v1.glb",
+        "/assets/models/anatomy/internal-organs/hra-main-bronchi.v1.glb",
+        "/assets/models/anatomy/internal-organs/hra-salivary-glands.meshopt.v1.glb",
+        "/assets/models/anatomy/internal-organs/hra-liver-surface.meshopt.v1.glb",
+        "/assets/models/anatomy/internal-organs/hra-pancreas.meshopt.v1.glb",
+        "/assets/models/anatomy/internal-organs/hra-small-intestine.meshopt.v1.glb",
+        "/assets/models/anatomy/internal-organs/hra-kidney-left.meshopt.v1.glb",
+        "/assets/models/anatomy/internal-organs/hra-kidney-right.meshopt.v1.glb",
+        "/assets/models/anatomy/internal-organs/hra-ureter-left.meshopt.v1.glb",
+        "/assets/models/anatomy/internal-organs/hra-ureter-right.meshopt.v1.glb",
+        "/assets/models/anatomy/internal-organs/hra-bladder.v1.glb",
+        "/assets/models/anatomy/internal-organs/hra-tonsil-left.meshopt.v1.glb",
+        "/assets/models/anatomy/internal-organs/hra-tonsil-right.meshopt.v1.glb",
+        "/assets/models/anatomy/internal-organs/hra-thymus.v1.glb",
+        "/assets/models/anatomy/internal-organs/hra-spleen.meshopt.v1.glb",
+        "/assets/models/anatomy/internal-organs/hra-prostate.meshopt.v1.glb",
+        "/assets/models/anatomy/internal-organs/hra-seminal-tract.meshopt.v1.glb"
+      ],
+      "bytes": 12157558
+    },
+    "idleOpen": 0,
+    "frame": {
+      "n": 95,
+      "min": 24.2,
+      "med": 31.7,
+      "max": 56.3,
+      "p95": 45.6
+    },
+    "collected": {
+      "driver": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025E2) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "firstDrawMs": 940,
+      "recentDrawCalls": 229,
+      "recentTriangles": 1377045,
+      "longTasks": [
+        [
+          102,
+          59
+        ],
+        [
+          220,
+          73
+        ],
+        [
+          888,
+          62
+        ],
+        [
+          4307,
+          89
+        ],
+        [
+          4608,
+          187
+        ]
+      ],
+      "jsHeapBytes": 54906025,
+      "contexts": 1,
+      "loss": 0,
+      "restoration": 0
+    }
+  },
+  "a11y": {},
+  "env": {}
+}

@@ -1,4 +1,4 @@
-/* Jornada guiada sobre o Canvas fixo. Interface mínima, não o design final. */
+/* Jornada guiada sobre o Canvas fixo. */
 .journey {
   position: relative;
   color: var(--color-text);
@@ -83,31 +83,53 @@
   font-size: var(--font-size-small);
 }
 
-/* A saída da jornada, para a cena à vista. */
-.exit {
-  position: fixed;
-  z-index: 1;
-  top: 12px;
-  right: 16px;
-  margin: 0;
-}
-
-.exit a {
-  display: block;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-  background: var(--color-surface);
-  font-size: var(--font-size-interface);
-}
-
 .step {
+  scroll-margin-top: 0;
+}
+
+.stepFrame {
   box-sizing: border-box;
   min-height: 100svh;
   display: flex;
   align-items: center;
   padding: 24px 16px;
-  scroll-margin-top: 0;
+}
+
+.stepFrame[data-continuing="true"] {
+  position: sticky;
+  top: 0;
+}
+
+.continuationBoundary {
+  min-height: 60svh;
+  pointer-events: none;
+}
+
+.journeyControls {
+  position: fixed;
+  top: var(--space-3);
+  right: var(--space-3);
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  max-width: calc(100% - 2 * var(--space-3));
+  padding: var(--space-1);
+  box-sizing: border-box;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-raised);
+}
+
+.journeyControls a {
+  display: inline-flex;
+  align-items: center;
+  padding-inline: var(--space-2);
+  min-height: var(--size-control);
+  font-size: var(--font-size-interface);
 }
 
 .card {
@@ -159,6 +181,13 @@
   box-shadow: var(--shadow-panel);
 }
 
+/* Evita que o grupo fixo de controles cubra o título ou o cartão em tablets estreitos. */
+@media (min-width: 641px) and (max-width: 800px) {
+  .intro, .stepFrame {
+    padding-top: 4.5rem;
+  }
+}
+
 /* Celular: o cartão fica embaixo, deixando a cena visível acima. */
 @media (max-width: 640px) {
   .intro {
@@ -174,7 +203,7 @@
     );
   }
 
-  .step {
+  .stepFrame {
     align-items: flex-end;
     padding: 12px;
   }

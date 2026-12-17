@@ -54,8 +54,8 @@ export function describeScales(
   const contextScale = selected === undefined ? undefined : scaleOf(selected);
   const context = contextScale === undefined ? currentNode : selected!;
   const focus = contextScale ?? sceneScale;
-  const upward = (id: string) => [...transitions.filter(({ to }) => to === id).map(({ from }) => from), ...wholesOf(graph, id)];
-  const downward = (id: string) => [...transitions.filter(({ from }) => from === id).map(({ to }) => to), ...partsOf(graph, id)];
+  const upward = (id: string) => [...transitions.filter(({ to }) => to === id).map(({ from }) => from), ...sceneWholesOf(graph, id)];
+  const downward = (id: string) => [...transitions.filter(({ from }) => from === id).map(({ to }) => to), ...scenePartsOf(graph, id)];
   // Para cima, por onde se veio e, depois, o que contém o contexto. Para baixo, o que ele contém.
   const ancestors = [...reach(context, upward), ...(context === currentNode ? [] : [currentNode, ...reach(currentNode, upward)])];
   // Uma busca pode ter vindo de outro sistema: o percurso só ordena ancestrais válidos (integrado de 6461051, Codex).
@@ -82,14 +82,17 @@ export function describeScales(
 const CONTAINING: ReadonlySet<string> = new Set(["has_part", "contains", "composed_of"]);
 
 /** O que o grafo declara conter o nó. */
-const wholesOf = (graph: BiologicalGraph, nodeId: string): readonly string[] => [
-  ...graph.getIncomingRelations(nodeId).filter(({ type }) => CONTAINING.has(type)).map(({ source }) => source),
+export const sceneWholesOf = (graph: BiologicalGraph, nodeId: string): readonly string[] => [
+  ...graph.getIncomingRelations(nodeId).filter(({ type, source }) =>
+    CONTAINING.has(type) && !(source === "mitochondrion" && nodeId === "dna")).map(({ source }) => source),
   ...graph.getOutgoingRelations(nodeId).filter(({ type }) => type === "part_of").map(({ target }) => target),
 ];
 
 /** O que o grafo declara estar contido no nó. */
-const partsOf = (graph: BiologicalGraph, nodeId: string): readonly string[] => [
-  ...graph.getOutgoingRelations(nodeId).filter(({ type }) => CONTAINING.has(type)).map(({ target }) => target),
+export const scenePartsOf = (graph: BiologicalGraph, nodeId: string): readonly string[] => [
+  // A cena de DNA mostra o telômero nuclear de 6KE9, sem relação com o genoma mitocondrial.
+  ...graph.getOutgoingRelations(nodeId).filter(({ type, target }) =>
+    CONTAINING.has(type) && !(nodeId === "mitochondrion" && target === "dna")).map(({ target }) => target),
   ...graph.getIncomingRelations(nodeId).filter(({ type }) => type === "part_of").map(({ source }) => source),
 ];
 
@@ -111,5 +114,5 @@ function reach(start: string, next: (nodeId: string) => readonly string[]): read
 /** Sistemas de que a estrutura faz parte, pelo grafo: os mais próximos dela. */
 export function systemsOf(graph: BiologicalGraph, nodeId: string): readonly string[] {
   const isSystem = (id: string) => graph.getNode(id)?.type === "system";
-  return isSystem(nodeId) ? [] : reach(nodeId, (id) => (isSystem(id) ? [] : wholesOf(graph, id))).filter(isSystem);
+  return isSystem(nodeId) ? [] : reach(nodeId, (id) => (isSystem(id) ? [] : sceneWholesOf(graph, id))).filter(isSystem);
 }

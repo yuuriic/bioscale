@@ -1,0 +1,70 @@
+{
+  "assertions": [
+    "phone",
+    "axe phone",
+    "narrow",
+    "axe narrow",
+    "blocked",
+    "axe blocked",
+    "wide",
+    "axe wide",
+    "comparison",
+    "axe comparison",
+    "molecule",
+    "axe molecule"
+  ],
+  "perf": {},
+  "a11y": {
+    "phone": {
+      "version": "4.10.3",
+      "checks": 28,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    "narrow": {
+      "version": "4.10.3",
+      "checks": 28,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    "blocked": {
+      "version": "4.10.3",
+      "checks": 26,
+      "incomplete": [
+        "aria-prohibited-attr",
+        "color-contrast",
+        "link-in-text-block"
+      ],
+      "violations": []
+    },
+    "wide": {
+      "version": "4.10.3",
+      "checks": 26,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    "comparison": {
+      "version": "4.10.3",
+      "checks": 27,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    "molecule": {
+      "version": "4.10.3",
+      "checks": 28,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    }
+  },
+  "env": {}
+}

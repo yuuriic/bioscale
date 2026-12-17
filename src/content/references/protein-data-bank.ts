@@ -6,20 +6,20 @@ import type { ScientificReference } from "@/biology/graph/scientific-reference";
  * arquivos do arquivo PDB estão sob CC0 1.0; o DOI identifica a entrada, e a
  * citação registra os autores do depósito como constam nela.
  */
-export const pdbEntry1kx5: ScientificReference = {
-  id: "pdb-1kx5",
+export const pdbEntry6ke9: ScientificReference = {
+  id: "pdb-6ke9",
   citation:
-    "Davey CA, Sargent DF, Luger K, Maeder AW, Richmond TJ. X-Ray Structure of the Nucleosome Core Particle, NCP147, at 1.9 Å Resolution. Protein Data Bank, entrada 1KX5 (revisão 1.3, 2023).",
-  url: "https://www.rcsb.org/structure/1KX5",
-  doi: "10.2210/pdb1kx5/pdb",
-  accessedOn: "2026-12-08",
+    "Soman A, Liew CW, Teo HL, Berezhnoy N, Korolev N, Rhodes D, Nordenskiöld L. Crystal structure of the human telomeric nucleosome. Protein Data Bank, entrada 6KE9 (revisão 1.2).",
+  url: "https://www.rcsb.org/structure/6KE9",
+  doi: "10.2210/pdb6ke9/pdb",
+  accessedOn: "2026-12-14",
 };
 
-export const pdbEntry355d: ScientificReference = {
-  id: "pdb-355d",
+export const somanTelomericNucleosome2020: ScientificReference = {
+  id: "soman-2020-telomeric-nucleosome",
   citation:
-    "Hu LD, Shui X, McFail-Isom L, Williams GG. The B-DNA dodecamer at high resolution. Protein Data Bank, entrada 355D (revisão 1.3, 2023).",
-  url: "https://www.rcsb.org/structure/355D",
-  doi: "10.2210/pdb355d/pdb",
-  accessedOn: "2026-12-08",
+    "Soman A, Liew CW, Teo HL, Berezhnoy NV, Olieric V, Korolev N, Rhodes D, Nordenskiöld L. The human telomeric nucleosome displays distinct structural and dynamic properties. Nucleic Acids Res. 2020, 48, 5383–5396.",
+  url: "https://doi.org/10.1093/nar/gkaa289",
+  doi: "10.1093/nar/gkaa289",
+  accessedOn: "2026-12-14",
 };

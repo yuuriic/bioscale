@@ -162,18 +162,24 @@ describe("ExplorationInterface flows", () => {
     expect([runtime.navigation.getState(), runtime.layers.getState(), runtime.selection.getState()]).toEqual(others);
   });
 
-  it("descends directly from the neuron to the cell body, to the nucleus and to the chromatin", () => {
+  it("distinguishes the blocked neuron from the schematic cell body, to the nucleus and to the chromatin", () => {
     const { runtime, experience } = render();
     runtime.experience.enter("neuron");
     const atNeuron = propsFor(experience);
     // O corpo celular é parte do neurônio, no nível da célula; a cena dele é oferecida na aba Cenas.
     expect(atNeuron.scenes.context?.scenes.map(({ nodeId }) => nodeId)).toContain("neuronal-cell-body");
-    expect(atNeuron.navigation.representationKind).toBe("Reconstrução experimental, em escala real");
+    expect(atNeuron.navigation.representationKind).toBe("Modelo 3D indisponível");
+    expect(atNeuron.camera).toBeUndefined();
+    expect(atNeuron.layers.empty).toBe(false);
+    expect(atNeuron.scenes.comparisons).toEqual([
+      { href: "/scientific/comparativo-rato", label: "Comparar com motoneurônio de rato" },
+    ]);
 
     atNeuron.actions.onExplore("neuronal-cell-body");
     const atSoma = propsFor(experience);
     expect(runtime.navigation.getState()).toMatchObject({ currentNode: "neuronal-cell-body", history: ["human", "neuron"] });
     expect(atSoma.navigation.representationKind).toBe("Esquema do BioScale, fora de escala");
+    expect(atSoma.scenes.comparisons?.[0]?.href).toBe("/scientific/hela");
     expect(step(atSoma, "Organela")?.destinations).toEqual([{ nodeId: "nucleus", name: "Núcleo" }]);
 
     atSoma.actions.onGoToScale("nucleus");

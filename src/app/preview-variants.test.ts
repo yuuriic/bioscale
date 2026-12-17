@@ -17,6 +17,7 @@ const manifest = JSON.parse(readFileSync(`${ROOT}docs/assets/preview-variants.v1
 };
 const sha256 = (path: string) => createHash("sha256").update(readFileSync(ROOT + path)).digest("hex");
 const { assets } = createApplicationExperience();
+const archived = new Set(["rat-spinal-motoneuron", "nucleosome-1kx5-dna", "nucleosome-1kx5-histones"]);
 
 async function load(path: string): Promise<Object3D> {
   const loader = new GLTFLoader();
@@ -41,7 +42,12 @@ describe("loading previews", () => {
       expect(readFileSync(ROOT + output).length, output).toBe(bytes);
       expect(output).toBe("public" + previewSource(source.replace(/^public/, "")));
       expect(bytes, output).toBeLessThan(deliveryBytes);
-      const descriptor = assets.getAsset(assetId)!;
+      const descriptor = assets.getAsset(assetId);
+      if (archived.has(assetId)) {
+        expect(descriptor, assetId).toBeUndefined();
+        continue;
+      }
+      if (descriptor === undefined) throw new Error(`Ativo de prévia sem descritor: ${assetId}`);
       expect(descriptor.preview, assetId).toBe(output.replace(/^public/, ""));
       expect(descriptor.credit.modifications, assetId).toContain(PREVIEW_MODIFICATION);
     }
