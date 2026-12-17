@@ -1,5 +1,11 @@
 # BioScale • Retomada da integração final
 
+## Entrega documental · 17/12/2026
+
+O [CI 50074827878](https://github.com/yuuriic/bioscale/actions/runs/50074827878) aprovou os dois jobs de `34120a7bedb876a28e62dca556cfb7bdb872ce6a`. GitHub Verified confirmado. Artefatos 17126636626 e 17127190801 conferidos. O revisor independente `handoff_review` localizou referências históricas de arquitetura e confirmou a condição de proposta do roadmap. O fechamento corrige os roteiros de acessibilidade, atualiza a arquitetura, este registro e o relatório, e acrescenta a [transição para Claude](TRANSICAO-CLAUDE-01-09-2.md). Sem novo delta de aplicação.
+
+Para retomar, conferir o SHA atual da [PR #1](https://github.com/yuuriic/bioscale/pull/1), o run de push desse SHA e o registro local `ci-<run_id>.json` no diretório de ensaio descrito abaixo. Os registros seguintes são históricos. A prévia local responde em 3251. O Bloco 10 depende de autorização e não foi iniciado.
+
 ## Fechamento FI08 · Blocos 01–09.2
 
 O [CI 50062781445](https://github.com/yuuriic/bioscale/actions/runs/50062781445) aprovou o reparo `7f2d0a6` com 1.268 testes, 89 suítes, 47 rotas e recursos e 257 GLBs conferidos. O GitHub confirmou a assinatura. A indicação de revalidação pendente ao fim do histórico abaixo foi superada.

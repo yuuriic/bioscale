@@ -1,6 +1,6 @@
 # Acessibilidade e compatibilidade
 
-Estado em 11/12/2026, ao fim do Bloco 09.1. A referência é a WCAG 2.2, nível AA.
+O histórico de verificações abaixo cobre versões até 09.1. Para a candidata integrada de 17/12/2026, use a seção 09.2, os roteiros atualizados e o [relatório final](reports/FINAL-INTEGRATION-01-09.md). A referência é a WCAG 2.2, nível AA.
 
 **O que este documento não afirma.** Não há conformidade integral com a WCAG: a auditoria foi
 automática, com inspeção visual, e nenhum teste foi feito com leitor de tela nem com pessoas com
@@ -121,10 +121,13 @@ movimento".
   teclas por `aria-describedby`: setas giram, Shift e setas movem, mais e menos aproximam. As teclas só agem
   com a própria vista em foco, sem Alt, Ctrl ou Cmd.
 
+### Candidata consolidada 01–09.2
+
+Na [medição de fechamento](reports/evidence/final-integration/native-zoom-contrast.json), o zoom nativo de 400% e o reflow emulado foram ensaios separados. O nome do produto e o link de retorno das duas comparações ganharam contraste sobre as ondas. A câmera tem cinco ações de enquadramento e orientação. Os comandos incrementais usam o teclado na vista 3D ou gestos. Os resultados dos antigos botões de movimento na tabela histórica não demonstram a cobertura atual de alternativas de gesto.
+
 ### Limitações conhecidas
 
-
-- O botão de isolar muda de nome e também marca `aria-pressed`: o estado pode ser anunciado duas vezes.
+- Registrar como cada leitor anuncia o estado de Isolar (`aria-pressed`) e a mudança de nome entre Ocultar e Mostrar.
 - Um erro inesperado fora do Canvas cai na página padrão do Next.js, em inglês.
 - O modelo 3D não tem descrição por imagem: o equivalente é o texto da estrutura e da cena.
 - No celular, o painel ocupa 42% da altura, e o conteúdo longo exige rolar bastante.
@@ -178,18 +181,16 @@ ressalva" ou "falhou"; "não testado" também é resposta.
 
 NVDA com Firefox ou Chrome; Narrador com Edge; VoiceOver com Safari; TalkBack com Chrome.
 
-1. Abra `/`. O leitor diz o título da página, "Explore a vida em todas as escalas" e o nome da visualização 3D?
-2. Percorra por títulos. Dá para chegar a "Cena atual", "Corpo humano", "Camadas" e "Visualização"?
-3. Percorra por marcos. Existem conteúdo principal, "Exploração" e "Percurso"?
-4. Abra "Explorar sistemas anatômicos" e entre em "Sistemas anatômicos humanos". A troca de cena é anunciada? O leitor diz que é outro modelo?
-5. Em "Camadas", marque e desmarque "Visível" e "Transparente". O leitor diz a que camada se referem e o novo estado?
-6. Use "Isolar" num sistema e desfaça. O estado é dito uma vez, e de forma compreensível?
-7. Abra "Selecionar estrutura" e escolha uma com as setas e Enter. O nome da estrutura e o resumo são anunciados?
-8. Ative "Limpar seleção". O leitor continua num lugar que faz sentido?
-9. Use os botões de girar e aproximar. O leitor diz o nome de cada um?
-10. Abra uma jornada, avance três etapas pelos links e volte. O leitor diz "Etapa 2 de 11" e o título?
-11. Desligue a rede, abra outra cena. A falha é anunciada? "Tentar novamente" é alcançável e, com a rede de volta, funciona?
-12. Use "Voltar" do painel e o do navegador.
+1. Abra `/` em tela larga. Percorra os títulos e identifique Explorar, Estrutura e a navegação Escalas. Em tela estreita, localize a aba Estrutura.
+2. Busque “Medula espinal”. Confira o anúncio dos resultados, escolha com o teclado e confirme se a ficha recebe foco. Volte a Organismo pela barra de escalas.
+3. Percorra Sistemas, Regiões e Cenas com as setas. Em Regiões, escolha Cabeça e pescoço. Em Cenas, abra a neuroanatomia da cabeça e use “Voltar para Corpo humano”. Compare com Voltar e Avançar do navegador.
+4. Em Sistemas, use Ocultar e Mostrar em um grupo disponível. Confira o nome do grupo e o estado. Abra uma linha com Opacidade e altere o valor com setas. O leitor informa o percentual?
+5. Isole um sistema, desfaça e restaure a visualização. Confira o estado pressionado, a seleção e o destino do foco.
+6. Selecione uma estrutura. Confira se a escala atual é distinguível das indisponíveis e se é possível localizar os créditos em Cenas.
+7. No grupo Câmera, confirme De frente, De trás, De um lado, Enquadrar e Restaurar câmera. Foque a vista 3D e use setas, Shift com setas, mais e menos. Tab deve sair da vista.
+8. Abra `/guided/do-corpo-ao-dna`. Avance à terceira etapa e volte uma. Confira “Etapa 2 de 14” e o título. Pause, role e confirme que a cena permaneceu. Retome e confira o anúncio da etapa visível. Teste Encerrar jornada.
+9. Em `/explore/neuron`, confirme o aviso do motoneurônio humano indisponível e a ausência de câmera inerte. Diferencie as comparações HeLa e rato da jornada humana.
+10. Interrompa a transferência de um modelo completo ainda sem cache e confira o anúncio de erro. Restaure a rede e use “Tentar novamente”. O foco continua acessível?
 
 ### Celular e tablet
 
@@ -210,7 +211,7 @@ iPhone com Safari, Android com Chrome, e um tablet, se houver. Se possível, um 
 
 ### Firefox e Safari no computador
 
-1. As 32 cenas abrem? (a lista está em [global-inventory.v1.json](anatomy/global-inventory.v1.json))
+1. Verifique os 32 IDs de cena do [inventário](anatomy/global-inventory.v1.json) contra a composição vigente. Em `neuron`, o resultado esperado é o aviso de indisponibilidade, sem GLB. Nas cenas ativas confira a renderização e a identificação do modelo.
 2. Clique, arraste, roda, gesto do touchpad e teclado funcionam no corpo, no atlas e no DNA?
 3. Transparência, isolamento e restauração têm a mesma aparência do Chrome?
 4. O histórico do navegador (voltar e avançar) e a recarga mantêm a cena?
