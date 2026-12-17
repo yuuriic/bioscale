@@ -1,0 +1,30 @@
+{
+  "method": "Lado lido no nome em português, comparado ao identificador do nó e ao nome do objeto; pares esquerdo/direito comparados pelo centro da caixa (x) no referencial do arquivo completo.",
+  "structures": 707,
+  "withProblem": [],
+  "pairs": 351,
+  "origins": [
+    {
+      "origin": "Human Reference Atlas (HuBMAP), 3D Reference Object Library",
+      "pairs": 35,
+      "leftAtPlusX": 34,
+      "leftAtMinusX": 1,
+      "majority": "esquerda em +x",
+      "outliers": [
+        "left-thymus-lobe × right-thymus-lobe"
+      ]
+    },
+    {
+      "origin": "Database Center for Life Science (DBCLS)",
+      "pairs": 316,
+      "leftAtPlusX": 313,
+      "leftAtMinusX": 3,
+      "majority": "esquerda em +x",
+      "outliers": [
+        "left-middle-pharyngeal-constrictor × right-middle-pharyngeal-constrictor",
+        "left-oblique-arytenoid × right-oblique-arytenoid",
+        "left-flexor-pollicis-brevis × right-flexor-pollicis-brevis"
+      ]
+    }
+  ]
+}

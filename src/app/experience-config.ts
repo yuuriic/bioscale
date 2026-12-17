@@ -427,7 +427,7 @@ const APPLICATION_SCENES: readonly SceneDefinition[] = withBodyCandidateScenes([
     capabilities: ["rotate", "zoom", "select", "isolate", "transparent"],
     representation: {
       kind: "schematic",
-      note: "Ilustra células e fibras do sistema nervoso central. O neurônio em destaque é ilustrativo",
+      note: "Ilustra células e fibras do sistema nervoso central. O neurônio em destaque é ilustrativo.",
     },
   },
   {
