@@ -18,7 +18,12 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.55rem 1.25rem;
-  color: var(--color-text-secondary);
+  /* O texto fica diretamente sobre as linhas do BioWave. */
+  color: var(--color-text);
+}
+
+.header a {
+  color: var(--color-action-hover);
 }
 
 .steps ol {

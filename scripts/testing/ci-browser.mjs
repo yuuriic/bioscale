@@ -6,6 +6,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import axe from "axe-core";
 import { chromium } from "playwright";
+import { contrastRatio } from "../../src/app/design-system/token-sheet.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const diagnostics = new URL("../../ci-diagnostics/", import.meta.url);
@@ -169,6 +170,28 @@ async function journey() {
   note("Complete 14-step journey, pause, resume, exit and historical links");
 }
 
+// Axe cannot resolve the animated backdrop. Test the darkest possible line
+// behind the comparison header, independent of the animation frame.
+async function checkComparisonContrast(label) {
+  const colors = await page.getByRole("banner").evaluate((header) => {
+    const ctx = document.createElement("canvas").getContext("2d");
+    const hex = (value) => {
+      if (!CSS.supports("color", value)) throw new Error("Invalid color " + value);
+      ctx.fillStyle = value;
+      return ctx.fillStyle;
+    };
+    return {
+      line: hex(getComputedStyle(header).getPropertyValue("--biowave-line-color").trim()),
+      brand: hex(getComputedStyle(header.querySelector("span")).color),
+      link: hex(getComputedStyle(header.querySelector("a")).color),
+    };
+  });
+  for (const part of ["brand", "link"]) {
+    const ratio = contrastRatio(colors[part], colors.line);
+    assert.ok(ratio >= 4.5, label + " header " + part + " contrast " + ratio);
+  }
+}
+
 async function comparisonAndRecovery() {
   await page.goto(base + "/explore/neuron");
   await page.getByText("Motoneurônio humano · 3D indisponível").waitFor();
@@ -179,6 +202,7 @@ async function comparisonAndRecovery() {
     await page.goto(base + "/scientific/" + path);
     await visibleDraw();
     await checkCamera();
+    await checkComparisonContrast(label);
     await a11y(label);
   }
 

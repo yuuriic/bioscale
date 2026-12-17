@@ -1,0 +1,178 @@
+{
+  "date": "2026-12-17",
+  "base": "7f2d0a6",
+  "browser": "159.0.8154.59",
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025E2) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "zoom": {
+    "profilePercent": 400,
+    "window": [
+      1280,
+      1024
+    ],
+    "cases": [
+      {
+        "w": 316,
+        "h": 232,
+        "dpr": 4,
+        "scale": 1,
+        "overflow": 0,
+        "draws": 4,
+        "route": "/",
+        "tabs": {
+          "systems": 0,
+          "regions": 0,
+          "scenes": 0,
+          "structure": 0
+        },
+        "stops": 34,
+        "outside": []
+      },
+      {
+        "w": 316,
+        "h": 232,
+        "dpr": 4,
+        "scale": 1,
+        "overflow": 0,
+        "draws": 4,
+        "route": "/guided/do-corpo-ao-dna",
+        "tabs": {},
+        "stops": 35,
+        "outside": []
+      },
+      {
+        "w": 316,
+        "h": 232,
+        "dpr": 4,
+        "scale": 1,
+        "overflow": 0,
+        "draws": 3,
+        "route": "/explore/dna",
+        "tabs": {},
+        "stops": 33,
+        "outside": []
+      },
+      {
+        "w": 316,
+        "h": 232,
+        "dpr": 4,
+        "scale": 1,
+        "overflow": 0,
+        "draws": 3,
+        "route": "/scientific/hela",
+        "tabs": {},
+        "stops": 34,
+        "outside": []
+      },
+      {
+        "w": 316,
+        "h": 232,
+        "dpr": 4,
+        "scale": 1,
+        "overflow": 0,
+        "draws": 3,
+        "route": "/scientific/comparativo-rato",
+        "tabs": {},
+        "stops": 34,
+        "outside": []
+      }
+    ]
+  },
+  "contrast": {
+    "method": "Foreground computed over a capture with transparent glyphs. Sample visible text pixels where white minus black fill exceeds 89 in the red channel. Reduced motion, desktop. Recheck the two affected routes after adjusting header tokens.",
+    "before": [
+      {
+        "name": "/",
+        "width": 1264,
+        "runs": 43,
+        "minimum": 5.53,
+        "at": "Jornada:",
+        "below45": []
+      },
+      {
+        "name": "search",
+        "width": 1264,
+        "runs": 43,
+        "minimum": 5.53,
+        "at": "Jornada:",
+        "below45": []
+      },
+      {
+        "name": "/guided/do-corpo-ao-dna",
+        "width": 1264,
+        "runs": 27,
+        "minimum": 5.937,
+        "at": "A medula espinal no corpo",
+        "below45": []
+      },
+      {
+        "name": "last",
+        "width": 1264,
+        "runs": 33,
+        "minimum": 5.944,
+        "at": "Diâmetro: 2 nm",
+        "below45": []
+      },
+      {
+        "name": "/explore/dna",
+        "width": 1264,
+        "runs": 23,
+        "minimum": 5.53,
+        "at": "Jornada:",
+        "below45": []
+      },
+      {
+        "name": "/scientific/hela",
+        "width": 1264,
+        "runs": 35,
+        "minimum": 4.004,
+        "at": "Voltar ao corpo humano",
+        "below45": [
+          [
+            "Voltar ao corpo humano",
+            4.004
+          ],
+          [
+            "BioScale",
+            4.009
+          ]
+        ]
+      },
+      {
+        "name": "/scientific/comparativo-rato",
+        "width": 1264,
+        "runs": 26,
+        "minimum": 4.004,
+        "at": "Voltar ao corpo humano",
+        "below45": [
+          [
+            "Voltar ao corpo humano",
+            4.004
+          ],
+          [
+            "BioScale",
+            4.009
+          ]
+        ]
+      }
+    ],
+    "after": [
+      {
+        "name": "/scientific/hela",
+        "width": 1264,
+        "runs": 35,
+        "minimum": 5.3,
+        "at": "Voltar ao corpo humano",
+        "below45": []
+      },
+      {
+        "name": "/scientific/comparativo-rato",
+        "width": 1264,
+        "runs": 26,
+        "minimum": 5.3,
+        "at": "Voltar ao corpo humano",
+        "below45": []
+      }
+    ]
+  },
+  "pageErrors": []
+}

@@ -1,5 +1,13 @@
 # BioScale • Retomada da integração final
 
+## Fechamento FI08 · Blocos 01–09.2
+
+O [CI 50062781445](https://github.com/yuuriic/bioscale/actions/runs/50062781445) aprovou o reparo `7f2d0a6` com 1.268 testes, 89 suítes, 47 rotas e recursos e 257 GLBs conferidos. O GitHub confirmou a assinatura. A indicação de revalidação pendente ao fim do histórico abaixo foi superada.
+
+Retomada em árvore limpa. `00bba6e` e `2f36039` são ancestrais. Claude permanece em sua worktree original. A integração é responsável somente pelo contraste em `preview/scientific/ui/scientific.module.css`, pelo teste em `scripts/testing/ci-browser.mjs` e pelas evidências e documentação deste fechamento. Nenhum contrato, modelo ou token global foi alterado.
+
+Na RTX 3050, o zoom nativo de 400% passou nas cinco rotas amostradas. Uma segunda medição com máscara de glifos descartou os falsos positivos em rótulos recortados, mas confirmou 4,004:1 no retorno das comparações. Os tokens de maior contraste elevaram o mínimo medido a 5,30:1 nas duas páginas. Teste de navegador local passou também contra a cor da linha sem transparência. [Evidência](evidence/final-integration/native-zoom-contrast.json). Próxima verificação pelo SHA exato na [fila do Actions](https://github.com/yuuriic/bioscale/actions/workflows/final-integration.yml?query=branch%3Acodex%2Ffinal-integration-01-09). Depois, consolidar os roteiros e a transição sem iniciar o Bloco 10.
+
 ## FI01–FI03 · baseline e isolamento
 
 Worktree `C:/Users/yuri_/.codex/worktrees/final-integration-01-09/BioScale`, branch `codex/final-integration-01-09`, criada sobre `00bba6e`. Ambas as pontas verificadas com `git verify-commit`. A base comum é `81ef1c9` e main permanece em `7ca4fcf`. Worktrees Claude e consolidação limpas. Portas 3247 e 3248 estavam em uso. A porta 3251 fica reservada à candidata local.
