@@ -428,7 +428,9 @@ describe("availability of the integrated catalog", () => {
     expect(graph.nodes).toHaveLength(1019);
     expect(scenes.getScene("neuron")?.assets).toEqual([]);
     expect(assets.assets).toHaveLength(112);
-    expect(assets.assets.filter(({ preview }) => preview !== undefined)).toHaveLength(51);
+    // Bloco 10.1: quatro esquemas celulares deixaram de ter prévia (a simplificação desfazia a forma que eles
+    // ensinam; docs/evaluation/A-revisao-cientifica/PREVIAS.md). Eram 51.
+    expect(assets.assets.filter(({ preview }) => preview !== undefined)).toHaveLength(47);
   });
 });
 

@@ -58,8 +58,9 @@ async function checkPublicFiles() {
 
   const glbs = execFileSync("git", ["ls-files", "-z", "--", "public/assets/models"], { cwd: root, encoding: "utf8" })
     .split("\0").filter((path) => path.endsWith(".glb"));
-  assert.equal(glbs.length, 257, "Tracked GLBs must be present. Update the inventory with any intentional change.");
-  assert.equal(glbs.filter((file) => file.includes(".preview.")).length, 54);
+  // Block 10.1 removed four cellular schematic previews (docs/evaluation/A-revisao-cientifica/PREVIAS.md): 257 → 253, 54 → 50.
+  assert.equal(glbs.length, 253, "Tracked GLBs must be present. Update the inventory with any intentional change.");
+  assert.equal(glbs.filter((file) => file.includes(".preview.")).length, 50);
   let bytes = 0;
   for (const path of glbs) {
     const source = await readFile(new URL("../../" + path, import.meta.url));
