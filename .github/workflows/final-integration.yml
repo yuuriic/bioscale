@@ -1,7 +1,7 @@
 name: BioScale final integration
 on:
   push:
-    branches: [codex/final-integration-01-09]
+    branches: [codex/final-integration-01-09, claude/block-10-validation]
 
 permissions:
   contents: read
