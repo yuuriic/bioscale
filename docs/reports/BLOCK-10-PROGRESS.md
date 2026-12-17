@@ -36,12 +36,54 @@ Pastas: `docs/evaluation/` (pacotes A–D), `scripts/science/` (auditoria reprod
    850 estruturas do atlas sem relação declarada no grafo, 2 relações `part_of` sem inversa, 5 frases com
    generalização (conferidas: todas com ressalva adequada ou descrevendo limite do recorte).
 
+2. **Prévias de carregamento** (`preview-geometry.audit.ts`): 47 prévias anatômicas preservadas (95% das
+   amostras a menos de 2% da diagonal); 4 prévias de esquemas celulares retiradas por erro comprovado de
+   representação (poros sem abertura, cromatina partida, ribossomos sumindo). 257 → 253 GLBs, 54 → 50 prévias.
+   [`PREVIAS.md`](../evaluation/A-revisao-cientifica/PREVIAS.md).
+3. **Acessibilidade técnica**: axe com WCAG 2.2 e boas práticas, 8 páginas × 2 larguras, 0 violações. Os
+   "incompletos" do axe foram medidos em pixels: 1.768 medidas, menor contraste 4,94:1. Cinco correções com
+   teste: foco visível a 320 px, foco na ficha depois da busca, anúncio curto no lugar da ficha viva, região
+   "Modelo 3D", mensagem "Câmera restaurada.". CI com `wcag22aa` e verificação do foco.
+4. **Verificação de fontes** (26 itens de prioridade 1 e amostra de 30): nenhum erro comprovado; 6
+   inconsistências documentais corrigidas com teste (F01, F02, F03, F05, F10, F12). Glândulas salivares: 4 de 4
+   conferem. [`VERIFICACAO-FONTES.md`](../evaluation/A-revisao-cientifica/VERIFICACAO-FONTES.md).
+5. **Auditoria anatômica** (`laterality.audit.ts`, `scene-sources.audit.ts`): 707 estruturas com lado, 351 pares,
+   convenção única nas duas fontes; as exceções são os pares já marcados "Lateralidade não confirmada" e os
+   aritenóideos oblíquos (cruzam a linha média). Nenhuma cena mistura HRA e BodyParts3D.
+   [`AUDITORIA-ANATOMICA.md`](../evaluation/A-revisao-cientifica/AUDITORIA-ANATOMICA.md).
+6. **Pacotes A, B, C e D** em `docs/evaluation/`, com capturas das 32 cenas, roteiro e formulário do
+   especialista, matriz e roteiros de tecnologia assistiva, protocolo e instrumentos educacionais e decisões do
+   proprietário. Nenhum campo de resultado preenchido.
+7. **Documentação**: `ACCESSIBILITY.md` (seção 10.2), `ROADMAP.md` (10.1–10.3), `ASSETS.md` (prévias).
+
+## Commits (todos assinados, `G` local e `verified: true` no GitHub)
+
+| Commit | Conteúdo | CI |
+| --- | --- | --- |
+| `574b84e` | inventário científico reproduzível | aprovado (run 50095794945) |
+| `4071b9b` | retirada das 4 prévias celulares | aprovado (50098392227) |
+| `0ca1aa4` | foco, anúncio, região do modelo, mensagem da câmera, axe 2.2 | aprovado (50101534884) |
+| `0e17662` | 6 correções documentais | aprovado (50102676890) |
+| `76618e4` | foco na ficha depois da busca | coberto pelo run de `0b90f9b` |
+| `0b90f9b` | pacotes B e C | aprovado (50103671551) |
+| `24abe53` | pacote A completo, auditoria anatômica, pacote D | ver relatório final |
+
+## Decisões tomadas nesta frente
+
+- Retirar as 4 prévias celulares: erro comprovado; a mudança está documentada e reversível (D-02).
+- Não trocar o vínculo de lateralidade de dois músculos sem especialista (D-07).
+- Não aplicar sugestões que mudam decisões aprovadas; todas em D-11.
+
+## Bloqueios e dependências humanas
+
+- Pull Request: o navegador de trabalho não tem sessão no GitHub e não há `gh` (D-12).
+- Testes reais de acessibilidade: NVDA e Firefox não instalados; celulares sem acesso ao build local (D-06).
+- Especialistas, estudantes e professores: convite depende do proprietário (D-08); ética (D-10).
+
 ## Próximas atividades
 
-Ver a seção "Em execução" abaixo, atualizada ao fim de cada etapa.
-
-## Em execução
-
-- Verificação de fontes e identificação das estruturas prioritárias (subagente, só leitura).
-- Pacotes B e C (subagentes, cada um em sua pasta).
-- Auditoria de acessibilidade técnica e prévias (coordenação).
+Marco A concluído quando o relatório final for registrado. Depois, só com pessoas:
+1. Decisões D-04, D-05, D-06, D-08, D-10.
+2. Revisão científica (Pacote A) e testes de acessibilidade (Pacote B), em paralelo.
+3. Avaliação educacional (Pacote C), depois das correções de A e B.
+4. Análise, correções, reavaliação e homologação (Marco C). O Bloco 11 não começa antes.

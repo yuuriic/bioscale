@@ -30,9 +30,9 @@ A numeração e a ordem são propostas e dependem do proprietário.
 | --- | --- | --- | --- |
 | — | Corpo anatômico definitivo | Aguardando aprovação | escolha entre os caminhos de [BODY-CANDIDATES.md](anatomy/BODY-CANDIDATES.md) |
 | — | Publicar o 09, o 09.1 e o 09.2 | Aguardando aprovação | autorização de push e deploy |
-| 10.1 | Revisão do conteúdo por especialista em anatomia | Pendente | um especialista |
-| 10.2 | Teste com leitor de tela e em aparelhos físicos | Pendente | aparelhos e pessoas ([roteiros](ACCESSIBILITY.md)) |
-| 10.3 | Teste com estudantes e professores | Pendente | participantes |
+| 10.1 | Validação científica: auditoria documental e anatômica, fontes verificadas, 6 correções, 4 prévias retiradas, pacote para especialistas ([Pacote A](evaluation/A-revisao-cientifica/README.md)) | Preparação técnica concluída (Marco A); **aguardando especialista** | especialistas em anatomia, biologia celular e molecular |
+| 10.2 | Acessibilidade real: WCAG 2.2 AA no CI, 5 correções, matriz e roteiros de tecnologia assistiva e aparelhos ([Pacote B](evaluation/B-acessibilidade/README.md)) | Preparação técnica concluída (Marco A); **aguardando testes reais** | pessoas, leitores de tela e aparelhos; decisões D-06 |
+| 10.3 | Avaliação educacional: auditoria didática da jornada, protocolo e instrumentos ([Pacote C](evaluation/C-avaliacao-educacional/PROTOCOLO.md)) | Preparação técnica concluída (Marco A); **aguardando participantes** | estudantes, professores; decisões D-05, D-08, D-10 |
 | 11 | Biblioteca e página inicial (antigo 08F) | Pendente | aprovação do 09.1 |
 | 12 | Sistemas que faltam ([inventário](anatomy/SYSTEMS-INVENTORY.md)) | Bloqueado | modelos de licença aberta, no referencial escolhido no 09.2 |
 | 13 | Abertura mais leve dos atlas | Em andamento: prévias no 09.2 | decidir se o modelo completo pode chegar sob demanda |

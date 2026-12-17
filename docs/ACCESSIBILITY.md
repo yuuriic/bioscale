@@ -1,6 +1,6 @@
 # Acessibilidade e compatibilidade
 
-O histórico de verificações abaixo cobre versões até 09.1. Para a candidata integrada de 17/12/2026, use a seção 09.2, os roteiros atualizados e o [relatório final](reports/FINAL-INTEGRATION-01-09.md). A referência é a WCAG 2.2, nível AA.
+O histórico de verificações abaixo cobre versões até 09.1. Para a candidata integrada de 17/12/2026, use a seção 09.2, os roteiros atualizados e o [relatório final](reports/FINAL-INTEGRATION-01-09.md). O Bloco 10.2 tem seção própria e um [pacote de testes reais](evaluation/B-acessibilidade/README.md). A referência é a WCAG 2.2, nível AA.
 
 **O que este documento não afirma.** Não há conformidade integral com a WCAG: a auditoria foi
 automática, com inspeção visual, e nenhum teste foi feito com leitor de tela nem com pessoas com
@@ -22,8 +22,8 @@ deficiência. Também não há compatibilidade comprovada com aparelhos físicos
 | Movimento (2.3.3) | `prefers-reduced-motion` | trocas imediatas e ondas paradas |
 | Conteúdo sem o modelo (1.1.1) | WebGL desligado | painel, textos e jornadas funcionam |
 
-O axe aponta em todas as páginas só `region`, que é recomendação e não critério da WCAG: o estado
-de carregamento fica fora de um marco.
+Até o Bloco 09.2, o axe apontava em todas as páginas só `region`, que é recomendação e não critério da
+WCAG. Desde o Bloco 10.2, a vista 3D é uma região nomeada e o axe não aponta nada (seção 10.2).
 
 ### Corrigido no Bloco 07F
 
@@ -124,6 +124,32 @@ movimento".
 ### Candidata consolidada 01–09.2
 
 Na [medição de fechamento](reports/evidence/final-integration/native-zoom-contrast.json), o zoom nativo de 400% e o reflow emulado foram ensaios separados. O nome do produto e o link de retorno das duas comparações ganharam contraste sobre as ondas. A câmera tem cinco ações de enquadramento e orientação. Os comandos incrementais usam o teclado na vista 3D ou gestos. Os resultados dos antigos botões de movimento na tabela histórica não demonstram a cobertura atual de alternativas de gesto.
+
+### Bloco 10.2 · auditoria e correções
+
+Feito por automação (Chrome com Playwright, axe-core 4.14.1) e medida de pixels. **Não é teste com
+tecnologia assistiva nem com pessoas**: esses testes estão preparados no
+[Pacote B](evaluation/B-acessibilidade/README.md) e ainda não foram feitos.
+
+| Verificação | Resultado |
+| --- | --- |
+| axe, regras WCAG 2.0, 2.1 e 2.2 A/AA e boas práticas, 8 páginas × 2 larguras (1440 e 390 px) | 0 violações |
+| Itens "incompletos" do axe (contraste sobre o modelo e as ondas) | resolvidos por medida de pixels: 1.768 medidas em 7 páginas × 3 larguras, nenhuma abaixo de 4,5:1, a menor 4,94:1 |
+| CI | o axe do CI passou a incluir as regras WCAG 2.2 AA (`wcag22aa`) e confere o foco depois da busca |
+
+| Problema encontrado | Critério | Correção |
+| --- | --- | --- |
+| A 320 px, escolher um resultado de busca deixava o foco no corpo da página, porque o título do painel estava oculto | 2.4.3 | O foco só vai a um elemento visível |
+| Escolher um resultado levava o foco ao título "Explorar", não à ficha, como este documento dizia | 2.4.3 | O foco vai ao título da ficha, a 1440 e a 320 px |
+| A ficha inteira era região viva: a cada seleção, e a cada seta numa lista de estruturas, o leitor podia reler tudo | 4.1.3 | Um status curto anuncia nome e classificação; a ficha fica logo abaixo |
+| A vista 3D e a bússola ficavam fora de qualquer região da página | boa prática (`region`) | A vista é a região "Modelo 3D", sem efeito visual |
+| "Restaurar câmera" anunciava "Visualização restaurada." | 4.1.3 | Anuncia "Câmera restaurada." |
+
+Hipóteses levantadas pela leitura do código, a confirmar com tecnologia assistiva real: H4 a H8 e H10 a H14
+em [`ROTEIROS-TECNOLOGIA-ASSISTIVA.md`](evaluation/B-acessibilidade/ROTEIROS-TECNOLOGIA-ASSISTIVA.md). Uma
+delas pode tocar numa decisão aprovada: quem não arrasta, não pinça e não usa teclado talvez não consiga
+aproximar nem girar livremente com os cinco botões da câmera (2.5.1, 2.5.7). Está em
+[D-11](evaluation/D-decisoes-proprietario.md#d-11--sugestões-que-mudariam-decisões-aprovadas), S1.
 
 ### Limitações conhecidas
 
