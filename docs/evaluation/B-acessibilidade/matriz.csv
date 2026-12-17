@@ -1,0 +1,18 @@
+﻿id;sistema;navegador;tecnologia_assistiva;aparelho;prioridade;justificativa;disponibilidade;roteiro;versao_sistema;versao_navegador;versao_ta;sha_testado;data;executor_codigo;resultado;evidencia;limitacao
+M01;Windows 11;Firefox;NVDA;Computador;Média;"Leitor gratuito e muito usado no Windows. Firefox nunca verificado no BioScale.";"Indisponível: NVDA e Firefox não instalados (P2)";"TA: T01 a T16";;;;;;;;;
+M02;Windows 11;Chrome ou Edge (anotar qual);NVDA;Computador;Alta;"Mesmo leitor nos navegadores já verificados por teclado, foco e zoom.";"Indisponível: NVDA não instalado (P2)";"TA: T01 a T16";;;;;;;;;
+M03;Windows 11;Edge;Narrador;Computador;Alta;"Único leitor de tela disponível hoje na máquina. Vem com o Windows.";Disponível;"TA: T01 a T16";;;;;;;;;
+M04;iOS;Safari;VoiceOver;iPhone 15;Alta;"Aparelho disponível. Leitor e navegador padrão do iPhone. Toque e leitor juntos.";"Depende de P1";"TA: T01 a T16 e sessão única do iPhone";;;;;;;;;
+M05;macOS;Safari;VoiceOver;Mac;Baixa;"Safari no computador nunca verificado. Sem equipamento.";"Indisponível (P3)";"TA: T01 a T16";;;;;;;;;
+M06;Android;Chrome;TalkBack;Celular Android;Alta;"Celulares Android são comuns entre estudantes. Toque e leitor juntos.";"Sem garantia (P1, P3)";"TA: T01 a T16";;;;;;;;;
+M07;Windows 11;Chrome;Só teclado (sem leitor);Computador;Alta;"Base para os leitores de computador. Foco visível e ordem do foco.";Disponível;"TA: T01 a T16, modo só teclado";;;;;;;;;
+M08;Windows 11;Edge;Só teclado (sem leitor);Computador;Média;"Confirma no Edge o que M07 encontrar.";Disponível;"TA: sessão curta";;;;;;;;;
+M09;Windows 11;Chrome;Zoom do navegador 200%;Computador;Alta;"Texto ampliado sem perda de conteúdo ou função (WCAG 1.4.4).";Disponível;"Dispositivos: D16, 200%";;;;;;;;;
+M10;Windows 11;Chrome;Zoom do navegador 400%;Computador;Alta;"Uma coluna, sem rolagem lateral (WCAG 1.4.10). Falta uso por uma pessoa.";Disponível;"Dispositivos: D16, 400%";;;;;;;;;
+M11;Windows 11;Edge;Lupa do Windows 200%;Computador;Média;"A pessoa vê só parte da tela. Mensagens fora da área ampliada podem passar despercebidas.";Disponível;"Dispositivos: D16, Lupa";;;;;;;;;
+M12;Windows 11;Chrome;Movimento reduzido (Efeitos de animação desligados);Computador;Média;"Compromisso do projeto. Critério 2.3.3 é AAA, fora da meta AA.";Disponível;"Dispositivos: D15";;;;;;;;;
+M13;iOS;Safari;Reduzir Movimento, Texto Maior e zoom do Safari;iPhone 15;Média;"Ajustes comuns no celular, sem leitor de tela.";"Depende de P1";"Sessão única do iPhone, parte 4";;;;;;;;;
+M14;iOS;Safari;Nenhuma (toque);iPhone 15;Alta;"Uso comum do público. Desempenho, retrato e paisagem, falha de rede.";"Depende de P1";"Dispositivos: D01 a D17 ou sessão única";;;;;;;;;
+M15;Android;Chrome;Nenhuma (toque);Celular Android de entrada (3 ou 4 GB);Alta;"Aparelhos simples mostram limites de memória e desempenho.";"Sem garantia (P1, P3)";"Dispositivos: D01 a D17";;;;;;;;;
+M16;iPadOS ou Android;Safari ou Chrome;Nenhuma (toque);Tablet;Média;"Tela média: o painel Explorar fica atrás de um botão.";"Sem garantia";"Dispositivos: D01 a D17";;;;;;;;;
+M17;Windows 11;Chrome;Nenhuma (mouse e touchpad);Notebook;Média;"Gestos de touchpad e tela menor.";"Disponível (computador do projeto)";"Dispositivos: D01 a D17";;;;;;;;;
