@@ -111,6 +111,8 @@ async function explore() {
   await explorer.getByRole("searchbox").fill("Medula espinal");
   await explorer.getByRole("button", { name: /^Medula espinal/ }).first().click();
   await page.getByRole("complementary", { name: "Estrutura" }).getByRole("heading", { name: "Medula espinal" }).waitFor();
+  // Block 10.2: choosing a result takes focus to the structure heading, as docs/ACCESSIBILITY.md says.
+  await page.waitForFunction(() => document.activeElement?.id === "exploration-structure", undefined, { timeout: 5000 });
   assert.equal(await page.locator('nav[aria-label=Escalas] [aria-current=step]').count(), 1);
   await page.locator("nav[aria-label=Escalas] button[title^=Organismo]").click();
   await page.getByRole("complementary", { name: "Estrutura" }).getByRole("heading", { name: "Corpo humano" }).waitFor();

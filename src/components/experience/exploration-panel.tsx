@@ -163,10 +163,11 @@ export function ExplorationPanel({
  * Um comando pode remover ou desabilitar o próprio controle ("Limpar seleção",
  * "Ocultar", "Voltar" na primeira cena), e o navegador larga o foco no início
  * da página. Ele passa ao comando vizinho, se o controle ainda existe, ou ao
- * título do painel em que estava, ou ao da estrutura exibida.
+ * título do painel em que estava, ou ao da estrutura exibida. Um resultado de
+ * busca escolhido leva o foco direto à ficha da estrutura (Bloco 10.2).
  */
 function useKeptFocus() {
-  const focused = useRef<{ readonly element: HTMLElement; readonly panel: HTMLElement | null } | null>(null);
+  const focused = useRef<{ readonly element: HTMLElement; readonly panel: HTMLElement | null; readonly found: boolean } | null>(null);
   useEffect(() => {
     const last = focused.current;
     if (last === null || (last.element.isConnected && !last.element.matches(":disabled"))) {
@@ -179,11 +180,13 @@ function useKeptFocus() {
     const inPanel = last.panel?.isConnected ? last.panel : undefined;
     const title = shown(inPanel?.querySelector<HTMLElement>("h2[tabindex]"));
     const first = shown(inPanel?.querySelector<HTMLElement>("input:enabled, button:enabled"));
-    (neighbour ?? title ?? shown(document.getElementById("exploration-structure")) ?? first)?.focus();
+    const structure = shown(document.getElementById("exploration-structure"));
+    ((last.found ? structure : undefined) ?? neighbour ?? title ?? structure ?? first)?.focus();
   });
   return {
     onFocus: ({ target }: FocusEvent<HTMLElement>) => {
-      focused.current = { element: target, panel: target.closest("aside") };
+      // Guardado no foco: depois de escolhido, o resultado sai da lista e já não está dentro da busca.
+      focused.current = { element: target, panel: target.closest("aside"), found: target.closest('[role="search"] li') !== null };
     },
     onBlur: ({ target }: FocusEvent<HTMLElement>) => {
       // O foco perdido por remoção ou desabilitação continua a ser deste painel.
