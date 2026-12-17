@@ -404,8 +404,8 @@ export const atlasMuscles = [
 // Músculos representados só por cabeças ou porções: o índice não traz o conceito do músculo inteiro,
 // então o nó existe sem identificador externo. [nó, nome, camada das partes]
 export const atlasMuscleParents = [
-  ["left-trapezius","Trapézio esquerdo","back-extrinsic"],
-  ["right-trapezius","Trapézio direito","back-extrinsic"],
+  ["left-trapezius","Músculo trapézio esquerdo","back-extrinsic"],
+  ["right-trapezius","Músculo trapézio direito","back-extrinsic"],
   ["left-flexor-hallucis-brevis","Flexor curto do hálux esquerdo","foot"],
   ["right-flexor-hallucis-brevis","Flexor curto do hálux direito","foot"],
   ["left-adductor-hallucis","Adutor do hálux esquerdo","foot"],

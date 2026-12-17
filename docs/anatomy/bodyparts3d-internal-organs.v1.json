@@ -1340,7 +1340,7 @@
     },
     {
       "region": "regional-arteries",
-      "name": "Artéria mesentérica superior",
+      "name": "Tronco da artéria mesentérica superior",
       "nodeId": "superior-mesenteric-artery",
       "fma": "FMA:66358",
       "en": "trunk of superior mesenteric artery",

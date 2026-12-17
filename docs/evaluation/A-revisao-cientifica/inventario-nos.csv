@@ -13,7 +13,7 @@ human;Corpo humano;;anatomy;body;organism;;1;openstax-anatomy-physiology-2e-1-2;
 mitochondrion;Mitocôndria;;cellular;organelle;organelle;GO:0005739;3;openstax-biology-2e-4-3 go-0005739 uthealth-neuroscience-online-1-8;pending_review;neuronal-cell-body;schematic;;todas as;1;generalizacao
 nervous-tissue;Tecido nervoso;;histology;tissue;tissue;UBERON:0003714;3;openstax-anatomy-physiology-2e-12-2 openstax-anatomy-physiology-2e-12-1 openstax-anatomy-physiology-2e-13-2;pending_review;nervous-tissue;schematic;do-corpo-ao-dna#4;;1;
 neuroglia;Células da glia;neuroglia;cellular;cell;cell;CL:0000125;1;openstax-anatomy-physiology-2e-12-2;pending_review;nervous-tissue;schematic;;;1;sem-relacao
-neuron;Neurônio;;cellular;cell;cell;CL:0000540;1;openstax-anatomy-physiology-2e-12-2;pending_review;nervous-tissue;schematic;do-corpo-ao-dna#5;;1;
+neuron;Neurônio;;cellular;cell;cell;CL:0000540;2;openstax-anatomy-physiology-2e-12-2 openstax-anatomy-physiology-2e-13-2;pending_review;nervous-tissue;schematic;do-corpo-ao-dna#5;;1;
 neuronal-cell-body;Corpo celular do neurônio;soma;cellular;cellular_structure;cell;GO:0043025;2;openstax-anatomy-physiology-2e-12-2 uthealth-neuroscience-online-1-8;pending_review;neuronal-cell-body;schematic;do-corpo-ao-dna#6 do-corpo-ao-dna#7 do-corpo-ao-dna#8;;1;
 nuclear-envelope;Envelope nuclear;;cellular;cellular_structure;organelle;GO:0005635;3;openstax-biology-2e-4-3 go-0005635 openstax-biology-2e-4-4;pending_review;nucleus;schematic;;;1;
 nuclear-pore-complex;Complexo de poro nuclear;;cellular;cellular_structure;molecule;GO:0005643;2;go-0005643 openstax-biology-2e-4-3;pending_review;nucleus;schematic;;;1;sem-relacao
@@ -449,7 +449,7 @@ left-tibia;Tíbia esquerda;;anatomy;anatomical_structure;organ;FMA:24478;3;opens
 left-tibialis-anterior;Tibial anterior esquerdo;;anatomy;anatomical_structure;organ;FMA:22545;2;openstax-ap2-11-6 bodyparts3d-4;pending_review;muscular-system musculoskeletal-system anatomy;reference-model;;;3;
 left-tibialis-posterior;Tibial posterior esquerdo;;anatomy;anatomical_structure;organ;FMA:65019;2;openstax-ap2-11-6 bodyparts3d-4;pending_review;muscular-system musculoskeletal-system anatomy;reference-model;;;3;sem-relacao
 left-transversus-thoracis;Transverso do tórax esquerdo;;anatomy;anatomical_structure;organ;FMA:9762;3;openstax-ap2-11-4 openstax-ap2-11-5 bodyparts3d-4;pending_review;muscular-system musculoskeletal-system anatomy;reference-model;;;3;sem-relacao
-left-trapezium;Trapézio esquerdo;;anatomy;anatomical_structure;organ;FMA:24444;2;openstax-ap2-appendicular bodyparts3d-4;pending_review;skeletal-system musculoskeletal-system anatomy;reference-model;;;3;nome-duplicado sem-relacao
+left-trapezium;Osso trapézio esquerdo;;anatomy;anatomical_structure;organ;FMA:24444;2;openstax-ap2-appendicular bodyparts3d-4;pending_review;skeletal-system musculoskeletal-system anatomy;reference-model;;;3;sem-relacao
 left-trapezoid;Trapezoide esquerdo;;anatomy;anatomical_structure;organ;FMA:24445;2;openstax-ap2-appendicular bodyparts3d-4;pending_review;skeletal-system musculoskeletal-system anatomy;reference-model;;;3;sem-relacao
 left-triquetral;Piramidal esquerdo;;anatomy;anatomical_structure;organ;FMA:24440;2;openstax-ap2-appendicular bodyparts3d-4;pending_review;skeletal-system musculoskeletal-system anatomy;reference-model;;;3;sem-relacao
 left-trochlear-nerve;Nervo troclear esquerdo (IV);;anatomy;anatomical_structure;organ;FMA:50882;4;openstax-ap2-peripheral-nervous-system ncbi-ocular-nerves bodyparts3d-4 ncbi-trochlear-nerve;pending_review;peripheral-nervous-system head-neuroanatomy anatomy;reference-model;;;3;
@@ -795,7 +795,7 @@ right-tibia;Tíbia direita;;anatomy;anatomical_structure;organ;FMA:24477;3;opens
 right-tibialis-anterior;Tibial anterior direito;;anatomy;anatomical_structure;organ;FMA:22544;2;openstax-ap2-11-6 bodyparts3d-4;pending_review;muscular-system musculoskeletal-system anatomy;reference-model;;;3;
 right-tibialis-posterior;Tibial posterior direito;;anatomy;anatomical_structure;organ;FMA:65018;2;openstax-ap2-11-6 bodyparts3d-4;pending_review;muscular-system musculoskeletal-system anatomy;reference-model;;;3;sem-relacao
 right-transversus-thoracis;Transverso do tórax direito;;anatomy;anatomical_structure;organ;FMA:9761;3;openstax-ap2-11-4 openstax-ap2-11-5 bodyparts3d-4;pending_review;muscular-system musculoskeletal-system anatomy;reference-model;;;3;sem-relacao
-right-trapezium;Trapézio direito;;anatomy;anatomical_structure;organ;FMA:24443;2;openstax-ap2-appendicular bodyparts3d-4;pending_review;skeletal-system musculoskeletal-system anatomy;reference-model;;;3;nome-duplicado sem-relacao
+right-trapezium;Osso trapézio direito;;anatomy;anatomical_structure;organ;FMA:24443;2;openstax-ap2-appendicular bodyparts3d-4;pending_review;skeletal-system musculoskeletal-system anatomy;reference-model;;;3;sem-relacao
 right-trapezoid;Trapezoide direito;;anatomy;anatomical_structure;organ;FMA:23725;2;openstax-ap2-appendicular bodyparts3d-4;pending_review;skeletal-system musculoskeletal-system anatomy;reference-model;;;3;sem-relacao
 right-triquetral;Piramidal direito;;anatomy;anatomical_structure;organ;FMA:24439;2;openstax-ap2-appendicular bodyparts3d-4;pending_review;skeletal-system musculoskeletal-system anatomy;reference-model;;;3;sem-relacao
 right-trochlear-nerve;Nervo troclear direito (IV);;anatomy;anatomical_structure;organ;FMA:50881;4;openstax-ap2-peripheral-nervous-system ncbi-ocular-nerves bodyparts3d-4 ncbi-trochlear-nerve;pending_review;peripheral-nervous-system head-neuroanatomy anatomy;reference-model;;;3;
@@ -879,7 +879,7 @@ straight-part-of-right-cricothyroid;Parte reta do cricotireóideo direito;;anato
 superficial-head-of-left-flexor-pollicis-brevis;Cabeça superficial do flexor curto do polegar esquerdo;;anatomy;anatomical_structure;organ;FMA:65199;2;openstax-ap2-11-5 bodyparts3d-4;pending_review;muscular-system musculoskeletal-system anatomy;reference-model;;;3;sem-relacao
 superficial-head-of-right-flexor-pollicis-brevis;Cabeça superficial do flexor curto do polegar direito;;anatomy;anatomical_structure;organ;FMA:65198;2;openstax-ap2-11-5 bodyparts3d-4;pending_review;muscular-system musculoskeletal-system anatomy;reference-model;;;3;sem-relacao
 superficial-perineal-muscle;Músculos superficiais do períneo;;anatomy;anatomical_structure;organ;FMA:19728;3;openstax-ap2-11-6 openstax-ap2-11-4 bodyparts3d-4;pending_review;muscular-system musculoskeletal-system anatomy;reference-model;;;3;sem-relacao
-superior-mesenteric-artery;Artéria mesentérica superior;trunk of superior mesenteric artery;anatomy;anatomical_structure;organ;FMA:66358;2;openstax-ap2-20-5 bodyparts3d-4;pending_review;great-vessels anatomy;reference-model;;;3;sem-relacao
+superior-mesenteric-artery;Tronco da artéria mesentérica superior;trunk of superior mesenteric artery;anatomy;anatomical_structure;organ;FMA:66358;2;openstax-ap2-20-5 bodyparts3d-4;pending_review;great-vessels anatomy;reference-model;;;3;sem-relacao
 superior-oblique-part-of-longus-colli;Parte oblíqua superior do longo do pescoço;;anatomy;anatomical_structure;organ;FMA:46280;2;openstax-ap2-11-3 bodyparts3d-4;pending_review;muscular-system musculoskeletal-system anatomy;reference-model;;;3;sem-relacao
 superior-vena-cava;Veia cava superior;superior vena cava;anatomy;anatomical_structure;organ;FMA:4720;2;openstax-ap2-20-5 bodyparts3d-4;pending_review;great-vessels anatomy;reference-model;;;3;sem-relacao
 third-lumbrical-of-left-foot;3º lumbrical do pé esquerdo;;anatomy;anatomical_structure;organ;FMA:37486;2;openstax-ap2-11-6 bodyparts3d-4;pending_review;muscular-system musculoskeletal-system anatomy;reference-model;;;3;sem-relacao
@@ -967,7 +967,7 @@ left-lung;Pulmão esquerdo;;anatomy;organ;organ;UBERON:0002168;1;openstax-ap2-22
 left-pectoralis-major;Peitoral maior esquerdo;;anatomy;anatomical_structure;organ;;3;openstax-ap2-11-4 openstax-ap2-11-5 bodyparts3d-4;pending_review;;;;;4;sem-id-ontologia
 left-pronator-teres;Pronador redondo esquerdo;;anatomy;anatomical_structure;organ;;2;openstax-ap2-11-5 bodyparts3d-4;pending_review;;;;;4;sem-id-ontologia
 left-quadriceps-femoris;Quadríceps femoral esquerdo;;anatomy;anatomical_structure;organ;;2;openstax-ap2-11-6 bodyparts3d-4;pending_review;;;;;4;sem-id-ontologia
-left-trapezius;Trapézio esquerdo;;anatomy;anatomical_structure;organ;;3;openstax-ap2-11-3 openstax-ap2-11-5 bodyparts3d-4;pending_review;;;;;4;sem-id-ontologia nome-duplicado
+left-trapezius;Músculo trapézio esquerdo;;anatomy;anatomical_structure;organ;;3;openstax-ap2-11-3 openstax-ap2-11-5 bodyparts3d-4;pending_review;;;;;4;sem-id-ontologia
 left-triceps-brachii;Tríceps braquial esquerdo;;anatomy;anatomical_structure;organ;;2;openstax-ap2-11-5 bodyparts3d-4;pending_review;;;;;4;sem-id-ontologia
 left-uterine-tube;Tuba uterina esquerda;;anatomy;organ;organ;UBERON:0001303;1;openstax-ap2-27-2;pending_review;;;;;4;
 leg-muscles;Músculos da perna;;anatomy;anatomical_structure;organ;;2;openstax-ap2-11-6 bodyparts3d-4;pending_review;;;;;4;sem-id-ontologia
@@ -997,7 +997,7 @@ right-lung;Pulmão direito;;anatomy;organ;organ;UBERON:0002167;1;openstax-ap2-22
 right-pectoralis-major;Peitoral maior direito;;anatomy;anatomical_structure;organ;;3;openstax-ap2-11-4 openstax-ap2-11-5 bodyparts3d-4;pending_review;;;;;4;sem-id-ontologia
 right-pronator-teres;Pronador redondo direito;;anatomy;anatomical_structure;organ;;2;openstax-ap2-11-5 bodyparts3d-4;pending_review;;;;;4;sem-id-ontologia
 right-quadriceps-femoris;Quadríceps femoral direito;;anatomy;anatomical_structure;organ;;2;openstax-ap2-11-6 bodyparts3d-4;pending_review;;;;;4;sem-id-ontologia
-right-trapezius;Trapézio direito;;anatomy;anatomical_structure;organ;;3;openstax-ap2-11-3 openstax-ap2-11-5 bodyparts3d-4;pending_review;;;;;4;sem-id-ontologia nome-duplicado
+right-trapezius;Músculo trapézio direito;;anatomy;anatomical_structure;organ;;3;openstax-ap2-11-3 openstax-ap2-11-5 bodyparts3d-4;pending_review;;;;;4;sem-id-ontologia
 right-triceps-brachii;Tríceps braquial direito;;anatomy;anatomical_structure;organ;;2;openstax-ap2-11-5 bodyparts3d-4;pending_review;;;;;4;sem-id-ontologia
 right-uterine-tube;Tuba uterina direita;;anatomy;organ;organ;UBERON:0001302;1;openstax-ap2-27-2;pending_review;;;;;4;
 shoulder-arm-muscles;Músculos do ombro e do braço;;anatomy;anatomical_structure;organ;;2;openstax-ap2-11-5 bodyparts3d-4;pending_review;;;;;4;sem-id-ontologia

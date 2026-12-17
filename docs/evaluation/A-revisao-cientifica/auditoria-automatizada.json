@@ -3,7 +3,7 @@
     "nodes": 1019,
     "scenes": 32,
     "assets": 112,
-    "trackedGlb": 257,
+    "trackedGlb": 253,
     "glbOutsideCatalog": 94,
     "journeySteps": [
       [
@@ -24,7 +24,7 @@
       "fonte-web-sem-data": 0,
       "marcado-aprovado": 0,
       "sem-id-ontologia": 95,
-      "nome-duplicado": 4,
+      "nome-duplicado": 0,
       "sem-relacao": 850,
       "parte-sem-inversa": 2,
       "generalizacao": 5
@@ -46,22 +46,7 @@
       "CC0 1.0": 2
     },
     "partOfCycles": [],
-    "duplicateNames": [
-      {
-        "name": "trapézio esquerdo",
-        "ids": [
-          "left-trapezium",
-          "left-trapezius"
-        ]
-      },
-      {
-        "name": "trapézio direito",
-        "ids": [
-          "right-trapezium",
-          "right-trapezius"
-        ]
-      }
-    ]
+    "duplicateNames": []
   },
   "glbOutsideCatalog": [
     "/assets/models/anatomy/human/human-body-surface.v2.glb",

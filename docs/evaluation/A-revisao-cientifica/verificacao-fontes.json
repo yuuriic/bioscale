@@ -1,0 +1,306 @@
+{
+  "bloco": "10.1 revisão científica: verificação de fontes",
+  "data": "2026-12-17",
+  "commit_base": "a1383db",
+  "branch": "claude/block-10-validation",
+  "metodo": {
+    "escopo": "26 nós de prioridade 1 (inventario-nos.csv), glândulas salivares do candidato BodyParts3D, duplicidade trapézio, amostra de 30 nós do atlas (prioridades 2 e 3).",
+    "fontes_consultadas": [
+      {"nome": "RCSB PDB Data API", "url": "https://data.rcsb.org/rest/v1/core/entry/6KE9", "versao": "6KE9 revisão 1.2 (2023-11-22)"},
+      {"nome": "UniProtKB REST", "url": "https://rest.uniprot.org/uniprotkb/P68431.json", "versao": "consulta 2026-12-17"},
+      {"nome": "Europe PMC REST (resumos)", "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1093/nar/gkaa289", "versao": "consulta 2026-12-17"},
+      {"nome": "EMBL-EBI OLS4 API", "url": "https://www.ebi.ac.uk/ols4/api/", "versao": "GO 2026-07-26; CL 2026-11-13; UBERON releases/2026-11-05; FMA 5.1.0"},
+      {"nome": "OpenStax Anatomy and Physiology 2e / Biology 2e (HTML)", "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/13-2-the-central-nervous-system", "versao": "páginas servidas em 2026-12-17"},
+      {"nome": "Neuroscience Online, cap. 8", "url": "https://nba.uth.tmc.edu/neuroscience/m/s1/chapter08.html", "versao": "Revised 18 August 2026"},
+      {"nome": "BodyParts3D 4.0, listas oficiais", "url": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/", "versao": "isa_element_parts.txt e partof_element_parts.txt (Last-Modified 2013-05-22)"},
+      {"nome": "FIPAT/IFAA TA98 Entity Pages", "url": "https://ifaa.unifr.ch/Public/EntryPage/TA98%20Tree/Entity%20TA98%20EN/02.4.08.008%20Entity%20TA98%20EN.htm", "versao": "página datada de 29.01.2013"},
+      {"nome": "Wikidata SPARQL (fonte secundária, só para ID TA2 e rótulo pt)", "url": "https://query.wikidata.org/", "versao": "consulta 2026-12-17"}
+    ],
+    "classificacoes": ["erro comprovado", "inconsistência documental", "limitação científica", "hipótese de erro", "ausência de evidência", "necessita avaliação especializada", "conforme"]
+  },
+  "tarefa1_prioridade1": [
+    {
+      "id": "F01",
+      "entidade": "histone-h2a, histone-h2b, histone-h3, histone-h4",
+      "arquivo": "src/content/nodes/molecular/core-histones.ts",
+      "afirmacao_original": "A cauda amino-terminal passa sobre e entre as voltas do DNA enrolado no octâmero. / No PDB 6KE9, a sequência depositada da histona humana ${variant} tem ${residues} resíduos.",
+      "problema": "As sequências depositadas no 6KE9 começam depois da cauda amino-terminal. O modelo exibido não tem as caudas que o texto descreve, e o texto não avisa isso.",
+      "fonte_consultada": [
+        {"nome": "RCSB PDB 6KE9, entidades 1 a 4", "url": "https://data.rcsb.org/rest/v1/core/polymer_entity/6KE9/1", "id_persistente": "doi:10.2210/pdb6ke9/pdb"},
+        {"nome": "UniProt P68431 (H3.1), P62805 (H4), P04908 (H2A tipo 1-B/E), O60814 (H2B tipo 1-K)", "url": "https://rest.uniprot.org/uniprotkb/P68431.json", "id_persistente": "UniProtKB:P68431"}
+      ],
+      "evidencia": "Alinhamento exato da sequência depositada com a UniProt (numeração da proteína madura, sem Met inicial): H3.1 40–135 de 135; H4 16–102 de 102; H2A 14–118 de 129; H2B 31–125 de 125. Os comprimentos citados no texto (96, 87, 105, 95) estão corretos.",
+      "classificacao": "inconsistência documental",
+      "correcao_sugerida": "No PDB 6KE9, a sequência depositada da histona humana ${variant} tem ${residues} resíduos e não inclui a maior parte da cauda amino-terminal. Por isso, as caudas descritas acima não aparecem no modelo.",
+      "necessita_especialista": false,
+      "gravidade": "média",
+      "impacto_educacional": "O aluno lê sobre caudas que passam sobre o DNA e não as encontra no modelo. Pode concluir que as caudas não existem ou que o modelo está errado."
+    },
+    {
+      "id": "F02",
+      "entidade": "nucleosome (nó e cena)",
+      "arquivo": "src/content/nodes/molecular/nucleosome.ts; src/app/experience-config.ts (cena nucleosome, note)",
+      "afirmacao_original": "As caudas das histonas, na ponta amino-terminal, passam sobre e entre as voltas do DNA. / note: As histonas mostram apenas regiões com coordenadas depositadas.",
+      "problema": "Mesma causa de F01. A nota da cena é verdadeira, mas não diz que faltam as caudas. A afirmação do texto (Luger 1997) não é visível na estrutura mostrada.",
+      "fonte_consultada": [
+        {"nome": "RCSB PDB 6KE9", "url": "https://www.rcsb.org/structure/6KE9", "id_persistente": "doi:10.2210/pdb6ke9/pdb"},
+        {"nome": "Luger et al. 1997, resumo (Europe PMC)", "url": "https://europepmc.org/article/MED/9305837", "id_persistente": "doi:10.1038/38444; PMID:9305837"}
+      ],
+      "evidencia": "O resumo de Luger 1997 sustenta a afirmação sobre as caudas. As sequências depositadas no 6KE9 não as incluem (ver F01).",
+      "classificacao": "inconsistência documental",
+      "correcao_sugerida": "note: A partícula foi reconstituída em laboratório, sem DNA de ligação nem histona H1. As sequências depositadas das histonas não incluem a maior parte das caudas amino-terminais, que por isso não aparecem. As cores e espessuras são ilustrativas.",
+      "necessita_especialista": false,
+      "gravidade": "média",
+      "impacto_educacional": "Igual a F01, na etapa 13 da jornada."
+    },
+    {
+      "id": "F03",
+      "entidade": "spinal-cord",
+      "arquivo": "src/content/nodes/anatomy/spinal-cord.ts",
+      "afirmacao_original": "A medula espinal faz parte do sistema nervoso central e fica na cavidade vertebral da coluna vertebral. O tronco encefálico a conecta ao encéfalo.",
+      "problema": "Em português, o tronco encefálico é parte do encéfalo. A frase sugere que ele fica fora do encéfalo. A fonte em inglês é ambígua: chama o tronco de região do encéfalo adulto e, no mesmo texto, diz que ele liga o encéfalo à medula. O termo da TA para o espaço é canal vertebral.",
+      "fonte_consultada": [
+        {"nome": "UBERON spinal cord (OLS4)", "url": "https://www.ebi.ac.uk/ols4/ontologies/uberon/classes/http%253A%252F%252Fpurl.obolibrary.org%252Fobo%252FUBERON_0002240", "id_persistente": "UBERON:0002240"},
+        {"nome": "OpenStax A&P 2e, 13.2", "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/13-2-the-central-nervous-system", "id_persistente": "sem DOI; seção 13.2"},
+        {"nome": "OpenStax A&P 2e, 12.1", "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/12-1-basic-structure-and-function-of-the-nervous-system", "id_persistente": "sem DOI; seção 12.1"}
+      ],
+      "evidencia": "UBERON define a medula como contínua com o encéfalo e caudal a ele, separada no plano do forame magno. OpenStax 13.2 lista o tronco encefálico entre as quatro regiões do encéfalo adulto. OpenStax 12.1 usa 'vertebral cavity'.",
+      "classificacao": "inconsistência documental",
+      "correcao_sugerida": "A medula espinal faz parte do sistema nervoso central e fica no canal vertebral. Na altura do forame magno, ela continua com o tronco encefálico, a parte do encéfalo mais próxima dela.",
+      "necessita_especialista": true,
+      "gravidade": "média",
+      "impacto_educacional": "Pode ensinar que encéfalo e tronco encefálico são estruturas separadas, o que contraria a terminologia anatômica."
+    },
+    {
+      "id": "F04",
+      "entidade": "spinal-cord",
+      "arquivo": "src/content/nodes/anatomy/spinal-cord.ts",
+      "afirmacao_original": "Em corte transversal, a substância cinzenta tem um contorno semelhante à letra H.",
+      "problema": "As fontes citadas no nó não trazem a comparação com a letra H. OpenStax 13.2 compara a forma a uma mancha de teste de tinta.",
+      "fonte_consultada": [
+        {"nome": "OpenStax A&P 2e, 13.2", "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/13-2-the-central-nervous-system", "id_persistente": "sem DOI; seção 13.2"}
+      ],
+      "evidencia": "Busca textual nas seções 12.1 e 13.2: não há a comparação com H. A afirmação é comum em livros-texto, mas não está nas fontes vinculadas.",
+      "classificacao": "ausência de evidência",
+      "correcao_sugerida": "Em corte transversal, a substância cinzenta fica no centro, cercada pela substância branca, e forma cornos anteriores e posteriores.",
+      "necessita_especialista": false,
+      "gravidade": "baixa",
+      "impacto_educacional": "Pequeno. A frase atual não está errada, só não tem fonte vinculada."
+    },
+    {
+      "id": "F05",
+      "entidade": "neuron",
+      "arquivo": "src/content/nodes/cellular/neuron.ts",
+      "afirmacao_original": "Um neurônio multipolar, como o motoneurônio desta jornada, tem um axônio e vários dendritos.",
+      "problema": "O nó é genérico (CL:0000540 neuron) e também aparece fora da jornada, por exemplo na cena do tecido nervoso. A frase prende o texto à jornada. Não há fonte no nó sobre motoneurônios.",
+      "fonte_consultada": [
+        {"nome": "CL neuron (OLS4)", "url": "https://www.ebi.ac.uk/ols4/ontologies/cl/classes/http%253A%252F%252Fpurl.obolibrary.org%252Fobo%252FCL_0000540", "id_persistente": "CL:0000540"},
+        {"nome": "OpenStax A&P 2e, 13.2", "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/13-2-the-central-nervous-system", "id_persistente": "sem DOI; seção 13.2"},
+        {"nome": "OpenStax A&P 2e, 12.2", "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/12-2-nervous-tissue", "id_persistente": "sem DOI; seção 12.2"}
+      ],
+      "evidencia": "OpenStax 13.2 cita motoneurônios multipolares no corno anterior. OpenStax 12.2 diz que neurônios multipolares têm um axônio e dois ou mais dendritos.",
+      "classificacao": "inconsistência documental",
+      "correcao_sugerida": "O corpo celular do neurônio abriga o núcleo e a maior parte das organelas. Neurônios multipolares, como os motoneurônios do corno anterior da medula espinal, têm um axônio e dois ou mais dendritos. (Acrescentar openStaxAnatomyCentralNervousSystem às fontes.)",
+      "necessita_especialista": false,
+      "gravidade": "baixa",
+      "impacto_educacional": "Fora da jornada, a frase 'desta jornada' confunde. O texto atual não está cientificamente errado."
+    },
+    {
+      "id": "F06",
+      "entidade": "etapa 5 da jornada (neuronio)",
+      "arquivo": "src/app/experience-config.ts (APPLICATION_GUIDED_EXPERIENCES, etapa 'neuronio')",
+      "afirmacao_original": "O motoneurônio conduz sinais da medula até os músculos.",
+      "problema": "A afirmação é correta, mas nenhum nó com fonte a sustenta. O nó mostrado é o neurônio genérico.",
+      "fonte_consultada": [
+        {"nome": "CL spinal cord motor neuron (OLS4)", "url": "https://www.ebi.ac.uk/ols4/ontologies/cl/classes/http%253A%252F%252Fpurl.obolibrary.org%252Fobo%252FCL_0011001", "id_persistente": "CL:0011001"}
+      ],
+      "evidencia": "A definição de CL:0011001 descreve um motoneurônio que sai da medula espinal em direção a um músculo.",
+      "classificacao": "ausência de evidência",
+      "correcao_sugerida": "Sem mudança no texto da etapa. Registrar CL:0011001 (spinal cord motor neuron) como referência da etapa ou citar OpenStax 13.2 no nó neuron (ver F05).",
+      "necessita_especialista": false,
+      "gravidade": "baixa",
+      "impacto_educacional": "Nenhum para o aluno; afeta só a rastreabilidade."
+    },
+    {
+      "id": "F07",
+      "entidade": "histone-h2a, histone-h2b, histone-h3",
+      "arquivo": "src/content/nodes/molecular/core-histones.ts",
+      "afirmacao_original": "Histona H2A / H2B / H3 (nomes genéricos); 'a sequência depositada da histona humana H3'.",
+      "problema": "No 6KE9, as histonas são variantes específicas: H3.1, H2A tipo 1-B/E e H2B tipo 1-K. O texto usa o nome genérico ao citar a estrutura.",
+      "fonte_consultada": [
+        {"nome": "RCSB PDB 6KE9, entidades 1 a 4", "url": "https://www.rcsb.org/structure/6KE9", "id_persistente": "doi:10.2210/pdb6ke9/pdb"}
+      ],
+      "evidencia": "Descrições das entidades: Histone H3.1 (P68431), Histone H4 (P62805), Histone H2A type 1-B/E (P04908), Histone H2B type 1-K (O60814). Origem Homo sapiens, expressão em Escherichia coli.",
+      "classificacao": "limitação científica",
+      "correcao_sugerida": "Na frase sobre o 6KE9, nomear a variante: 'No PDB 6KE9, a histona é a H3.1 humana (UniProt P68431), e a sequência depositada tem 96 resíduos...' (H2A tipo 1-B/E, P04908; H2B tipo 1-K, O60814; H4, P62805).",
+      "necessita_especialista": false,
+      "gravidade": "baixa",
+      "impacto_educacional": "Pequeno. Ajuda a mostrar que existem variantes de histonas."
+    },
+    {
+      "id": "F08",
+      "entidade": "mitochondrion",
+      "arquivo": "src/content/nodes/cellular/mitochondrion.ts",
+      "afirmacao_original": "Mitocôndrias são organelas ovais delimitadas por membrana dupla, responsáveis pela produção de ATP.",
+      "problema": "O texto NÃO afirma origem materna (ponto de risco verificado: sem problema). Restam duas simplificações: a forma 'oval' não vale para todas as mitocôndrias, e o ATP também é produzido fora delas (glicólise).",
+      "fonte_consultada": [
+        {"nome": "OpenStax Biology 2e, 4.3", "url": "https://openstax.org/books/biology-2e/pages/4-3-eukaryotic-cells", "id_persistente": "sem DOI; seção 4.3"},
+        {"nome": "GO mitochondrion (OLS4)", "url": "https://www.ebi.ac.uk/ols4/ontologies/go/classes/http%253A%252F%252Fpurl.obolibrary.org%252Fobo%252FGO_0005739", "id_persistente": "GO:0005739"}
+      ],
+      "evidencia": "OpenStax usa 'oval-shaped' e 'responsible for making ATP'. A definição do GO fala em números, formas e tamanhos variados. O texto segue a fonte; a simplificação vem da fonte.",
+      "classificacao": "limitação científica",
+      "correcao_sugerida": "Mitocôndrias são organelas delimitadas por membrana dupla, de forma variável, muitas vezes oval ou alongada. São o principal local de produção de ATP, a principal molécula transportadora de energia da célula.",
+      "necessita_especialista": true,
+      "gravidade": "baixa",
+      "impacto_educacional": "Pequeno. Evita a ideia de forma única."
+    },
+    {
+      "id": "F09",
+      "entidade": "human, dna, nucleobase, sugar-phosphate-backbone, histonas",
+      "arquivo": "src/content/nodes/anatomy/human.ts; src/content/nodes/molecular/*.ts",
+      "afirmacao_original": "(sem externalIds)",
+      "problema": "Sete nós de prioridade 1 não têm identificador externo. Não é erro, mas reduz a rastreabilidade.",
+      "fonte_consultada": [
+        {"nome": "ChEBI via OLS4", "url": "https://www.ebi.ac.uk/ols4/ontologies/chebi/classes/http%253A%252F%252Fpurl.obolibrary.org%252Fobo%252FCHEBI_16991", "id_persistente": "CHEBI:16991"},
+        {"nome": "UBERON multicellular organism", "url": "https://www.ebi.ac.uk/ols4/ontologies/uberon/classes/http%253A%252F%252Fpurl.obolibrary.org%252Fobo%252FUBERON_0000468", "id_persistente": "UBERON:0000468"}
+      ],
+      "evidencia": "Termos existentes e não obsoletos: CHEBI:16991 'deoxyribonucleic acid'; CHEBI:18282 'nucleobase'; UBERON:0000468 'multicellular organism'; NCBITaxon:9606 'Homo sapiens'. Para histonas genéricas, não há um único UniProt adequado.",
+      "classificacao": "ausência de evidência",
+      "correcao_sugerida": "Avaliar: dna → CHEBI:16991; nucleobase → CHEBI:18282; human → UBERON:0000468 ou NCBITaxon:9606 (escolha de esquema). Esqueleto açúcar-fosfato e histonas genéricas: manter sem ID.",
+      "necessita_especialista": true,
+      "gravidade": "baixa",
+      "impacto_educacional": "Nenhum direto."
+    }
+  ],
+  "tarefa1_conferencias_conformes": [
+    {"entidade": "6KE9 (nucleosome, dna, etapas 13 e 14)", "verificado": "Difração de raios X, resolução 2,22 Å (resumo do artigo: 2,2 Å), revisão 1.2 de 2023-11-22, histonas de Homo sapiens expressas em E. coli, DNA de 145 nt por fita (I e J), fita I com 23 repetições TTAGGG (3 nt antes, 4 nt depois). Etapa 14 usa o mesmo DNA, e a nota e o fechamento da jornada dizem isso.", "fonte": "https://data.rcsb.org/rest/v1/core/entry/6KE9; PMID:32374876; doi:10.1093/nar/gkaa289", "classificacao": "conforme"},
+    {"entidade": "chromosome × chromatin (etapas 10 a 12)", "verificado": "A cena do cromossomo é chamada de desvio e diz que a forma condensada não existe no núcleo em intérfase. O texto do nó (1 µm, coesinas, centrômero) bate com OpenStax Biology 2e 10.1.", "fonte": "https://openstax.org/books/biology-2e/pages/10-1-cell-division", "classificacao": "conforme"},
+    {"entidade": "neuronal-cell-body (etapas 6 a 8)", "verificado": "A cena é rotulada como esquema sem vínculo com um motoneurônio individual. É coerente com o bloqueio do motoneurônio humano. Cone de implantação, zona de disparo e substância de Nissl batem com OpenStax 12.2 e Neuroscience Online cap. 8.", "fonte": "https://nba.uth.tmc.edu/neuroscience/m/s1/chapter08.html", "classificacao": "conforme"},
+    {"entidade": "nucleolus", "verificado": "Sem membrana, não visto na mitose, um ou mais por núcleo (definição GO:0005730). Cerca de um terço do núcleo em neurônios (Neuroscience Online). A posição na cena é declarada ilustrativa.", "fonte": "GO:0005730; Neuroscience Online cap. 8", "classificacao": "conforme"},
+    {"entidade": "nuclear-pore-complex", "verificado": "GO:0005643 tem rótulo 'nuclear pore' e sinônimo exato 'nuclear pore complex'. A definição bate com o resumo.", "fonte": "GO:0005643", "classificacao": "conforme"},
+    {"entidade": "nuclear-envelope, nucleus", "verificado": "Espaço perinuclear de 20 a 40 nm, lâmina nuclear e poros (GO:0005635). Núcleo de neurônio com 3 a 18 µm (Neuroscience Online).", "fonte": "GO:0005635; Neuroscience Online cap. 8", "classificacao": "conforme"},
+    {"entidade": "rough-endoplasmic-reticulum, golgi-apparatus", "verificado": "RER em dendritos grandes e não nos pequenos; sem RER no axônio além do segmento inicial (Neuroscience Online). Fita do Golgi junto ao núcleo em células de mamífero (nota do GO:0005794).", "fonte": "GO:0005794; Neuroscience Online cap. 8", "classificacao": "conforme"},
+    {"entidade": "axon, dendrite, neuroglia, nervous-tissue, plasma-membrane, chromatin, nucleobase, sugar-phosphate-backbone, dna, human", "verificado": "Afirmações centrais conferidas nas fontes citadas (OpenStax 1.2, 4.3, 4.4, 12.2, 14.2; GO; Cremer 2010 não relido).", "fonte": "ver seção de método", "classificacao": "conforme"},
+    {"entidade": "externalIds de prioridade 1 (18 IDs)", "verificado": "Todos existem, não estão obsoletos e o rótulo oficial corresponde: GO:0030424 axon; GO:0000785 chromatin; GO:0005694 chromosome; GO:0030425 dendrite; GO:0005794 Golgi apparatus; GO:0005739 mitochondrion; UBERON:0003714 neural tissue; CL:0000125 glial cell; CL:0000540 neuron; GO:0043025 neuronal cell body; GO:0005635 nuclear envelope; GO:0005643 nuclear pore; GO:0005730 nucleolus; GO:0000786 nucleosome; GO:0005634 nucleus; GO:0005886 plasma membrane; GO:0005791 rough endoplasmic reticulum; UBERON:0002240 spinal cord.", "fonte": "EMBL-EBI OLS4 (GO 2026-07-26; CL 2026-11-13; UBERON 2026-11-05)", "classificacao": "conforme"}
+  ],
+  "tarefa2_glandulas_salivares": {
+    "resultado": "conforme",
+    "fonte": {
+      "isa_element_parts": {"url": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/isa_element_parts.txt", "sha256": "a3de74423f943b0d724ae8f59b3a817f87c423a544f8db98113b1980817cbeaf", "last_modified": "2013-05-22"},
+      "partof_element_parts": {"url": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/partof_element_parts.txt", "sha256": "3f5f6df1028eb122b30de77c711597b6bb8e5541658e5985859fd228adbf88ea"},
+      "copia_local": ".bioscale-work/block-07b1/sources/isa_element_parts.txt e partof_element_parts.txt (hashes idênticos aos servidos)",
+      "sistema_de_coordenadas": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/coordinate_system.png (lado esquerdo: x > 0; anterior: y < 0)",
+      "rotulos_fma": "OLS4 FMA 5.1.0"
+    },
+    "itens": [
+      {"fj": "FJ2766", "uso_no_codigo": "left-submandibular-gland", "fma": "FMA:59803", "nome_oficial": "left submandibular gland", "lado_confere": true, "centroide_mm": [22.4, -130.4, 1450.5]},
+      {"fj": "FJ2768", "uso_no_codigo": "right-submandibular-gland", "fma": "FMA:59802", "nome_oficial": "right submandibular gland", "lado_confere": true, "centroide_mm": [-23.5, -130.7, 1450.3]},
+      {"fj": "FJ2765", "uso_no_codigo": "left-sublingual-gland", "fma": "FMA:59805", "nome_oficial": "left sublingual gland", "lado_confere": true, "centroide_mm": [14.0, -152.9, 1447.4]},
+      {"fj": "FJ2767", "uso_no_codigo": "right-sublingual-gland", "fma": "FMA:59804", "nome_oficial": "right sublingual gland", "lado_confere": true, "centroide_mm": [-16.1, -151.2, 1447.8]}
+    ],
+    "observacao": "Os quatro FJ também estão em FMA:9597 salivary gland e FMA:59788 major salivary gland. As sublinguais só aparecem na árvore is-a; as submandibulares, também na part-of. A identificação por geometria feita no Bloco 09.2 coincide com os metadados oficiais. Recomenda-se citar FMA:59802–59805 no código, em vez da justificativa geométrica."
+  },
+  "tarefa3_trapezio": [
+    {
+      "id": "F10",
+      "entidade": "left-trapezium, right-trapezium, left-trapezius, right-trapezius",
+      "arquivo": "src/content/nodes/anatomy/atlas-bones.ts (linhas 83 e 110); src/content/nodes/anatomy/atlas-muscles.ts (linhas 407 e 408)",
+      "afirmacao_original": "'Trapézio esquerdo' / 'Trapézio direito' usados para o osso do carpo e para o músculo.",
+      "problema": "Duas estruturas diferentes com o mesmo nome exibido.",
+      "fonte_consultada": [
+        {"nome": "TA98 Entity Page, os trapezium", "url": "https://ifaa.unifr.ch/Public/EntryPage/TA98%20Tree/Entity%20TA98%20EN/02.4.08.008%20Entity%20TA98%20EN.htm", "id_persistente": "TA98 A02.4.08.008; FMA:23721"},
+        {"nome": "TA98 Entity Page, m. trapezius", "url": "https://ifaa.unifr.ch/Public/EntryPage/TA98%20Tree/Entity%20TA98%20EN/04.3.01.001%20Entity%20TA98%20EN.htm", "id_persistente": "TA98 A04.3.01.001; FMA:9626"},
+        {"nome": "Wikidata (secundária): TA2 1255 'osso trapézio' (Q265617); TA2 2226 'músculo trapézio' (Q204113)", "url": "https://www.wikidata.org/wiki/Q265617", "id_persistente": "Q265617; Q204113"}
+      ],
+      "evidencia": "Termos latinos preferidos na TA98: 'os trapezium' (osso) e 'm. trapezius' (músculo). Os termos latinos já incluem 'os' e 'm.', então traduzi-los como 'osso' e 'músculo' não cria terminologia nova. Os rótulos de Wikidata em português são 'osso trapézio' e 'músculo trapézio'. A edição brasileira da TA (SBA, 2001) não foi consultada diretamente.",
+      "classificacao": "inconsistência documental",
+      "correcao_sugerida": "left-trapezium: 'Osso trapézio esquerdo'; right-trapezium: 'Osso trapézio direito'; left-trapezius: 'Músculo trapézio esquerdo'; right-trapezius: 'Músculo trapézio direito'. Opcional, para manter coerência: 'Parte descendente do músculo trapézio esquerdo' etc.",
+      "necessita_especialista": false,
+      "gravidade": "média",
+      "impacto_educacional": "Na busca e na ficha, o aluno pode confundir um osso do carpo com um músculo do dorso."
+    },
+    {
+      "id": "F11",
+      "entidade": "left-trapezius, right-trapezius",
+      "arquivo": "src/content/nodes/anatomy/atlas-muscles.ts (atlasMuscleParents)",
+      "afirmacao_original": "Comentário: o índice não traz o conceito do músculo inteiro, então o nó existe sem identificador externo.",
+      "problema": "O índice do BodyParts3D de fato não tem o músculo inteiro, mas a FMA tem os conceitos.",
+      "fonte_consultada": [
+        {"nome": "FMA via OLS4 (FMA 5.1.0)", "url": "https://www.ebi.ac.uk/ols4/ontologies/fma/classes/http%253A%252F%252Fpurl.org%252Fsig%252Font%252Ffma%252Ffma13420", "id_persistente": "FMA:13420 (Left trapezius); FMA:13419 (Right trapezius)"}
+      ],
+      "evidencia": "FMA:13420 'Left trapezius' e FMA:13419 'Right trapezius' existem. Nenhum dos dois aparece em isa/partof_parts_list_e.txt do BodyParts3D 4.0.",
+      "classificacao": "ausência de evidência",
+      "correcao_sugerida": "Acrescentar externalIds FMA:13420 (left-trapezius) e FMA:13419 (right-trapezius), com nota de que a malha é a soma das três partes do BodyParts3D.",
+      "necessita_especialista": false,
+      "gravidade": "baixa",
+      "impacto_educacional": "Nenhum direto; melhora a rastreabilidade e a desambiguação."
+    }
+  ],
+  "tarefa4_amostra": {
+    "semente": 20261217,
+    "procedimento": "Python 3.13, random.Random(20261217).sample(pool, 30); pool = nós com priority 2 ou 3 e pelo menos um externalId FMA: ou UBERON:, ordenados por id (880 nós: 28 de prioridade 2 e 852 de prioridade 3).",
+    "versoes": "FMA 5.1.0 e UBERON 2026-11-05 no OLS4",
+    "conformes_exatos": 29,
+    "conformes_com_ressalva": 1,
+    "nao_conformes": 0,
+    "taxa_conformidade_estrita": "29/30 (96,7%); intervalo de Wilson 95%: 83,3% a 99,4%",
+    "observacao": "É uma amostra. A taxa não garante a conformidade dos 850 nós restantes.",
+    "itens": [
+      {"id": "gallbladder", "nome": "Vesícula biliar", "externalId": "FMA:7202", "rotulo_oficial": "Gallbladder", "resultado": "conforme"},
+      {"id": "right-little-finger-middle-phalanx", "nome": "Falange média do dedo mínimo (mão direita)", "externalId": "FMA:24458", "rotulo_oficial": "Middle phalanx of right little finger", "resultado": "conforme"},
+      {"id": "left-semitendinosus", "nome": "Semitendíneo esquerdo", "externalId": "FMA:22359", "rotulo_oficial": "Left semitendinosus", "resultado": "conforme"},
+      {"id": "left-vocalis", "nome": "Vocal esquerdo", "externalId": "FMA:46593", "rotulo_oficial": "Left vocalis", "resultado": "conforme"},
+      {"id": "disc-t1", "nome": "Disco intervertebral (T1)", "externalId": "FMA:10458", "rotulo_oficial": "Intervertebral disk of first thoracic vertebra (sinônimo: Intervertebral disk, T1-T2)", "resultado": "conforme"},
+      {"id": "left-puborectalis", "nome": "Puborretal esquerdo", "externalId": "FMA:45857", "rotulo_oficial": "Left puborectalis", "resultado": "conforme"},
+      {"id": "left-transversus-thoracis", "nome": "Transverso do tórax esquerdo", "externalId": "FMA:9762", "rotulo_oficial": "Left transversus thoracis", "resultado": "conforme"},
+      {"id": "left-frontal-nerve", "nome": "Nervo frontal esquerdo", "externalId": "FMA:52640", "rotulo_oficial": "Left frontal nerve", "resultado": "conforme"},
+      {"id": "set-of-left-levatores-costarum-breves", "nome": "Levantadores curtos das costelas (lado esquerdo)", "externalId": "FMA:74078", "rotulo_oficial": "Set of left levatores costarum breves", "resultado": "conforme"},
+      {"id": "coccyx", "nome": "Cóccix", "externalId": "UBERON:0001350", "rotulo_oficial": "coccyx", "resultado": "conforme"},
+      {"id": "left-second-toe-distal-phalanx", "nome": "Falange distal do 2º dedo (pé esquerdo)", "externalId": "FMA:32653", "rotulo_oficial": "Distal phalanx of left second toe", "resultado": "conforme"},
+      {"id": "descending-colon", "nome": "Cólon descendente", "externalId": "FMA:14547", "rotulo_oficial": "Descending colon", "resultado": "conforme"},
+      {"id": "superior-mesenteric-artery", "nome": "Artéria mesentérica superior", "externalId": "FMA:66358", "rotulo_oficial": "Trunk of superior mesenteric artery", "resultado": "conforme com ressalva", "nota": "O ID é do tronco, não da artéria inteira (FMA:14749). A descrição do nó (internal-organs.ts, linha 248) avisa que a malha mostra o tronco. Ver F12."},
+      {"id": "spinal-segment-t10", "nome": "Segmento medular T10", "externalId": "UBERON:0006466", "rotulo_oficial": "T10 segment of thoracic spinal cord", "resultado": "conforme"},
+      {"id": "ethmoid", "nome": "Etmoide", "externalId": "FMA:52740", "rotulo_oficial": "Ethmoid", "resultado": "conforme"},
+      {"id": "left-thumb-distal-phalanx", "nome": "Falange distal do polegar (mão esquerda)", "externalId": "FMA:23951", "rotulo_oficial": "Distal phalanx of left thumb", "resultado": "conforme"},
+      {"id": "right-extensor-hallucis-brevis", "nome": "Extensor curto do hálux direito", "externalId": "FMA:51144", "rotulo_oficial": "Right extensor hallucis brevis", "resultado": "conforme"},
+      {"id": "left-vastus-lateralis", "nome": "Vasto lateral esquerdo", "externalId": "FMA:38931", "rotulo_oficial": "Left vastus lateralis", "resultado": "conforme"},
+      {"id": "right-flexor-digitorum-brevis", "nome": "Flexor curto dos dedos direito", "externalId": "FMA:37461", "rotulo_oficial": "Right flexor digitorum brevis", "resultado": "conforme"},
+      {"id": "right-index-finger-distal-phalanx", "nome": "Falange distal do indicador (mão direita)", "externalId": "FMA:24460", "rotulo_oficial": "Distal phalanx of right index finger", "resultado": "conforme"},
+      {"id": "left-parietal-bone", "nome": "Osso parietal esquerdo", "externalId": "FMA:52789", "rotulo_oficial": "Left parietal bone", "resultado": "conforme"},
+      {"id": "right-fibularis-tertius", "nome": "Fibular terceiro direito", "externalId": "FMA:22550", "rotulo_oficial": "Right fibularis tertius", "resultado": "conforme"},
+      {"id": "sternocostal-part-of-right-pectoralis-major", "nome": "Parte esternocostal do peitoral maior direito", "externalId": "FMA:79979", "rotulo_oficial": "Sternocostal part of right pectoralis major", "resultado": "conforme"},
+      {"id": "left-lunate", "nome": "Semilunar esquerdo", "externalId": "FMA:24438", "rotulo_oficial": "Left lunate", "resultado": "conforme"},
+      {"id": "right-tibia", "nome": "Tíbia direita", "externalId": "FMA:24477", "rotulo_oficial": "Right tibia", "resultado": "conforme"},
+      {"id": "right-uterine-tube-fimbriae", "nome": "Fímbrias da tuba direita", "externalId": "FMA:18497", "rotulo_oficial": "Fimbria of right uterine tube", "resultado": "conforme"},
+      {"id": "left-abductor-pollicis-longus", "nome": "Abdutor longo do polegar esquerdo", "externalId": "FMA:38517", "rotulo_oficial": "Left abductor pollicis longus", "resultado": "conforme"},
+      {"id": "superior-vena-cava", "nome": "Veia cava superior", "externalId": "FMA:4720", "rotulo_oficial": "Superior vena cava", "resultado": "conforme"},
+      {"id": "left-vastus-medialis", "nome": "Vasto medial esquerdo", "externalId": "FMA:38933", "rotulo_oficial": "Left vastus medialis", "resultado": "conforme"},
+      {"id": "right-abductor-hallucis", "nome": "Abdutor do hálux direito", "externalId": "FMA:37459", "rotulo_oficial": "Right abductor hallucis", "resultado": "conforme"}
+    ],
+    "achados": [
+      {
+        "id": "F12",
+        "entidade": "superior-mesenteric-artery",
+        "arquivo": "src/content/nodes/anatomy/internal-organs-data.ts (linha 230)",
+        "afirmacao_original": "Nome 'Artéria mesentérica superior' com FMA:66358.",
+        "problema": "O ID é do tronco (FMA:66358), e o nome é o da artéria inteira (FMA:14749). A descrição já avisa que a malha mostra o tronco.",
+        "fonte_consultada": [{"nome": "FMA via OLS4 e partof/isa_parts_list_e.txt do BodyParts3D 4.0", "url": "https://www.ebi.ac.uk/ols4/ontologies/fma/classes/http%253A%252F%252Fpurl.org%252Fsig%252Font%252Ffma%252Ffma66358", "id_persistente": "FMA:66358; FMA:14749"}],
+        "evidencia": "FMA:66358 = 'Trunk of superior mesenteric artery' (BP10592/BP10640); FMA:14749 = 'superior mesenteric artery' (BP6193/BP10385).",
+        "classificacao": "inconsistência documental",
+        "correcao_sugerida": "Nome exibido: 'Tronco da artéria mesentérica superior'. Ou manter o nome e trocar o ID para FMA:14749 somente se a malha passar a representar a artéria inteira.",
+        "necessita_especialista": false,
+        "gravidade": "baixa",
+        "impacto_educacional": "Pequeno: a descrição já esclarece."
+      }
+    ]
+  },
+  "nao_verificado": [
+    {"item": "Edição brasileira da Terminologia Anatômica (SBA, 2001)", "motivo": "Obra impressa, sem acesso online. Os termos em português da tarefa 3 vêm da tradução direta do latim da TA98 e de rótulos do Wikidata (fonte secundária)."},
+    {"item": "Site oficial FIPAT TA2 (fipat.library.dal.ca)", "motivo": "Sem resposta no acesso por linha de comando. Os IDs TA2 1255 e 2226 vêm do Wikidata, que é a base do TA2 Viewer."},
+    {"item": "Se as histonas cristalizadas no 6KE9 eram completas ou truncadas", "motivo": "O texto completo de Soman et al. 2020 não foi obtido (Europe PMC e BioC falharam). Só se verificou a sequência depositada, que não tem as caudas."},
+    {"item": "Fontes de literatura não relidas: Drew 1981, Shui 1998, Davey 2002, Fyodorov 2018, Simpson 1978, Cremer 2010", "motivo": "Fora do tempo desta rodada; só o resumo de Luger 1997 e o de Soman 2020 foram relidos."},
+    {"item": "Páginas MedlinePlus Genetics (cell, chromosome, DNA)", "motivo": "Não relidas nesta rodada; as afirmações vinculadas são de conhecimento básico e compatíveis com OpenStax."},
+    {"item": "Afirmação 'A referência HRA representa os 30 primeiros' segmentos", "motivo": "Não refeita; está documentada em docs/anatomy/NEUROANATOMY.md."},
+    {"item": "Forma e posição anatômica fina das glândulas do BodyParts3D", "motivo": "Só identidade, lado e posição relativa (medial/anterior) foram conferidos; a morfologia exige especialista."}
+  ]
+}

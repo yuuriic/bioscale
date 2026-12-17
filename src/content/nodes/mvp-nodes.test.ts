@@ -694,7 +694,8 @@ describe("nucleosome and DNA structure (Block 06B)", () => {
     const lengths = { "histone-h2a": 105, "histone-h2b": 95, "histone-h3": 96, "histone-h4": 87 } as const;
     for (const [id, residues] of Object.entries(lengths)) {
       expect(textOf(id), id).toContain(`No PDB 6KE9, a sequência depositada da histona humana`);
-      expect(textOf(id), id).toContain(`tem ${residues} resíduos.`);
+      // Bloco 10.1 (F01): a frase continua, avisando que a cauda não está na sequência depositada.
+      expect(textOf(id), id).toContain(`tem ${residues} resíduos e não inclui a maior parte da cauda amino-terminal.`);
     }
   });
 
@@ -820,5 +821,44 @@ describe("muscular coverage (Block 07B.2)", () => {
 
   it("keeps the muscular content pending specialist review", () => {
     for (const id of MUSCULAR) expect(graph.getNode(id)?.educationalContent?.reviewStatus, id).toBe("pending_review");
+  });
+});
+
+// Bloco 10.1: correções documentais da verificação de fontes
+// (docs/evaluation/A-revisao-cientifica/VERIFICACAO-FONTES.md, F01, F03, F05, F10, F12).
+describe("block 10.1 documentary corrections", () => {
+  const text = (id: string) => {
+    const content = graph.getNode(id)?.educationalContent;
+    return [content?.summary, ...(content?.characteristics ?? [])].join(" ");
+  };
+
+  it("gives every node a distinct display name", () => {
+    const seen = new Map<string, string>();
+    for (const { id, name } of mvpBiologicalNodes) {
+      expect(seen.get(name), `${id} repete o nome de ${seen.get(name)}`).toBeUndefined();
+      seen.set(name, id);
+    }
+    expect(graph.getNode("left-trapezium")?.name).toBe("Osso trapézio esquerdo");
+    expect(graph.getNode("left-trapezius")?.name).toBe("Músculo trapézio esquerdo");
+  });
+
+  it("names the superior mesenteric mesh after its FMA term, the trunk", () => {
+    expect(graph.getNode("superior-mesenteric-artery")?.name).toBe("Tronco da artéria mesentérica superior");
+  });
+
+  it("does not set the brainstem apart from the brain", () => {
+    expect(text("spinal-cord")).not.toMatch(/tronco encefálico a conecta ao encéfalo/);
+    expect(text("spinal-cord")).toMatch(/continua com o tronco encefálico, a parte do encéfalo/);
+  });
+
+  it("keeps the generic neuron free of journey wording, with a source for the motoneuron example", () => {
+    expect(text("neuron")).not.toMatch(/desta jornada/);
+    expect(graph.getNode("neuron")?.educationalContent?.sources.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("warns that the 6KE9 histones lack most of their tails", () => {
+    for (const id of ["histone-h2a", "histone-h2b", "histone-h3", "histone-h4"]) {
+      expect(text(id), id).toMatch(/não inclui a maior parte da cauda amino-terminal/);
+    }
   });
 });

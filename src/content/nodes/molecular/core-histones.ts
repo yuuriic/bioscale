@@ -20,7 +20,8 @@ function coreHistone(variant: "H2A" | "H2B" | "H3" | "H4", residues: number): Bi
         "As histonas centrais são proteínas conservadas na evolução e ricas em aminoácidos básicos.",
         "As interações entre histonas e entre histonas e DNA dependem do domínio de dobra de histona e de elementos estruturais que se estendem a partir dele.",
         "A cauda amino-terminal passa sobre e entre as voltas do DNA enrolado no octâmero.",
-        `No PDB 6KE9, a sequência depositada da histona humana ${variant} tem ${residues} resíduos. As duas cópias podem ter regiões distintas com coordenadas disponíveis.`,
+        // Bloco 10.1 (F01): as sequências depositadas começam depois da maior parte da cauda (UniProt × RCSB).
+        `No PDB 6KE9, a sequência depositada da histona humana ${variant} tem ${residues} resíduos e não inclui a maior parte da cauda amino-terminal. Por isso, as caudas descritas acima não aparecem no modelo. As duas cópias podem ter regiões distintas com coordenadas disponíveis.`,
       ],
       sources: [openStaxBiologyDnaStructure, lugerNucleosomeCoreParticle1997, pdbEntry6ke9, somanTelomericNucleosome2020],
       reviewStatus: "pending_review",

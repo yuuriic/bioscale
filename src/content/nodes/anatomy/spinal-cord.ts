@@ -17,7 +17,8 @@ export const spinalCord: BiologicalNode = {
   externalIds: [{ scheme: "UBERON", id: "UBERON:0002240", source: uberonSpinalCord }],
   educationalContent: {
     summary:
-      "A medula espinal faz parte do sistema nervoso central e fica na cavidade vertebral da coluna vertebral. O tronco encefálico a conecta ao encéfalo.",
+      // Bloco 10.1 (F03): o tronco encefálico é parte do encéfalo (TA, UBERON:0002240). Redação pendente de especialista.
+      "A medula espinal faz parte do sistema nervoso central e fica no canal vertebral. Na altura do forame magno, ela continua com o tronco encefálico, a parte do encéfalo mais próxima dela.",
     characteristics: [
       "Inclui segmentos cervicais, torácicos, lombares, sacrais e coccígeo. A referência HRA representa os 30 primeiros.",
       "Na pessoa adulta, a medula espinal é mais curta que a coluna vertebral. Segmentos medulares e vértebras com o mesmo nome podem estar em alturas diferentes.",
