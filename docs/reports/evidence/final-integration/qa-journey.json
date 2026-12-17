@@ -1,0 +1,74 @@
+{
+  "assertions": [
+    "14 etapas",
+    "sem conclusão durante pausa",
+    "pausa",
+    "medula-no-corpo",
+    "medula-espinal",
+    "tecido-nervoso",
+    "neuronio",
+    "corpo-celular-reconstruido",
+    "corpo-celular",
+    "organizacao-intracelular",
+    "nucleo",
+    "cromatina-e-nucleolo",
+    "cromatina",
+    "cromossomo-condensado",
+    "nucleossomo",
+    "dna",
+    "sem legado",
+    "conclusão final",
+    "axe journey",
+    "do-neuronio-ao-nucleo",
+    "do-corpo-ao-neuronio"
+  ],
+  "perf": {
+    "journey": {
+      "triangles": 48236,
+      "draws": 3,
+      "first": 6611,
+      "driver": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025E2) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "contexts": 1,
+      "files": [
+        "/assets/models/anatomy/human/human-body-surface.meshopt.v3.glb",
+        "/assets/models/anatomy/human/human-body-surface.preview.v3.glb",
+        "/assets/models/anatomy/human/human-spinal-cord.meshopt.v1.glb",
+        "/assets/models/anatomy/human/human-spinal-cord.preview.v1.glb",
+        "/assets/models/histology/nervous-tissue/nervous-tissue-neurons.schematic.v1.glb",
+        "/assets/models/histology/nervous-tissue/nervous-tissue-glia.schematic.v1.glb",
+        "/assets/models/histology/nervous-tissue/nervous-tissue-axons.schematic.v1.glb",
+        "/assets/models/cellular/neuronal-cell-body/neuronal-soma-surface.schematic.meshopt.v1.glb",
+        "/assets/models/cellular/neuronal-cell-body/neuronal-soma-processes.schematic.v1.glb",
+        "/assets/models/cellular/neuronal-cell-body/neuronal-soma-nucleus.schematic.v1.glb",
+        "/assets/models/cellular/neuronal-cell-body/neuronal-soma-rough-er.schematic.meshopt.v1.glb",
+        "/assets/models/cellular/neuronal-cell-body/neuronal-soma-rough-er.schematic.preview.v1.glb",
+        "/assets/models/cellular/neuronal-cell-body/neuronal-soma-golgi.schematic.v1.glb",
+        "/assets/models/cellular/neuronal-cell-body/neuronal-soma-mitochondria.schematic.v1.glb",
+        "/assets/models/cellular/nucleus/nucleus-envelope.schematic.meshopt.v1.glb",
+        "/assets/models/cellular/nucleus/nucleus-envelope.schematic.preview.v1.glb",
+        "/assets/models/cellular/nucleus/nucleus-chromatin.schematic.meshopt.v1.glb",
+        "/assets/models/cellular/nucleus/nucleus-chromatin.schematic.preview.v1.glb",
+        "/assets/models/cellular/nucleus/nucleus-nucleolus.schematic.v1.glb",
+        "/assets/models/cellular/chromatin/interphase-chromatin.schematic.meshopt.v1.glb",
+        "/assets/models/cellular/chromatin/interphase-chromatin.schematic.preview.v1.glb",
+        "/assets/models/molecular/chromosome/condensed-chromosome.schematic.meshopt.v1.glb",
+        "/assets/models/molecular/chromosome/condensed-chromosome.schematic.preview.v1.glb",
+        "/assets/models/molecular/nucleosome/nucleosome-6ke9-dna.meshopt.v1.glb",
+        "/assets/models/molecular/nucleosome/nucleosome-6ke9-histones.meshopt.v2.glb"
+      ],
+      "bytes": 4880145
+    }
+  },
+  "a11y": {
+    "journey": {
+      "version": "4.10.3",
+      "checks": 25,
+      "incomplete": [
+        "aria-prohibited-attr",
+        "link-in-text-block"
+      ],
+      "violations": []
+    }
+  },
+  "env": {}
+}

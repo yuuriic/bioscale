@@ -29,9 +29,14 @@ export function ExploreRoute({ nodeId }: { readonly nodeId: string }) {
   const { currentNode } = useExperienceSnapshot().navigation;
 
   useEffect(() => {
+    const guided = runtime.navigation.getState().mode === "guided";
     runtime.navigation.setMode("explore");
     if (scenes.getScene(nodeId) !== undefined) {
       navigateTo(runtime, nodeId);
+    }
+    if (guided) {
+      // As camadas eram as da etapa da jornada; a exploração começa pelas da cena.
+      runtime.layers.reset();
     }
   }, [runtime, scenes, nodeId]);
 

@@ -176,10 +176,9 @@ describe("useExperienceSnapshot", () => {
       layers: {
         layers: [
           { layerId: "surface", visible: true, transparent: false },
-          { layerId: "central-nervous-system", visible: true, transparent: false },
-          { layerId: "skeletal-hra", visible: false, transparent: false },
-          { layerId: "intervertebral-disks-hra", visible: false, transparent: false },
-          ...internalBodyLayers.map(({ id }) => ({ layerId: id, visible: false, transparent: false })),
+          // O interior está disponível desde o início, dentro da pele.
+          ...["central-nervous-system", "skeletal-hra", "intervertebral-disks-hra", ...internalBodyLayers.map(({ id }) => id)]
+            .map((layerId) => ({ layerId, visible: true, transparent: false, enclosedBy: "surface" })),
         ],
       },
     });

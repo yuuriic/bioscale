@@ -13,7 +13,7 @@ function createHeadExperience() {
 describe("regional head composition", () => {
   it("partitions the eleven original BodyParts3D assets without registering copies or HRA assets", () => {
     const { scene, assets } = createHeadExperience();
-    expect(assets.assets).toHaveLength(115);
+    expect(assets.assets).toHaveLength(112);
     expect(scene.assets).toHaveLength(11);
     const sources = scene.assets.map(({ assetId }) => assets.getAsset(assetId)!.source);
     expect(sources.every((source) => /\/bp3d-.*\.v1\.glb$/.test(source))).toBe(true);
@@ -26,17 +26,16 @@ describe("regional head composition", () => {
     }
   });
 
-  it("opens with four visible layers and under 4 MB of geometry", () => {
+  it("opens with every layer showing", () => {
     const { runtime, scene, assets } = createHeadExperience();
     const visible = runtime.layers.getState().layers.filter((layer) => layer.visible).map(({ layerId }) => layerId);
-    expect(visible).toEqual(["left-hemisphere", "right-hemisphere", "orbit-left", "orbit-right"]);
+    expect(visible).toEqual(scene.layers.map(({ id }) => id));
     const bytes = scene.assets.filter(({ layerId }) => visible.includes(layerId!)).reduce((total, { assetId }) => {
       const source = assets.getAsset(assetId)!.source;
       return total + statSync(fileURLToPath(new URL(`../../public${source}`, import.meta.url))).size;
     }, 0);
-    // 2.472.056 B nos originais; a entrega usa as variantes comprimidas (ADR 0018).
-    expect(bytes).toBe(966_864);
-    expect(bytes).toBeLessThan(4_000_000);
+    // O custo de abrir com tudo ligado, nas variantes comprimidas (ADR 0018 e 0033).
+    expect(bytes).toBe(6_350_468);
   });
 
   it("notifies once per system change and isolates a region across systems without selecting hidden objects", () => {
@@ -46,21 +45,22 @@ describe("regional head composition", () => {
     let notifications = 0;
     runtime.subscribe(() => { notifications++; });
     const { layers } = runtime;
-    layers.showGroup("head-bones");
+    layers.hideGroup("head-bones");
     expect(notifications).toBe(1);
-    layers.showGroup("head-muscles");
+    layers.showGroup("head-bones");
     layers.setTransparent("orbit-left", true);
     expect(view().groups?.systems.find(({ id }) => id === "head-peripheral")?.transparent).toBe("mixed");
     layers.isolateGroup("head-orbits");
     expect(notifications).toBe(4);
     expect(view().layers.filter(({ structures: entries }) => entries?.length).map(({ id }) => id))
-      .toEqual(["head", "orbit-left", "orbit-right"]);
+      .toEqual(["head", "orbit-left", "orbit-right", "orbit-ciliary"]);
     expect(view().layers.find(({ id }) => id === "orbit-left")?.structures).toContainEqual({
       nodeId: "left-trochlear-nerve", name: "Nervo troclear esquerdo (IV)",
     });
     layers.reset();
     expect(notifications).toBe(5);
     expect(view().isolatedGroupId).toBeUndefined();
+    layers.setVisibility("head", false);
     expect(view().layers.find(({ id }) => id === "head")?.structures).toBeUndefined();
   });
 
@@ -80,7 +80,7 @@ describe("regional head composition", () => {
   it("keeps the last visible group when a collective operation would empty the scene", () => {
     const { scene, runtime } = createHeadExperience();
     const { layers } = runtime;
-    layers.showGroup("head-bones");
+    layers.hideGroup("head-muscles");
     layers.hideGroup("head-central");
     layers.hideGroup("head-peripheral");
     const withSkull = layers.getState();
@@ -90,6 +90,6 @@ describe("regional head composition", () => {
     layers.resetGroup("head-bones");
     expect(layers.getState()).toBe(withSkull);
     layers.reset();
-    expect(layers.getState().layers.filter(({ visible }) => visible)).toHaveLength(4);
+    expect(layers.getState().layers.every(({ visible }) => visible)).toBe(true);
   });
 });

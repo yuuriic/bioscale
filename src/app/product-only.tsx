@@ -8,5 +8,7 @@ import type { ReactNode } from "react";
  * Design System (`/design-system`, só em desenvolvimento) não os monta.
  */
 export function ProductOnly({ children }: { readonly children: ReactNode }) {
-  return useSelectedLayoutSegment() === "design-system" ? null : children;
+  const segment = useSelectedLayoutSegment();
+  // A comparação tem câmera, espécie e referencial próprios.
+  return segment === "design-system" || segment === "scientific" ? null : children;
 }

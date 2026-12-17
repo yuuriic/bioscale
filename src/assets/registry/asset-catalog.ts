@@ -67,6 +67,10 @@ export interface AssetSurfaceFinish {
   readonly roughness: number;
   /** Variações declaradas pelo nome do material de origem, não pelo nome anatômico do objeto. */
   readonly byMaterial?: Readonly<Record<string, number>>;
+  /** Envolve o resto do modelo: translúcido, deixa ver o que está dentro e mantém o contorno. */
+  readonly shell?: true;
+  /** Pele vista de perto: espalha a luz e tem relevo miúdo. */
+  readonly skin?: true;
 }
 
 export interface AssetDescriptor extends AssetReference {
@@ -79,6 +83,11 @@ export interface AssetDescriptor extends AssetReference {
   readonly surfaceFinish?: AssetSurfaceFinish;
   /** As cores do recurso se confundem com a do destaque da seleção: usar a alternativa. */
   readonly alternateHighlight?: true;
+  /**
+   * Prévia simplificada, mostrada só enquanto `source` carrega e trocada por
+   * ele assim que chega. Nunca substitui um `source` que falhou.
+   */
+  readonly preview?: string;
 }
 
 export type AssetCatalogIssue =
@@ -117,7 +126,7 @@ const KNOWN_FORMATS: ReadonlySet<string> = new Set(ASSET_FORMATS);
  */
 export function createAssetCatalog(input: readonly AssetDescriptor[]): AssetCatalog {
   const assets = Object.freeze(
-    input.map(({ assetId, source, format, credit, contactShadows, surfaceFinish, alternateHighlight }) =>
+    input.map(({ assetId, source, format, credit, contactShadows, surfaceFinish, alternateHighlight, preview }) =>
       Object.freeze({
         assetId,
         source,
@@ -127,8 +136,11 @@ export function createAssetCatalog(input: readonly AssetDescriptor[]): AssetCata
         ...(surfaceFinish === undefined ? {} : { surfaceFinish: Object.freeze({
           roughness: surfaceFinish.roughness,
           ...(surfaceFinish.byMaterial === undefined ? {} : { byMaterial: Object.freeze({ ...surfaceFinish.byMaterial }) }),
+          ...(surfaceFinish.shell === true ? { shell: true } : {}),
+          ...(surfaceFinish.skin === true ? { skin: true } : {}),
         }) }),
         ...(alternateHighlight === true ? { alternateHighlight } : {}),
+        ...(preview === undefined ? {} : { preview }),
       }),
     ),
   );

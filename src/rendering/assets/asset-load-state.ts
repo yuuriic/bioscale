@@ -7,6 +7,8 @@ import type { AssetDescriptor } from "@/assets/registry/asset-catalog";
 export interface AssetLoadState {
   /** Assets cujo recurso ainda está sendo carregado. */
   readonly loading: ReadonlySet<string>;
+  /** Prévias montadas enquanto os modelos completos continuam pendentes. */
+  readonly previews: ReadonlySet<string>;
   /** Assets cujo carregamento falhou, com o descritor que falhou. */
   readonly failed: ReadonlyMap<string, AssetDescriptor>;
 }
@@ -17,17 +19,19 @@ export interface AssetLoadState {
  */
 export type AssetLoadEvent =
   | { readonly type: "loading"; readonly assetId: string; readonly active: boolean }
+  | { readonly type: "previews"; readonly assetId: string; readonly active: boolean }
   | { readonly type: "failed"; readonly descriptor: AssetDescriptor; readonly active: boolean };
 
 /** O que o Canvas entrega a cada asset para acompanhar seu carregamento. */
 export interface AssetLoading {
-  /** Tentativa atual; uma nova tentativa remonta os assets e recarrega os que falharam. */
-  readonly attempt: number;
+  /** Novas tentativas de cada asset que já falhou: uma a mais remonta só aquele asset. */
+  readonly attempts: ReadonlyMap<string, number>;
   readonly report: (event: AssetLoadEvent) => void;
 }
 
 export const INITIAL_ASSET_LOAD_STATE: AssetLoadState = Object.freeze({
   loading: new Set<string>(),
+  previews: new Set<string>(),
   failed: new Map<string, AssetDescriptor>(),
 });
 
@@ -36,18 +40,18 @@ export const INITIAL_ASSET_LOAD_STATE: AssetLoadState = Object.freeze({
  * o evento não muda nada, para que o React não renderize de novo.
  */
 export function reduceAssetLoadState(state: AssetLoadState, event: AssetLoadEvent): AssetLoadState {
-  if (event.type === "loading") {
-    const { assetId, active } = event;
-    if (state.loading.has(assetId) === active) {
+  if (event.type !== "failed") {
+    const { type, assetId, active } = event;
+    if (state[type].has(assetId) === active) {
       return state;
     }
-    const loading = new Set(state.loading);
+    const ids = new Set(state[type]);
     if (active) {
-      loading.add(assetId);
+      ids.add(assetId);
     } else {
-      loading.delete(assetId);
+      ids.delete(assetId);
     }
-    return Object.freeze({ loading, failed: state.failed });
+    return Object.freeze({ ...state, [type]: ids });
   }
 
   const { descriptor, active } = event;
@@ -60,5 +64,5 @@ export function reduceAssetLoadState(state: AssetLoadState, event: AssetLoadEven
   } else {
     failed.delete(descriptor.assetId);
   }
-  return Object.freeze({ loading: state.loading, failed });
+  return Object.freeze({ ...state, failed });
 }

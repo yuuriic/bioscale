@@ -20,6 +20,7 @@ coverage/
 
 # logs
 npm-debug.log*
+/ci-diagnostics/
 
 # os
 .DS_Store
@@ -27,3 +28,5 @@ Thumbs.db
 
 # assets locais de desenvolvimento, sem autorização de distribuição (docs/ASSETS.md)
 public/assets/models/anatomy/human/human-body-surface.v1.glb
+# corpo candidato em avaliação local (docs/anatomy/BODY-CANDIDATES.md)
+public/assets/models/anatomy/candidates/

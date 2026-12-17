@@ -1,0 +1,520 @@
+[
+  {
+    "id": "6KE9",
+    "source": "https://files.rcsb.org/download/6KE9.cif",
+    "sha256": "14405e431b16416a6e390aea0d0da94dc79e10e2e64c658930bae7367db1ce9d",
+    "publishedDOI": "10.1093/nar/gkaa289",
+    "method": "X-RAY DIFFRACTION",
+    "resolutionAngstrom": 2.22,
+    "extentNm": [
+      10.3656,
+      6.438,
+      10.747
+    ],
+    "polymers": [
+      {
+        "strands": "A,E",
+        "identity": "P68431",
+        "source": "Homo sapiens",
+        "expression": "Escherichia coli",
+        "sequenceLength": 96,
+        "sequenceSHA256": "e310603f24af2785dd21334b226e75c7384d1502ede42f6d4f3ab21839007940",
+        "observed": [
+          {
+            "chain": "A",
+            "observed": 95,
+            "atoms": 784
+          },
+          {
+            "chain": "E",
+            "observed": 96,
+            "atoms": 790
+          }
+        ]
+      },
+      {
+        "strands": "B,F",
+        "identity": "P62805",
+        "source": "Homo sapiens",
+        "expression": "Escherichia coli",
+        "sequenceLength": 87,
+        "sequenceSHA256": "5e1c8a8af95a3eb896761a10b896342178092c0dd33554c1d329c45e1cc80bf3",
+        "observed": [
+          {
+            "chain": "B",
+            "observed": 87,
+            "atoms": 703
+          },
+          {
+            "chain": "F",
+            "observed": 78,
+            "atoms": 619
+          }
+        ]
+      },
+      {
+        "strands": "C,G",
+        "identity": "P04908",
+        "source": "Homo sapiens",
+        "expression": "Escherichia coli",
+        "sequenceLength": 105,
+        "sequenceSHA256": "c0bb5814b8c669489a9dc565bd36ee30bf8330f66ebaeba51e9e05ece406106b",
+        "observed": [
+          {
+            "chain": "C",
+            "observed": 103,
+            "atoms": 796
+          },
+          {
+            "chain": "G",
+            "observed": 105,
+            "atoms": 810
+          }
+        ]
+      },
+      {
+        "strands": "D,H",
+        "identity": "O60814",
+        "source": "Homo sapiens",
+        "expression": "Escherichia coli",
+        "sequenceLength": 95,
+        "sequenceSHA256": "e028f26247a37c16a199d56f1a35bd24e08a7e24a30bddf36c3f019a005f1e86",
+        "observed": [
+          {
+            "chain": "D",
+            "observed": 95,
+            "atoms": 745
+          },
+          {
+            "chain": "H",
+            "observed": 94,
+            "atoms": 735
+          }
+        ]
+      },
+      {
+        "strands": "I",
+        "identity": "6KE9",
+        "source": "Homo sapiens",
+        "expression": "Escherichia coli",
+        "sequenceLength": 145,
+        "sequenceSHA256": "7bffa080fe6b56281eadd4fda462d455fa1a777992e3ebad86bed63db4448dc0",
+        "observed": [
+          {
+            "chain": "I",
+            "observed": 145,
+            "atoms": 3061,
+            "matchesDeposited": true,
+            "telomereBlock": true,
+            "observedBasesSHA256": "7bffa080fe6b56281eadd4fda462d455fa1a777992e3ebad86bed63db4448dc0"
+          }
+        ]
+      },
+      {
+        "strands": "J",
+        "identity": "6KE9",
+        "source": "Homo sapiens",
+        "expression": "Escherichia coli",
+        "sequenceLength": 145,
+        "sequenceSHA256": "344145fd3dee394d7f22f1cc8967b9909d5ded0d4b05f50325cf0bb9064e293b",
+        "observed": [
+          {
+            "chain": "J",
+            "observed": 145,
+            "atoms": 2878,
+            "matchesDeposited": true,
+            "telomereBlock": true,
+            "observedBasesSHA256": "344145fd3dee394d7f22f1cc8967b9909d5ded0d4b05f50325cf0bb9064e293b"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "43IB",
+    "source": "https://files.rcsb.org/download/43IB.cif",
+    "sha256": "582c3e5afd5b8a2c4e8099c1f0e1dcc15144dac2275a820011a1192ee7281889",
+    "publishedDOI": "?",
+    "method": "ELECTRON MICROSCOPY",
+    "resolutionAngstrom": 2.84,
+    "extentNm": [
+      6.408,
+      10.5473,
+      10.7205
+    ],
+    "polymers": [
+      {
+        "strands": "A,E",
+        "identity": "P68431",
+        "source": "Homo sapiens",
+        "expression": "Triticum aestivum",
+        "sequenceLength": 136,
+        "sequenceSHA256": "1fb6acc65c96cc143b2f8a65b5a89da2d19b99d5e8bfbd8d5d81d4ad38ce4e72",
+        "observed": [
+          {
+            "chain": "A",
+            "observed": 94,
+            "atoms": 773
+          },
+          {
+            "chain": "E",
+            "observed": 94,
+            "atoms": 773
+          }
+        ]
+      },
+      {
+        "strands": "B,F",
+        "identity": "P62805",
+        "source": "Homo sapiens",
+        "expression": "Triticum aestivum",
+        "sequenceLength": 103,
+        "sequenceSHA256": "cef4bb8fb7b8677076cb40c5dcd728f3d037cfeef3f6b90276cc4509ac6da407",
+        "observed": [
+          {
+            "chain": "B",
+            "observed": 78,
+            "atoms": 622
+          },
+          {
+            "chain": "F",
+            "observed": 78,
+            "atoms": 622
+          }
+        ]
+      },
+      {
+        "strands": "C,G",
+        "identity": "Q6FI13",
+        "source": "Homo sapiens",
+        "expression": "Triticum aestivum",
+        "sequenceLength": 130,
+        "sequenceSHA256": "5e6fb14bd770498a1a92cb3647815fbb49c05b391d5418665447a00f2d3c8d97",
+        "observed": [
+          {
+            "chain": "C",
+            "observed": 104,
+            "atoms": 797
+          },
+          {
+            "chain": "G",
+            "observed": 104,
+            "atoms": 797
+          }
+        ]
+      },
+      {
+        "strands": "D,H",
+        "identity": "P62807",
+        "source": "Homo sapiens",
+        "expression": "Triticum aestivum",
+        "sequenceLength": 126,
+        "sequenceSHA256": "379176b09a0137ab6e8878ddc58c2ade3b4029374ae16b8f7a34d9d38630b48f",
+        "observed": [
+          {
+            "chain": "D",
+            "observed": 91,
+            "atoms": 708
+          },
+          {
+            "chain": "H",
+            "observed": 90,
+            "atoms": 699
+          }
+        ]
+      },
+      {
+        "strands": "I",
+        "identity": "43IB",
+        "source": "synthetic construct",
+        "sequenceLength": 558,
+        "sequenceSHA256": "775d9581ac67574669842dae0f3e6ab4b83a582c047c4b93c7fa7f31ef210dab",
+        "observed": [
+          {
+            "chain": "I",
+            "observed": 136,
+            "atoms": 2773,
+            "matchesDeposited": false,
+            "telomereBlock": false,
+            "observedBasesSHA256": "d0f7b15041d0e965a8cd51f10c04003503352018164fbc82e0a25214989b5cf0"
+          }
+        ]
+      },
+      {
+        "strands": "J",
+        "identity": "43IB",
+        "source": "synthetic construct",
+        "sequenceLength": 558,
+        "sequenceSHA256": "172f5932313c65a8d5a09ca386511f25d08d89e754f57677f01547ceb354dd84",
+        "observed": [
+          {
+            "chain": "J",
+            "observed": 136,
+            "atoms": 2800,
+            "matchesDeposited": false,
+            "telomereBlock": false,
+            "observedBasesSHA256": "18f06701f2e8313b704e0f8b7fed5abadd077191fe19de39b50f89bde66eb82a"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "5AV6",
+    "source": "https://files.rcsb.org/download/5AV6.cif",
+    "sha256": "f2e32e8db0631a144ddff021ee13134ba2abed83b97510c2096686026447e224",
+    "publishedDOI": "10.1038/srep17204",
+    "method": "X-RAY DIFFRACTION",
+    "resolutionAngstrom": 2.2,
+    "extentNm": [
+      10.3765,
+      6.5325,
+      10.6186
+    ],
+    "polymers": [
+      {
+        "strands": "A,E",
+        "identity": "P68431",
+        "source": "Homo sapiens",
+        "expression": "Escherichia coli 'BL21-Gold(DE3)pLysS AG'",
+        "sequenceLength": 139,
+        "sequenceSHA256": "5c2a3b14e9ab640f67a4bf8fefe12b6249f04c1b2a88c53f6f291a8a69acdfb7",
+        "observed": [
+          {
+            "chain": "A",
+            "observed": 99,
+            "atoms": 815
+          },
+          {
+            "chain": "E",
+            "observed": 99,
+            "atoms": 815
+          }
+        ]
+      },
+      {
+        "strands": "B,F",
+        "identity": "P62805",
+        "source": "Homo sapiens",
+        "expression": "CELL-FREE SYNTHESIS",
+        "sequenceLength": 104,
+        "sequenceSHA256": "10f85c3d1cf8898e2cfa1f6f30a141fcaa4c02e35e016d3e9e9de658f66051e9",
+        "observed": [
+          {
+            "chain": "B",
+            "observed": 82,
+            "atoms": 652
+          },
+          {
+            "chain": "F",
+            "observed": 86,
+            "atoms": 694
+          }
+        ]
+      },
+      {
+        "strands": "C,G",
+        "identity": "P04908",
+        "source": "Homo sapiens",
+        "expression": "Escherichia coli 'BL21-Gold(DE3)pLysS AG'",
+        "sequenceLength": 133,
+        "sequenceSHA256": "19a18f816fe4b6271ac7df111c18318aaedc0874b556c428e92a773aa0d1de7f",
+        "observed": [
+          {
+            "chain": "C",
+            "observed": 106,
+            "atoms": 819
+          },
+          {
+            "chain": "G",
+            "observed": 105,
+            "atoms": 810
+          }
+        ]
+      },
+      {
+        "strands": "D,H",
+        "identity": "P06899",
+        "source": "Homo sapiens",
+        "expression": "Escherichia coli 'BL21-Gold(DE3)pLysS AG'",
+        "sequenceLength": 129,
+        "sequenceSHA256": "20b48409125bff060568964f27ee083f571d1ebeaa9ac2fc146fecc3077a3305",
+        "observed": [
+          {
+            "chain": "D",
+            "observed": 97,
+            "atoms": 766
+          },
+          {
+            "chain": "H",
+            "observed": 94,
+            "atoms": 736
+          }
+        ]
+      },
+      {
+        "strands": "I",
+        "identity": "5AV6",
+        "source": "Homo sapiens",
+        "sequenceLength": 147,
+        "sequenceSHA256": "2a9f92363ee0f5214f2d04824f2a70a4b9dec9600a148c06e3c1ff627965ac98",
+        "observed": [
+          {
+            "chain": "I",
+            "observed": 147,
+            "atoms": 3011,
+            "matchesDeposited": true,
+            "telomereBlock": false,
+            "observedBasesSHA256": "2a9f92363ee0f5214f2d04824f2a70a4b9dec9600a148c06e3c1ff627965ac98"
+          }
+        ]
+      },
+      {
+        "strands": "J",
+        "identity": "5AV6",
+        "source": "Homo sapiens",
+        "sequenceLength": 147,
+        "sequenceSHA256": "89cc0a27822cf067860c7b0c0411da08e753eeb398513481cfcec84caf9b829e",
+        "observed": [
+          {
+            "chain": "J",
+            "observed": 147,
+            "atoms": 3009,
+            "matchesDeposited": true,
+            "telomereBlock": false,
+            "observedBasesSHA256": "89cc0a27822cf067860c7b0c0411da08e753eeb398513481cfcec84caf9b829e"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "43IF",
+    "source": "https://files.rcsb.org/download/43IF.cif",
+    "sha256": "7f454e815e8c5f14a3813220e5f3a3df3aba3101861b42c9e3beef2b7b6e6e3b",
+    "publishedDOI": "?",
+    "method": "ELECTRON MICROSCOPY",
+    "resolutionAngstrom": 2.87,
+    "extentNm": [
+      6.5007,
+      10.7005,
+      10.971
+    ],
+    "polymers": [
+      {
+        "strands": "A,E",
+        "identity": "P84243",
+        "source": "Homo sapiens",
+        "expression": "Triticum aestivum",
+        "sequenceLength": 136,
+        "sequenceSHA256": "dadaaf7a104d6c3545d1469b1197d454d7c3692a267171025cc22937d4bfee9b",
+        "observed": [
+          {
+            "chain": "A",
+            "observed": 94,
+            "atoms": 769
+          },
+          {
+            "chain": "E",
+            "observed": 94,
+            "atoms": 769
+          }
+        ]
+      },
+      {
+        "strands": "B,F",
+        "identity": "P62805",
+        "source": "Homo sapiens",
+        "expression": "Triticum aestivum",
+        "sequenceLength": 103,
+        "sequenceSHA256": "cef4bb8fb7b8677076cb40c5dcd728f3d037cfeef3f6b90276cc4509ac6da407",
+        "observed": [
+          {
+            "chain": "B",
+            "observed": 78,
+            "atoms": 622
+          },
+          {
+            "chain": "F",
+            "observed": 78,
+            "atoms": 622
+          }
+        ]
+      },
+      {
+        "strands": "C,G",
+        "identity": "Q6FI13",
+        "source": "Homo sapiens",
+        "expression": "Triticum aestivum",
+        "sequenceLength": 130,
+        "sequenceSHA256": "5e6fb14bd770498a1a92cb3647815fbb49c05b391d5418665447a00f2d3c8d97",
+        "observed": [
+          {
+            "chain": "C",
+            "observed": 106,
+            "atoms": 811
+          },
+          {
+            "chain": "G",
+            "observed": 106,
+            "atoms": 811
+          }
+        ]
+      },
+      {
+        "strands": "D,H",
+        "identity": "P62807",
+        "source": "Homo sapiens",
+        "expression": "Triticum aestivum",
+        "sequenceLength": 126,
+        "sequenceSHA256": "379176b09a0137ab6e8878ddc58c2ade3b4029374ae16b8f7a34d9d38630b48f",
+        "observed": [
+          {
+            "chain": "D",
+            "observed": 93,
+            "atoms": 725
+          },
+          {
+            "chain": "H",
+            "observed": 93,
+            "atoms": 725
+          }
+        ]
+      },
+      {
+        "strands": "I",
+        "identity": "43IF",
+        "source": "synthetic construct",
+        "sequenceLength": 558,
+        "sequenceSHA256": "775d9581ac67574669842dae0f3e6ab4b83a582c047c4b93c7fa7f31ef210dab",
+        "observed": [
+          {
+            "chain": "I",
+            "observed": 135,
+            "atoms": 2752,
+            "matchesDeposited": false,
+            "telomereBlock": false,
+            "observedBasesSHA256": "95bf018cb037b3770e7e0532eb4c392aad28d6ca9da2f63a8ac5f86bcbbfa051"
+          }
+        ]
+      },
+      {
+        "strands": "J",
+        "identity": "43IF",
+        "source": "synthetic construct",
+        "sequenceLength": 558,
+        "sequenceSHA256": "172f5932313c65a8d5a09ca386511f25d08d89e754f57677f01547ceb354dd84",
+        "observed": [
+          {
+            "chain": "J",
+            "observed": 135,
+            "atoms": 2780,
+            "matchesDeposited": false,
+            "telomereBlock": false,
+            "observedBasesSHA256": "6f21c7de89a652548afa226bbcab409b91080815b0bd503e6b21186e2b8b6e9e"
+          }
+        ]
+      }
+    ]
+  }
+]

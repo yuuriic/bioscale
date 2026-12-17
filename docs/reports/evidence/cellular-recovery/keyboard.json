@@ -1,0 +1,17 @@
+{
+  "assertions": [
+    "reduced motion media",
+    "keyboard component",
+    "contextual route sets focus on heading",
+    "space key selects visible nucleolus",
+    "solid text pairs in main and nav",
+    "keyboard select last mask",
+    "tab to depth",
+    "navigate to last slice"
+  ],
+  "colors": {
+    "rgb(32, 52, 61) / rgb(255, 255, 255)": 12.96,
+    "rgb(13, 70, 66) / rgb(205, 231, 228)": 8.19,
+    "rgb(23, 110, 105) / rgb(255, 255, 255)": 6.05
+  }
+}

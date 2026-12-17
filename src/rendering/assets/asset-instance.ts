@@ -3,6 +3,8 @@ import type { AssetSurfaceFinish } from "@/assets/registry/asset-catalog";
 import type { SceneObject } from "@/experience/scenes/scene-definition";
 import {
   resolveMaterialAppearance,
+  shadeAsShell,
+  SHELL_RENDER_ORDER,
   type MaterialAppearance,
 } from "@/rendering/layers/layer-transparency";
 import {
@@ -16,6 +18,7 @@ import { raycastByBlocks } from "@/rendering/selection/block-raycast";
 import { isPickable } from "@/rendering/selection/resolve-pick";
 import { SELECTION_HIGHLIGHT, type HighlightProfile } from "@/rendering/selection/selection-highlight";
 import { createOutline, SELECTION_STENCIL } from "@/rendering/selection/selection-outline";
+import { shadeAsSkin } from "./skin-shading";
 
 type ColoredMaterial = Material & { color: Color };
 type EmissiveMaterial = Material & { emissive: Color; emissiveIntensity: number };
@@ -127,6 +130,12 @@ export function createAssetInstance(
           ? overrides[material.name]!
           : finish.roughness;
       }
+      if (cache === clones && finish?.shell === true) {
+        shadeAsShell(own);
+      }
+      if (cache === clones && finish?.skin === true) {
+        shadeAsSkin(own);
+      }
       cache.set(material, own);
       const { transparent, opacity, depthWrite } = own;
       materials.set(own, Object.freeze({ transparent, opacity, depthWrite }));
@@ -161,6 +170,9 @@ export function createAssetInstance(
     if (object instanceof Mesh && object !== root) {
       object.raycast = raycastByBlocks;
     }
+    if (finish?.shell === true) {
+      object.renderOrder = SHELL_RENDER_ORDER;
+    }
     const normal = mapMaterials(object.material, (material) => clone(material, clones));
     object.material = normal;
     const nodeId = boundNodeOf(object, root);
@@ -173,16 +185,16 @@ export function createAssetInstance(
 }
 
 /**
- * Aplica a transparência da layer aos materiais próprios da montagem, ou
- * restaura a aparência original. Idempotente; marca o material para
+ * Aplica a opacidade da layer, de 0 a 1, aos materiais próprios da montagem;
+ * 1 restaura a aparência original. Idempotente; marca o material para
  * recompilação somente quando `transparent` muda (o shader depende dele).
  * Também registra a transparência para o picking: layers transparentes são
  * atravessadas pelos cliques.
  */
-export function setAssetTransparency(instance: AssetInstance, transparent: boolean): void {
-  setInstanceTransparent(instance.root, transparent);
+export function setAssetOpacity(instance: AssetInstance, opacity: number): void {
+  setInstanceTransparent(instance.root, opacity < 1);
   for (const [material, original] of instance.materials) {
-    const next = resolveMaterialAppearance(original, transparent);
+    const next = resolveMaterialAppearance(original, opacity);
     if (material.transparent !== next.transparent) {
       material.transparent = next.transparent;
       material.needsUpdate = true;

@@ -46,14 +46,18 @@ const RUNTIME_LAYER_OPERATIONS = [
   "getState",
   "setVisibility",
   "setTransparent",
+  "setOpacity",
   "isolate",
   "clearIsolation",
   "reset",
   "showGroup",
   "hideGroup",
   "setGroupTransparent",
+  "setGroupOpacity",
   "resetGroup",
   "isolateGroup",
+  "showAll",
+  "hideAll",
 ] as const satisfies readonly (keyof LayerController)[];
 
 /** Navegação no runtime: leitura e modo. Mudar de nó é `experience.enter/back/returnToBreadcrumb`. */

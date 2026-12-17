@@ -16,3 +16,8 @@
   font-weight: var(--font-weight-semibold);
   letter-spacing: var(--letter-spacing-tight);
 }
+
+/* Alvo de 24 px de altura junto da vista 3D focável, sem mudar a linha (Bloco 09.2). */
+.main a {
+  padding-block: 3px;
+}

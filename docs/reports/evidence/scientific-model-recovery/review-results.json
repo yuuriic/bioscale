@@ -1,0 +1,251 @@
+{
+  "assertions": [
+    "no WebGL, model, or rat automatically loaded",
+    "axe blockedDesktop",
+    "route change focuses the title",
+    "physical GPU",
+    "axe nucleosomeDesktop",
+    "contextual selection explains chains",
+    "select controls hide with histones and show again",
+    "same canvas and DNA cache across molecular views",
+    "native history reverses and reapplies both views",
+    "explicit comparison isolated from human steps",
+    "axe ratDesktop",
+    "no horizontal overflow at 320",
+    "cold DNA omits histone download at 320",
+    "no horizontal overflow at 390",
+    "cold DNA omits histone download at 390",
+    "axe dna390",
+    "no horizontal overflow at 844",
+    "cold DNA omits histone download at 844",
+    "network failure recovered with retry",
+    "physical GPU WebGL context restored",
+    "all 96684 triangles rendered again after context loss",
+    "no-GPU device still has provenance and navigation",
+    "full scene scientificNucleosome",
+    "full scene scientificDNA"
+  ],
+  "perf": {
+    "baselineNucleosome": {
+      "driver": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025E2) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "firstDrawMs": 1786,
+      "recentDrawCalls": 11,
+      "recentTriangles": 111492,
+      "longTasks": [
+        [
+          1735,
+          52
+        ]
+      ],
+      "jsHeapBytes": 17751130,
+      "contexts": 1,
+      "loss": 0,
+      "restoration": 0,
+      "net": [
+        {
+          "path": "/assets/models/molecular/nucleosome/nucleosome-1kx5-dna.meshopt.v1.glb",
+          "encoded": 400932,
+          "decoded": 528516,
+          "transfer": 401232,
+          "start": 1014,
+          "end": 1742
+        },
+        {
+          "path": "/assets/models/molecular/nucleosome/nucleosome-1kx5-histones.meshopt.v1.glb",
+          "encoded": 373507,
+          "decoded": 453416,
+          "transfer": 373807,
+          "start": 1015,
+          "end": 1726
+        }
+      ],
+      "idle500ms": 0,
+      "dragInterval": {
+        "n": 29,
+        "min": 13.8,
+        "med": 27.6,
+        "max": 34.9,
+        "p95": 34.8
+      },
+      "warnings": [
+        "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+      ]
+    },
+    "baselineDNA": {
+      "driver": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025E2) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "firstDrawMs": 1194,
+      "recentDrawCalls": 12,
+      "recentTriangles": 19496,
+      "longTasks": [],
+      "jsHeapBytes": 11505074,
+      "contexts": 1,
+      "loss": 0,
+      "restoration": 0,
+      "net": [
+        {
+          "path": "/assets/models/molecular/dna/dna-355d-strand-a.v1.glb",
+          "encoded": 88139,
+          "decoded": 284812,
+          "transfer": 88439,
+          "start": 839,
+          "end": 1070
+        },
+        {
+          "path": "/assets/models/molecular/dna/dna-355d-strand-b.v1.glb",
+          "encoded": 88144,
+          "decoded": 284820,
+          "transfer": 88444,
+          "start": 840,
+          "end": 1070
+        }
+      ],
+      "idle500ms": 0,
+      "dragInterval": {
+        "n": 30,
+        "min": 13.9,
+        "med": 27.65,
+        "max": 34.8,
+        "p95": 34.7
+      },
+      "warnings": [
+        "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+      ]
+    },
+    "scientificNucleosome": {
+      "driver": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025E2) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "firstDrawMs": 1469,
+      "recentDrawCalls": 11,
+      "recentTriangles": 96684,
+      "longTasks": [
+        [
+          362,
+          53
+        ],
+        [
+          530,
+          58
+        ],
+        [
+          690,
+          58
+        ]
+      ],
+      "jsHeapBytes": 12814177,
+      "contexts": 1,
+      "loss": 0,
+      "restoration": 0,
+      "net": [
+        {
+          "path": "/assets/models/molecular/nucleosome/nucleosome-6ke9-dna.meshopt.v1.glb",
+          "encoded": 520984,
+          "decoded": 520984,
+          "transfer": 521284,
+          "start": 743,
+          "end": 1554
+        },
+        {
+          "path": "/assets/models/molecular/nucleosome/nucleosome-6ke9-histones.meshopt.v2.glb",
+          "encoded": 359348,
+          "decoded": 359348,
+          "transfer": 359648,
+          "start": 744,
+          "end": 1413
+        }
+      ],
+      "idle500ms": 0,
+      "dragInterval": {
+        "n": 29,
+        "min": 13.8,
+        "med": 27.8,
+        "max": 34.9,
+        "p95": 34.7
+      },
+      "warnings": [
+        "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+      ]
+    },
+    "scientificDNA": {
+      "driver": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025E2) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "firstDrawMs": 1272,
+      "recentDrawCalls": 3,
+      "recentTriangles": 48236,
+      "longTasks": [
+        [
+          362,
+          140
+        ],
+        [
+          527,
+          52
+        ],
+        [
+          1210,
+          63
+        ]
+      ],
+      "jsHeapBytes": 10817400,
+      "contexts": 1,
+      "loss": 0,
+      "restoration": 0,
+      "net": [
+        {
+          "path": "/assets/models/molecular/nucleosome/nucleosome-6ke9-dna.meshopt.v1.glb",
+          "encoded": 520984,
+          "decoded": 520984,
+          "transfer": 521284,
+          "start": 713,
+          "end": 1199
+        }
+      ],
+      "idle500ms": 0,
+      "dragInterval": {
+        "n": 29,
+        "min": 13.8,
+        "med": 27.5,
+        "max": 34.5,
+        "p95": 28.4
+      },
+      "warnings": [
+        "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+      ]
+    }
+  },
+  "a11y": {
+    "blockedDesktop": {
+      "version": "4.10.3",
+      "checks": 24,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    "nucleosomeDesktop": {
+      "version": "4.10.3",
+      "checks": 27,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    "ratDesktop": {
+      "version": "4.10.3",
+      "checks": 25,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    "dna390": {
+      "version": "4.10.3",
+      "checks": 25,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    }
+  },
+  "env": {
+    "network": "10 Mbit/s, RTT configurada 40 ms; Chrome headless, perfil frio por rota",
+    "port": 3181
+  }
+}

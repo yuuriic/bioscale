@@ -42,8 +42,19 @@ export class AssetLoader extends GLTFLoader {
   }
 }
 
+/** Arquivos completos que têm prévia de carregamento (Bloco 09.2). */
+const previewed = new Set<string>();
+
+/**
+ * Declara que `url` tem prévia: o download dele passa a ter prioridade baixa,
+ * para que as prévias cheguem primeiro. Os demais downloads não mudam.
+ */
+export function deferBehindPreview(url: string): void {
+  previewed.add(url);
+}
+
 async function download(url: string, signal: AbortSignal): Promise<ArrayBuffer> {
-  const response = await fetch(url, { signal });
+  const response = await fetch(url, previewed.has(url) ? { signal, priority: "low" } : { signal });
   if (!response.ok) {
     throw new Error(`${response.status} ${response.statusText}`);
   }

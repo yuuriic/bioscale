@@ -5,20 +5,19 @@ import type { SceneDefinition } from "@/experience/scenes/scene-definition";
 
 /**
  * Camadas do atlas muscular, uma por GLB regional (docs/anatomy/bodyparts3d-muscles.v1.json). O antebraço e o
- * dorso são divididos pela classificação de profundidade do FMA. As camadas profundas ou internas começam
- * ocultas e só baixam o modelo quando mostradas: juntas somam 29,4 MB dos 59,7 MB do atlas.
+ * dorso são divididos pela classificação de profundidade do FMA.
  */
 export const MUSCLE_LAYERS = [
-  { id: "head", label: "Cabeça: olhos, língua, palato, faringe e laringe", initiallyHidden: true },
+  { id: "head", label: "Cabeça", scope: "olhos, língua, palato, faringe e laringe" },
   { id: "neck", label: "Pescoço" },
-  { id: "back-extrinsic", label: "Dorso: trapézio, romboides, levantador da escápula e serráteis posteriores" },
-  { id: "back-postvertebral", label: "Dorso: esplênios, eretores da espinha e semiespinais" },
-  { id: "back-deep", label: "Dorso: pós-vertebrais profundos", initiallyHidden: true },
+  { id: "back-extrinsic", label: "Dorso: extrínsecos", scope: "trapézio, romboides, levantador da escápula e serráteis posteriores" },
+  { id: "back-postvertebral", label: "Dorso: pós-vertebrais", scope: "esplênios, eretores da espinha e semiespinais" },
+  { id: "back-deep", label: "Dorso: pós-vertebrais profundos" },
   { id: "thorax-abdomen", label: "Tórax e abdome" },
-  { id: "thoracic-wall", label: "Parede torácica: intercostais e transverso do tórax", initiallyHidden: true },
+  { id: "thoracic-wall", label: "Parede torácica", scope: "intercostais e transverso do tórax" },
   { id: "shoulder-arm", label: "Ombro e braço" },
   { id: "forearm-superficial", label: "Antebraço: superficiais" },
-  { id: "forearm-deep", label: "Antebraço: profundos", initiallyHidden: true },
+  { id: "forearm-deep", label: "Antebraço: profundos" },
   { id: "hand", label: "Mão" },
   { id: "pelvis-hip", label: "Pelve e quadril" },
   { id: "thigh", label: "Coxa" },
@@ -28,12 +27,12 @@ export const MUSCLE_LAYERS = [
 
 const assetId = (layerId: string) => `bp3d-muscles-${layerId}`;
 
-export const muscleAtlasAssets: readonly AssetDescriptor[] = MUSCLE_LAYERS.map(({ id, label }) => ({
+export const muscleAtlasAssets: readonly AssetDescriptor[] = MUSCLE_LAYERS.map(({ id, label, ...detail }) => ({
   assetId: assetId(id), format: "glb",
   source: `/assets/models/anatomy/muscles/${assetId(id)}.v1.glb`,
   credit: {
     origin: "third-party",
-    title: `BodyParts3D 4.0 — Músculos (${label})`,
+    title: `BodyParts3D 4.0 — Músculos (${"scope" in detail ? `${label.split(":")[0]}: ${detail.scope}` : label})`,
     creators: ["Kousaku Okubo", "Database Center for Life Science"],
     publisher: "Database Center for Life Science (DBCLS)",
     source: { label: "Distribuição oficial BodyParts3D 4.0", url: "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html" },
@@ -49,7 +48,7 @@ export const muscularAtlasScene: SceneDefinition = {
     assetId: assetId(id), layerId: id,
     objects: atlasMuscles.filter((muscle) => muscle[3] === id).map(([nodeId, , name]) => ({ name, nodeId })),
   })),
-  layers: MUSCLE_LAYERS.map((layer) => ({ ...layer })),
+  layers: MUSCLE_LAYERS.map(({ id, label }) => ({ id, label })),
   camera: { position: [0, 0.732, 2.5], target: [0, 0.732, 0.1] },
   capabilities: ["rotate", "zoom", "select", "isolate", "transparent"],
   representation: {

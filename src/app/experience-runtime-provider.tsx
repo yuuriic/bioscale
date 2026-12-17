@@ -90,6 +90,10 @@ export function useCameraDirector(): CameraDirector {
   return useApplicationExperience("useCameraDirector").director;
 }
 
+export function useAssetLoadStore(): ApplicationExperience["loads"] {
+  return useApplicationExperience("useAssetLoadStore").loads;
+}
+
 function useApplicationExperience(hookName: string): MountedExperience {
   const experience = useContext(ApplicationExperienceContext);
   if (experience === null) {

@@ -22,8 +22,8 @@ fora do texto da licença) e **questão em aberto**.
 | `interphase-chromatin`, `condensed-chromosome` | `interphase-chromatin.schematic.v1.glb`, `condensed-chromosome.schematic.v1.glb` | gerador original BioScale | obra original; licença ainda não definida pelo proprietário | esquemas da cromatina em intérfase e do cromossomo condensado, fora de escala, em uso |
 | `nucleosome-1kx5-dna`, `nucleosome-1kx5-histones` | `nucleosome-1kx5-dna.v1.glb`, `nucleosome-1kx5-histones.v1.glb` | wwPDB, entrada 1KX5 (revisão 1.3) | dados CC0 1.0; atribuição aos autores do depósito | estrutura experimental do nucleossomo, geometria derivada, em uso |
 | `dna-355d-strand-a`, `dna-355d-strand-b` | `dna-355d-strand-a.v1.glb`, `dna-355d-strand-b.v1.glb` | wwPDB, entrada 355D (revisão 1.3) | dados CC0 1.0; atribuição aos autores do depósito | estrutura experimental de DNA B, geometria derivada, em uso |
-| `human-pelvis-reference`, `human-left-knee`, `human-right-knee` | `human-pelvis-hra.v1.glb`, `human-left-knee-hra.v1.glb`, `human-right-knee-hra.v1.glb` | HRA, Pelvis, Male v1.3; Knee, Male, Left e Right v1.2 | CC BY 4.0 | arquivos oficiais, sem modificação; layer inicialmente oculta da cena `human`, em uso |
-| `human-intervertebral-disks` | `human-intervertebral-disks-hra.v1.glb` | HRA, intervertebral discs, Male v1.0 | CC BY 4.0 | seis normais nulas corrigidas; carregado sob demanda na cena `human`, em uso |
+| `human-pelvis-reference`, `human-left-knee`, `human-right-knee` | `human-pelvis-hra.v1.glb`, `human-left-knee-hra.v1.glb`, `human-right-knee-hra.v1.glb` | HRA, Pelvis, Male v1.3; Knee, Male, Left e Right v1.2 | CC BY 4.0 | arquivos oficiais, sem modificação; carregados na cena `human` quando a pele fica transparente ou oculta, em uso |
+| `human-intervertebral-disks` | `human-intervertebral-disks-hra.v1.glb` | HRA, intervertebral discs, Male v1.0 | CC BY 4.0 | seis normais nulas corrigidas; carregado na cena `human` quando a pele fica transparente ou oculta, em uso |
 | `bp3d-*` (9) | nove GLBs `bp3d-*.v1.glb` | BodyParts3D 4.0 (DBCLS), 200 elementos OBJ | CC BY 4.0 | atlas esquelético independente (198 ossos), cena `skeletal-system`, em uso |
 | `bp3d-muscles-*` (15) | quinze GLBs `bp3d-muscles-*.v1.glb` | BodyParts3D 4.0 (DBCLS), 423 elementos OBJ do arquivo IS-A | CC BY 4.0 | atlas muscular (398 estruturas, 326 músculos), cena `muscular-system`, mesmo referencial do atlas esquelético, em uso |
 | (bloqueado) encéfalo | — | HRA, Brain, Male v1.4 (dados do Allen Institute) | CC BY 4.0 declarada, com base não documentada | **não baixado para o repositório**, fora do catálogo; decisão do proprietário |
@@ -583,7 +583,7 @@ confirmou a identidade da matriz objeto → corpo e as dimensões do `graph.json
 | --- | --- | --- |
 | pelve | `VH_M_pelvis` → `bony-pelvis`; sacro, cóccix, ílio, púbis e ísquio → nós homônimos | UBERON 0001270, 0003690, 0001350, 0001273, 0001275, 0001274 |
 | joelhos | `VH_M_knee_L/R` → `left-knee`/`right-knee`; fêmur, tíbia, fíbula e patela de cada lado → nós dos ossos do atlas | FMA 24978/24977; fêmur 24475/24474, tíbia 24478/24477, fíbula 24481/24480, patela 24487/24486 |
-| discos | `VH_M_intervertebral_disk` → `intervertebral-disks`; cada disco → `disc-<nível>`; cada núcleo pulposo → o disco do mesmo nível | UBERON 0001066; C2–C7 UBERON 0007265 e 0007260–0007264; T1–T12 e L1–L4 FMA (`src/content/nodes/anatomy/hra-discs.ts`, 22 de 22 conferidos no crosswalk em 2026-12-09) |
+| discos | `VH_M_intervertebral_disk` → `intervertebral-disks`; cada disco → `disc-<nível>`; núcleos pulposos → conjunto `intervertebral-disks` devido à divergência entre nível e posição na fonte | UBERON 0001066; C2–C7 UBERON 0007265 e 0007260–0007264; T1–T12 e L1–L4 FMA (`src/content/nodes/anatomy/hra-discs.ts`, 22 de 22 conferidos no crosswalk em 2026-12-09) |
 
 Ílio, púbis e ísquio do HRA juntam os dois lados e as partes compacta e
 esponjosa; a seleção usa o grupo bilateral. Os lados não viram nós próprios.
@@ -600,9 +600,9 @@ nula na fonte.
 
 ### Uso na aplicação
 
-- Cena `human`, layers inicialmente ocultas "Pelve e joelhos HRA (amostra)" e
-  "Discos intervertebrais HRA": os assets só são baixados quando a layer é
-  mostrada (ARCHITECTURE.md §17.6).
+- Cena `human`, layers "Pelve e joelhos" e "Discos
+  intervertebrais", dentro da pele: os assets só são baixados quando a pele
+  fica transparente ou oculta ([LAYERS.md](rendering/LAYERS.md)).
 - Simplificação dos discos avaliada e não adotada: com o `gltfpack` 1.3, de
   542 mil para 99 mil vértices (266 mil na variante precisa), desvio máximo
   de 2,43 mm e RMS de 0,08 mm (ADR 0011).
@@ -681,16 +681,16 @@ node scripts/assets/prepare-bodyparts3d-skeleton.mjs <pasta dos FJ*.obj> [--chec
 
 | Arquivo | Camada | SHA-256 | Bytes | Estruturas | Vértices | Triângulos |
 | --- | --- | --- | ---: | ---: | ---: | ---: |
-| `public/assets/models/anatomy/muscles/bp3d-muscles-head.v1.glb` | Cabeça: olhos, língua, palato, faringe e laringe (sob demanda) | `bf5bcb434ae479d756d7a6c2b6cb8c5c870e728a476404365cfb4544edd382d4` | 7.963.352 | 52 | 230.092 | 400.810 |
+| `public/assets/models/anatomy/muscles/bp3d-muscles-head.v1.glb` | Cabeça: olhos, língua, palato, faringe e laringe | `bf5bcb434ae479d756d7a6c2b6cb8c5c870e728a476404365cfb4544edd382d4` | 7.963.352 | 52 | 230.092 | 400.810 |
 | `public/assets/models/anatomy/muscles/bp3d-muscles-neck.v1.glb` | Pescoço | `be9bc803d437bd08c5b84eb6d9d48d717362c438df9b3c575403a31842466b94` | 2.635.684 | 35 | 77.839 | 123.836 |
 | `public/assets/models/anatomy/muscles/bp3d-muscles-back-extrinsic.v1.glb` | Dorso: trapézio, romboides, levantador da escápula e serráteis posteriores | `463b9242cbbb2aca8545ce3419ccd1e1e2ed081b504b45b4b735474aa4a60da1` | 2.673.908 | 16 | 81.698 | 116.908 |
 | `public/assets/models/anatomy/muscles/bp3d-muscles-back-postvertebral.v1.glb` | Dorso: esplênios, eretores da espinha e semiespinais | `c92804de257cd04f7b20514056df460b08195e07cfcc130049c7dd2cf4cdb792` | 3.978.760 | 25 | 124.715 | 161.292 |
-| `public/assets/models/anatomy/muscles/bp3d-muscles-back-deep.v1.glb` | Dorso: pós-vertebrais profundos (sob demanda) | `4f9caf0c19b5032ac71dcd5826db10be373ce616c630a99d170aaeb68fba10e3` | 2.727.028 | 23 | 88.822 | 96.484 |
+| `public/assets/models/anatomy/muscles/bp3d-muscles-back-deep.v1.glb` | Dorso: pós-vertebrais profundos | `4f9caf0c19b5032ac71dcd5826db10be373ce616c630a99d170aaeb68fba10e3` | 2.727.028 | 23 | 88.822 | 96.484 |
 | `public/assets/models/anatomy/muscles/bp3d-muscles-thorax-abdomen.v1.glb` | Tórax e abdome | `2c0a9e61b91550a58777586daa5072674c2df822ff3d550eca7ea97df900c0af` | 8.662.156 | 15 | 252.013 | 433.806 |
-| `public/assets/models/anatomy/muscles/bp3d-muscles-thoracic-wall.v1.glb` | Parede torácica: intercostais e transverso do tórax (sob demanda) | `b1b214b74087554780a9d239c81e6b016fa032df2d5aba61029e6ea0b3a650c0` | 17.796.644 | 5 | 463.271 | 560.344 |
+| `public/assets/models/anatomy/muscles/bp3d-muscles-thoracic-wall.v1.glb` | Parede torácica: intercostais e transverso do tórax | `b1b214b74087554780a9d239c81e6b016fa032df2d5aba61029e6ea0b3a650c0` | 17.796.644 | 5 | 463.271 | 560.344 |
 | `public/assets/models/anatomy/muscles/bp3d-muscles-shoulder-arm.v1.glb` | Ombro e braço | `c4c7095fb5babd95232d585ac7dd1aa3985be8e0d2fe7b7705cfea373f7b04bd` | 1.252.292 | 32 | 39.964 | 45.132 |
 | `public/assets/models/anatomy/muscles/bp3d-muscles-forearm-superficial.v1.glb` | Antebraço: superficiais | `2367a2df0e696d3d499dac6892a24e49afafb28dc664d43f78db5e5514e9ce53` | 2.099.000 | 26 | 66.029 | 82.656 |
-| `public/assets/models/anatomy/muscles/bp3d-muscles-forearm-deep.v1.glb` | Antebraço: profundos (sob demanda) | `c51dc80a101ef0d87bcb70006ec11fb0b8f9c201bde81d129147201340f46ab2` | 897.548 | 16 | 28.843 | 32.292 |
+| `public/assets/models/anatomy/muscles/bp3d-muscles-forearm-deep.v1.glb` | Antebraço: profundos | `c51dc80a101ef0d87bcb70006ec11fb0b8f9c201bde81d129147201340f46ab2` | 897.548 | 16 | 28.843 | 32.292 |
 | `public/assets/models/anatomy/muscles/bp3d-muscles-hand.v1.glb` | Mão | `a9b53d698a0994df29c82fd69f5614547c16391daa882e269763ac6a8966820a` | 851.844 | 24 | 28.728 | 24.248 |
 | `public/assets/models/anatomy/muscles/bp3d-muscles-pelvis-hip.v1.glb` | Pelve e quadril | `6dcd6c88ef1a52fb9fbb61de278d8c6fdbbbc0d8300b9f9ad4c6d7996612e75a` | 2.422.028 | 33 | 76.163 | 95.164 |
 | `public/assets/models/anatomy/muscles/bp3d-muscles-thigh.v1.glb` | Coxa | `2fc8c961ee0f0d20708b7f6001882acacc9cc552183c0fb1180687b70b188829` | 2.400.592 | 30 | 71.466 | 110.712 |
@@ -1532,6 +1532,25 @@ com o `meshoptimizer` fixado em 1.1.1, e a compara byte a byte com a versionada.
 materiais de todas contra os originais, pelo mesmo leitor do navegador. O Khronos glTF Validator
 não aponta erros nem avisos; ele não lê os dados comprimidos, que só esse teste confere.
 
+### Prévias de carregamento (Bloco 09.2)
+
+Os arquivos com entrega de 150 kB ou mais têm também uma prévia, `<nome>.preview.vN.glb`, ao lado do
+original ([ADR 0034](adr/0034-exploracao-contextual.md)). Ela é mostrada só enquanto a entrega completa
+carrega e é trocada por ela assim que chega; nunca substitui um arquivo que falhou.
+
+| O que | Original | Prévia |
+| --- | --- | --- |
+| Nós, nomes, malhas, materiais, transformações, referencial | — | idênticos |
+| Posições que restam | float32 | as do original, sem arredondamento |
+| Triângulos | todos | cerca de 8%, com erro geométrico de até 2% do tamanho de cada malha (meshoptimizer 1.1.1, `simplify` com `Prune` e `Permissive`) |
+| Compressão | — | a mesma das entregas (Meshopt, normais em 12 bits) |
+
+**Reprodução:** `node scripts/assets/prepare-preview-variants.mjs --check` gera cada prévia de novo e a
+compara byte a byte. O [manifesto](assets/preview-variants.v1.json) liga cada prévia ao SHA-256 do
+original e registra os triângulos antes e depois. `src/app/preview-variants.test.ts` confere nomes,
+transformações e materiais, que cada malha fica dentro da caixa do original (com a folga do erro) e que o
+crédito declara a prévia como modificação. São 54 prévias, 5,2 MB, para 44,7 MB de entregas.
+
 | Asset | Entrega | Original | Bytes do original | Bytes da entrega | SHA-256 da entrega |
 | --- | --- | --- | ---: | ---: | --- |
 | `human-body-surface` | `public/assets/models/anatomy/human/human-body-surface.meshopt.v3.glb` | `human-body-surface.v3.glb` | 8.957.028 | 2.432.544 | `60bbb341aa3dfaaeafe4204762661c62470354df29b65411a411b28457bf6aca` |
@@ -1617,3 +1636,19 @@ não aponta erros nem avisos; ele não lê os dados comprimidos, que só esse te
 ## Superfície humana e materiais
 
 A superfície padrão segue a origem HRA Skin Male v1.4 CC BY 4.0 e sua variante Meshopt. A v2 histórica qualificada está disponível no catálogo de desenvolvimento. O acabamento usa parâmetros de renderização. [Superfície HRA](./anatomy/HUMAN-SURFACE.md) · [Inventário de materiais](./rendering/MATERIALS.md)
+
+## Consolidação 01–09 · referências moleculares ativas
+
+A cena humana do motoneurônio fica sem geometria. NMO_32021 permanece apenas para comparação explícita de espécie. As descrições de 1KX5 e 355D acima registram o histórico do pipeline. As duas cenas moleculares da aplicação passam a usar o mesmo referencial do [PDB 6KE9](https://doi.org/10.2210/pdb6ke9/pdb).
+
+- Human telomeric nucleosome (PDB 6KE9, revisão 1.2): DNA
+- Human telomeric nucleosome (PDB 6KE9, revisão 1.2): histonas
+
+Dados do wwPDB sob CC0 1.0. Soman A, Liew CW, Teo HL, Berezhnoy N, Korolev N, Rhodes D e Nordenskiöld L. [Publicação](https://doi.org/10.1093/nar/gkaa289). Difração de raios X a 2,22 Å, histonas humanas recombinantes e trecho de DNA telomérico de laboratório de 145 pares de bases. Rotação e translação comuns em nanômetros. A vista do DNA oculta as histonas, conservando as posições. As fitas e os anéis das bases permitem selecionar o esqueleto e as bases. O GLB único de DNA preserva as duas fitas em conjunto. A representação não identifica um neurônio ou cromossomo particular.
+
+[Proveniência, limitações e hashes](reports/SCIENTIFIC-MODEL-RECOVERY.md) · [Manifesto de entrega](assets/scientific-meshopt-variants.v1.json)
+
+- `public/assets/models/molecular/nucleosome/nucleosome-6ke9-histones.v2.glb` — SHA-256 `e69bb58e9584a0d08876644a0315c9ffe924b31fc5fd305a63002b3fff509bea`
+- `public/assets/models/molecular/nucleosome/nucleosome-6ke9-histones.meshopt.v2.glb` — SHA-256 `1ef7a4c26eedd78a2afcd06c1c5213321b6bb45f5b5fcac85048b974b7c792ed`
+- `public/assets/models/molecular/nucleosome/nucleosome-6ke9-dna.v1.glb` — SHA-256 `b1e91cc5bb003dbf9fafe2233009399de3a973ffe3a7b2f276d7d893ec312dc3`
+- `public/assets/models/molecular/nucleosome/nucleosome-6ke9-dna.meshopt.v1.glb` — SHA-256 `6f4af146a85d643b77cce8406f49f0a9a05de8dac8f461766272b15d912b3a8c`

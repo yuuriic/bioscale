@@ -7,6 +7,8 @@ export const nuclearPoreComplex: BiologicalNode = {
   name: "Complexo de poro nuclear",
   domain: "cellular",
   type: "cellular_structure",
+  // Complexo proteico do núcleo (GO:0005643, "nuclear protein-containing complex").
+  organizationLevel: "molecule",
   educationalContent: {
     summary:
       "O complexo de poro nuclear é um complexo de proteínas que forma uma abertura no envelope nuclear, onde as membranas nucleares interna e externa se unem.",

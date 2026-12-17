@@ -5,8 +5,8 @@ import { SKELETAL_SYSTEM_ID, skeletalRegions } from "@/content/nodes/anatomy/ske
 import type { SceneAsset, SceneDefinition } from "@/experience/scenes/scene-definition";
 
 export const HRA_SKELETAL_LAYERS = [
-  { id: "skeletal-hra", label: "Pelve e joelhos HRA (amostra)", initiallyHidden: true },
-  { id: "intervertebral-disks-hra", label: "Discos intervertebrais HRA", initiallyHidden: true },
+  { id: "skeletal-hra", label: "Pelve e joelhos" },
+  { id: "intervertebral-disks-hra", label: "Discos intervertebrais" },
 ] as const;
 
 export const HRA_SKELETAL_ASSETS = [
@@ -45,7 +45,9 @@ export const hraSkeletalComposition: readonly SceneAsset[] = [
     objects: [
       { name: "VH_M_intervertebral_disk", nodeId: "intervertebral-disks" },
       ...hraDiscs.map(([nodeId, , name]) => ({ name, nodeId })),
-      ...hraDiscNuclei.map(([name, nodeId]) => ({ name, nodeId })),
+      // No HRA v1.0 o nível nominal dos núcleos diverge da posição das malhas.
+      // O nome original serve para picking, sem atribuir um nível incerto.
+      ...hraDiscNuclei.map(([name]) => ({ name, nodeId: "intervertebral-disks" })),
     ],
   },
 ];

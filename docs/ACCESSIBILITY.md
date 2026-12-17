@@ -1,6 +1,6 @@
 # Acessibilidade e compatibilidade
 
-Estado em 11/12/2026, ao fim dos Blocos 08C.5 e 08C.6. A referência é a WCAG 2.2, nível AA.
+O histórico de verificações abaixo cobre versões até 09.1. Para a candidata integrada de 17/12/2026, use a seção 09.2, os roteiros atualizados e o [relatório final](reports/FINAL-INTEGRATION-01-09.md). A referência é a WCAG 2.2, nível AA.
 
 **O que este documento não afirma.** Não há conformidade integral com a WCAG: a auditoria foi
 automática, com inspeção visual, e nenhum teste foi feito com leitor de tela nem com pessoas com
@@ -14,7 +14,7 @@ deficiência. Também não há compatibilidade comprovada com aparelhos físicos
 | Alternativa ao gesto (2.5.1, 2.5.7) | botões de girar, aproximar e mover | todos movem a câmera, por teclado e toque |
 | Ordem e permanência do foco (2.4.3) | cada comando que remove o próprio controle | o foco vai ao vizinho ou ao título |
 | Foco visível e não encoberto (2.4.7, 2.4.11) | 36 páginas em cinco condições, com zoom de 400% | nenhum foco encoberto |
-| Contraste (1.4.3) | axe e medida de pixels na imagem da tela | mínimo de 4,9:1 no cabeçalho, com o modelo e as ondas atrás |
+| Contraste (1.4.3) | axe e medida de pixels na imagem da tela | nenhum texto abaixo de 4,5:1, com o modelo atrás |
 | Alvo (2.5.8) | todo controle de 36 páginas | nenhum abaixo de 24 px sem exceção prevista |
 | Nome, função e valor (4.1.2, 2.5.3) | axe e nome calculado | todos com nome, que começa pelo texto visível |
 | Reflow e espaçamento de texto (1.4.10, 1.4.12) | 320 px de largura e espaçamento da norma | sem rolagem horizontal nem corte |
@@ -58,13 +58,13 @@ imóvel com movimento reduzido, em telas de toque e com a aba em segundo plano.
 ### Ondas e iluminação na experiência (Bloco 08C)
 
 As ondas passaram a ficar atrás do modelo. Continuam decorativas: fora da árvore de acessibilidade, sem
-foco e sem eventos. Novidades para quem usa teclado ou leitor de tela:
+foco e sem eventos. Para quem usa teclado ou leitor de tela:
 
-- **Um controle novo: "Ondas no fundo"**, um interruptor nativo (`role="switch"`) em "Aparência", no
-  painel e na abertura das jornadas. Desligá-lo tira as ondas e fica guardado neste navegador.
 - **Movimento reduzido** deixa as ondas paradas, e a mudança da preferência vale na hora.
 - **O cabeçalho e os textos das jornadas** ganharam um fundo próprio, que se desfaz nas bordas, para
   não depender do que passa atrás.
+- Do 08C.1 ao 09, um interruptor "Ondas no fundo" as desligava. Saiu no 09.1: as ondas são parte da
+  identidade e não informam nada.
 
 O contraste foi medido na imagem final da tela, já com o modelo e as ondas, na abertura, com todas as
 camadas e de perto. O método anterior lia só o desenho do modelo e não enxergaria as ondas.
@@ -78,26 +78,56 @@ desse contorno, e os nomes estão sempre no painel. Detalhes em
 
 - **A seleção não depende só da cor.** Cor e contorno no modelo; nome, resumo e o que foi destacado no
   painel, numa região viva.
-- **Todo enquadramento tem botão.** "Enquadrar seleção", "Enquadrar modelo", seis vistas, "Voltar à vista
-  de antes" e "Restaurar visualização": botões nativos, com o texto visível como nome.
+- **Todo enquadramento tem botão.** "Enquadrar", seis vistas, "Voltar à vista de antes" e "Restaurar câmera":
+  botões nativos, com nome.
 - **A câmera diz o que fez** (`role="status"`): "Estrutura enquadrada, mas coberta por outras. Torne
   transparente ou oculte uma camada para vê-la."
 - **A vista em palavras.** "Vista anterior e lateral esquerda", para quem não vê a bússola. Uma nota
   explica que esquerda e direita são as do corpo mostrado.
 - **A bússola** é uma imagem com nome, sem foco e sem cliques.
+- **Os quadros de vistas, movimentos e escalas** abrem por Enter, fecham por Esc e devolvem o foco ao botão.
+- **"Ver de perto"**, no rótulo da seleção, leva o foco ao título da estrutura: o rótulo some com a troca.
 - **Movimento reduzido:** todo enquadramento é imediato.
 - **Selecionar não move a câmera**, e mudar camadas também não.
 - **Histórico esgotado:** "Voltar à vista de antes" se desabilita, e o foco vai ao botão vizinho.
 
 Os controles novos foram percorridos com teclas reais no Chrome, em desktop e celular emulado, e no Edge.
 O **zoom real de 400%** do navegador, numa janela de 1280 px, foi verificado em quatro páginas, no Chrome
-e no Edge: sem rolagem horizontal, com o foco à vista, e a vista posterior acionada por teclado. Com 314 por
-233 px úteis, o cabeçalho cobre quase todo o modelo, como antes deste bloco, e a bússola não aparece: ali,
-quem usa o zoom tem o texto e os controles, mas quase não vê o 3D.
+e no Edge: sem rolagem horizontal, com o foco à vista, e a vista posterior acionada por teclado. Com 316 por
+232 px úteis, o modelo aparece inteiro entre o cabeçalho e o painel, que dividem a tela (Bloco 09). A bússola não aparece ali: a vista fica em palavras, em "Vistas e
+movimento".
+
+### Interface consolidada (Bloco 09.1)
+
+- **Busca de estruturas**, uma região `search` com campo rotulado. O total de resultados é anunciado
+  (`role="status"`), Esc limpa, e cada resultado é um botão que diz se a estrutura está em outra cena.
+- **Escolher um resultado** leva o foco à ficha; no celular, também à aba dela.
+- **A ficha** tem títulos na ordem certa, e as seções são `details` nativos.
+- **"Tentar novamente"** tira o próprio botão da tela: o foco passa à mensagem de carregamento.
+- **"Ocultar" e "Isolar"** mantêm o foco no mesmo controle.
+- **Nada se move sozinho** em repouso: as ondas só respondem ao cursor.
+
+### Exploração contextual (Bloco 09.2)
+
+- **Abas "Explorar por"** (Sistemas, Regiões, Cenas) são um grupo de rádios nativo, com legenda; as setas
+  trocam de aba. No celular, uma fileira só (Estrutura, Sistemas, Regiões, Cenas) faz o mesmo.
+- **Escolher uma região** é um botão com `aria-pressed`; abrir a lista dela é outro botão, separado. O aviso
+  "Em foco" traz "Sair do foco", e a mudança é anunciada pela região de status da câmera.
+- **"Carregando…"** aparece na linha do sistema que ainda chega, em texto, e não só por cor.
+- **Barra de escalas:** cada passo diz o nome e o estado no título; os indisponíveis são texto, não botões, e
+  dizem por quê. Quando há vários destinos, o botão diz quantos ("Órgão: escolher entre 8 cenas").
+- **Câmera:** um grupo rotulado "Câmera" com cinco botões, todos com nome acessível e dica. Sem menus.
+- **Modelo pelo teclado:** a vista 3D é focável (`role="group"`, contorno visível no foco) e descreve as
+  teclas por `aria-describedby`: setas giram, Shift e setas movem, mais e menos aproximam. As teclas só agem
+  com a própria vista em foco, sem Alt, Ctrl ou Cmd.
+
+### Candidata consolidada 01–09.2
+
+Na [medição de fechamento](reports/evidence/final-integration/native-zoom-contrast.json), o zoom nativo de 400% e o reflow emulado foram ensaios separados. O nome do produto e o link de retorno das duas comparações ganharam contraste sobre as ondas. A câmera tem cinco ações de enquadramento e orientação. Os comandos incrementais usam o teclado na vista 3D ou gestos. Os resultados dos antigos botões de movimento na tabela histórica não demonstram a cobertura atual de alternativas de gesto.
 
 ### Limitações conhecidas
 
-- O botão de isolar muda de nome e também marca `aria-pressed`: o estado pode ser anunciado duas vezes.
+- Registrar como cada leitor anuncia o estado de Isolar (`aria-pressed`) e a mudança de nome entre Ocultar e Mostrar.
 - Um erro inesperado fora do Canvas cai na página padrão do Next.js, em inglês.
 - O modelo 3D não tem descrição por imagem: o equivalente é o texto da estrutura e da cena.
 - No celular, o painel ocupa 42% da altura, e o conteúdo longo exige rolar bastante.
@@ -151,18 +181,16 @@ ressalva" ou "falhou"; "não testado" também é resposta.
 
 NVDA com Firefox ou Chrome; Narrador com Edge; VoiceOver com Safari; TalkBack com Chrome.
 
-1. Abra `/`. O leitor diz o título da página, "Explore a vida em todas as escalas" e o nome da visualização 3D?
-2. Percorra por títulos. Dá para chegar a "Cena atual", "Corpo humano", "Camadas" e "Visualização"?
-3. Percorra por marcos. Existem conteúdo principal, "Exploração" e "Percurso"?
-4. Abra "Explorar sistemas anatômicos" e entre em "Sistemas anatômicos humanos". A troca de cena é anunciada? O leitor diz que é outro modelo?
-5. Em "Camadas", marque e desmarque "Visível" e "Transparente". O leitor diz a que camada se referem e o novo estado?
-6. Use "Isolar" num sistema e desfaça. O estado é dito uma vez, e de forma compreensível?
-7. Abra "Selecionar estrutura" e escolha uma com as setas e Enter. O nome da estrutura e o resumo são anunciados?
-8. Ative "Limpar seleção". O leitor continua num lugar que faz sentido?
-9. Use os botões de girar e aproximar. O leitor diz o nome de cada um?
-10. Abra uma jornada, avance três etapas pelos links e volte. O leitor diz "Etapa 2 de 11" e o título?
-11. Desligue a rede, abra outra cena. A falha é anunciada? "Tentar novamente" é alcançável e, com a rede de volta, funciona?
-12. Use "Voltar" do painel e o do navegador.
+1. Abra `/` em tela larga. Percorra os títulos e identifique Explorar, Estrutura e a navegação Escalas. Em tela estreita, localize a aba Estrutura.
+2. Busque “Medula espinal”. Confira o anúncio dos resultados, escolha com o teclado e confirme se a ficha recebe foco. Volte a Organismo pela barra de escalas.
+3. Percorra Sistemas, Regiões e Cenas com as setas. Em Regiões, escolha Cabeça e pescoço. Em Cenas, abra a neuroanatomia da cabeça e use “Voltar para Corpo humano”. Compare com Voltar e Avançar do navegador.
+4. Em Sistemas, use Ocultar e Mostrar em um grupo disponível. Confira o nome do grupo e o estado. Abra uma linha com Opacidade e altere o valor com setas. O leitor informa o percentual?
+5. Isole um sistema, desfaça e restaure a visualização. Confira o estado pressionado, a seleção e o destino do foco.
+6. Selecione uma estrutura. Confira se a escala atual é distinguível das indisponíveis e se é possível localizar os créditos em Cenas.
+7. No grupo Câmera, confirme De frente, De trás, De um lado, Enquadrar e Restaurar câmera. Foque a vista 3D e use setas, Shift com setas, mais e menos. Tab deve sair da vista.
+8. Abra `/guided/do-corpo-ao-dna`. Avance à terceira etapa e volte uma. Confira “Etapa 2 de 14” e o título. Pause, role e confirme que a cena permaneceu. Retome e confira o anúncio da etapa visível. Teste Encerrar jornada.
+9. Em `/explore/neuron`, confirme o aviso do motoneurônio humano indisponível e a ausência de câmera inerte. Diferencie as comparações HeLa e rato da jornada humana.
+10. Interrompa a transferência de um modelo completo ainda sem cache e confira o anúncio de erro. Restaure a rede e use “Tentar novamente”. O foco continua acessível?
 
 ### Celular e tablet
 
@@ -183,7 +211,7 @@ iPhone com Safari, Android com Chrome, e um tablet, se houver. Se possível, um 
 
 ### Firefox e Safari no computador
 
-1. As 32 cenas abrem? (a lista está em [global-inventory.v1.json](anatomy/global-inventory.v1.json))
+1. Verifique os 32 IDs de cena do [inventário](anatomy/global-inventory.v1.json) contra a composição vigente. Em `neuron`, o resultado esperado é o aviso de indisponibilidade, sem GLB. Nas cenas ativas confira a renderização e a identificação do modelo.
 2. Clique, arraste, roda, gesto do touchpad e teclado funcionam no corpo, no atlas e no DNA?
 3. Transparência, isolamento e restauração têm a mesma aparência do Chrome?
 4. O histórico do navegador (voltar e avançar) e a recarga mantêm a cena?
@@ -191,4 +219,4 @@ iPhone com Safari, Android com Chrome, e um tablet, se houver. Se possível, um 
 
 ## Controles no catálogo de renderização
 
-Os laboratórios de materiais, superfícies, destaque e câmera ficam no catálogo de desenvolvimento e reutilizam os botões, seletores e controles de escolha do Design System. A mudança de vista e de acabamento pode ser feita pelo teclado. O interruptor de ondas e a preferência de movimento reduzido permanecem disponíveis.
+Os laboratórios de materiais, superfícies, destaque e câmera ficam no catálogo de desenvolvimento e reutilizam os botões, seletores e controles de escolha do Design System. A mudança de vista e de acabamento pode ser feita pelo teclado. O laboratório do ambiente compara as ondas, e a preferência de movimento reduzido vale ali também.

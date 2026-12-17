@@ -10,22 +10,25 @@ import {
 
 /**
  * Cromatina (GO:0000785): o material dos cromossomos, distinto deles e do DNA.
- * Domínio celular, como no GO (estrutura anatômica celular); a escala
- * molecular começa nos nós `chromosome` e `dna`.
+ * Domínio celular, como no GO (estrutura anatômica celular, GO:0110165). Não
+ * é organela: na navegação entre escalas, fica no nível molecular, com o
+ * cromossomo, o nucleossomo e o DNA (organization-level.ts).
  */
 export const chromatin: BiologicalNode = {
   id: "chromatin",
   name: "Cromatina",
   domain: "cellular",
   type: "cellular_structure",
+  // DNA com as suas proteínas: material do núcleo, não organela. O nível é o molecular.
+  organizationLevel: "molecule",
   educationalContent: {
     summary:
       "A cromatina é o complexo organizado de DNA e proteínas armazenado no núcleo, que forma os cromossomos.",
     characteristics: [
-      "Enquanto a célula não se prepara para se dividir, os cromossomos não são visíveis nem distinguíveis uns dos outros ao microscópio.",
+      "Na intérfase, a microscopia óptica sem marcação específica não distingue os cromossomos individuais como as estruturas condensadas da mitose.",
       "O DNA se enrola em proteínas chamadas histonas, formando nucleossomos, a unidade mais básica desse empacotamento.",
-      "Durante a intérfase, o DNA nuclear permanece numa configuração de cromatina semicondensada.",
-      "Na intérfase, a cromatina de cada cromossomo ocupa uma região própria do núcleo, o território cromossômico; essa organização foi demonstrada em todos os eucariotos estudados.",
+      "Durante a intérfase, a cromatina tem regiões com diferentes graus de compactação.",
+      "Em células humanas na intérfase, cada cromossomo ocupa preferencialmente uma região do núcleo, chamada território cromossômico. Esses territórios podem ser visualizados por hibridização fluorescente in situ (FISH).",
     ],
     sources: [
       goChromatin,

@@ -1,0 +1,28 @@
+{
+  "assertions": [
+    "rat citation trio",
+    "rat credits fit 390",
+    "axe ratCredits390",
+    "molecular sources fit 390",
+    "axe sources390",
+    "DNA still selected by route and unaltered"
+  ],
+  "a11y": {
+    "ratCredits390": {
+      "version": "4.10.3",
+      "checks": 25,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    "sources390": {
+      "version": "4.10.3",
+      "checks": 27,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    }
+  }
+}

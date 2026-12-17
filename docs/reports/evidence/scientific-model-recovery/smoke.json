@@ -1,0 +1,60 @@
+{
+  "/": {
+    "status": 200,
+    "finalPath": "/scientific/motoneuronio"
+  },
+  "/scientific": {
+    "status": 200,
+    "finalPath": "/scientific/motoneuronio"
+  },
+  "/scientific/dna": {
+    "status": 200,
+    "finalPath": "/scientific/dna"
+  },
+  "/scientific/nucleossomo": {
+    "status": 200,
+    "finalPath": "/scientific/nucleossomo"
+  },
+  "/scientific/comparativo-rato": {
+    "status": 200,
+    "finalPath": "/scientific/comparativo-rato"
+  },
+  "/scientific/motoneuronio": {
+    "status": 200,
+    "finalPath": "/scientific/motoneuronio"
+  },
+  "/scientific/invalid": {
+    "status": 404,
+    "finalPath": "/scientific/invalid"
+  },
+  "/assets/models/molecular/nucleosome/nucleosome-1kx5-dna.meshopt.v1.glb": {
+    "status": 404,
+    "finalPath": "/assets/models/molecular/nucleosome/nucleosome-1kx5-dna.meshopt.v1.glb"
+  },
+  "/assets/models/molecular/nucleosome/nucleosome-6ke9-histones.meshopt.v1.glb": {
+    "status": 404,
+    "finalPath": "/assets/models/molecular/nucleosome/nucleosome-6ke9-histones.meshopt.v1.glb"
+  },
+  "/assets/models/molecular/nucleosome/nucleosome-6ke9-dna.v1.glb": {
+    "status": 404,
+    "finalPath": "/assets/models/molecular/nucleosome/nucleosome-6ke9-dna.v1.glb"
+  },
+  "/assets/models/molecular/nucleosome/nucleosome-6ke9-histones.meshopt.v2.glb": {
+    "status": 200,
+    "bytes": 359348,
+    "sha256": "1ef7a4c26eedd78a2afcd06c1c5213321b6bb45f5b5fcac85048b974b7c792ed",
+    "cache": "public, max-age=31536000, immutable"
+  },
+  "/assets/models/molecular/nucleosome/nucleosome-6ke9-dna.meshopt.v1.glb": {
+    "status": 200,
+    "bytes": 520984,
+    "sha256": "6f4af146a85d643b77cce8406f49f0a9a05de8dac8f461766272b15d912b3a8c",
+    "cache": "public, max-age=31536000, immutable"
+  },
+  "/assets/models/cellular/neuron/rat-spinal-motoneuron-nmo32021.v1.glb": {
+    "status": 200,
+    "bytes": 2629320,
+    "sha256": "7818400f6ad7ebaf1840cb2f3bccb99b5db9fff7857c4ab77d641a440060fce9",
+    "cache": "public, max-age=31536000, immutable"
+  }
+}

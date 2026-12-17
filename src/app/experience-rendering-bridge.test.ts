@@ -94,7 +94,7 @@ describe("ExperienceRenderingBridge", () => {
   it("tells the canvas what the interface covers, and where an anatomical model is facing", () => {
     expect(renderBridge()?.presentation).toMatchObject({
       animateCamera: false,
-      insets: EXPLORE_INSETS,
+      insets: EXPLORE_INSETS.wide,
       compass: { label: expect.stringContaining("Orientação do modelo") },
     });
 
@@ -233,6 +233,8 @@ describe("rendering bridge structure", () => {
     expect(source).toMatch(/const assets = useExperienceAssets\(\);/);
     expect(source).toMatch(/selectedNodeIds=\{selectedNodeIds\}/);
     expect(source).toMatch(/selectionCoverage\(graph, scene, selectedNodeId\)\.nodeIds/);
+    // O rótulo da seleção é outro componente, que navega quando pedido.
+    expect(source).toMatch(/<SelectionAnnotation nodeId=\{labelled\} \/>/);
     expect(source).toMatch(/interaction=\{interaction\}/);
   });
 

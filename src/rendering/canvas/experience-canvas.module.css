@@ -8,6 +8,11 @@
   inset: 0;
 }
 
+.view:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -4px;
+}
+
 @media (max-width: 640px) {
   .viewport[data-layout="guided"] {
     bottom: 49svh;
@@ -19,46 +24,106 @@
   }
 }
 
+/* Baixa também (zoom de 400%): o cabeçalho tem uma linha, e a folha, metade da tela. */
+@media (max-width: 640px) and (max-height: 480px) {
+  .viewport[data-layout="explore"] {
+    top: 52px;
+    bottom: 50svh;
+  }
+}
+
 /* Em pé, o modelo começa abaixo do cabeçalho, que tem fundo e o cobriria. */
-@media (max-width: 640px) and (orientation: portrait) {
+@media (max-width: 640px) and (min-height: 481px) and (orientation: portrait) {
   .viewport[data-layout="explore"] {
     top: 13svh;
   }
 }
 
-/* Indicador de orientação: no canto livre, sem receber cliques. */
+/* Indicador de orientação: no canto da área livre, acima da barra de câmera, sem receber cliques. */
 .compass {
+  --compass-unit: 1px;
+
   position: absolute;
   left: var(--space-3);
   bottom: var(--space-3);
-  width: 80px;
-  height: 80px;
+  width: calc(80 * var(--compass-unit));
+  height: calc(80 * var(--compass-unit));
   pointer-events: none;
   user-select: none;
 }
 
-/* Estreita e baixa (zoom de 400%), o cabeçalho cobre a faixa do Canvas: a vista fica só em palavras, no painel. */
-@media (max-width: 640px) and (orientation: landscape) {
-  .compass {
+.viewport[data-layout="explore"] .compass {
+  left: calc(var(--explore-left) + var(--space-4));
+  bottom: 72px;
+}
+
+@media (max-width: 640px) {
+  .viewport[data-layout="explore"] .compass {
+    bottom: 60px;
+    left: var(--space-2);
+
+    --compass-unit: 0.8px;
+  }
+}
+
+/* Estreita e baixa (zoom de 400%), não cabe ao lado do modelo: a vista fica só em palavras, em Vistas. */
+@media (max-width: 640px) and (max-height: 480px) {
+  .viewport .compass {
     display: none;
   }
 }
 
-.direction line {
-  stroke: var(--color-border-strong);
-  stroke-width: 1.5;
+/* Rótulo da seleção: só os controles dele recebem cliques, e some sob as trocas de cena. */
+.selectionLabel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: min(320px, calc(100% - 24px));
+  will-change: transform;
+  pointer-events: none;
+  user-select: none;
 }
 
-.direction circle {
-  fill: var(--color-surface);
-  stroke: var(--color-border-strong);
+.selectionLabel[data-shown="false"] {
+  visibility: hidden;
 }
 
-.direction text {
-  fill: var(--color-text);
-  font-size: 11px;
+/* Camadas próprias: girar o indicador só as desloca, sem repintar (compass.tsx). */
+.direction {
+  position: absolute;
+  inset: 0;
+  will-change: opacity;
+}
+
+.arm,
+.mark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  will-change: transform;
+}
+
+.arm {
+  width: calc(28 * var(--compass-unit));
+  margin-top: -0.75px;
+  border-top: 1.5px solid var(--color-border-strong);
+  transform-origin: 0 50%;
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: calc(18 * var(--compass-unit));
+  height: calc(18 * var(--compass-unit));
+  margin: calc(-9 * var(--compass-unit)) 0 0 calc(-9 * var(--compass-unit));
+  border: 1px solid var(--color-border-strong);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: calc(11 * var(--compass-unit));
   font-weight: var(--font-weight-semibold);
-  text-anchor: middle;
+  line-height: 1;
 }
 
 .direction[data-side="back"] {

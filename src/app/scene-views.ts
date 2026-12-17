@@ -26,7 +26,10 @@ const ANATOMICAL_VIEWS: readonly SceneView[] = [
   { id: "bottom", label: "Inferior", direction: [0, -1, 0] },
 ];
 
-const GEOMETRIC_LABELS: Record<ViewId, string> = {
+/** As três vistas da barra da câmera (Bloco 09.2), sempre com os nomes simples. */
+export const CAMERA_BAR_VIEWS: readonly ViewId[] = ["front", "back", "left"];
+
+export const GEOMETRIC_LABELS: Record<ViewId, string> = {
   front: "De frente",
   back: "De trás",
   left: "De um lado",

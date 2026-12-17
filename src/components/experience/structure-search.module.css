@@ -1,0 +1,59 @@
+.search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.field {
+  position: relative;
+}
+
+.field > button {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+}
+
+.field input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.status {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+/* Vazia, a região de aviso segue na árvore de acessibilidade, sem ocupar espaço. */
+.status:empty {
+  margin: 0;
+}
+
+.results {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.result {
+  display: block;
+  width: 100%;
+  min-height: 2.5rem;
+  padding: var(--space-1) var(--space-2);
+  border: none;
+  border-radius: var(--radius-small);
+  color: var(--color-text);
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.result:hover {
+  background: var(--color-action-subtle);
+}
+
+.place {
+  display: block;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-caption);
+}

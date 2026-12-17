@@ -476,14 +476,18 @@ describe("change notifier boundaries", () => {
     expect(Object.keys(runtime.layers).sort()).toEqual([
       "clearIsolation",
       "getState",
+      "hideAll",
       "hideGroup",
       "isolate",
       "isolateGroup",
       "reset",
       "resetGroup",
+      "setGroupOpacity",
       "setGroupTransparent",
+      "setOpacity",
       "setTransparent",
       "setVisibility",
+      "showAll",
       "showGroup",
     ]);
     for (const view of [runtime.navigation, runtime.camera, runtime.layers]) {

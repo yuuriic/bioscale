@@ -107,6 +107,24 @@ describe("SceneDefinition contract", () => {
     ]);
   });
 
+  it("declares which layer encloses another, one level deep and visible from the start", () => {
+    const skin = { id: "skin", label: "Pele" };
+    const heart = { id: "heart", label: "Coração", enclosedBy: "skin" };
+    const { layers } = createSceneRegistry([scene({ nodeId: "a", layers: [skin, heart] })], graph).getScene("a")!;
+    expect(layers).toEqual([skin, heart]);
+    for (const invalid of [
+      { ...heart, enclosedBy: "nope" },
+      { ...heart, enclosedBy: "heart" },
+      { ...heart, initiallyHidden: true },
+    ]) {
+      expect(issuesOf([scene({ nodeId: "a", layers: [skin, invalid] })])).toEqual([
+        { code: "invalid_enclosing_layer", nodeId: "a", layerId: "heart" },
+      ]);
+    }
+    const nested = [skin, heart, { id: "valve", label: "Valva", enclosedBy: "heart" }];
+    expect(issuesOf([scene({ nodeId: "a", layers: nested })])).toEqual([{ code: "invalid_enclosing_layer", nodeId: "a", layerId: "valve" }]);
+  });
+
   it("declares capabilities as a list of known values", () => {
     const { capabilities } = createSceneRegistry([fullScene()], graph).getScene("a")!;
     expect(capabilities).toEqual(["rotate", "zoom", "select"]);

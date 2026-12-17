@@ -119,7 +119,7 @@ const childrenOf = (id: string) => peripheralRows.filter(([node]) => peripheralP
 export const neuralAnatomyNodes: readonly BiologicalNode[] = [
   {
     ...structure(peripheralSystemId, "Sistema nervoso periférico",
-      "Nervos, gânglios e outras estruturas neurais ligam o sistema nervoso central aos tecidos. O atlas mostra uma amostra orbitária bilateral.",
+      "Nervos, gânglios e outras estruturas neurais ligam o sistema nervoso central aos tecidos. O modelo mostra os nervos das duas órbitas.",
       [peripheralSource, bodyParts], [
         ...parts(peripheralSystemId, ["oculomotor-nerve", "trigeminal-nerve", ...childrenOf(peripheralSystemId)]),
         { source: peripheralSystemId, target: "nervous-tissue", type: "composed_of" },
@@ -162,12 +162,12 @@ export const neuralAnatomyNodes: readonly BiologicalNode[] = [
   ...spinalRegions.map(([region, label]): BiologicalNode => {
     const id = spinalRegionId(region);
     return structure(id, `${label} da medula espinal`,
-      "Conjunto de segmentos medulares da referência HRA. Seus limites são marcados no órgão e não indicam o nível das vértebras correspondentes.",
+      "Conjunto de segmentos da medula espinal. Seus limites são marcados no órgão e não indicam o nível das vértebras correspondentes.",
       [centralSource, hraSpinal], parts(id, spinalSegments.filter((row) => row[2] === region).map(([node]) => node)));
   }),
   ...spinalSegments.map(([id, , , term, code]): BiologicalNode => ({
     ...structure(id, `Segmento medular ${code}`,
-      "Segmento da medula espinal identificado no crosswalk do HRA. Em adultos, o segmento e a vértebra com o mesmo código podem estar em alturas diferentes.",
+      "Segmento da medula espinal. Em adultos, o segmento e a vértebra com o mesmo código podem estar em alturas diferentes.",
       [centralSource, hraSpinal]),
     externalIds: [{ scheme: "UBERON", id: term, source: hraSpinal }],
   })),

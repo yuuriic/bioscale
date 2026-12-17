@@ -16,7 +16,7 @@ import {
   SELECTION_FILL,
   withFieldOfView,
 } from "./scene-framing";
-import { selectionCoverage } from "./selection-coverage";
+import { hiddenLayersOf, selectionCoverage } from "./selection-coverage";
 import { viewPosition, viewsOf, type ViewId } from "./scene-views";
 
 /** Vistas guardadas para "Voltar à vista de antes". */
@@ -31,6 +31,12 @@ export interface DirectorState {
   readonly message: string | undefined;
   /** A estrutura que a última ação enquadrou e as camadas de então: com outras, o resultado pode não valer mais. */
   readonly structure?: { readonly nodeId: string; readonly layers: LayerControllerState };
+  /**
+   * A região em foco (Bloco 09.2): escolhida no painel, ela muda o contexto da
+   * exploração (câmera, sistemas e cenas). Vale só nesta cena, e restaurar a
+   * câmera a desfaz.
+   */
+  readonly region?: string;
 }
 
 export interface CameraDirectorDependencies {
@@ -66,6 +72,7 @@ export class CameraDirector {
   #home: CameraState | undefined;
   #history: Pose[] = [];
   #historyNodeId: string | undefined;
+  #region: string | undefined;
   #state: DirectorState;
 
   constructor({ runtime, scenes, graph }: CameraDirectorDependencies) {
@@ -121,6 +128,27 @@ export class CameraDirector {
     }
   }
 
+  /**
+   * O "Enquadrar" da interface: a estrutura selecionada, se está à vista; sem
+   * ela, a região isolada, se a cena declara a sua vista; e, senão, o modelo.
+   */
+  frame(): void {
+    const { runtime, scene } = this.#context();
+    const { selectedNodeId } = runtime.selection.getState();
+    const layers = runtime.layers.getState();
+    const { nodeIds } = selectionCoverage(this.#graph, scene, selectedNodeId ?? "");
+    if (scene !== undefined && nodeIds.size > 0 && !hiddenLayersOf(scene, layers, nodeIds).all) {
+      this.frameSelection();
+      return;
+    }
+    const isolated = scene?.layerGroups?.find(({ id }) => id === layers.isolatedGroup?.id);
+    if (isolated?.focus === undefined) {
+      this.frameModel();
+    } else {
+      this.focusGroup(isolated.id);
+    }
+  }
+
   /** Enquadra tudo o que está visível, na direção atual. */
   frameModel(): void {
     const { scene } = this.#context();
@@ -157,7 +185,11 @@ export class CameraDirector {
     const share = Math.min(1, extent(corners) / extent(survey.corners()));
     const pose = this.#frame(corners, SELECTION_FILL + (MODEL_FILL - SELECTION_FILL) * share);
     if (pose === undefined) {
-      this.#emit("Esta estrutura não está à vista: a camada dela está oculta. A vista não mudou.", selectedNodeId);
+      const { concealedBy } = hiddenLayersOf(scene, runtime.layers.getState(), nodeIds);
+      this.#emit(
+        `Esta estrutura não está à vista: ${concealedBy === undefined ? "a camada dela está oculta" : "está dentro de uma camada opaca"}. A vista não mudou.`,
+        selectedNodeId,
+      );
       return;
     }
     this.#go(
@@ -188,11 +220,32 @@ export class CameraDirector {
     }
   }
 
-  /** Volta à abertura da cena, ajustada ao tamanho atual da janela. */
+  /**
+   * Põe uma região da cena em foco, ou tira o foco. Com a vista que a cena
+   * declara para ela, a câmera vai até lá; sem ela, só o contexto muda.
+   */
+  focusRegion(groupId: string | undefined): void {
+    this.#sameScene();
+    const group = groupId === undefined
+      ? undefined
+      : this.#context().scene?.layerGroups?.find(({ id, kind }) => id === groupId && kind === "region");
+    this.#region = group?.id;
+    if (group === undefined) {
+      this.#emit("Sem região em foco.");
+    } else if (group.focus !== undefined) {
+      this.#go(group.focus, `Região em foco: ${group.label}.`);
+    } else {
+      this.#emit(`Região em foco: ${group.label}.`);
+    }
+  }
+
+  /** Volta à abertura da cena, ajustada ao tamanho atual da janela. Desfaz o foco numa região. */
   reset(): void {
+    this.#region = undefined;
     const { runtime, scene, area } = this.#context();
     if (scene === undefined || area === undefined) {
       runtime.camera.reset();
+      this.#emit("Visualização restaurada.");
       return;
     }
     const before = runtime.camera.getState();
@@ -265,6 +318,7 @@ export class CameraDirector {
     const { currentNode } = this.#runtime.navigation.getState();
     if (this.#historyNodeId !== currentNode) {
       this.#history = [];
+      this.#region = undefined;
       this.#historyNodeId = currentNode;
     }
     return currentNode;
@@ -285,6 +339,7 @@ export class CameraDirector {
       nodeId,
       canReturn: this.#history.length > 0,
       message,
+      ...(this.#region === undefined ? {} : { region: this.#region }),
       ...(selectedNodeId === undefined
         ? {}
         : { structure: { nodeId: selectedNodeId, layers: this.#runtime.layers.getState() } }),

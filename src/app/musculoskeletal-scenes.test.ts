@@ -18,9 +18,7 @@ describe("production musculoskeletal composition", () => {
       expect(scene.layerGroups?.filter((group) => group.kind === kind).flatMap(({ layerIds }) => [...layerIds]).sort())
         .toEqual(scene.layers.map(({ id }) => id).sort());
     }
-    expect(scene.layers.filter(({ initiallyHidden }) => initiallyHidden).map(({ id }) => id)).toEqual([
-      "head", "back-deep", "thoracic-wall", "forearm-deep",
-    ]);
+    expect(scene.layers.some(({ initiallyHidden }) => initiallyHidden)).toBe(false);
   });
 
   it("validates group membership before creating a scene", () => {
@@ -41,7 +39,7 @@ describe("production musculoskeletal composition", () => {
     let notices = 0;
     runtime.subscribe(() => { notices++; });
     const visible = () => layers.getState().layers.filter(({ visible }) => visible).length;
-    expect(visible()).toBe(20);
+    expect(visible()).toBe(24);
     layers.hideGroup("group-muscular");
     expect(visible()).toBe(9);
     expect(notices).toBe(1);
@@ -51,15 +49,13 @@ describe("production musculoskeletal composition", () => {
     expect(layers.getState().isolatedLayerId).toBeUndefined();
     expect(notices).toBe(1);
     layers.showGroup("group-muscular");
-    expect(visible()).toBe(20);
-    layers.showGroup("group-muscular", true);
     expect(visible()).toBe(24);
     layers.setGroupTransparent("group-muscular", true);
     expect(layers.getState().layers.filter(({ transparent }) => transparent)).toHaveLength(15);
     layers.resetGroup("group-muscular");
-    expect(visible()).toBe(20);
+    expect(visible()).toBe(24);
     expect(layers.getState().layers.every(({ transparent }) => !transparent)).toBe(true);
-    expect(notices).toBe(5);
+    expect(notices).toBe(4);
   });
 
   it("reports mixed transparency and exposes only structures in visible layers under isolation", () => {
@@ -75,6 +71,7 @@ describe("production musculoskeletal composition", () => {
     expect(view().isolatedGroupId).toBeUndefined();
     expect(view().layers.some(({ structures }) => (structures?.length ?? 0) > 0)).toBe(true);
     runtime.layers.reset();
+    runtime.layers.setVisibility("forearm-deep", false);
     expect(view().layers.find(({ id }) => id === "forearm-deep")?.structures).toBeUndefined();
   });
 });

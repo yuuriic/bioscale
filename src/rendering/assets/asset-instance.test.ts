@@ -19,7 +19,7 @@ import {
   createAssetInstance,
   disposeAssetInstance,
   setAssetHighlight,
-  setAssetTransparency,
+  setAssetOpacity,
   type AssetInstance,
 } from "./asset-instance";
 
@@ -93,15 +93,27 @@ describe("createAssetInstance", () => {
     expect((meshesOf(second.root).a.material as MeshStandardMaterial).roughness).toBe(source.shared.roughness);
     expect(source.shared.roughness).toBe(1);
     setAssetHighlight(instance, new Set(["structure"]));
-    setAssetTransparency(instance, true);
+    setAssetOpacity(instance, 0.3);
     expect(a.material).not.toBe(normal);
     expect((a.material as MeshStandardMaterial).roughness).toBe(0.82);
     expect((a.material as Material).transparent).toBe(true);
     setAssetHighlight(instance, new Set());
-    setAssetTransparency(instance, false);
+    setAssetOpacity(instance, 1);
     expect(a.material).toBe(normal);
     expect(normal.transparent).toBe(false);
     expect(second.root).not.toBe(instance.root);
+  });
+
+  it("draws a shell after what is inside it, with its own program, and leaves the loaded scene alone", () => {
+    const source = loadedScene();
+    const before = source.shared.customProgramCacheKey();
+    const shell = createAssetInstance(source.root, [{ name: "a", nodeId: "structure" }], { roughness: 0.8, shell: true });
+    const { a } = meshesOf(shell.root);
+    expect(a.renderOrder).toBeGreaterThan(0);
+    expect((a.material as Material).customProgramCacheKey()).not.toBe(before);
+    expect((meshesOf(createAssetInstance(source.root).root).a.material as Material).customProgramCacheKey()).toBe(before);
+    expect(source.shared.customProgramCacheKey()).toBe(before);
+    expect(meshesOf(source.root as never).a.renderOrder).toBe(0);
   });
 
   it("leaves materials with vertex color or a nonzero metallic factor as authored", () => {
@@ -149,10 +161,10 @@ describe("createAssetInstance", () => {
   });
 });
 
-describe("setAssetTransparency", () => {
+describe("setAssetOpacity", () => {
   it("attenuates opacity by the rendering policy and stops depth writes", () => {
     const instance = createAssetInstance(loadedScene().root);
-    setAssetTransparency(instance, true);
+    setAssetOpacity(instance, 0.3);
 
     const [opaque, blend] = [owned(instance, "shared"), owned(instance, "blend")];
     expect(appearance(opaque!)).toEqual({
@@ -172,8 +184,8 @@ describe("setAssetTransparency", () => {
     const instance = createAssetInstance(loadedScene().root);
     const originals = [...instance.materials.keys()].map(appearance);
 
-    setAssetTransparency(instance, true);
-    setAssetTransparency(instance, false);
+    setAssetOpacity(instance, 0.3);
+    setAssetOpacity(instance, 1);
 
     expect([...instance.materials.keys()].map(appearance)).toEqual(originals);
   });
@@ -184,13 +196,13 @@ describe("setAssetTransparency", () => {
     const versions = () => [opaque!.version, blend!.version];
     const initial = versions();
 
-    setAssetTransparency(instance, true);
+    setAssetOpacity(instance, 0.3);
     expect(versions()).toEqual([initial[0]! + 1, initial[1]]);
 
-    setAssetTransparency(instance, true);
+    setAssetOpacity(instance, 0.3);
     expect(versions()).toEqual([initial[0]! + 1, initial[1]]);
 
-    setAssetTransparency(instance, false);
+    setAssetOpacity(instance, 1);
     expect(versions()).toEqual([initial[0]! + 2, initial[1]]);
   });
 
@@ -199,7 +211,7 @@ describe("setAssetTransparency", () => {
     const first = createAssetInstance(source.root);
     const second = createAssetInstance(source.root);
 
-    setAssetTransparency(first, true);
+    setAssetOpacity(first, 0.3);
 
     expect([...second.materials.keys()].map(appearance)).toEqual([...second.materials.values()]);
     expect(appearance(source.shared)).toEqual({ transparent: false, opacity: 1, depthWrite: true });
@@ -347,14 +359,14 @@ describe("setAssetHighlight", () => {
     const { a } = meshesOf(instance.root);
     const now = () => a.material as MeshStandardMaterial;
 
-    setAssetTransparency(instance, true);
+    setAssetOpacity(instance, 0.3);
     setAssetHighlight(instance, only("n1"));
     expect(now().opacity).toBe(TRANSPARENT_LAYER_OPACITY);
     expect(now().transparent).toBe(true);
     expect(now().depthWrite).toBe(false);
     expect(now().color.getHex()).toBe(tinted(source.shared));
 
-    setAssetTransparency(instance, false);
+    setAssetOpacity(instance, 1);
     expect(now().opacity).toBe(1);
     expect(now().color.getHex()).toBe(tinted(source.shared));
 

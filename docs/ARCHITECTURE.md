@@ -1,6 +1,8 @@
 # BioScale — Arquitetura
 
 > **Explore a vida em todas as escalas.**
+>
+> **Referência da candidata 01–09.2.** A jornada única tem 14 etapas. Os trechos por bloco preservam a evolução do projeto. Para identificar as representações ativas, consulte a [composição](../src/app/experience-config.ts), o [registro de proveniência](ASSETS.md) e a [transição da integração](reports/TRANSICAO-CLAUDE-01-09-2.md). A [ADR 0034](adr/0034-exploracao-contextual.md) rege a interface.
 
 ---
 
@@ -816,6 +818,8 @@ O contrato `GuidedExperience` declara identidade, título, descrição e etapas 
 
 Desde o Bloco 05, uma experiência pode declarar `continuation` (outra experiência registrada, validada: existe e não é ela mesma) e `closing` (texto narrativo do encerramento). O registro expõe `getPrecedingExperience`. `do-corpo-ao-neuronio` mantém etapas e endereço e oferece no encerramento `do-neuronio-ao-nucleo`, cuja introdução aponta de volta. A nova jornada tem seis etapas: o neurônio; o corpo celular destacado na reconstrução (que registra a forma, não o interior); o esquema do corpo celular (onde a mudança de modelo é anunciada); a organização intracelular, com o RE rugoso em destaque; o núcleo; e cromatina e nucléolo, com o envelope transparente. Começa na cena em que a anterior termina, então a passagem entre jornadas não troca a cena. Não há catálogo de jornadas.
 
+**Uma jornada (Bloco 09.1).** O produto tem só `do-corpo-ao-dna`, com 14 etapas, que reúne as três anteriores. Os endereços antigos redirecionam para a etapa em que começavam (`guidedRouteAliases`). `continuation` continua no contrato, sem uso ([ADR 0033](./adr/0033-interface-consolidada.md)). Os dois parágrafos vizinhos descrevem o que havia antes.
+
 **Jornada completa (Bloco 06C).** `do-corpo-ao-dna` ("Do corpo humano ao DNA", 11 etapas) percorre corpo, medula no corpo, medula, tecido, neurônio, corpo celular, núcleo, cromatina, cromossomo condensado, nucleossomo e DNA. Reutiliza as etapas das jornadas anteriores onde a narrativa coincide (constantes compartilhadas, sem cópia de texto) e diz em cada etapa a mudança de representação: modelo humano de referência, esquema de tecido, reconstrução de neurônio de rato (outro organismo), esquemas subcelulares e estruturas experimentais independentes (o 355D não é o DNA do 1KX5). O cromossomo condensado é um desvio declarado ("Um desvio, não uma aproximação"): nenhuma transição de escala o liga à cromatina ou ao nucleossomo, e a troca usa só a cobertura. O cartão de cada etapa mostra a escala do assunto quando o nó tem `scale` fundamentada (11 nm, 2 nm). As duas jornadas anteriores mantêm etapas, textos, endereços e a continuação 1 → 2. O registro expõe `getExperiencesWithScene(sceneNodeId)`, usado pelos cabeçalhos (§25) ([ADR 0009](./adr/0009-jornada-completa-e-cabecalhos.md)).
 
 A rolagem é nativa. `IntersectionObserver` ativa a seção na metade da altura do viewport, medida em pixels e recalculada ao redimensionar. A introdução mostra o corpo e limpa o fragmento. A região de créditos mantém o estado da última etapa. O progresso narrativo muda por etapa e `applyGuidedStep` aplica seus valores finais pelo runtime. Reaplicar a mesma etapa não gera notificações sem mudança. Links de etapa, teclado e toque usam os mecanismos do navegador. As âncoras não impõem rolagem suave à página. A mudança de foco e a ativação de um link podem ocorrer em sequência, e a animação da troca de cena pertence ao rendering. No celular, o Canvas ocupa a região acima do cartão. O texto da introdução começa abaixo dele, sobre fundo claro, e os controles de navegação permanecem acessíveis quando o cartão precisa de rolagem interna.
@@ -912,13 +916,14 @@ O LayerController será responsável por essas operações.
 
 ```ts
 interface LayerControllerState {
-  layers: { layerId: string; visible: boolean; transparent: boolean }[] // ordem declarada pela cena
+  layers: { layerId: string; visible: boolean; transparent: boolean; opacity?: number; enclosedBy?: string }[] // ordem declarada pela cena
   isolatedLayerId?: string
 }
 ```
 
 - Visibilidade e transparência são independentes: uma camada pode estar invisível e transparente, e o rendering decide como interpretar a combinação.
-- Transparência é uma intenção binária. O grau de opacidade é decisão de rendering/estilo, não do estado lógico (política atual em §17.6).
+- O grau de opacidade só entra no estado quando o usuário o escolhe (`opacity`, entre 0 e 1). Sem ele, o grau é política do rendering (§17.6).
+- `enclosedBy` repete a declaração da cena: enquanto a camada envolvente aparece opaca, a de dentro não é desenhada nem carregada ([ADR 0030](./adr/0030-camadas-envolventes.md)).
 - Isolamento é uma intenção ortogonal: registra qual camada isolar sem alterar visibilidade ou transparência de nenhuma camada. Limpar o isolamento devolve exatamente os estados anteriores.
 - `reset` volta ao estado inicial da configuração atual: todas visíveis, nenhuma transparente, nenhuma isolada.
 - O LayerController não valida as capabilities da cena: se a cena permite isolar ou tornar transparente é política da coordenação da experiência.
@@ -965,7 +970,7 @@ Cada estrutura fica espacialmente separada e selecionável.
 
 O contrato `SceneTransition` declara `from`, `to` e `focus` por par de cenas. O ponto está no referencial da cena `from`: orienta a aproximação na descida e o afastamento no retorno. A composição valida cenas e pares. Pares sem declaração específica usam apenas a cobertura na troca. A animação ilustra mudanças de escala entre representações independentes.
 
-Pares declarados: corpo → medula e medula → tecido (ponto sobre a medula), tecido → neurônio (soma do neurônio em destaque no esquema), neurônio → corpo celular (centroide dos vértices do soma da reconstrução NMO_32021), corpo celular → núcleo (centro do núcleo do esquema), núcleo → cromatina (vértice de uma fibra da cena do núcleo, Bloco 06A) e cromatina → nucleossomo (vértice da fibra no centro da vista da cromatina, Bloco 06B; muda escala e natureza do modelo, e a estrutura 1KX5 não foi extraída do esquema). Nucleossomo → DNA e cromossomo → DNA não têm transição declarada: o dodecâmero da cena do DNA é um fragmento independente, não uma parte aproximada; a troca passa pelas relações do grafo (`nucleosome composed_of dna`, `chromosome composed_of dna`) com a cobertura padrão ([ADR 0008](./adr/0008-estruturas-moleculares-experimentais.md)). Cromatina ↔ cromossomo condensado não tem transição declarada: condensação é mudança de estado, não aproximação; a troca passa pelas relações do grafo (`chromosome composed_of chromatin`) com a cobertura padrão, reversível. A passagem da reconstrução ao esquema intracelular não afirma continuidade geométrica nem localiza um núcleo no espécime ([ADR 0007](./adr/0007-representacao-intracelular-esquematica.md)). As transições também dizem ao painel do Explore qual descida oferecer diretamente (§17.8).
+Pares com foco declarado em `APPLICATION_TRANSITIONS` no modelo padrão — corpo → medula e medula → tecido usam a medula HRA. Tecido → neurônio parte do soma ilustrado e chega ao aviso de indisponibilidade. Não há foco experimental de neurônio → corpo celular. O soma, o núcleo e a cromatina são esquemas. Corpo celular → núcleo e núcleo → cromatina usam pontos dos esquemas de origem. Cromatina → nucleossomo muda para 6KE9, de outra procedência. Cromatina ↔ cromossomo é mudança de estado. Nucleossomo → DNA preserva as coordenadas do DNA a 1 nm por unidade de cena e oculta as histonas. Esses dois últimos pares não declaram aproximação espacial.
 
 Uma das características principais do BioScale será a transição entre ordens de grandeza.
 
@@ -1196,6 +1201,12 @@ O Engine não é um armazenamento de estado de frame: não tem conceito de frame
 
 Valores intermediários não são adicionados ao Engine apenas para animar frames.
 
+**Carregamento visto pela interface (Bloco 09.2).** O estado de carregamento continua do rendering. Para o
+painel dizer "Carregando…" na linha certa, o Canvas o publica num store da composição
+(`ApplicationExperience.loads`, `src/app/asset-load-store.ts`), que a interface lê com
+`useSyncExternalStore`. O Engine, o Provider e a `ExplorationInterface` continuam sem esse estado. A região
+em foco é estado do `CameraDirector` da aplicação, como o enquadramento ([ADR 0034](adr/0034-exploracao-contextual.md)).
+
 ### Classificação
 
 - **Layers — DECLARATIVE.** Fonte da verdade: LayerController. Fluxo atual: `LayerController → ExperienceSnapshot → useExperienceSnapshot → ExperienceRenderingBridge → ExperienceCanvas → LayerGroups` (§17.4). Visibilidade e isolamento são declarativos; valores intermediários de fades futuros pertencem ao rendering.
@@ -1350,7 +1361,7 @@ O progresso de transição pertence ao rendering: fade, progresso de explode, pr
 
 ### Transparência
 
-- A política pertence ao rendering (`src/rendering/layers/layer-transparency.ts`): uma layer transparente mostra seus materiais com `TRANSPARENT_LAYER_OPACITY = 0.3` da opacidade original, com `transparent = true` e sem `depthWrite`, para não ocultar o que estiver atrás. Sem transparência, a aparência é exatamente a original, o que torna a operação reversível; materiais já translúcidos mantêm a proporção da sua opacidade.
+- A política pertence ao rendering (`src/rendering/layers/layer-transparency.ts`): uma layer transparente mostra seus materiais com o grau escolhido pelo usuário ou, sem ele, com `TRANSPARENT_LAYER_OPACITY = 0.3` da opacidade original, com `transparent = true` e sem `depthWrite`, para não ocultar o que estiver atrás. Sem transparência, a aparência é exatamente a original, o que torna a operação reversível; materiais já translúcidos mantêm a proporção da sua opacidade.
 - Visibilidade e transparência são independentes. Uma layer oculta e transparente não é desenhada; quando volta a ser visível, já aparece transparente.
 - A recompilação do material (`needsUpdate`) só é pedida quando `transparent` muda.
 
@@ -1379,13 +1390,15 @@ O cache por sessão é uma decisão: nada é despejado dele. Depois de abrir as 
 
 - **Carregando:** o `Suspense` de cada asset não desenha nada, e o fallback informa o Canvas. O Canvas mostra "Carregando modelo 3D…" numa região `role="status"` do DOM, sobre o Canvas.
 - **Falha** (recurso inexistente, rede, GLB inválido): cada asset tem um error boundary (`AssetBoundary`) dentro do Canvas. Só aquele asset deixa de ser desenhado; o Canvas, o contexto WebGL, a cena e os demais assets continuam. O DOM mostra "Não foi possível carregar o modelo 3D." e o botão "Tentar novamente".
-- **Recuperação:** a nova tentativa remove do cache do `useLoader` as URLs que falharam (`useLoader.clear`, pois o cache guarda o erro) e remonta os boundaries (`key` = tentativa), que carregam de novo.
+- **Recuperação:** a nova tentativa remove do cache do `useLoader` as URLs que falharam (`useLoader.clear`, pois o cache guarda o erro) e remonta só os boundaries desses assets (`key` = tentativas do asset), que carregam de novo. Os demais ficam como estão.
 - O estado de carregamento (`AssetLoadState`: em carregamento e falhas) é estado transitório do rendering, mantido no `ExperienceCanvas` por um reducer puro, e não entra no Engine.
 - O R3F registra erros capturados por boundaries com `reportError`. O console mostra a falha como erro, embora ela tenha sido contida.
 - **Sem WebGL:** o Canvas fica dentro de um `WebGLBoundary`. Se o navegador não cria o contexto, uma mensagem com `role="alert"` ocupa o lugar do modelo, e o painel, os textos e a navegação continuam.
 - Compressão Meshopt: [ADR 0018](./adr/0018-entrega-comprimida-meshopt.md). Fora de escopo: preload, filas, retry automático, CDN, streaming, Draco, KTX2 e LOD.
 
 ### Layers inicialmente ocultas (Bloco 07B.1)
+
+Desde o Bloco 09, as layers internas do corpo humano não começam ocultas: ficam dentro da pele (`enclosedBy`, [ADR 0030](./adr/0030-camadas-envolventes.md)). Desde o Bloco 09.1, nenhuma cena do produto usa `initiallyHidden`; o que segue descreve o contrato. `initiallyTransparent` declara uma layer de contexto, que começa visível e transparente.
 
 `VisualLayer.initiallyHidden` declara uma layer que começa oculta. O `LayerController` a inicia com `visible: false`, e `reset` volta a esse estado. `LayerGroups` recebe as definições da cena e só monta os assets dessa layer enquanto ela está visível: a cena não baixa nem desenha o asset até ser pedido. Ocultar a layer de novo desmonta as montagens (materiais clonados descartados); o GLB continua no cache do `useLoader` por URL e volta sem nova transferência. As demais layers mantêm o comportamento anterior: seguem montadas quando ocultas. O carregamento sob demanda usa o mesmo estado de carregamento e de falha da cena.
 
@@ -1432,22 +1445,24 @@ Limites conhecidos: a medula tem ~2 cm de largura e ocupa ~6 px na câmera inici
 
 ## 17.8 Interface de exploração e créditos
 
-`ExplorationInterface` (`src/app`, Client Component) é o container: lê o snapshot, o grafo, as cenas e o catálogo pela composição da aplicação e entrega modelos prontos (`exploration-view-model.ts`, funções puras) ao `ExplorationPanel` (`src/components/experience`, apresentação, sem acesso ao runtime). Não tem estado próprio.
+`ExplorationInterface` (`src/app`, Client Component) é o container: lê o snapshot, o grafo, as cenas e o catálogo pela composição da aplicação e entrega modelos prontos (`exploration-view-model.ts`, `scale-navigation.ts`, funções puras) ao `ExplorationPanel` (`src/components/experience`, apresentação, sem acesso ao runtime). O estado da apresentação (aba, painel aberto) é dele e só dele.
 
-| Seção | Conteúdo | Comandos |
-| --- | --- | --- |
-| Navegação | "Cena atual", percurso (breadcrumbs, `aria-current`) | Voltar → `experience.back`; item do percurso → `experience.returnToBreadcrumb` |
-| Estrutura | selecionada ou, sem seleção, a da cena; o que é destacado; nível, resumo, características, escala, relações declaradas, fontes e estado de revisão | Explorar → `experience.enter` (só se a estrutura tem cena); relação → `selection.select` (consulta, sem navegar); Enquadrar seleção → `CameraDirector`; Limpar seleção |
-| Camadas | por layer da cena: Visível, Transparente, Isolar/Mostrar todas (`aria-pressed`) | `layers.*`; Restaurar camadas → `layers.reset` |
-| Visualização | instruções derivadas das capacidades da cena, a vista em palavras e o que a última ação fez (`role="status"`) | Enquadrar modelo, vistas, Voltar à vista de antes e Restaurar visualização → `CameraDirector`; botões de girar, aproximar e mover → `camera.setPositionAndTarget` (§17.9) |
-| Créditos | por asset do catálogo: título, autoras, publicador, link da fonte (DOI), licença, modificações do BioScale, avisos (NLM) | links externos com `target="_blank"` e `rel="noreferrer"` |
+A [ADR 0034](adr/0034-exploracao-contextual.md) atualiza a [ADR 0031](adr/0031-interface-em-volta-do-modelo.md).
+
+| Peça | Responsabilidade no 09.2 |
+| --- | --- |
+| `SystemsPanel` | Busca, abas Sistemas, Regiões e Cenas, visibilidade, opacidade, isolamento e restauração. O foco regional orienta as opções. Cenas reúne os créditos e as comparações. |
+| `ExplorationPanel` | Ficha científica da estrutura selecionada ou da cena. As relações alimentam a navegação fora da ficha. |
+| `ScaleNavigator` | Escalas em contexto, destinos disponíveis, indisponibilidades e retorno. |
+| Câmera compartilhada | De frente, De trás, De um lado, Enquadrar e Restaurar câmera. Sem comandos inertes na cena bloqueada. |
+
+Os créditos vêm por asset do catálogo: título, autoria, publicador, fonte, licença, modificações e avisos.
 
 - **Navegação só pelo ExperienceController.** Estruturas sem cena (sistema nervoso central, encéfalo) são exibidas com "Representação visual ainda não disponível para esta estrutura." e sem botão de explorar; nunca lançam erro.
-- **Descida direta e estruturas sem cena própria (Bloco 05).** A seção de navegação oferece "Ver mais de perto: <estrutura>" para a primeira transição declarada que parte da cena atual (§15), no lugar do caso especial corpo → medula; o rótulo não depende de gênero gramatical. Uma estrutura desenhada como objeto da cena atual, mas sem cena própria (ex.: cromatina na cena do núcleo), aparece como `represented`: "Esta estrutura aparece nesta cena, mas ainda não tem cena própria para explorar.", sem ação de exploração.
-- **Troca de modelo anatômico (Blocos 07B.1 e 07B.2).** Entre o corpo HRA e os atlas BodyParts3D não há `SceneTransition`: são indivíduos e referenciais diferentes. A navegação oferece atalhos (`describeAnatomicalDestinations`, uma lista derivada das relações declaradas `human has_part skeletal-system`, `human has_part muscular-system` e `muscular-system associated_with skeletal-system`, lidas nos dois sentidos) com rótulos que dizem se o modelo muda: "Explorar atlas esquelético (outro modelo anatômico)", "Explorar atlas muscular (outro modelo anatômico)", "Ir ao corpo humano (outro modelo anatômico)" e, entre os dois atlas, "Ver o atlas muscular (mesmo modelo BodyParts3D)" e "Ver o atlas esquelético (mesmo modelo BodyParts3D)". A entrada usa `experience.enter`, com breadcrumbs, histórico e movimento reduzido como nas demais trocas. [ADR 0011](./adr/0011-exploracao-esqueletica-duas-referencias.md) · [ADR 0012](./adr/0012-atlas-muscular-bodyparts3d.md)
+- **Mudança de referência.** O corpo HRA e os atlas BodyParts3D representam indivíduos diferentes. A navegação contextual oferece destinos em outras cenas sem sugerir continuidade espacial entre eles. [ADR 0011](./adr/0011-exploracao-esqueletica-duas-referencias.md) · [ADR 0012](./adr/0012-atlas-muscular-bodyparts3d.md)
 - **Isolar uma layer oculta.** O botão Isolar fica desabilitado numa layer oculta que não está isolada: isolá-la só esconderia as demais (§17.4).
-- **Acessibilidade (§28, [ACCESSIBILITY.md](./ACCESSIBILITY.md)).** Cada controle de camada diz no nome a que camada se aplica, começando pelo texto visível ("Visível: Ossos · Crânio"). Se um comando remove ou desabilita o próprio controle, o foco passa ao vizinho ou ao título da estrutura. O conteúdo científico existe no DOM: região `aside` rotulada, seções com títulos, `aria-live="polite"` na estrutura, controles nativos (botões, checkboxes, `details`) operáveis por teclado. Validado com Enter no botão Explorar.
-- **Layout.** Painel de 360 px à direita no desktop; folha inferior rolável (até 42% da altura) em telas de até 640 px. É interface mínima, não o design final.
+- **Acessibilidade (§28, [ACCESSIBILITY.md](./ACCESSIBILITY.md)).** Ocultar, Mostrar e Isolar identificam o grupo. O estado de isolamento usa `aria-pressed`. As abas usam controles nativos e a busca anuncia o resultado. A ficha e as ações de câmera permanecem acessíveis por teclado.
+- **Layout.** A partir de 1180 px, um painel de cada lado. Entre 641 e 1179 px, os sistemas ficam atrás de um botão. Até 640 px, uma folha na base com os dois em abas. As medidas estão em `explore-layout.css` e são as da câmera.
 - **Créditos** vêm do `AssetDescriptor.credit` (§21), validado pelo catálogo (URLs https, sem campos vazios) e conferido contra `docs/ASSETS.md` por teste.
 
 ## 17.9 Controles de exploração 3D
@@ -1465,7 +1480,7 @@ entrada direta na cena da medula, com a seleção 3D ainda sujeita à oclusão.
 - **Adoção do estado lógico.** Quando o CameraState muda (gesto consolidado, reset, troca de cena), o CameraAdapter aplica a pose e os controles adotam só o alvo, sem `controls.update()`. A atualização reposicionaria a câmera dentro dos limites ativos e afastaria a câmera renderizada do estado lógico sem consolidá-lo. Antes dessa correção, voltar da cena da medula deixava a câmera a 2,249 SU (3 × 0,7495, o limite da cena anterior) enquanto o estado lógico dizia 3 SU, e o picking errava o alvo; o teste `exploration-controls.test.ts` reproduz a armadilha.
 - **Limites** (`exploration-limits.ts`), relativos ao enquadramento da cena (distância d do preset): distância entre 0,15 d e 3 d; alvo a no máximo 0,5 d do alvo do preset, corrigido junto com a câmera para preservar a direção de visão. Configurados antes da adoção do alvo. Um enquadramento além deles os alarga até a pose atual.
 - **Interrupção.** Um gesto durante uma interpolação a encerra e começa da pose que está na tela.
-- **Alternativa por botões** (`rendering/camera/move-camera.ts`). O painel oferece os mesmos movimentos um passo por vez (15° por giro, 25% por aproximação), pelo teclado ou com um toque, dentro dos mesmos limites dos gestos.
+- **Teclado na vista 3D.** As setas giram, Shift com setas move e mais ou menos altera o zoom. As cinco ações da barra têm nomes acessíveis.
 - O OrbitControls é criado, conectado e descartado num único efeito de layout; o restante o configura. A pose aplicada continua sendo a do CameraAdapter.
 
 ---
@@ -1693,7 +1708,9 @@ O crédito é obrigatório: o catálogo rejeita (`invalid_credit`, com o campo) 
 
 Responsabilidades: SceneDefinition → composição visual da cena; catálogo de assets → identidade e descrição técnica dos recursos; rendering → carregamento e representação; SceneManager → montagem da composição da cena ativa; LayerController → estado de visibilidade em runtime.
 
-### Assets atuais
+### Assets de referência e histórico
+
+Na candidata, `neuron` não carrega geometria. NMO_32021 está restrito a `/scientific/comparativo-rato`. A cena `nucleosome` usa `nucleosome-6ke9-dna` e `nucleosome-6ke9-histones`. A cena `dna` reutiliza só o primeiro, sem camadas. A tabela registra os arquivos dos blocos de origem, incluindo modelos substituídos. A [composição vigente](../src/app/experience-config.ts) determina o catálogo ativo.
 
 A superfície e a medula do Human Reference Atlas (HuBMAP), CC BY 4.0, compartilham o referencial nativo. A transformação relativa é identidade segundo os posicionamentos do HRA. A documentação de proveniência cobre a preparação destes arquivos, do esquema original e da reconstrução celular. [ASSETS.md](./ASSETS.md)
 
@@ -1702,13 +1719,13 @@ A superfície e a medula do Human Reference Atlas (HuBMAP), CC BY 4.0, compartil
 | `human-body-surface` | `human-body-surface.v3.glb` | superfície do corpo, 1 malha, 373.132 triângulos | 8,96 MB | `human` (layer `surface`) |
 | `human-spinal-cord` | `human-spinal-cord.v1.glb` | medula espinal, 30 segmentos, 16.358 triângulos, arquivo oficial sem modificação | 0,49 MB | `human` (layer `central-nervous-system`) e `spinal-cord` (conteúdo base) |
 | `nervous-tissue-neurons`, `nervous-tissue-glia`, `nervous-tissue-axons` | três GLBs `*.schematic.v1.glb` | composição procedural fora de escala | 0,43 MB no conjunto | `nervous-tissue` |
-| `rat-spinal-motoneuron` | `rat-spinal-motoneuron-nmo32021.v1.glb` | soma, dendritos e axônio incompleto de um espécime Wistar, NMO_32021 | 2,63 MB | `neuron` |
+| `rat-spinal-motoneuron` | `rat-spinal-motoneuron-nmo32021.v1.glb` | soma, dendritos e axônio incompleto de um espécime Wistar, NMO_32021 | 2,63 MB | comparação de rato |
 | `neuronal-soma-surface`, `-processes`, `-nucleus`, `-rough-er`, `-golgi`, `-mitochondria` | seis GLBs `neuronal-soma-*.schematic.v1.glb` | esquema original do corpo celular com corte frontal: membrana, início de dendritos e axônio, núcleo, RE rugoso (Nissl), Golgi e mitocôndrias; 62.478 triângulos, 10 draw calls | 1,59 MB no conjunto | `neuronal-cell-body` (layers `surface`, `nucleus`, `rough-er`, `golgi`, `mitochondria`) |
 | `nucleus-envelope`, `nucleus-chromatin`, `nucleus-nucleolus` | três GLBs `nucleus-*.schematic.v1.glb` | esquema original do núcleo em intérfase com corte frontal: membranas nucleares, 115 poros, cromatina descondensada e nucléolo; 111.308 triângulos, 6 draw calls | 2,77 MB no conjunto | `nucleus` (layers `envelope`, `chromatin`, `nucleolus`) |
 | `interphase-chromatin` | `interphase-chromatin.schematic.v1.glb` | recorte ilustrativo do nucleoplasma com cinco territórios, cada um uma fibra contínua de cromatina descondensada; 33.660 triângulos, 5 draw calls | 0,81 MB | `chromatin` |
 | `condensed-chromosome` | `condensed-chromosome.schematic.v1.glb` | cromossomo replicado e condensado: duas cromátides-irmãs de fibra enrolada, constrição no centrômero; 25.032 triângulos, 2 draw calls | 0,61 MB | `chromosome` |
-| `nucleosome-1kx5-dna`, `nucleosome-1kx5-histones` | `nucleosome-1kx5-dna.v1.glb`, `nucleosome-1kx5-histones.v1.glb` | partícula central do nucleossomo, PDB 1KX5 (CC0 1.0): DNA de 147 pb (tubos pelos C4′, bases) e octâmero de histonas (tubos pelos Cα, duas cadeias por histona); 111.492 triângulos, 11 draw calls | 3,11 MB no conjunto | `nucleosome` (layers `dna`, `histones`) |
-| `dna-355d-strand-a`, `dna-355d-strand-b` | `dna-355d-strand-a.v1.glb`, `dna-355d-strand-b.v1.glb` | dodecâmero de DNA B, PDB 355D (CC0 1.0), uma fita por arquivo: ligações covalentes do esqueleto, fósforos, anéis do açúcar e das bases; 19.496 triângulos, 12 draw calls | 0,57 MB no conjunto | `dna` (layers `strand-a`, `strand-b`) |
+| `nucleosome-1kx5-dna`, `nucleosome-1kx5-histones` | `nucleosome-1kx5-dna.v1.glb`, `nucleosome-1kx5-histones.v1.glb` | partícula central do nucleossomo, PDB 1KX5 (CC0 1.0): DNA de 147 pb (tubos pelos C4′, bases) e octâmero de histonas (tubos pelos Cα, duas cadeias por histona); 111.492 triângulos, 11 draw calls | 3,11 MB no conjunto | histórico 06B |
+| `dna-355d-strand-a`, `dna-355d-strand-b` | `dna-355d-strand-a.v1.glb`, `dna-355d-strand-b.v1.glb` | dodecâmero de DNA B, PDB 355D (CC0 1.0), uma fita por arquivo: ligações covalentes do esqueleto, fósforos, anéis do açúcar e das bases; 19.496 triângulos, 12 draw calls | 0,57 MB no conjunto | histórico 06B |
 
 Os esquemas intracelulares (Bloco 05) são gerados por `scripts/assets/generate-subcellular-schematic.mjs`, reproduzíveis byte a byte, e validados pelo Khronos glTF-Validator sem erros, avisos, infos ou hints. As câmeras foram calibradas pelas caixas reais: corpo celular (membrana, núcleo e organelas; os prolongamentos truncados podem sair do quadro) a 7,6 SU e núcleo a 6,8 SU, com ocupação vertical limitada pela largura de um celular em retrato (`anatomical-scenes.test.ts`).
 
@@ -1750,7 +1767,8 @@ AssetCatalog. [Fundação anatômica](./anatomy/FOUNDATION.md) · [ADR 0010](./a
 
 ### Exploração esquelética (Bloco 07B.1)
 
-- **Corpo humano.** A cena `human` ganhou as layers "Pelve e joelhos HRA (amostra)" (pelve v1.3, joelhos v1.2) e "Discos intervertebrais HRA" (v1.0), inicialmente ocultas (§17.6). Mesmo referencial da pele e da medula (identidade verificada pelo script do HRA). Objetos selecionáveis pelo crosswalk oficial: pelve, sacro, cóccix, ílio, púbis e ísquio; joelho, fêmur, tíbia, fíbula e patela de cada lado; os 22 discos, com o núcleo pulposo selecionando o próprio disco. Com a pele opaca, o picking não as alcança; com a pele transparente, sim. As jornadas declaram essas layers ocultas nos passos do corpo.
+- **Corpo humano.** Na cena `human`, pelve v1.3, joelhos v1.2 e discos intervertebrais v1.0 compartilham o referencial da pele e da medula HRA. As camadas internas começam ligadas em Explorar. Enquanto a pele estiver opaca, ela impede o desenho e a seleção dessas estruturas. A jornada define a composição de cada etapa. O crosswalk oficial identifica pelve, sacro, cóccix, ílio, púbis e ísquio, além de joelho, fêmur, tíbia, fíbula e patela de cada lado e dos 22 discos.
+- **Seleção dos discos.** A malha de cada disco mantém seu ID de nível. Os 21 núcleos pulposos selecionam o conjunto `intervertebral-disks` (UBERON:0001066). Na [fonte HRA v1.0](https://doi.org/10.48539/HBM747.XJJX.236), para 20 dos 21 núcleos, o disco de centro mais próximo no eixo Y tem rótulo diferente do indicado no nome da malha. A triagem usou centros de caixas delimitadoras. O núcleo rotulado C3 tem centro em 719,78 mm, o disco C2 em 719,31 mm e o disco C3 em 700,66 mm. Essa proximidade sinaliza uma divergência e não autoriza reatribuir níveis. O inventário mantém os nomes de origem para rastreabilidade.
 - **Atlas.** Cena `skeletal-system`, só em exploração: 198 ossos do BodyParts3D 4.0 em nove GLBs regionais e nove layers (crânio, coluna, caixa torácica, cintura escapular, pelve óssea, braços e antebraços, mãos, coxas e pernas, pés). Uma malha por osso, todas selecionáveis; câmera de frente a 2,5 SU, alvo na meia altura (0,783 SU). Faltam o cóccix, o hioide e os ossículos da audição.
 - **Sem sobreposição.** As duas referências nunca são compostas na mesma cena (ADR 0010, critério 3; [ADR 0011](./adr/0011-exploracao-esqueletica-duas-referencias.md)).
 - **Custo medido** (produção, RTX 3050 física, 1440 × 900): corpo como antes, 31 draw calls; com pelve e joelhos, 85; com os discos, 128 (780 mil triângulos); atlas, 198 draw calls, 511 mil triângulos, 198 materiais e 1 programa; 0 quadros em repouso em todos os casos. Proveniência, hashes e transferências em `docs/ASSETS.md`.
@@ -1759,7 +1777,7 @@ AssetCatalog. [Fundação anatômica](./anatomy/FOUNDATION.md) · [ADR 0010](./a
 
 - **Atlas.** Cena `muscular-system`, só em exploração: 398 estruturas do BodyParts3D 4.0 (326 músculos contados; cabeças, porções, conjuntos e tendões não contam como músculos), em 15 GLBs e 15 layers. É o mesmo modelo de corpo inteiro e o mesmo referencial do atlas esquelético, verificado pelos vértices idênticos dos ossos nos dois arquivos da distribuição. Uma malha por conceito FMA mais específico; cabeças e porções são partes do músculo no grafo. Câmera de frente a 2,4 SU do alvo, na meia altura (0,732 SU).
 - **Profundidade.** Antebraço (superficiais × profundos) e dorso (extrínsecos; pós-vertebrais superficiais e intermediários; profundos) seguem a classificação do FMA, em layers próprias. Revelar as estruturas profundas usa a visibilidade, a transparência e o isolamento existentes. Não há segundo estado de camadas.
-- **Carga sob demanda.** Cabeça, dorso profundo, parede torácica e antebraço profundo são `initiallyHidden` (§17.6): a carga inicial transfere 23,5 MB (11 GLBs) em vez de 43,8 MB.
+- **Carga sob demanda (até o Bloco 09).** Cabeça, dorso profundo, parede torácica e antebraço profundo são `initiallyHidden` (§17.6): a carga inicial transfere 23,5 MB (11 GLBs) em vez de 43,8 MB.
 - **Custo medido** (produção, RTX 3050 física, 1440 × 900):
 
   | Atlas | Draws | Triângulos | Quadros/s | CPU de `gl.render` p95 |
@@ -1773,8 +1791,7 @@ AssetCatalog. [Fundação anatômica](./anatomy/FOUNDATION.md) · [ADR 0010](./a
 ### Composição musculoesquelética (Bloco 07B.3)
 
 A rota `/explore/musculoskeletal-system` reúne os dois atlas BodyParts3D no
-mesmo referencial e reutiliza seus 24 descritores. As três jornadas mantêm o
-percurso anterior. Os grupos opcionais de `SceneDefinition` organizam
+mesmo referencial e reutiliza seus 24 descritores. As três jornadas da época foram consolidadas numa única jornada no 09.1. Os grupos opcionais de `SceneDefinition` organizam
 operações coletivas por sistema e região. O LayerController possui a
 visibilidade, a transparência e o isolamento em um único snapshot, e o
 renderer deriva dele a visibilidade efetiva. A seleção 3D segue a primeira
@@ -1898,13 +1915,10 @@ O usuário poderá retornar para qualquer ponto anterior.
 O App Router gera páginas estáticas para `/explore/human`, `/explore/spinal-cord`,
 `/explore/nervous-tissue`, `/explore/neuron`, `/explore/neuronal-cell-body`,
 `/explore/nucleus`, `/explore/chromatin`, `/explore/chromosome`,
-`/explore/nucleosome`, `/explore/dna`, `/guided/do-corpo-ao-neuronio`,
-`/guided/do-neuronio-ao-nucleo` e `/guided/do-corpo-ao-dna`.
-O cabeçalho de cada página de Explore (e da raiz) oferece as jornadas que
-passam pela cena da página: um link direto quando é uma, um `<details>`
-nativo quando são várias. Se nenhuma jornada passar pela cena, o cabeçalho
-lista as jornadas disponíveis com esse nome, sem apresentá-las como jornadas
-da cena (Bloco 06C; antes, a primeira jornada era usada como substituta).
+`/explore/nucleosome`, `/explore/dna`, as demais cenas e `/guided/do-corpo-ao-dna`.
+Duas rotas antigas, `/guided/do-corpo-ao-neuronio` e `/guided/do-neuronio-ao-nucleo`,
+abrem a mesma jornada na etapa em que começavam.
+O cabeçalho de cada página de Explore (e da raiz) tem um link para a jornada.
 A raiz abre Explore no corpo. Nós sem cena, nós desconhecidos e jornadas
 desconhecidas retornam 404. O layout raiz mantém o Provider e o Canvas.
 Um deep link de Explore inicializa o nó diretamente, com percurso vazio.
@@ -2210,8 +2224,7 @@ fundamentados na literatura. Cromossomos e DNA continuam sem cena.
 (territórios em intérfase) e `chromosome` (cromossomo condensado), ligadas
 pelas relações do grafo.
 
-**Nucleossomo e DNA (Bloco 06B).** Duas cenas de estruturas moleculares
-experimentais do arquivo PDB: `nucleosome` (1KX5) e `dna` (dodecâmero 355D).
+**Nucleossomo e DNA.** As duas cenas experimentais do Bloco 06B usavam 1KX5 e 355D. Hoje ambas usam 6KE9.
 O grafo ganhou o nucleossomo (GO:0000786), as histonas H2A, H2B, H3 e H4, o
 esqueleto açúcar-fosfato e as bases nitrogenadas (29 nós). Uma nova
 natureza de representação, "estrutura molecular experimental", distingue
@@ -2220,9 +2233,8 @@ alcançadas pela cromatina (transição declarada para o nucleossomo) e pelo gra
 (nucleossomo → DNA e cromossomo → DNA).
 
 **Jornada completa (Bloco 06C).** `do-corpo-ao-dna` percorre as dez cenas, do
-corpo humano ao DNA, com o cromossomo condensado como desvio declarado; as
-jornadas `do-corpo-ao-neuronio` e `do-neuronio-ao-nucleo` continuam como
-estavam (§12).
+corpo humano ao DNA, com o cromossomo condensado como desvio declarado. Desde o
+Bloco 09.1 é a única (§12).
 
 ---
 
@@ -2294,7 +2306,7 @@ zoom
 identify base pairs
 ```
 
-Implementado no Bloco 06B: cena `nucleosome` (estrutura 1KX5) com `rotate`, `zoom`, `select` (DNA e cada histona central), `isolate` e `transparent` (layers DNA e octâmero), alcançada da cromatina por transição declarada; cena `dna` (dodecâmero 355D) com as mesmas capacidades, layers por fita (orientação 5′/3′ no rótulo) e seleção do esqueleto açúcar-fosfato e das bases. Os pares de bases são identificados pela posição (mesma altura, fitas opostas), pela forma das bases e pela nota da cena; não são objetos selecionáveis, porque cada par reúne bases de duas fitas, em assets diferentes. As ligações de hidrogênio não são desenhadas.
+Na candidata, `nucleosome` oferece rotação, zoom, seleção de DNA e histonas, isolamento e transparência do DNA e do octâmero. `dna` mantém a rotação, o zoom e a seleção do esqueleto açúcar-fosfato e das bases. Não há controles de camada nem seleção de pares individuais nessa cena. Os 145 pares de bases conservam a conformação medida em 6KE9.
 
 ---
 
@@ -2600,7 +2612,7 @@ O produto já usa os tokens, os botões e a marca, com a mesma disposição e os
 
 Os Blocos 08C.1 e 08C.2 deram ao visualizador um fundo e uma iluminação próprios. As cenas, o grafo, o Engine, os modelos, os materiais e a câmera não mudaram.
 
-**Fundo.** `ExperienceBackdrop` (`src/app`) é irmão do Canvas no layout raiz: um Canvas 2D, atrás, sem eventos. O rendering não o conhece, ele não conhece o rendering, e um teste de fronteira confere. Lê o snapshot só para escolher entre dois recortes, e nunca pede um quadro 3D. Uma preferência da pessoa o desliga. [ADR 0024](adr/0024-fundo-atras-do-canvas.md), [BIOWAVE-INTEGRATION.md](design/BIOWAVE-INTEGRATION.md).
+**Fundo.** `ExperienceBackdrop` (`src/app`) é irmão do Canvas no layout raiz: um Canvas 2D, atrás, sem eventos. O rendering não o conhece, ele não conhece o rendering, e um teste de fronteira confere. Lê o snapshot só para escolher entre dois recortes, e nunca pede um quadro 3D. Desde o Bloco 09.1, fica sempre ligado. [ADR 0024](adr/0024-fundo-atras-do-canvas.md), [BIOWAVE-INTEGRATION.md](design/BIOWAVE-INTEGRATION.md).
 
 **Luz.** `src/rendering/lighting` guarda um perfil (números) e o `LightRig`, que o monta uma vez dentro do Canvas. A principal e o preenchimento acompanham a câmera, copiando a orientação dela no quadro que já ia ser desenhado: não há ciclo próprio. Um perfil serve às 32 cenas. [ADR 0025](adr/0025-luz-presa-a-camera.md), [LIGHTING.md](rendering/LIGHTING.md).
 
@@ -2628,4 +2640,4 @@ interface (painel, vistas) ─► CameraDirector (app) ─► runtime.camera.set
 
 **Laboratórios.** `/design-system/highlight` e `/design-system/camera`, só no catálogo, comparam o original com o adotado.
 
-Próxima etapa: [PREPARACAO-08C7.md](rendering/PREPARACAO-08C7.md).
+O que vem a seguir está em [ROADMAP.md](ROADMAP.md).

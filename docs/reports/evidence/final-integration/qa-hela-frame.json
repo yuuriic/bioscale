@@ -1,0 +1,35 @@
+{
+  "assertions": [
+    {
+      "name": "HeLa selected nucleus frame",
+      "value": {
+        "initial": "{\"position\":[3,4.2,20.5]}",
+        "end": "{\"position\":[2.350098644972224,4.6032710310339935,23.00694606557381]}",
+        "changed": true,
+        "status": "Núcleo em foco.",
+        "triangles": 450096
+      }
+    },
+    {
+      "name": "HeLa camera reset after frame",
+      "value": true
+    },
+    {
+      "name": "HeLa mobile with common camera has no horizontal overflow",
+      "value": true
+    },
+    "axe hela-camera-mobile"
+  ],
+  "perf": {},
+  "a11y": {
+    "hela-camera-mobile": {
+      "version": "4.10.3",
+      "checks": 27,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    }
+  },
+  "env": {}
+}

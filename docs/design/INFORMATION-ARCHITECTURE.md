@@ -1,7 +1,8 @@
 # Arquitetura de informação
 
-Bloco 08A. **Proposta** para os blocos 08D a 08F: nada daqui está implementado, e as rotas, cenas e
-jornadas de hoje não mudaram.
+Proposta do Bloco 08A. Explorar, a barra de escalas e a busca foram implementados nos Blocos 09 e 09.1
+([ADR 0031](../adr/0031-interface-em-volta-do-modelo.md), [ADR 0033](../adr/0033-interface-consolidada.md)); a página
+inicial e a biblioteca, não.
 
 ## 1. Organização
 
@@ -11,9 +12,9 @@ BioScale
 ├── Explorar            uma estrutura por vez, em qualquer escala
 │   ├── sistemas        o corpo por sistema
 │   └── escalas         corpo › sistema › órgão › tecido › célula › organela › molécula
-├── Jornadas            três percursos guiados
+├── Jornada             do corpo humano ao DNA
 ├── Biblioteca          todas as estruturas do acervo, por sistema e por escala
-└── Busca               em qualquer tela
+└── Busca               de estruturas, em Explorar
 ```
 
 Fontes, créditos e estado de revisão não são uma página: acompanham cada estrutura.
@@ -22,9 +23,9 @@ Fontes, créditos e estado de revisão não são uma página: acompanham cada es
 | --- | --- | --- |
 | Início | O que é isto? Por onde começo? | a cena do corpo, sem apresentação |
 | Explorar | O que é esta estrutura? O que há dentro? Onde ela fica? | existe |
-| Jornadas | Como se vai do corpo ao DNA? | existe |
+| Jornada | Como se vai do corpo ao DNA? | existe |
 | Biblioteca | O que há no acervo? | não existe |
-| Busca | Onde está X? | não existe |
+| Busca | Onde está X? | existe, no painel de sistemas |
 
 ## 2. Divulgação progressiva
 
@@ -48,8 +49,9 @@ no nível 1; o porquê, no 2.
 | Câmera | barra vertical, quatro ações | barra horizontal | barra horizontal |
 | Escalas | setas de subir e descer | barra | barra |
 
-Entre 641 e 1024 px, hoje, o painel cobre metade do modelo: é o problema mais grave de layout, e a
-gaveta é a resposta proposta.
+No produto, desde o Bloco 09: sistemas à esquerda e estrutura à direita, a partir de 1180 px; sistemas atrás
+de um botão, entre 641 e 1179; folha com abas, até 640. A câmera é uma barra horizontal e as escalas, uma
+barra, em todas ([ADR 0031](../adr/0031-interface-em-volta-do-modelo.md)).
 
 ## 4. Navegação entre escalas
 
@@ -96,7 +98,9 @@ Serve para o 08D não prometer o que o acervo não tem.
 | Lista nativa de estruturas (178 no produto) | sim, e deve continuar nativa |
 | Contagem de modelos carregados | os dados existem; a tela, não |
 | Dez sistemas, com cena própria | sim; nervoso e reprodutor têm duas cada. O tegumentar não tem cena e ficou de fora |
-| Busca, biblioteca, barra de escalas, página inicial | não |
+| Barra de escalas | sim, desde o Bloco 09 |
+| Busca | sim, desde o Bloco 09.1 |
+| Biblioteca, página inicial | não |
 | Conteúdo em texto sem WebGL | em parte: o painel funciona, sem o aviso nem a ordem propostos |
 
 ## 6. Limites

@@ -20,6 +20,10 @@ export const rotateIcon = "M20.5 12c0-2.2-3.8-4-8.5-4s-8.5 1.8-8.5 4 3.8 4 8.5 4
 export const moveIcon = "M12 3v18M3 12h18M9.5 5.5L12 3l2.5 2.5M9.5 18.5L12 21l2.5-2.5M5.5 9.5L3 12l2.5 2.5M18.5 9.5L21 12l-2.5 2.5";
 /** Enquadrar: cantos de um visor. */
 export const frameIcon = "M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z";
+/** Vistas: um cubo, com as suas faces. */
+export const viewsIcon = "M12 3.5l7.5 4.2v8.6L12 20.5l-7.5-4.2V7.7L12 3.5ZM12 12l7.5-4.3M12 12v8.5M12 12L4.5 7.7";
+/** Vista anterior: volta pelo caminho de antes. */
+export const previousViewIcon = "M9 6.5L4.5 11 9 15.5M5 11h9a5 5 0 0 1 5 5v2.5";
 /** Restaurar: volta ao início. */
 export const resetIcon = "M4.5 12a7.5 7.5 0 1 0 2.4-5.5L4.5 8.7M4.5 4.5v4.2h4.2";
 /** Camadas: lâminas sobrepostas. */

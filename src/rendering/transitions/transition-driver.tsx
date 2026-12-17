@@ -25,6 +25,7 @@ export interface TransitionDriverProps {
   readonly transitions: readonly SceneTransition[];
   /** Quantos assets da cena desenhada ainda estão carregando. */
   readonly pending: number;
+  readonly previewReady: boolean;
   /** Elemento do DOM que contém o Canvas: a cobertura é a transparência dele. */
   readonly viewRef: RefObject<HTMLDivElement | null>;
   readonly appliedRef: RefObject<CameraState>;
@@ -62,15 +63,15 @@ export function TransitionDriver(props: TransitionDriverProps) {
     latestRef.current = props;
   });
 
-  const { presentation, pending } = props;
+  const { presentation, pending, previewReady } = props;
   useEffect(() => {
     if (presentation.phase !== "idle") {
       invalidate();
     }
-  }, [presentation, pending, invalidate]);
+  }, [presentation, pending, previewReady, invalidate]);
 
   useFrame(() => {
-    const { presentation: current, onAdvance, scene, layers, camera, transitions, pending, viewRef, appliedRef } =
+    const { presentation: current, onAdvance, scene, layers, camera, transitions, pending, previewReady, viewRef, appliedRef } =
       latestRef.current;
     const view = viewRef.current;
     const frame = frameRef.current;
@@ -84,6 +85,7 @@ export function TransitionDriver(props: TransitionDriverProps) {
 
     const now = performance.now();
     const mostPending = current.phase === "loading" ? Math.max(frame.mostPending, pending) : 0;
+    const arrived = previewReady || pending < mostPending;
     const next = advance(current, {
       now,
       appliedOpacity: frame.opacity,
@@ -91,7 +93,7 @@ export function TransitionDriver(props: TransitionDriverProps) {
       layers,
       transitions,
       pending: pending > 0,
-      arrived: pending < mostPending,
+      arrived,
     });
     if (next !== current) {
       latestRef.current = { ...latestRef.current, presentation: next };
@@ -134,7 +136,7 @@ export function TransitionDriver(props: TransitionDriverProps) {
     frameRef.current = next.phase === "idle"
       ? IDLE_FRAME
       : { opacity, approachFrom, loadedPose, restoreFrom, mostPending };
-    const waitingForAssets = next.phase === "loading" && elapsed >= PRESENTATION_TIMING.settle && pending > 0;
+    const waitingForAssets = next.phase === "loading" && elapsed >= PRESENTATION_TIMING.settle && pending > 0 && !arrived;
     if (next.phase !== "idle" && !waitingForAssets) {
       invalidate();
     }

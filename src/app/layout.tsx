@@ -8,6 +8,7 @@ import { ExplorationInterface } from "./exploration-interface";
 import { ProductOnly } from "./product-only";
 import "@/components/ui/styles/tokens.css";
 import "@/components/ui/styles/base.css";
+import "@/components/experience/explore-layout.css";
 
 // Geist variável, só o alfabeto latino (docs/design/VISUAL-IDENTITY.md §4; licença em fonts/geist-OFL.txt).
 const geist = localFont({

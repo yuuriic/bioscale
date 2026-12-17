@@ -158,6 +158,8 @@ describe("rendering layer boundaries", () => {
       "rendering/camera/camera-adapter.tsx",
       "rendering/camera/camera-projection.tsx",
       "rendering/camera/exploration-controls.tsx",
+      "rendering/canvas/selection-label.tsx",
+      "rendering/lighting/studio-environment.tsx",
       "rendering/selection/scene-surveyor.tsx",
       "rendering/transitions/transition-driver.tsx",
     ]);
@@ -182,7 +184,7 @@ describe("rendering layer boundaries", () => {
       /<SceneManager\s+scene=\{presentation\.displayed\}\s+layers=\{presentation\.displayedLayers\}\s+assets=\{assets\}\s+loading=\{loading\}\s+selection=\{selection\}\s*\/>/,
     );
     // Luzes: num só lugar, fora da cena, para não serem refeitas a cada troca.
-    expect(inside).toMatch(/<LightRig fill=\{lighting\.fill\} lights=\{lighting\.lights\} \/>\s*<SceneManager\b/);
+    expect(inside).toMatch(/<LightRig fill=\{lighting\.fill\} lights=\{lighting\.lights\} environment=\{lighting\.environment\} \/>\s*<SceneManager\b/);
     const lit = sourceFiles("rendering").filter((f) => !f.endsWith(".test.ts") && /<\w+Light\b/.test(read(f)));
     expect(lit).toEqual(["rendering/lighting/light-rig.tsx"]);
     expect(inside).not.toMatch(/<mesh\b|<AssetModel\b|<AssetLoadStatus\b/);
@@ -196,7 +198,8 @@ describe("rendering layer boundaries", () => {
     const canvas = read("rendering/canvas/experience-canvas.tsx");
     // A troca de cena esmaece só o elemento do Canvas; o aviso de WebGL e o estado de carregamento ficam fora dele.
     expect(canvas).toMatch(
-      /<WebGLBoundary>[\s\S]*<div ref=\{viewRef\} className=\{styles\.view\}>\s*<Canvas\b[\s\S]*<\/Canvas>\s*<\/div>\s*\{compass \? <Compass ref=\{compassRef\} \{\.\.\.compass\} \/> : null\}\s*<\/WebGLBoundary>\s*<\/div>\s*<AssetLoadStatus state=\{loadState\} onRetry=\{retry\} \/>/,
+      // Bloco 09.2: a vista do modelo recebe foco e teclas (girar, mover, aproximar), com a explicação só para leitores de tela.
+      /<WebGLBoundary>[\s\S]*?\{rotate \|\| zoom \? \(\s*<p id=\{keysId\} hidden>[\s\S]*?<\/p>\s*\) : null\}[\s\S]*?<div\s+ref=\{viewRef\}\s+className=\{styles\.view\}[\s\S]*?onKeyDown,\s*\} : \{\}\)\}\s*>\s*<Canvas\b[\s\S]*<\/Canvas>\s*<\/div>\s*\{compass \? <Compass ref=\{compassRef\} \{\.\.\.compass\} \/> : null\}\s*\{annotation && idle \? <SelectionLabel ref=\{labelRef\}>\{annotation\}<\/SelectionLabel> : null\}\s*<\/WebGLBoundary>\s*<\/div>\s*<AssetLoadStatus state=\{loadState\} onRetry=\{retry\} \/>/,
     );
     expect(canvas).toMatch(/useReducer\(reduceAssetLoadState, INITIAL_ASSET_LOAD_STATE\)/);
   });
@@ -245,7 +248,6 @@ describe("rendering layer boundaries", () => {
       "react",
       "@/assets/registry/asset-catalog",
       "@/experience/scenes/scene-definition",
-      "@/rendering/layers/layer-transparency",
       "@/rendering/lighting/contact-shadow",
       "@/rendering/selection/resolve-pick",
       "@/rendering/selection/selection-highlight",
@@ -253,10 +255,15 @@ describe("rendering layer boundaries", () => {
       "./asset-instance",
       "./asset-load-state",
       "./gltf-loading",
+      "./preview-geometry",
     ]);
+    // Bloco 09.2: o fallback do Suspense é o AssetPending, acompanhado da prévia de carregamento quando há.
     expect(read(file)).toMatch(
-      /<AssetBoundary key=\{loading\.attempt\}[^>]*>\s*<Suspense fallback=\{<AssetPending /,
+      /<AssetBoundary key=\{loading\.attempts\.get\(descriptor\.assetId\) \?\? 0\}[^>]*>\s*<Suspense fallback=\{fallback\}>/,
     );
+    expect(read(file)).toMatch(/const pending = <AssetPending /);
+    expect(read(file)).toMatch(/descriptor\.preview === undefined \? \(\s*pending\s*\) : \(\s*<>\s*\{pending\}\s*<PreviewBoundary>/);
+    expect(read(file)).toMatch(/preview \? retainPreviewGeometry\(gltf\.scene\) : undefined/);
     expect(read(file)).not.toMatch(/\b(position|rotation|scale|visible)=\{|\buseFrame\b/);
   });
 
@@ -266,14 +273,20 @@ describe("rendering layer boundaries", () => {
       expect(read(file), file).not.toMatch(/enableDamping\s*=\s*true|autoRotate\s*=\s*true/);
     }
     // useFrame só onde há animação com fim (a interpolação de câmera e a troca de
-    // cena), nas luzes e no indicador de orientação, que seguem a câmera nos
-    // quadros que outros pediram.
+    // cena), nas luzes, no indicador de orientação e no rótulo da seleção, que
+    // seguem a câmera nos quadros que outros pediram.
     expect(productionFiles.filter((file) => /\buseFrame\b/.test(read(file))).sort()).toEqual([
       "rendering/camera/camera-adapter.tsx",
       "rendering/canvas/compass.tsx",
+      "rendering/canvas/selection-label.tsx",
       "rendering/lighting/light-rig.tsx",
       "rendering/transitions/transition-driver.tsx",
     ]);
+    // O rótulo só pede um quadro quando a seleção ou o que está à vista mudam, nunca dentro de um.
+    expect(code("rendering/canvas/selection-label.tsx").match(/invalidate\(\)/g)).toHaveLength(1);
+    expect(code("rendering/canvas/selection-label.tsx")).toMatch(/useLayoutEffect\(\(\) => \{[^}]*invalidate\(\);\s*\}, \[nodeIds, version, insets, invalidate\]\)/);
+    // O indicador gira sem repintar a página: SVG ou atributos custariam uma pintura por quadro.
+    expect(read("rendering/canvas/compass.tsx")).not.toMatch(/<svg|setAttribute/);
     for (const file of ["rendering/lighting/light-rig.tsx", "rendering/canvas/compass.tsx"]) {
       expect(code(file), file).not.toMatch(/invalidate|useThree|useState/);
     }
@@ -284,7 +297,7 @@ describe("rendering layer boundaries", () => {
     expect(code("rendering/transitions/transition-driver.tsx")).toMatch(/if \(next\.phase !== "idle" && !waitingForAssets\) \{\s*invalidate\(\);\s*\}/);
     // Quem chama as mutações imperativas (não quem as define) pede um frame.
     const imperative = productionFiles.filter((file) =>
-      /(?<!function )(setAssetTransparency|setAssetHighlight)\(|applyCameraState\(threeCamera/.test(code(file)),
+      /(?<!function )(setAssetOpacity|setAssetHighlight)\(|applyCameraState\(threeCamera/.test(code(file)),
     );
     expect(imperative.sort()).toEqual([
       "rendering/assets/asset-model.tsx",

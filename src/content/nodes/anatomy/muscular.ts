@@ -77,16 +77,18 @@ function depthText(layer: MuscleLayer, depth: string | null): string | undefined
 }
 
 const KIND_SUMMARY = {
-  muscle: "Músculo esquelético do atlas BodyParts3D.",
-  head: "Cabeça de um músculo esquelético, delimitada como estrutura própria no atlas.",
-  zone: "Porção de um músculo esquelético, delimitada no FMA e no atlas.",
-  set: "Conjunto de músculos representado por uma única malha na distribuição BodyParts3D; não é contado como um músculo.",
-  tendon: "Tendão representado no atlas; não é contado como músculo.",
+  muscle: "Músculo esquelético",
+  head: "Cabeça de um músculo esquelético",
+  zone: "Porção de um músculo esquelético",
+  set: "Conjunto de músculos que o modelo reúne numa só forma",
+  tendon: "Tendão",
 } as const;
 
-function content(summary: string, sources: readonly ScientificReference[], characteristics: readonly string[]): EducationalContent {
-  return { summary, sources, characteristics, reviewStatus: "pending_review" };
+function content(summary: string, sources: readonly ScientificReference[], characteristics: readonly string[], role?: string): EducationalContent {
+  return { summary, sources, characteristics, reviewStatus: "pending_review", ...(role === undefined ? {} : { function: role }) };
 }
+/** O que o grupo muscular faz, dito do grupo: a fonte não o detalha músculo a músculo. */
+const roleOf = ({ name, role }: (typeof muscularRegions)[number]) => `${name}: ${role.charAt(0).toLocaleLowerCase("pt-BR")}${role.slice(1)}`;
 function node(id: string, name: string, educationalContent: EducationalContent, relations: readonly BiologicalRelation[],
   type: BiologicalNode["type"] = "anatomical_structure"): BiologicalNode {
   return { id, name, domain: "anatomy", type, educationalContent, relations };
@@ -127,20 +129,30 @@ export function boneLinksOf(nodeId: string): BiologicalRelation[] {
 const parentOf = new Map<string, string>(atlasMuscles.flatMap(([id, , , , , , parent]) => (parent === null ? [] : [[id, parent] as const])));
 const childrenOf = (parent: string) => atlasMuscles.filter(([, , , , , , p]) => p === parent).map(([id]) => id);
 
+// BP3D 4.0, isa_element_parts.txt e OBJ FJ1469/FJ1469M e FJ2754/FJ2742.
+// A divergência precede a conversão. Manter os nomes e identificadores da fonte.
+const uncertainSide = new Set<string>([
+  "left-flexor-pollicis-brevis", "right-flexor-pollicis-brevis",
+  "left-middle-pharyngeal-constrictor", "right-middle-pharyngeal-constrictor",
+]);
+
 const structureNodes: BiologicalNode[] = atlasMuscles.map(([id, name, , layer, term, kind, parent, depth]) => {
   const region = regionOfLayer(layer);
+  const summary = `${KIND_SUMMARY[kind]}, do grupo ${region.name.toLocaleLowerCase("pt-BR")}.`
+    + (uncertainSide.has(id)
+      ? " Lateralidade não confirmada. O lado indicado no nome vem do BodyParts3D e diverge da posição da malha no atlas."
+      : "");
   const extra = specific(id);
   const parentName = parent === null ? undefined
     : atlasMuscleParents.find(([p]) => p === parent)?.[1] ?? atlasMuscles.find(([p]) => p === parent)?.[1];
   const characteristics = [
-    region.role,
     ...(parentName ? [`Faz parte de: ${parentName}.`] : []),
     ...(depthText(layer, depth) ? [depthText(layer, depth)!] : []),
     ...(extra ? [extra.text] : []),
     ...(kind === "set" && !/(lado|da mão)/.test(name) ? ["A distribuição representa os dois lados numa única malha."] : []),
   ];
   return {
-    ...node(id, name, content(KIND_SUMMARY[kind], [...new Set([...region.sources, ...(extra ? [extra.source] : []), bodyParts])], characteristics),
+    ...node(id, name, content(summary, [...new Set([...region.sources, ...(extra ? [extra.source] : []), bodyParts])], characteristics, roleOf(region)),
       [...hasParts(id, childrenOf(id)), ...boneLinksOf(id)]),
     externalIds: [{ scheme: "FMA", id: term, source: bodyParts }],
   };
@@ -150,9 +162,10 @@ const parentNodes: BiologicalNode[] = atlasMuscleParents.map(([id, name, layer])
   const region = regionOfLayer(layer);
   const extra = specific(id);
   return node(id, name, content(
-    "Músculo esquelético que o atlas BodyParts3D representa pelas suas cabeças ou porções; selecione uma delas para consultá-la.",
+    `Músculo esquelético, do grupo ${region.name.toLocaleLowerCase("pt-BR")}. O modelo o mostra pelas suas cabeças ou porções.`,
     [...region.sources, bodyParts],
-    [region.role, ...(extra ? [extra.text] : []), "O índice da distribuição não traz o músculo inteiro como conceito, por isso este nó não tem identificador FMA."],
+    [...(extra ? [extra.text] : []), "O índice da distribuição não traz o músculo inteiro como conceito, por isso este nó não tem identificador FMA."],
+    roleOf(region),
   ), [...hasParts(id, childrenOf(id)), ...boneLinksOf(id)]);
 });
 

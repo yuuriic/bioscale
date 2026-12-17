@@ -1,7 +1,6 @@
 import type { AssetCatalog } from "@/assets/registry/asset-catalog";
 import type { BiologicalGraph } from "@/biology/graph/biological-graph";
 import type { BiologicalDomain, BiologicalNodeType } from "@/biology/graph/biological-node";
-import type { BiologicalRelationType } from "@/biology/graph/biological-relation";
 import type { ReviewStatus } from "@/biology/graph/educational-content";
 import { isScaleRange, type Scale, type ScaleDimension } from "@/biology/graph/scale";
 import type {
@@ -17,7 +16,11 @@ import type {
 import { ANATOMY_NODE_ID } from "@/content/nodes/anatomy/anatomy";
 import { anatomySourceScenes } from "./global-anatomy-scene";
 import type { DirectorState } from "./camera-director";
-import { ANATOMICAL_NOTE, GEOMETRIC_NOTE, isAnatomical, viewsOf } from "./scene-views";
+import { CAMERA_BAR_VIEWS, GEOMETRIC_LABELS, isAnatomical, viewsOf } from "./scene-views";
+import { elsewhereOf, systemPresentation, unavailableSystems } from "./system-presentation";
+import { systemsOf } from "./scale-navigation";
+import { isLayerConcealed, isLayerRendered } from "@/rendering/layers/layer-visibility";
+import { layerOpacity } from "@/rendering/layers/layer-transparency";
 import { hiddenLayersOf, selectionCoverage, type SelectionCoverage } from "./selection-coverage";
 import { HEAD_NODE_ID } from "@/content/nodes/anatomy/head";
 import type { LayerControllerState } from "@/experience/layers/layer-state";
@@ -57,17 +60,6 @@ const DOMAIN_LABELS: Readonly<Record<BiologicalDomain, string>> = {
   molecular: "Biologia molecular",
 };
 
-/** Relação declarada lida a partir da origem: "<origem> <frase> <destino>". */
-const RELATION_PHRASES: Readonly<Record<BiologicalRelationType, string>> = {
-  contains: "contém",
-  has_part: "tem como parte",
-  part_of: "faz parte de",
-  composed_of: "é composto(a) por",
-  connected_to: "conecta-se a",
-  associated_with: "associa-se a",
-  transitions_to: "transiciona para",
-};
-
 const REVIEW_LABELS: Readonly<Record<ReviewStatus, string>> = {
   draft: "Rascunho, ainda sem fontes completas",
   pending_review: "Fundamentado em fontes, aguardando revisão por especialista",
@@ -102,43 +94,86 @@ export function describeNavigation(graph: BiologicalGraph, navigation: Navigatio
     current: index === path.length - 1,
   }));
   return {
-    locationName: nameOf(graph, navigation.currentNode),
     breadcrumbs,
     canGoBack: navigation.history.length > 0,
   };
+}
+
+/** O que a interface sabe além do estado das camadas (Bloco 09.2). */
+export interface LayersContext {
+  /** Nome e nó de uma cena oferecida como "em outra cena"; sem cena, nada. */
+  readonly sceneEntry?: (nodeId: string) => { readonly nodeId: string; readonly label: string } | undefined;
+  /** Assets ainda carregando no Canvas. */
+  readonly loadingAssets?: ReadonlySet<string>;
+  /** A região em foco. */
+  readonly focusedRegionId?: string | undefined;
 }
 
 export function describeLayers(
   scene: SceneDefinition | undefined,
   state: LayerControllerState,
   structuresByLayer?: ReadonlyMap<string, NonNullable<LayerView["structures"]>>,
+  { sceneEntry = () => undefined, loadingAssets, focusedRegionId }: LayersContext = {},
 ): LayersView {
   const labels = new Map(scene?.layers.map((layer) => [layer.id, layer.label]));
-  const layers: LayerView[] = state.layers.map(({ layerId, visible, transparent }) => ({
-    id: layerId,
-    label: labels.get(layerId) ?? layerId,
-    visible,
-    transparent,
-    isolated: state.isolatedLayerId === layerId,
-    ...(structuresByLayer === undefined || !visible ||
-      (state.isolatedGroup !== undefined && !state.isolatedGroup.layerIds.includes(layerId)) ||
-      (state.isolatedLayerId !== undefined && state.isolatedLayerId !== layerId)
-      ? {} : { structures: structuresByLayer.get(layerId) ?? [] }),
-  }));
+  const layers: LayerView[] = state.layers.map((layer) => {
+    const { layerId, visible, transparent } = layer;
+    const concealed = isLayerConcealed(layer, state);
+    return {
+      id: layerId,
+      label: labels.get(layerId) ?? layerId,
+      visible,
+      transparent,
+      opacity: layerOpacity(layer),
+      concealed,
+      isolated: state.isolatedLayerId === layerId,
+      ...(structuresByLayer !== undefined && (concealed || isLayerRendered(layer, state))
+        ? { structures: structuresByLayer.get(layerId) ?? [] } : {}),
+    };
+  });
   const groups = scene?.layerGroups;
+  const enclosingIds = new Set(state.layers.flatMap(({ enclosedBy }) => (enclosedBy === undefined ? [] : [enclosedBy])));
+  const enclosing = layers.find(({ id }) => enclosingIds.has(id));
+  const isolated = state.isolatedLayerId !== undefined || state.isolatedGroup !== undefined;
+  const loadingLayers = new Set(scene?.assets.flatMap(({ assetId, layerId }) =>
+    layerId !== undefined && loadingAssets?.has(assetId) === true ? [layerId] : []));
+  const region = groups?.find(({ id, kind }) => kind === "region" && id === focusedRegionId);
+  const inRegion = region === undefined ? undefined : new Set(region.layerIds);
+  const extra = (group: LayerGroup): Partial<LayerGroupView> => ({
+    ...(group.layerIds.some((id) => loadingLayers.has(id)) ? { loading: true } : {}),
+    ...(inRegion === undefined ? {} : { inRegion: group.layerIds.some((id) => inRegion.has(id)) }),
+    ...(group.kind === "system" ? { elsewhere: elsewhereOf(group.id).flatMap((id) => (id === scene?.nodeId ? [] : sceneEntry(id) ?? [])) } : {}),
+  });
+  const others = layers.filter(({ id }) => !enclosingIds.has(id));
   return {
     layers,
     ...(groups === undefined || groups.length === 0
       ? {}
       : {
           groups: {
-            systems: groups.filter(({ kind }) => kind === "system").map((group) => describeLayerGroup(group, scene!, state, layers)),
-            regions: groups.filter(({ kind }) => kind === "region").map((group) => describeLayerGroup(group, scene!, state, layers)),
+            // A envolvente tem controle próprio: um sistema só com ela o repetiria.
+            systems: groups.filter(({ kind, layerIds }) => kind === "system" && !layerIds.every((id) => enclosingIds.has(id)))
+              .map((group) => ({ ...describeLayerGroup(group, scene!, state, layers), ...extra(group) })),
+            regions: groups.filter(({ kind }) => kind === "region").map((group) => ({ ...describeLayerGroup(group, scene!, state, layers), ...extra(group) })),
+            unavailable: unavailableSystems(scene!, sceneEntry),
           },
         }),
     canIsolate: scene?.capabilities.includes("isolate") ?? false,
     canMakeTransparent: scene?.capabilities.includes("transparent") ?? false,
     isolatedLayerId: state.isolatedLayerId,
+    ...(region === undefined ? {} : { focusedRegionId: region.id }),
+    ...(enclosing === undefined ? {} : {
+      enclosing: {
+        id: enclosing.id,
+        label: enclosing.label,
+        mode: enclosing.visible ? (enclosing.transparent ? "transparent" : "opaque") : "hidden",
+        opacity: enclosing.opacity,
+      },
+    }),
+    canShowAll: isolated || layers.some(({ visible }) => !visible) || enclosing?.transparent === false,
+    canHideAll: others.some(({ visible }) => visible),
+    empty: scene !== undefined && scene.assets.length > 0 && scene.assets.every(({ layerId }) => layerId !== undefined) === true &&
+      state.layers.every((layer) => !isLayerRendered(layer, state)),
     ...(state.isolatedGroup === undefined ? {} : { isolatedGroupId: state.isolatedGroup.id }),
   };
 }
@@ -175,6 +210,7 @@ function describeLayerGroup(
 ): LayerGroupView {
   const members = group.layerIds.map((id) => layers.find((layer) => layer.id === id)!);
   const hiddenByDefault = new Set(scene.layers.filter(({ initiallyHidden }) => initiallyHidden).map(({ id }) => id));
+  const transparentByDefault = new Set(scene.layers.filter(({ initiallyTransparent }) => initiallyTransparent).map(({ id }) => id));
   const defaults = members.filter(({ id }) => group.defaultLayerIds?.includes(id) ?? !hiddenByDefault.has(id));
   const showable = defaults.length > 0 ? defaults : members;
   const visibleCount = members.filter(({ visible }) => visible).length;
@@ -189,18 +225,14 @@ function describeLayerGroup(
     visibleCount,
     total: members.length,
     transparent: transparentCount === 0 ? false : transparentCount === members.length ? true : "mixed",
+    opacity: Math.max(...members.map(({ opacity }) => opacity)),
+    ...(group.kind === "system" ? systemPresentation(group.id) : {}),
     isolated,
     canShow: showable.some(({ visible }) => !visible),
-    canIncludeOptional: defaults.length > 0 && members.some((member) => !member.visible && !defaults.includes(member)),
     canRestore: (visibleOutsideGroup || visibleCount === 0 || members.some(({ id }) => !hiddenByDefault.has(id)))
-      && members.some(({ id, visible, transparent }) => transparent || visible === hiddenByDefault.has(id)),
+      && members.some(({ id, visible, transparent }) => transparent !== transparentByDefault.has(id) || visible === hiddenByDefault.has(id)),
     canHide: visibleCount > 0 && visibleOutsideGroup,
     canIsolate: isolated || visibleCount > 0,
-    ...(group.focus === undefined ? {} : {
-      canFocus: members.some(({ id, visible }) => visible &&
-        (state.isolatedLayerId === undefined || state.isolatedLayerId === id) &&
-        (state.isolatedGroup === undefined || state.isolatedGroup.layerIds.includes(id))),
-    }),
   };
 }
 
@@ -234,36 +266,72 @@ const SHARED_ORGAN_LINKS = [
   ["urinary-system", "great-vessels"],
   ["urinary-system", "male-genital-organs"],
 ] as const;
-const ANATOMICAL_MODELS: Readonly<Record<string, {
-  readonly reference: "hra" | "hra-female" | "bodyparts3d";
-  readonly label: string;
-  readonly article?: "a" | "as" | "os";
-}>> = {
-  human: { reference: "hra", label: "corpo humano" },
-  [ANATOMY_NODE_ID]: { reference: "bodyparts3d", label: "atlas integrado BodyParts3D" },
-  "skeletal-system": { reference: "bodyparts3d", label: "atlas esquelético" },
-  "muscular-system": { reference: "bodyparts3d", label: "atlas muscular" },
-  "musculoskeletal-system": { reference: "bodyparts3d", label: "composição musculoesquelética", article: "a" },
-  "central-nervous-system": { reference: "hra", label: "sistema nervoso central" },
-  "peripheral-nervous-system": { reference: "bodyparts3d", label: "sistema nervoso periférico" },
-  brain: { reference: "bodyparts3d", label: "encéfalo" },
-  "spinal-cord": { reference: "hra", label: "medula espinal", article: "a" },
-  [HEAD_NODE_ID]: { reference: "bodyparts3d", label: "neuroanatomia da cabeça", article: "a" },
-  "cardiovascular-system": { reference: "hra", label: "sistema cardiovascular" },
-  "great-vessels": { reference: "bodyparts3d", label: "grandes vasos e ramos", article: "os" },
-  "respiratory-system": { reference: "hra", label: "sistema respiratório" },
-  "digestive-system": { reference: "hra", label: "sistema digestório" },
-  "gastrointestinal-tract": { reference: "bodyparts3d", label: "trato gastrointestinal" },
-  "salivary-glands": { reference: "hra", label: "glândulas salivares", article: "as" },
-  "urinary-system": { reference: "hra", label: "sistema urinário" },
-  "endocrine-system": { reference: "hra", label: "sistema endócrino" },
-  "adrenal-glands": { reference: "bodyparts3d", label: "suprarrenais", article: "as" },
-  "cranial-endocrine-glands": { reference: "bodyparts3d", label: "hipófise e pineal", article: "a" },
-  "lymphatic-system": { reference: "hra", label: "sistema linfático" },
-  "male-reproductive-system": { reference: "hra", label: "sistema reprodutor masculino" },
-  "male-genital-organs": { reference: "bodyparts3d", label: "órgãos genitais masculinos", article: "os" },
-  "female-reproductive-system": { reference: "hra-female", label: "sistema reprodutor feminino" },
+type AnatomicalReference = "hra" | "hra-female" | "bodyparts3d";
+const ANATOMICAL_MODELS: Readonly<Record<string, { readonly reference: AnatomicalReference; readonly label: string }>> = {
+  human: { reference: "hra", label: "Corpo humano" },
+  [ANATOMY_NODE_ID]: { reference: "bodyparts3d", label: "Atlas integrado" },
+  "skeletal-system": { reference: "bodyparts3d", label: "Atlas esquelético" },
+  "muscular-system": { reference: "bodyparts3d", label: "Atlas muscular" },
+  "musculoskeletal-system": { reference: "bodyparts3d", label: "Composição musculoesquelética" },
+  "central-nervous-system": { reference: "hra", label: "Sistema nervoso central" },
+  "peripheral-nervous-system": { reference: "bodyparts3d", label: "Sistema nervoso periférico" },
+  brain: { reference: "bodyparts3d", label: "Encéfalo" },
+  "spinal-cord": { reference: "hra", label: "Medula espinal" },
+  [HEAD_NODE_ID]: { reference: "bodyparts3d", label: "Neuroanatomia da cabeça" },
+  "cardiovascular-system": { reference: "hra", label: "Sistema cardiovascular" },
+  "great-vessels": { reference: "bodyparts3d", label: "Grandes vasos e ramos" },
+  "respiratory-system": { reference: "hra", label: "Sistema respiratório" },
+  "digestive-system": { reference: "hra", label: "Sistema digestório" },
+  "gastrointestinal-tract": { reference: "bodyparts3d", label: "Trato gastrointestinal" },
+  "salivary-glands": { reference: "hra", label: "Glândulas salivares" },
+  "urinary-system": { reference: "hra", label: "Sistema urinário" },
+  "endocrine-system": { reference: "hra", label: "Sistema endócrino" },
+  "adrenal-glands": { reference: "bodyparts3d", label: "Suprarrenais" },
+  "cranial-endocrine-glands": { reference: "bodyparts3d", label: "Hipófise e pineal" },
+  "lymphatic-system": { reference: "hra", label: "Sistema linfático" },
+  "male-reproductive-system": { reference: "hra", label: "Sistema reprodutor masculino" },
+  "male-genital-organs": { reference: "bodyparts3d", label: "Órgãos genitais masculinos" },
+  "female-reproductive-system": { reference: "hra-female", label: "Sistema reprodutor feminino" },
 };
+
+/** Aviso, curto, de que o destino é de outro modelo anatômico. */
+function changeOfReference(from: AnatomicalReference | undefined, to: AnatomicalReference | undefined): string {
+  if (from === undefined || to === undefined || from === to) {
+    return "";
+  }
+  return ` (${to === "hra-female" ? "referência feminina" : from === "hra-female" && to === "hra" ? "referência masculina" : "outro modelo anatômico"})`;
+}
+
+/** Nome curto da cena de um modelo anatômico (ex.: "Atlas esquelético"), ou o do nó. */
+export function sceneLabel(graph: BiologicalGraph, nodeId: string): string {
+  return ANATOMICAL_MODELS[nodeId]?.label ?? nameOf(graph, nodeId);
+}
+
+/**
+ * Aviso curto do que a cena de destino é, quando muda algo em relação à atual:
+ * outro modelo anatômico, outra referência, ou uma representação que não é um
+ * modelo anatômico (esquema, reconstrução, estrutura molecular).
+ */
+export function sceneNote(scenes: SceneRegistry, currentNodeId: string, nodeId: string): string | undefined {
+  const kind = describeRepresentationKind(scenes.getScene(nodeId));
+  if (kind !== undefined) return kind;
+  const change = changeOfReference(ANATOMICAL_MODELS[currentNodeId]?.reference, ANATOMICAL_MODELS[nodeId]?.reference);
+  return change === "" ? undefined : `${change.slice(2, 3).toLocaleUpperCase("pt-BR")}${change.slice(3, -1)}`;
+}
+
+/** Uma cena oferecida "em outra cena", com o aviso do que ela é; sem cena, nada. */
+export function sceneEntryOf(graph: BiologicalGraph, scenes: SceneRegistry, currentNodeId: string) {
+  return (nodeId: string): { readonly nodeId: string; readonly label: string } | undefined => {
+    if (scenes.getScene(nodeId) === undefined) return undefined;
+    const note = sceneNote(scenes, currentNodeId, nodeId);
+    return { nodeId, label: note === undefined ? sceneLabel(graph, nodeId) : `${sceneLabel(graph, nodeId)} (${note.toLocaleLowerCase("pt-BR")})` };
+  };
+}
+
+/** Nome de um destino, com o aviso quando ele é de outro modelo anatômico que o da cena atual. */
+export function destinationName(graph: BiologicalGraph, currentNodeId: string, nodeId: string): string {
+  return `${nameOf(graph, nodeId)}${changeOfReference(ANATOMICAL_MODELS[currentNodeId]?.reference, ANATOMICAL_MODELS[nodeId]?.reference)}`;
+}
 
 /**
  * Atalhos entre modelos anatômicos ligados por uma relação declarada no grafo (em qualquer sentido). Não é
@@ -273,7 +341,7 @@ export function describeAnatomicalDestinations(
   graph: BiologicalGraph,
   scenes: SceneRegistry,
   currentNodeId: string,
-): NavigationView["relatedDestinations"] {
+): readonly { readonly nodeId: string; readonly label: string }[] {
   const current = ANATOMICAL_MODELS[currentNodeId];
   if (current === undefined) return [];
   const related = new Set([
@@ -313,23 +381,14 @@ export function describeAnatomicalDestinations(
   else if (integratedContexts.includes(currentNodeId)) related.add(ANATOMY_NODE_ID);
   const destinations = Object.entries(ANATOMICAL_MODELS)
     .filter(([nodeId]) => nodeId !== currentNodeId && related.has(nodeId) && scenes.getScene(nodeId) !== undefined)
-    .map(([nodeId, model]) => ({
-      nodeId,
-      label: nodeId === ANATOMY_NODE_ID && model.reference !== current.reference
-        ? "Explorar atlas integrado BodyParts3D (outro referencial)"
-        : model.reference !== current.reference
-        ? `${nodeId === "human" ? "Ir ao" : "Explorar"} ${model.label} (${model.reference === "hra-female" ? "referência feminina HRA"
-          : current.reference === "hra-female" && model.reference === "hra" ? "referência masculina HRA" : "outro modelo anatômico"})`
-        : `Ver ${model.article ?? "o"} ${model.label} (${model.reference === "hra" ? "mesmo referencial HRA"
-          : [HEAD_NODE_ID, ANATOMY_NODE_ID].some((id) => id === currentNodeId || id === nodeId) ? "outra composição BodyParts3D" : "mesmo modelo BodyParts3D"})`,
-    }));
+    .map(([nodeId, { label, reference }]) => ({ nodeId, label: `${label}${changeOfReference(current.reference, reference)}` }));
   const hasNervousTissue = graph.getOutgoingRelations(currentNodeId)
     .some(({ type, target }) => type === "composed_of" && target === "nervous-tissue");
   if ((currentNodeId === "brain" || currentNodeId === "peripheral-nervous-system")
     && hasNervousTissue && scenes.getScene("nervous-tissue")?.representation.kind === "schematic") {
     destinations.push({
       nodeId: "nervous-tissue",
-      label: "Comparar com tecido nervoso (esquema do SNC, fora de escala)",
+      label: "Tecido nervoso (esquema fora de escala)",
     });
   }
   return destinations;
@@ -358,30 +417,17 @@ export function describeStructure(
   const scene = scenes.getScene(currentNodeId);
   const coverage = selectionCoverage(graph, scene, nodeId);
   const highlight = selected ? describeHighlight(scene, layers, nodeId, coverage) : undefined;
-  const canFrame = selected && scene !== undefined && layers !== undefined && coverage.nodeIds.size > 0 &&
-    !hiddenLayersOf(scene, layers, coverage.nodeIds).all;
-  const outgoing = graph.getOutgoingRelations(nodeId).map((relation) => ({
-    direction: "outgoing" as const,
-    phrase: RELATION_PHRASES[relation.type],
-    nodeId: relation.target,
-    name: nameOf(graph, relation.target),
-  }));
-  const incoming = graph.getIncomingRelations(nodeId).map((relation) => ({
-    direction: "incoming" as const,
-    phrase: RELATION_PHRASES[relation.type],
-    nodeId: relation.source,
-    name: nameOf(graph, relation.source),
-  }));
+  const systems = systemsOf(graph, nodeId).map((id) => nameOf(graph, id));
   return {
     nodeId,
     name: node.name,
     selected,
     level: `${TYPE_LABELS[node.type]} · ${DOMAIN_LABELS[node.domain]}`,
+    ...(systems.length === 0 ? {} : { systems: names.format(systems) }),
     summary: content?.summary,
+    function: content?.function,
     characteristics: content?.characteristics ?? [],
     scale: node.scale ? describeScale(node.scale) : undefined,
-    relations: [...outgoing, ...incoming],
-    sources: (content?.sources ?? []).map(({ citation, url }) => ({ citation, url })),
     reviewStatus: content ? REVIEW_LABELS[content.reviewStatus] : undefined,
     exploration:
       nodeId === currentNodeId
@@ -393,12 +439,14 @@ export function describeStructure(
             : "unavailable",
     ...(coverage.kind === "partial" || coverage.kind === "scene" ? { partlyShown: true } : {}),
     ...(highlight === undefined ? {} : { highlight }),
-    ...(canFrame ? { canFrame } : {}),
   };
 }
 
 const isObjectOfScene = (scene: SceneDefinition | undefined, nodeId: string) =>
   scene?.assets.some(({ objects = [] }) => objects.some((object) => object.nodeId === nodeId)) ?? false;
+
+const labelOf = (scene: SceneDefinition | undefined, layerId: string) =>
+  (scene?.layers.find(({ id }) => id === layerId)?.label ?? layerId).toLocaleLowerCase("pt-BR");
 
 const names = new Intl.ListFormat("pt-BR");
 
@@ -424,11 +472,14 @@ function describeHighlight(
   if (kind === "scene") {
     return "A cena inteira mostra esta estrutura, ou parte dela: nada é destacado em separado.";
   }
-  const { hidden, all } = layers === undefined ? { hidden: [], all: false } : hiddenLayersOf(scene, layers, nodeIds);
+  const { hidden, all, concealedBy } = layers === undefined
+    ? { hidden: [], all: false, concealedBy: undefined }
+    : hiddenLayersOf(scene, layers, nodeIds);
   const hiddenLayers = hidden.length > 3 ? `${hidden.length} camadas` : `${hidden.length === 1 ? "a camada" : "as camadas"} ${names.format(hidden)}`;
   const sentences = [
     kind === "aggregated" ? `Seleção de conjunto: ${countOf(nodeIds, nodeId)} nesta cena.` : undefined,
     kind === "partial" ? "Só parte desta estrutura está modelada nesta cena, e é essa parte que se destaca." : undefined,
+    concealedBy === undefined ? undefined : `${all ? "Está" : "Parte está"} dentro da camada ${labelOf(scene, concealedBy)}, que está opaca.`,
     hidden.length === 0
       ? undefined
       : `${all ? "Não está à vista" : "Parte não está à vista"}: ${hiddenLayers} não ${hidden.length === 1 ? "aparece" : "aparecem"} agora.`,
@@ -436,17 +487,30 @@ function describeHighlight(
   return sentences.length === 0 ? undefined : sentences.join(" ");
 }
 
-/** Vistas que a cena oferece e o que aconteceu com a câmera nela. */
-export function describeCamera(scene: SceneDefinition | undefined, { nodeId, structure, canReturn, message }: DirectorState): CameraView | undefined {
-  if (scene === undefined) {
+/**
+ * Vistas que a cena oferece e o que aconteceu com a câmera nela. O resultado
+ * de enquadrar uma estrutura só vale com ela selecionada e as mesmas camadas.
+ */
+export function describeCamera(
+  scene: SceneDefinition | undefined,
+  { nodeId, structure, message }: DirectorState,
+  selectedNodeId: string | undefined,
+  layers: LayerControllerState,
+): CameraView | undefined {
+  if (!scene?.capabilities.some((capability) => capability === "rotate" || capability === "zoom")) {
     return undefined;
   }
   const here = nodeId === scene.nodeId;
+  const valid = structure === undefined || (structure.nodeId === selectedNodeId && structure.layers === layers);
+  // Nos modelos anatômicos, a dica diz a vista anatômica; nos demais, não há frente nem lado anatômico a nomear.
+  const anatomical = isAnatomical(scene);
   return {
-    views: viewsOf(scene).map(({ id, label }) => ({ id, label })),
-    note: isAnatomical(scene) ? ANATOMICAL_NOTE : GEOMETRIC_NOTE,
-    canReturn: here && canReturn,
-    message: here && structure === undefined ? message : undefined,
+    views: viewsOf(scene).filter(({ id }) => CAMERA_BAR_VIEWS.includes(id)).map(({ id, label }) => ({
+      id,
+      label: GEOMETRIC_LABELS[id],
+      ...(anatomical ? { detail: `Vista ${label.toLocaleLowerCase("pt-BR")}` } : {}),
+    })),
+    message: here && valid ? message : undefined,
   };
 }
 
@@ -469,6 +533,7 @@ export function describeCredits(assets: AssetCatalog): readonly CreditView[] {
  */
 export function describeRepresentation(scene: SceneDefinition | undefined): string | undefined {
   const representation = scene?.representation;
+  if (scene?.assets.length === 0 && representation?.kind === "schematic") return representation.note;
   switch (representation?.kind) {
     case undefined:
       return undefined;
@@ -485,5 +550,21 @@ export function describeRepresentation(scene: SceneDefinition | undefined): stri
       return representation.note === undefined
         ? "Representação esquemática do BioScale, fora de escala."
         : `Representação esquemática do BioScale, fora de escala. ${representation.note}`;
+  }
+}
+
+/** O mesmo, em poucas palavras, quando a cena não é um modelo anatômico de referência. */
+export function describeRepresentationKind(scene: SceneDefinition | undefined): string | undefined {
+  if (scene?.assets.length === 0) return "Modelo 3D indisponível";
+  switch (scene?.representation.kind) {
+    case undefined:
+    case "reference-model":
+      return undefined;
+    case "reconstruction":
+      return "Reconstrução experimental, em escala real";
+    case "molecular-structure":
+      return "Estrutura molecular experimental";
+    case "schematic":
+      return "Esquema do BioScale, fora de escala";
   }
 }

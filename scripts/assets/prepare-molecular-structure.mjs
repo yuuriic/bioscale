@@ -2,7 +2,7 @@
 // `molecular-assets.mjs` em GLBs para as cenas moleculares do BioScale
 // (docs/ASSETS.md). Reprodutível e sem dependências:
 //
-//   node scripts/assets/prepare-molecular-structure.mjs <1kx5|355d> <source.cif|source.cif.gz> [--check]
+//   node scripts/assets/prepare-molecular-structure.mjs <6ke9|1kx5|355d> <source.cif|source.cif.gz> [--check]
 //
 // O script:
 //   1. confere o SHA-256 da fonte (mmCIF versionado do wwPDB; aceita o .gz);
@@ -30,7 +30,7 @@ const GENERATOR = "BioScale prepare-molecular-structure v1";
 const ANGSTROMS_PER_NANOMETER = 10;
 /** Faixa aceita para uma ligação covalente desenhada, em nm (1,2–1,9 Å). */
 const BOND_RANGE_NM = [0.12, 0.19];
-/** Cα consecutivos mais distantes que isso indicam resíduos ausentes: o tubo é interrompido. */
+/** Corte heurístico legado para entradas sem validação de continuidade C–N. */
 const MAX_CA_STEP_NM = 0.42;
 /** Distância máxima N1 (purina) – N3 (pirimidina) aceita num par de Watson–Crick (critério usual de ligação de hidrogênio, 3,5 Å). */
 const MAX_WATSON_CRICK_N1_N3_NM = 0.35;
@@ -88,6 +88,32 @@ for (const [id, expected] of Object.entries(entry.expectedChains)) {
   const chain = chains.get(id);
   if (!chain || chain.residues.length !== expected.residues || chain.atoms !== expected.atoms) {
     fail(`chain ${id}: expected ${expected.residues} residues and ${expected.atoms} atoms, found ${chain?.residues.length} and ${chain?.atoms}.`);
+  }
+}
+
+if (entry.dna.expectedSequences) {
+  const monomers = new Map(cif.entity_poly_seq.map((row) => [`${row.entity_id}:${row.num}`, row.mon_id]));
+  for (const row of atomSite) {
+    if (row.group_PDB !== "ATOM") continue;
+    if (monomers.get(`${row.label_entity_id}:${row.label_seq_id}`) !== row.label_comp_id) {
+      fail(`chain ${row.auth_asym_id}: unexpected monomer at residue ${row.auth_seq_id}.`);
+    }
+  }
+  for (const id of entry.dna.strands) {
+    const polymer = cif.entity_poly.find((row) => row.pdbx_strand_id === id);
+    const deposited = polymer.pdbx_seq_one_letter_code_can.replace(/\s/g, "");
+    const observed = chains.get(id).residues.map(({ comp }) => comp.slice(1)).join("");
+    if (deposited !== observed || observed !== entry.dna.expectedSequences[id]) {
+      fail(`chain ${id}: coordinates do not match the documented human telomeric repeat and flanks.`);
+    }
+  }
+  for (const histone of Object.values(entry.histones)) {
+    const polymer = cif.entity_poly.find((row) => row.pdbx_strand_id === histone.chains.join(","));
+    const source = cif.entity_src_gen.find((row) => row.entity_id === polymer.entity_id);
+    const alignment = cif.struct_ref.find((row) => row.entity_id === polymer.entity_id);
+    if (source?.pdbx_gene_src_ncbi_taxonomy_id !== "9606" || alignment?.pdbx_db_accession !== histone.uniprot) {
+      fail(`chain ${histone.chains.join(",")}: deposited source or UniProt accession mismatch.`);
+    }
   }
 }
 
@@ -190,7 +216,7 @@ function checkPairs(pairs, [firstChain, secondChain]) {
 
 let frame;
 let pairing;
-if (structureKey === "1kx5") {
+if (entry.histones) {
   const [first, second] = entry.dna.strands;
   const caAtoms = Object.values(entry.histones).flatMap(({ chains: ids }) =>
     ids.flatMap((id) => chains.get(id).residues.map((residue) => atomOf(residue, "CA", `${id}:`))),
@@ -467,7 +493,7 @@ function glbOf(root, materials, meshes) {
 
 const files = {};
 const counts = {};
-if (structureKey === "1kx5") {
+if (entry.histones) {
   // Histonas: tubo pelos Cα, mais grosso nas hélices α anotadas no próprio arquivo.
   const HELIX_RADIUS = 0.17;
   const COIL_RADIUS = 0.075;
@@ -487,6 +513,7 @@ if (structureKey === "1kx5") {
   const meshes = [];
   const groups = [];
   let segmentsDrawn = 0;
+  let peptideLinks = 0;
   let helixResidues = 0;
   Object.entries(entry.histones).forEach(([group, { chains: ids }], materialIndex) => {
     const children = [];
@@ -507,7 +534,17 @@ if (structureKey === "1kx5") {
       };
       for (const residue of residues) {
         const previous = run.at(-1);
-        if (previous && length(sub(atomOf(residue, "CA"), atomOf(previous, "CA"))) > MAX_CA_STEP_NM) flush();
+        if (previous && entry.expectedPeptideLinks !== undefined) {
+          // Em 6KE9, H99–H100 excede o corte Cα–Cα, mas o C–N observado mede 1,44 Å.
+          // Estas cadeias têm lacunas apenas nas extremidades. Nunca interpolar uma lacuna interna.
+          const cn = length(sub(atomOf(residue, "N"), atomOf(previous, "C")));
+          if (residue.seq !== previous.seq + 1 || !(cn >= 0.115 && cn <= 0.155)) {
+            fail(`chain ${id}: unexpected peptide gap ${previous.seq}–${residue.seq} (${cn} nm).`);
+          }
+          peptideLinks += 1;
+        } else if (previous && length(sub(atomOf(residue, "CA"), atomOf(previous, "CA"))) > MAX_CA_STEP_NM) {
+          flush();
+        }
         run.push(residue);
         if (helices.has(`${id}:${residue.seq}`)) helixResidues += 1;
       }
@@ -518,13 +555,20 @@ if (structureKey === "1kx5") {
     groups.push({ name: group, children });
   });
   counts.histones = { chains: meshes.length, residues: Object.values(entry.histones).flatMap(({ chains: ids }) => ids).reduce((sum, id) => sum + chains.get(id).residues.length, 0), helixResidues, tubeSegments: segmentsDrawn };
-  files["nucleosome-1kx5-histones"] = glbOf({ name: "histone_octamer", children: groups }, materials, meshes);
+  if (entry.expectedPeptideLinks !== undefined) {
+    if (peptideLinks !== entry.expectedPeptideLinks || segmentsDrawn !== meshes.length) {
+      fail("inconsistent histone connectivity.");
+    }
+    counts.histones.peptideLinks = peptideLinks;
+  }
+  files[`nucleosome-${structureKey}-histones`] = glbOf({ name: "histone_octamer", children: groups }, materials, meshes);
 
   // DNA: tubo pelos C4′ de cada fita, ligações C4′–O4′–C1′–N até a base e placas dos anéis.
+  const dnaColors = entry.dna.colors ?? [[0.86, 0.88, 0.93], [0.66, 0.71, 0.82], [0.94, 0.92, 0.85]];
   const dnaMaterials = [
-    material("BioScale nucleosomal DNA strand I", [0.86, 0.88, 0.93]),
-    material("BioScale nucleosomal DNA strand J", [0.66, 0.71, 0.82]),
-    material("BioScale nucleosomal DNA bases", [0.94, 0.92, 0.85]),
+    material("BioScale nucleosomal DNA strand I", dnaColors[0]),
+    material("BioScale nucleosomal DNA strand J", dnaColors[1]),
+    material("BioScale nucleosomal DNA bases", dnaColors[2]),
   ];
   const bases = new Geometry("dna_bases", 2);
   const dnaMeshes = [];
@@ -549,7 +593,7 @@ if (structureKey === "1kx5") {
   }
   dnaMeshes.push(bases.build());
   counts.dna = { strands: entry.dna.strands.length, nucleotides: entry.dna.strands.reduce((sum, id) => sum + chains.get(id).residues.length, 0) };
-  files["nucleosome-1kx5-dna"] = glbOf(
+  files[`nucleosome-${structureKey}-dna`] = glbOf(
     { name: "nucleosomal_dna", children: dnaMeshes.map((mesh, index) => ({ name: mesh.name, mesh: index })) },
     dnaMaterials,
     dnaMeshes,

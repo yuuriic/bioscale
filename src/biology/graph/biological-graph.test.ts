@@ -67,9 +67,16 @@ describe("validateBiologicalNodes", () => {
   it("accepts has_part as a relation type", () => {
     const nodes = [
       node({ id: "whole", relations: [{ source: "whole", target: "part", type: "has_part" }] }),
-      node({ id: "part", type: "cellular_structure" }),
+      node({ id: "part", type: "cellular_structure", organizationLevel: "cell" }),
     ];
     expect(validateBiologicalNodes(nodes)).toEqual([]);
+  });
+
+  it("requires a cellular structure to declare its organization level", () => {
+    expect(validateBiologicalNodes([node({ id: "part", type: "cellular_structure" })])).toEqual([
+      { code: "missing_organization_level", nodeId: "part" },
+    ]);
+    expect(validateBiologicalNodes([node({ id: "part", type: "cellular_structure", organizationLevel: "organelle" })])).toEqual([]);
   });
 
   it("reports a node related to itself", () => {
@@ -165,7 +172,7 @@ describe("relation direction", () => {
         { source: "whole", target: "inner", type: "contains" },
       ],
     }),
-    node({ id: "part", type: "cellular_structure" }),
+    node({ id: "part", type: "cellular_structure", organizationLevel: "cell" }),
     node({ id: "inner", type: "organelle" }),
   ]);
 

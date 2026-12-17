@@ -1,0 +1,225 @@
+.scales {
+  container-type: inline-size;
+}
+
+.row {
+  display: flex;
+  align-items: start;
+  gap: var(--space-1);
+}
+
+.row > button {
+  flex: none;
+  margin-top: 2px;
+}
+
+.list {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  position: relative;
+  flex: 0 1 5.25rem;
+  min-width: 0;
+}
+
+/* A linha até a escala anterior. */
+.step + .step::before {
+  position: absolute;
+  top: 12px;
+  left: calc(-50% + 11px);
+  width: calc(100% - 22px);
+  border-top: 2px solid var(--color-border-strong);
+  content: "";
+}
+
+.step[data-state="current"] + .step::before {
+  left: calc(-50% + 13px);
+  width: calc(100% - 24px);
+}
+
+.step[data-state="current"]::before {
+  width: calc(100% - 24px);
+}
+
+.step[data-state="unavailable"]::before {
+  border-top-style: dotted;
+}
+
+.mark {
+  display: grid;
+  justify-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0 1px;
+  border: none;
+  border-radius: var(--radius-control);
+  color: var(--color-text);
+  background: none;
+  font: inherit;
+  font-size: var(--font-size-caption);
+  line-height: 1.2;
+}
+
+.mark::before {
+  box-sizing: border-box;
+  width: 10px;
+  height: 10px;
+  margin: 8px 0 5px;
+  border-radius: var(--radius-full);
+  background: var(--color-action);
+  content: "";
+}
+
+button.mark {
+  cursor: pointer;
+}
+
+button.mark:hover {
+  color: var(--color-link);
+  background: var(--color-action-subtle);
+}
+
+.step[data-state="current"] .mark,
+.step[data-state="context"] .mark {
+  font-weight: var(--font-weight-semibold);
+}
+
+.step[data-state="current"] .mark::before {
+  width: 18px;
+  height: 18px;
+  margin: 4px 0 1px;
+  border: 4px solid var(--color-selection);
+  box-shadow: 0 0 0 1px var(--color-action);
+}
+
+/* A estrutura selecionada: um anel, distinto da cena atual. */
+.step[data-state="context"] .mark::before {
+  width: 18px;
+  height: 18px;
+  margin: 4px 0 1px;
+  border: 3px solid var(--color-action);
+  background: var(--color-surface);
+}
+
+.step[data-state="unavailable"] .mark {
+  color: var(--color-text-secondary);
+}
+
+.step[data-state="unavailable"] .mark::before {
+  border: 2px solid var(--color-border-strong);
+  background: var(--color-surface);
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.popover {
+  inset: auto;
+  top: 76px;
+  left: calc((100vw + var(--explore-left) - var(--explore-right)) / 2);
+  box-sizing: border-box;
+  width: 320px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100svh - 160px);
+  overflow-y: auto;
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  color: var(--color-text);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-panel);
+  font-size: var(--font-size-interface);
+  translate: -50%;
+}
+
+.popover:popover-open {
+  display: grid;
+  justify-items: start;
+}
+
+.popover button {
+  text-align: left;
+}
+
+.popoverTitle {
+  margin: 0 0 var(--space-1);
+  padding: 0 0.625rem;
+  font-weight: var(--font-weight-semibold);
+}
+
+@media (max-width: 1179px) {
+  .popover {
+    right: 16px;
+    left: auto;
+    translate: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .popover {
+    top: auto;
+    bottom: 16px;
+    max-height: 60svh;
+  }
+}
+
+/* O que está em foco, por extenso: só quando os nomes não cabem sob os círculos. */
+.caption {
+  display: none;
+  margin: 0;
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-caption);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.caption strong {
+  color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
+}
+
+/*
+ * Sem espaço para os nomes, os círculos ficam sozinhos e a legenda diz a escala
+ * em foco, numa linha própria: nenhum nome encosta num círculo vizinho. Os
+ * nomes seguem no nome acessível e na dica.
+ */
+@container (max-width: 520px) {
+  .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .mark {
+    min-height: 1.75rem;
+  }
+
+  .caption {
+    display: block;
+  }
+}
+
+@media (forced-colors: active) {
+  .mark::before {
+    border: 2px solid;
+  }
+}

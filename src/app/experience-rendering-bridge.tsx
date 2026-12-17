@@ -11,15 +11,19 @@ import {
 import { NO_INSETS } from "@/rendering/camera/framing";
 import type { LightingProfile } from "@/rendering/lighting/lighting-profile";
 import type { HighlightProfile } from "@/rendering/selection/selection-highlight";
+import { BODY_CANDIDATE, CANDIDATE_LIGHTING } from "./body-candidate";
 import {
   useBiologicalGraph,
+  useAssetLoadStore,
   useCameraDirector,
   useExperienceAssets,
   useExperienceRuntime,
   useExperienceScenes,
   useSceneTransitions,
 } from "./experience-runtime-provider";
+import styles from "./unavailable.module.css";
 import { compassOf } from "./scene-views";
+import { SelectionAnnotation } from "./selection-annotation";
 import { selectionCoverage } from "./selection-coverage";
 import { useExperienceSnapshot } from "./use-experience-snapshot";
 import { useReducedMotion } from "./use-reduced-motion";
@@ -75,7 +79,7 @@ export function ExperienceRenderingBridge({ study }: ExperienceRenderingBridgePr
   const runtime = useExperienceRuntime();
   const transitions = useSceneTransitions();
   const reducedMotion = useReducedMotion() || study?.reducedMotion === true;
-  const lighting = study?.lighting;
+  const lighting = study?.lighting ?? (BODY_CANDIDATE ? CANDIDATE_LIGHTING : undefined);
   const highlight = study?.highlight;
   const graph = useBiologicalGraph();
   const name = graph.getNode(navigation.currentNode)?.name;
@@ -86,11 +90,18 @@ export function ExperienceRenderingBridge({ study }: ExperienceRenderingBridgePr
   );
   const guided = navigation.mode === "guided";
   const director = useCameraDirector();
+  const loads = useAssetLoadStore();
   const freeInsets = useViewInsets(navigation.mode);
   const originalFraming = study?.framing === "original";
   const insets = originalFraming ? NO_INSETS : freeInsets;
   const animateCamera = guided || director.isExplicit(camera);
   const compass = guided ? undefined : compassOf(scene);
+  // Só o que a cena desenha tem onde prender o rótulo.
+  const labelled = guided || selectedNodeIds.size === 0 ? undefined : selectedNodeId;
+  const annotation = useMemo(
+    () => (labelled === undefined ? undefined : <SelectionAnnotation nodeId={labelled} />),
+    [labelled],
+  );
   const capabilities = guided ? NO_CAPABILITIES : (scene?.capabilities ?? NO_CAPABILITIES);
 
   const interaction = useMemo<CanvasInteraction>(
@@ -108,8 +119,9 @@ export function ExperienceRenderingBridge({ study }: ExperienceRenderingBridgePr
       onCameraChange: (position, target) => runtime.camera.setPositionAndTarget(position, target),
       onResize: director.setViewport,
       onSurvey: director.setSurvey,
+      onLoadState: loads.publish,
     }),
-    [capabilities, runtime, director],
+    [capabilities, runtime, director, loads],
   );
   // Antes da pintura: a cena nova, a janela redimensionada e o modo recebem o enquadramento da área útil.
   useLayoutEffect(() => {
@@ -122,15 +134,25 @@ export function ExperienceRenderingBridge({ study }: ExperienceRenderingBridgePr
       animateCamera,
       insets,
       compass,
+      annotation,
       layout: navigation.mode,
       label: name === undefined ? "Visualização 3D" : `Visualização 3D: ${name}`,
       ...(lighting === undefined ? {} : { lighting }),
       ...(highlight === undefined ? {} : { highlight }),
     }),
-    [reducedMotion, animateCamera, insets, compass, navigation.mode, name, lighting, highlight],
+    [reducedMotion, animateCamera, insets, compass, annotation, navigation.mode, name, lighting, highlight],
   );
 
   return (
+    <>
+    {scene?.nodeId === "neuron" && scene.assets.length === 0 && (
+      <div className={styles.notice} data-guided={guided} role="status">
+        <div>
+          <strong>Motoneurônio humano · 3D indisponível</strong>
+          <p>Ainda não há um traçado humano com origem, escala e licença verificadas no acervo.</p>
+        </div>
+      </div>
+    )}
     <ExperienceCanvas
       scene={scene}
       camera={camera}
@@ -141,5 +163,6 @@ export function ExperienceRenderingBridge({ study }: ExperienceRenderingBridgePr
       transitions={transitions}
       presentation={presentation}
     />
+    </>
   );
 }

@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { Matrix4, Mesh, type BufferAttribute, type InterleavedBufferAttribute, type MeshStandardMaterial, type Object3D } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { configureGltfLoader } from "@/rendering/assets/gltf-loading";
-import { MESHOPT_MODIFICATION, meshoptSource, withDeliveryVariant } from "./delivery-variants";
+import { MESHOPT_MODIFICATION, PREVIEW_MODIFICATION, meshoptSource, originalSource, withDeliveryVariant } from "./delivery-variants";
 import { createApplicationExperience } from "./experience-config";
 import { MESHOPT_SOURCES } from "./meshopt-sources";
 
@@ -15,6 +15,9 @@ const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const manifest = JSON.parse(readFileSync(`${ROOT}docs/assets/meshopt-variants.v1.json`, "utf8")) as {
   variants: { assetId: string; source: string; sourceSha256: string; output: string; bytes: number; sha256: string }[];
 };
+const scientific = JSON.parse(readFileSync(ROOT + "docs/assets/scientific-meshopt-variants.v1.json", "utf8")) as typeof manifest;
+const archived = new Set(["rat-spinal-motoneuron", "nucleosome-1kx5-dna", "nucleosome-1kx5-histones"]);
+const variants = [...manifest.variants, ...scientific.variants];
 const sha256 = (path: string) => createHash("sha256").update(readFileSync(ROOT + path)).digest("hex");
 const { assets } = createApplicationExperience();
 
@@ -74,21 +77,34 @@ function surfaceDigest(mesh: Mesh) {
 }
 
 describe("Meshopt delivery variants", () => {
+  it("can deliver the same complete model without its experimental preview", () => {
+    const entry = assets.assets.find(({ preview }) => preview !== undefined)!;
+    const { preview, ...descriptor } = entry;
+    expect(preview).toBeDefined();
+    const full = withDeliveryVariant({
+      ...descriptor,
+      source: originalSource(entry.source),
+      credit: { ...entry.credit, modifications: [] },
+    }, false);
+    expect(full.source).toBe(entry.source);
+    expect(full.preview).toBeUndefined();
+    expect(full.credit.modifications).not.toContain(PREVIEW_MODIFICATION);
+  });
   it("keeps the manifest, the list of sources and the served files in agreement", () => {
     expect(manifest.variants.length).toBeGreaterThan(0);
-    expect(manifest.variants.map(({ source }) => source.replace(/^public/, "")).sort()).toEqual([...MESHOPT_SOURCES].sort());
-    for (const { assetId, source, sourceSha256, output, bytes, sha256: expected } of manifest.variants) {
+    expect(variants.filter(({ assetId }) => !archived.has(assetId)).map(({ source }) => source.replace(/^public/, "")).sort()).toEqual([...MESHOPT_SOURCES].sort());
+    for (const { assetId, source, sourceSha256, output, bytes, sha256: expected } of variants) {
       expect(sha256(source), source).toBe(sourceSha256);
       expect(sha256(output), output).toBe(expected);
       expect(readFileSync(ROOT + output).length, output).toBe(bytes);
       expect(output).toBe("public" + meshoptSource(source.replace(/^public/, "")));
-      expect(assets.getAsset(assetId)?.source, assetId).toBe(output.replace(/^public/, ""));
+      expect(assets.getAsset(assetId)?.source, assetId).toBe(archived.has(assetId) ? undefined : output.replace(/^public/, ""));
     }
   });
 
   it("delivers one address per asset and credits the compression, without touching the identity", () => {
     const served = assets.assets.map(({ source }) => source);
-    expect(new Set(served).size).toBe(115);
+    expect(new Set(served).size).toBe(112);
     for (const source of MESHOPT_SOURCES) {
       expect(served).not.toContain(source);
       expect(existsSync(`${ROOT}public${source}`)).toBe(true);
@@ -101,7 +117,7 @@ describe("Meshopt delivery variants", () => {
   });
 
   it("preserves every position, triangle, winding, name, transform and material of the originals", async () => {
-    for (const { source, output } of manifest.variants) {
+    for (const { source, output } of variants) {
       const before = await load(source);
       const after = await load(output);
       const names = (root: Object3D) => { const out: string[] = []; root.traverse(({ name, type }) => out.push(`${type}:${name}`)); return out; };

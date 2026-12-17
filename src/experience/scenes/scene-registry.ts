@@ -41,6 +41,7 @@ export type SceneRegistryIssue =
       readonly nodeId: string;
       readonly capability: SceneCapability;
     }
+  | { readonly code: "invalid_enclosing_layer"; readonly nodeId: string; readonly layerId: string }
   | { readonly code: "invalid_camera"; readonly nodeId: string }
   | { readonly code: "invalid_representation"; readonly nodeId: string }
   | { readonly code: "duplicate_layer_group"; readonly nodeId: string; readonly groupId: string }
@@ -107,6 +108,13 @@ export function validateSceneDefinitions(
       issues.push({ code: "duplicate_layer", nodeId, layerId });
     }
     const layerIds = new Set(scene.layers.map((layer) => layer.id));
+    const enclosedIds = new Set(scene.layers.filter(({ enclosedBy }) => enclosedBy !== undefined).map(({ id }) => id));
+    for (const { id, enclosedBy, initiallyHidden } of scene.layers) {
+      // Um só nível: a envolvente existe, não está dentro de outra, e o que ela envolve começa visível.
+      if (enclosedBy !== undefined && (!layerIds.has(enclosedBy) || enclosedIds.has(enclosedBy) || initiallyHidden === true)) {
+        issues.push({ code: "invalid_enclosing_layer", nodeId, layerId: id });
+      }
+    }
     for (const { assetId, layerId, objects = [] } of scene.assets) {
       if (layerId !== undefined && !layerIds.has(layerId)) {
         issues.push({ code: "unknown_asset_layer", nodeId, assetId, layerId });
@@ -290,8 +298,14 @@ function freezeScene(scene: SceneDefinition): SceneDefinition {
       target: freezeVec3(target),
       ...(fieldOfView === undefined ? {} : { fieldOfView }),
     }),
-    layers: Object.freeze(scene.layers.map(({ id, label, initiallyHidden }) =>
-      Object.freeze({ id, label, ...(initiallyHidden === undefined ? {} : { initiallyHidden }) }),
+    layers: Object.freeze(scene.layers.map(({ id, label, initiallyHidden, initiallyTransparent, enclosedBy }) =>
+      Object.freeze({
+        id,
+        label,
+        ...(initiallyHidden === undefined ? {} : { initiallyHidden }),
+        ...(initiallyTransparent === undefined ? {} : { initiallyTransparent }),
+        ...(enclosedBy === undefined ? {} : { enclosedBy }),
+      }),
     )),
     capabilities: Object.freeze([...scene.capabilities]),
     ...(scene.layerGroups === undefined

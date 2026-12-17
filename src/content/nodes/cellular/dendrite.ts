@@ -7,6 +7,8 @@ export const dendrite: BiologicalNode = {
   name: "Dendrito",
   domain: "cellular",
   type: "cellular_structure",
+  // Parte da célula (prolongamento do neurônio, GO:0030425), não organela.
+  organizationLevel: "cell",
   educationalContent: {
     summary:
       "Dendritos são prolongamentos do neurônio que recebem informação de outros neurônios em regiões especializadas de contato, as sinapses.",

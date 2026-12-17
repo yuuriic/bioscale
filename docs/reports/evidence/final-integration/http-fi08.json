@@ -1,0 +1,211 @@
+{
+  "routes": {
+    "/": [
+      200,
+      "/"
+    ],
+    "/explore/adrenal-glands": [
+      200,
+      "/explore/adrenal-glands"
+    ],
+    "/explore/anatomy": [
+      200,
+      "/explore/anatomy"
+    ],
+    "/explore/brain": [
+      200,
+      "/explore/brain"
+    ],
+    "/explore/cardiovascular-system": [
+      200,
+      "/explore/cardiovascular-system"
+    ],
+    "/explore/central-nervous-system": [
+      200,
+      "/explore/central-nervous-system"
+    ],
+    "/explore/chromatin": [
+      200,
+      "/explore/chromatin"
+    ],
+    "/explore/chromosome": [
+      200,
+      "/explore/chromosome"
+    ],
+    "/explore/cranial-endocrine-glands": [
+      200,
+      "/explore/cranial-endocrine-glands"
+    ],
+    "/explore/digestive-system": [
+      200,
+      "/explore/digestive-system"
+    ],
+    "/explore/dna": [
+      200,
+      "/explore/dna"
+    ],
+    "/explore/endocrine-system": [
+      200,
+      "/explore/endocrine-system"
+    ],
+    "/explore/female-reproductive-system": [
+      200,
+      "/explore/female-reproductive-system"
+    ],
+    "/explore/gastrointestinal-tract": [
+      200,
+      "/explore/gastrointestinal-tract"
+    ],
+    "/explore/great-vessels": [
+      200,
+      "/explore/great-vessels"
+    ],
+    "/explore/head-neuroanatomy": [
+      200,
+      "/explore/head-neuroanatomy"
+    ],
+    "/explore/human": [
+      200,
+      "/explore/human"
+    ],
+    "/explore/lymphatic-system": [
+      200,
+      "/explore/lymphatic-system"
+    ],
+    "/explore/male-genital-organs": [
+      200,
+      "/explore/male-genital-organs"
+    ],
+    "/explore/male-reproductive-system": [
+      200,
+      "/explore/male-reproductive-system"
+    ],
+    "/explore/muscular-system": [
+      200,
+      "/explore/muscular-system"
+    ],
+    "/explore/musculoskeletal-system": [
+      200,
+      "/explore/musculoskeletal-system"
+    ],
+    "/explore/nervous-tissue": [
+      200,
+      "/explore/nervous-tissue"
+    ],
+    "/explore/neuron": [
+      200,
+      "/explore/neuron"
+    ],
+    "/explore/neuronal-cell-body": [
+      200,
+      "/explore/neuronal-cell-body"
+    ],
+    "/explore/nucleosome": [
+      200,
+      "/explore/nucleosome"
+    ],
+    "/explore/nucleus": [
+      200,
+      "/explore/nucleus"
+    ],
+    "/explore/peripheral-nervous-system": [
+      200,
+      "/explore/peripheral-nervous-system"
+    ],
+    "/explore/respiratory-system": [
+      200,
+      "/explore/respiratory-system"
+    ],
+    "/explore/salivary-glands": [
+      200,
+      "/explore/salivary-glands"
+    ],
+    "/explore/skeletal-system": [
+      200,
+      "/explore/skeletal-system"
+    ],
+    "/explore/spinal-cord": [
+      200,
+      "/explore/spinal-cord"
+    ],
+    "/explore/urinary-system": [
+      200,
+      "/explore/urinary-system"
+    ],
+    "/favicon.ico": [
+      200,
+      "/favicon.ico"
+    ],
+    "/guided/do-corpo-ao-dna": [
+      200,
+      "/guided/do-corpo-ao-dna"
+    ],
+    "/guided/do-corpo-ao-neuronio": [
+      200,
+      "/guided/do-corpo-ao-neuronio"
+    ],
+    "/guided/do-neuronio-ao-nucleo": [
+      200,
+      "/guided/do-neuronio-ao-nucleo"
+    ],
+    "/icon.svg": [
+      200,
+      "/icon.svg"
+    ],
+    "/scientific/comparativo-rato": [
+      200,
+      "/scientific/comparativo-rato"
+    ],
+    "/scientific/cromatina": [
+      200,
+      "/explore/chromatin"
+    ],
+    "/scientific/cromossomo": [
+      200,
+      "/explore/chromosome"
+    ],
+    "/scientific/dna": [
+      200,
+      "/explore/dna"
+    ],
+    "/scientific/hela": [
+      200,
+      "/scientific/hela"
+    ],
+    "/scientific/motoneuronio": [
+      200,
+      "/explore/neuron"
+    ],
+    "/scientific/nucleo": [
+      200,
+      "/explore/nucleus"
+    ],
+    "/scientific/nucleossomo": [
+      200,
+      "/explore/nucleosome"
+    ],
+    "/scientific/soma": [
+      200,
+      "/explore/neuronal-cell-body"
+    ],
+    "/explore/missing-scene": [
+      404,
+      "/explore/missing-scene"
+    ],
+    "/guided/missing-experience": [
+      404,
+      "/guided/missing-experience"
+    ],
+    "/scientific/missing-comparison": [
+      404,
+      "/scientific/missing-comparison"
+    ],
+    "/design-system": [
+      404,
+      "/design-system"
+    ]
+  },
+  "files": 257,
+  "previews": 54,
+  "bytes": 219504388
+}

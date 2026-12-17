@@ -6,8 +6,9 @@ Estado ao fim do Bloco 07F, em dezembro de 2026. "Antes" é a versão publicada 
 [0019](adr/0019-clique-e-materiais.md) (clique e materiais) e
 [0020](adr/0020-carregamento-cancelavel.md) (carregamento cancelável).
 
-As ondas e a luz do Bloco 08C vieram depois e são comparadas [à parte](#bloco-08c-ondas-e-luz). Os
-orçamentos abaixo continuam valendo, e elas cabem neles.
+As ondas e a luz do Bloco 08C vieram depois e são comparadas [à parte](#bloco-08c-ondas-e-luz). **Desde o Bloco 09.1,
+os atlas abrem com todas as camadas**, e os tempos deles nas tabelas abaixo não valem mais: ver
+[tudo ligado](#bloco-091-tudo-ligado).
 
 **O que este documento não afirma.** Todos os números são de um só notebook com placa dedicada.
 Celular aparece como emulação de tela, rede e processador, e não de um aparelho. Nada aqui promete
@@ -423,6 +424,111 @@ enquadramentos. A cada cena visitada, o percurso do painel continua a ganhar um 
 A estrutura selecionada é a mesma nos 952 pontos de clique, com a mesma câmera. O que foi medido e
 rejeitado está em [ANATOMICAL-HIGHLIGHT.md](rendering/ANATOMICAL-HIGHLIGHT.md).
 
+## Bloco 09: a bússola que repintava a página
+
+Desde o 08C.6, mover o modelo custava ao processo da GPU duas vezes mais que antes. O relatório daquele
+bloco atribuiu isso ao modelo maior na tela e ao estêncil. **Estava errado.** Tirar o estêncil e reduzir a
+área não mudaram a medida. O trabalho do WebGL era o mesmo nas duas versões.
+
+A causa era a bússola: um SVG que mudava a cada quadro, e o navegador repintava a página 144 vezes por
+segundo. Refeita com elementos que só mudam `transform` e `opacity`, a repintura some.
+
+Modelo girando sem parar, 1440×900, Chrome, versões de produção alternadas. No corpo, três ensaios de 3 s
+por versão; no atlas completo, um.
+
+| Processo da GPU, ms por segundo | Corpo: total | Corpo: repintura | Atlas: total | Atlas: repintura |
+| --- | ---: | ---: | ---: | ---: |
+| Antes do 08C.5 (`546337e`) | 67–73 | 0 | 376 | 0 |
+| Publicada (`7ca4fcf`) | 162–167 | 92–94 | 461 | 73 |
+| Bloco 09 | 39–47 | 0 | 378 | 0 |
+
+No corpo, o custo ficou abaixo do de antes porque as estruturas sob a pele opaca deixaram de ser
+desenhadas: de 34 desenhos por quadro para 4.
+
+É tempo de CPU do processo de GPU, não tempo da placa. O tempo da placa por quadro, medido por
+`EXT_disjoint_timer_query_webgl2`, ficou abaixo de 3 ms em todas as versões e variou mais entre ensaios
+iguais do que entre versões: não serve para compará-las.
+
+## Bloco 09.1: tudo ligado
+
+A pedido do proprietário, cada cena abre com todas as camadas. "Antes" é a versão publicada (`7ca4fcf`). Rede de
+10 Mbit/s, uma abertura por cena, Chrome, 1440×900.
+
+| Cena | Pronta: antes | Pronta: agora | Modelos: antes | Modelos: agora | Desenhos: antes | Desenhos: agora |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Corpo | 2,8 s | 3,1 s | 2,2 MB | 2,1 MB | 34 | 4 |
+| Atlas completo | 2,4 s | **22,7 s** | 1,8 MB | 26,3 MB | 69 | 727 |
+| Esqueleto e músculos | 12,3 s | 19,9 s | 13,9 MB | 22,7 MB | 500 | 596 |
+| Músculos | 9,7 s | 17,0 s | 10,5 MB | 19,3 MB | 302 | 398 |
+| Cabeça | 1,9 s | 5,7 s | 0,9 MB | 5,7 MB | 38 | 138 |
+| Grandes vasos | 1,2 s | 1,9 s | 0,2 MB | 0,8 MB | 10 | 34 |
+| Encéfalo | 2,1 s | 2,6 s | 1,2 MB | 2,0 MB | 12 | 33 |
+| Esqueleto | 3,9 s | 3,9 s | 3,4 MB | 3,4 MB | 198 | 198 |
+
+**O atlas completo é o caso ruim**: vinte segundos a mais numa rede comum. A primeira parte do modelo aparece em
+1,3 s, e as demais vão chegando; a interface já funciona. Girar o modelo continua na taxa da tela, 145 quadros por
+segundo nesta máquina. Ocultar uma camada não cancela o download dela, porque ela continua montada; sair da cena
+cancela.
+
+Para encurtar sem desligar nada: pedir primeiro as camadas de fora, ou entregar malhas mais leves. As duas
+dependem de decisão ([ROADMAP.md](ROADMAP.md), bloco 13).
+
+Modelo girando sem parar, processo da GPU, ms por segundo, em 11/12/2026, sem as ondas nas duas versões:
+
+| | Corpo | Atlas, como abre | Atlas, todas as camadas |
+| --- | ---: | ---: | ---: |
+| Publicada (`7ca4fcf`) | 152–171 | 177 | 472 |
+| Bloco 09.1 | 43–49 | 396 | 396 |
+
+O ganho da bússola foi preservado. O atlas, como abre, custa mais que antes porque mostra dez vezes mais
+estruturas; com as mesmas camadas, custa menos.
+
+Memória: 18,1 MB de JavaScript na abertura e 51,6 MB com o interior; depois de 200 alternâncias de camada e 30
+idas e voltas entre cenas, 55,3 MB, sem crescimento de geometrias.
+
+### As ondas, de volta
+
+As ondas saíram e voltaram dentro do próprio 09.1 ([ADR 0033](adr/0033-interface-consolidada.md#correção)). Com
+elas, medido em 14/12/2026, na mesma sessão (os valores absolutos variam de um dia para outro nesta máquina):
+
+| Situação | Com ondas | Sem ondas |
+| --- | ---: | ---: |
+| Corpo girando, processo da GPU, ms por segundo | 25–29 | 26 |
+| Atlas girando, idem | 182–183 | 182–184 |
+| Cursor passeando 4 s sobre o corpo, script ms por segundo | 51–53 | 10 |
+| Quadros 3D pedidos pelo cursor | 0 | 0 |
+
+Girar o modelo custa o mesmo com e sem ondas. O cursor custa o mesmo que na versão publicada (52–54 ms/s), e
+não pede quadros ao modelo. Em repouso, nenhum quadro pendente. Na mesma sessão, a versão publicada gasta
+97–103 ms/s com o corpo girando: o ganho da bússola continua.
+
+## Bloco 09.2: o atlas que levava 23 s
+
+**Causa.** A abertura do atlas não ficou mais lenta por código: o atlas ficou 14 vezes maior. Na versão
+publicada (`7ca4fcf`) ele baixava 1,8 MB e ficava pronto em 2,4 s a 10 Mbit/s; desde o 09.1, com o esqueleto
+e a musculatura do BodyParts3D, baixa 26,3 MB e ficava pronto em 22,8 s. A 10 Mbit/s, 26 MB levam pelo menos
+21 s. Desligar camadas para abrir mais rápido foi descartado: o proprietário quer tudo ligado.
+
+**Mudança.** Prévias de carregamento ([ADR 0034](adr/0034-exploracao-contextual.md)): os arquivos maiores
+chegam primeiro numa versão com cerca de 8% dos triângulos, com prioridade alta, e o arquivo completo vem
+depois, com prioridade baixa, e a substitui. O painel diz "Carregando…" na linha de cada sistema que ainda
+chega.
+
+**Medida.** Chrome 159, RTX 3050, 1440×900, sem cache, 10 Mbit/s e 40 ms de latência, mediana de 3 aberturas
+(`.bioscale-work/block-08c12/tools/load.mjs`, fora do Git). "Tudo à vista" é o primeiro quadro em que todas as
+malhas da cena estão desenhadas, prévia ou completa.
+
+| Cena | Antes: primeiro quadro | Antes: pronta | Agora: primeiro quadro | Agora: tudo à vista | Agora: pronta | Bytes |
+| --- | --- | --- | --- | --- | --- | --- |
+| Atlas (`anatomy`) | 1,4 s | 22,8 s | 1,3 s | **6,9 s** | 25,3 s | 26,3 → 28,9 MB |
+| Sistema muscular | — | — | 1,5 s | 4,7 s | 18,9 s | 21,2 MB |
+| Sistema esquelético | — | — | 1,3 s | 2,4 s | 4,3 s | 3,8 MB |
+| Corpo (`human`) | 2,8 s | 2,8 s | 1,3 s | 1,3 s | 3,0 s | 2,1 → 2,3 MB |
+
+"Antes" é a mesma árvore sem prévias, medida no início do bloco com a mesma ferramenta. O custo: o modelo
+completo do atlas chega 2,5 s mais tarde, porque as prévias somam 2,6 MB. O primeiro quadro e a interação
+(0,9 s) não mudaram.
+
 ## Custos aceitos
 
 - O repositório cresce 47,6 MB na árvore de trabalho e 41,2 MB comprimidos: as variantes e os originais convivem.
@@ -434,7 +540,7 @@ rejeitado está em [ANATOMICAL-HIGHLIGHT.md](rendering/ANATOMICAL-HIGHLIGHT.md).
 
 ## Limites conhecidos
 
-- A musculatura ainda leva cerca de 12 s para ficar completa a 10 Mbit/s; os primeiros músculos aparecem antes. Reduzir mais exige perder precisão (Draco) ou partes (simplificação).
+- A musculatura leva cerca de 19 s para ficar completa a 10 Mbit/s; desde o 09.2 ela toda aparece, em prévia, em menos de 5 s. Reduzir o modelo completo exige perder precisão (Draco) ou carregá-lo só sob demanda.
 - Só há medida de uma máquina com placa dedicada. Em GPU integrada e por software, ver [ACCESSIBILITY.md](ACCESSIBILITY.md).
 - Sem medida em Firefox, Safari ou aparelho físico.
 - A memória de vídeo não é mensurável pelo navegador.
@@ -448,7 +554,7 @@ O site não coleta nada: não há telemetria, e nenhum instrumento fica ligado e
 | Abertura, transferência, desenho, repouso e contexto, por cena | `npm run build && npm start`, depois `node scripts/performance/measure-scenes.mjs --url=http://127.0.0.1:3000 --mbps=10` |
 | O mesmo, como celular | acrescentar `--size=390x844 --cpu=4 --mbps=4` |
 | Comparar com outra versão | servir a outra em outra porta e repetir com `--json` em cada uma |
-| Integridade das variantes | `node scripts/assets/prepare-meshopt-variants.mjs --check` e `npm test` |
+| Integridade das variantes | `node scripts/assets/prepare-meshopt-variants.mjs --check`, `node scripts/assets/prepare-preview-variants.mjs --check` e `npm test` |
 | Clique | `src/rendering/selection/block-raycast.test.ts` compara cada interseção com a do Three.js; `src/rendering/canvas/pointer-events.test.ts` conta os raycasts |
 | Cancelamento e falhas | `src/rendering/assets/gltf-loading.test.ts`; à mão, DevTools → Network → Offline |
 | Memória | DevTools → Memory, um snapshot depois de visitar as 32 cenas e outro depois de visitá-las de novo: a comparação deve mostrar só código e listas internas |

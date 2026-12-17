@@ -22,21 +22,21 @@ export interface SelectionCase {
   readonly scene: string;
   readonly nodeId: string;
   readonly surface?: "transparent" | "opaque";
-  /** Camada que começa oculta e precisa aparecer. */
-  readonly show?: string;
+  /** Camada a ocultar. */
+  readonly hide?: string;
 }
 
 export const SELECTION_CASES: readonly SelectionCase[] = [
   { id: "light", label: "Clara: fêmur esquerdo", scene: "skeletal-system", nodeId: "left-femur" },
   { id: "dark", label: "Escura: deltoide esquerdo", scene: "muscular-system", nodeId: "left-deltoid" },
-  { id: "thin", label: "Fina: dendritos", scene: "neuron", nodeId: "dendrite" },
+  { id: "thin", label: "Fina: dendritos esquemáticos", scene: "neuronal-cell-body", nodeId: "dendrite" },
   { id: "nerve", label: "Fina: nervo trigêmeo", scene: "peripheral-nervous-system", nodeId: "trigeminal-nerve" },
   { id: "set", label: "Conjunto: ossos da mão", scene: "skeletal-system", nodeId: "hand-bones" },
   { id: "teal", label: "Cor próxima do destaque: complexo de Golgi", scene: "neuronal-cell-body", nodeId: "golgi-apparatus" },
   { id: "transparent", label: "Sob a pele transparente: medula", scene: "human", nodeId: "spinal-cord", surface: "transparent" },
-  { id: "pelvis", label: "Sob a pele transparente: pelve", scene: "human", nodeId: "bony-pelvis", surface: "transparent", show: "skeletal-hra" },
-  { id: "disks", label: "Sob a pele transparente: discos", scene: "human", nodeId: "intervertebral-disks", surface: "transparent", show: "intervertebral-disks-hra" },
-  { id: "occluded", label: "Ocluída: medula sob a pele opaca", scene: "human", nodeId: "spinal-cord", surface: "opaque" },
-  { id: "hidden", label: "Em camada oculta: pelve", scene: "human", nodeId: "bony-pelvis" },
+  { id: "pelvis", label: "Sob a pele transparente: pelve", scene: "human", nodeId: "bony-pelvis", surface: "transparent" },
+  { id: "disks", label: "Sob a pele transparente: discos", scene: "human", nodeId: "intervertebral-disks", surface: "transparent" },
+  { id: "enclosed", label: "Dentro da pele opaca: medula", scene: "human", nodeId: "spinal-cord", surface: "opaque" },
+  { id: "hidden", label: "Em camada oculta: pelve", scene: "human", nodeId: "bony-pelvis", surface: "transparent", hide: "skeletal-hra" },
   { id: "none", label: "Sem geometria na cena: nervo trigêmeo", scene: "human", nodeId: "trigeminal-nerve" },
 ];

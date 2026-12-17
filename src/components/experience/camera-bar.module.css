@@ -1,0 +1,74 @@
+/* Uma barra, na base do modelo, centralizada na área que ele ocupa. */
+.area {
+  position: fixed;
+  right: var(--explore-right);
+  bottom: 16px;
+  left: var(--explore-left);
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.bar {
+  display: flex;
+  /* Numa tela muito estreita (zoom de 400%), os botões passam à linha de baixo em vez de sair da tela. */
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+  max-width: calc(100% - 16px);
+  margin: 0 8px;
+  padding: 4px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: color-mix(in srgb, var(--color-surface) var(--opacity-overlay), transparent);
+  box-shadow: var(--shadow-panel);
+  pointer-events: auto;
+}
+
+.bar > * {
+  flex: none;
+}
+
+/* O resultado da última ação é anunciado, sem texto a mais na tela. */
+.status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Estreita: a barra fica sobre a base do Canvas, logo acima da folha. */
+@media (max-width: 640px) {
+  .area {
+    right: 0;
+    bottom: calc(42svh + 8px);
+    left: 0;
+  }
+
+  .bar {
+    gap: 0;
+    padding: 2px;
+  }
+}
+
+/* E baixa (zoom de 400%): cobriria o modelo. A barra vai para a folha. */
+@media (max-width: 640px) and (max-height: 480px) {
+  .area {
+    position: static;
+    margin-top: var(--space-2);
+  }
+
+  .bar {
+    margin: 0;
+    box-shadow: none;
+  }
+}
+
+.area[data-inline] {
+  position: static;
+  margin: var(--space-2) 0;
+}

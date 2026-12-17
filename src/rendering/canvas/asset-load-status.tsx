@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { Button } from "@/components/ui/action/button";
 import type { AssetLoadState } from "@/rendering/assets/asset-load-state";
 import styles from "./asset-load-status.module.css";
@@ -22,17 +23,22 @@ export function assetLoadMessage({ loading, failed }: AssetLoadState): string {
  * Estado de carregamento dos assets no DOM, sobre o Canvas (ARCHITECTURE.md
  * §28): o carregamento e a falha não ficam silenciosos nem só no WebGL. A
  * região `role="status"` existe sempre, para que leitores de tela anunciem a
- * mudança; o botão de nova tentativa só aparece após uma falha.
+ * mudança; o botão de nova tentativa só aparece após uma falha, e, ao sair,
+ * deixa o foco na mensagem.
  */
 export function AssetLoadStatus({ state, onRetry }: AssetLoadStatusProps) {
   const message = assetLoadMessage(state);
+  const status = useRef<HTMLParagraphElement>(null);
   return (
     <div className={styles.overlay}>
-      <p role="status" className={message === "" ? styles.empty : styles.message}>
+      <p ref={status} role="status" tabIndex={-1} className={message === "" ? styles.empty : styles.message}>
         {message}
       </p>
       {state.failed.size > 0 ? (
-        <Button onClick={onRetry}>Tentar novamente</Button>
+        <Button onClick={() => {
+          status.current?.focus({ preventScroll: true });
+          onRetry();
+        }}>Tentar novamente</Button>
       ) : null}
     </div>
   );
