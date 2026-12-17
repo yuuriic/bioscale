@@ -271,6 +271,7 @@ describe("AssetModel", () => {
       fallback: ReactElement<{ descriptor: AssetDescriptor; report: AssetLoading["report"] }>;
       children: ReactElement<{
         source: string;
+        preview: boolean;
         objects: unknown;
         opacity: number;
         selection: AssetSelection;
@@ -298,11 +299,29 @@ describe("AssetModel", () => {
     expect(suspense.props.fallback.props).toEqual({ descriptor: descriptor("skin"), report: loading.report });
     expect(suspense.props.children.props).toEqual({
       source: "/fixtures/skin.glb",
+      preview: false,
       objects,
       alternateHighlight: false,
       opacity: 0.4,
       selection,
     });
+  });
+
+  it("marks only the temporary model as a preview", () => {
+    const preview = "/fixtures/skin.preview.glb";
+    const asset = AssetModel({
+      descriptor: { ...descriptor("skin"), preview },
+      objects: undefined,
+      opacity: 1,
+      loading,
+      selection,
+    }) as BoundaryElement;
+    const { children: full, fallback } = asset.props.children.props;
+    expect(full.props.preview).toBe(false);
+    const boundary = (fallback.props as unknown as { children: [ReactElement, ReactElement] }).children[1];
+    const suspense = boundary.props as { children: ReactElement };
+    const models = suspense.children.props as { children: [ReactElement, ReactElement] };
+    expect(models.children[0].props).toMatchObject({ source: preview, preview: true });
   });
 
   it("leaves the other assets mounted when one of them is tried again", () => {
