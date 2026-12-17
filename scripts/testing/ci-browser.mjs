@@ -93,7 +93,7 @@ async function a11y(label) {
   await page.evaluate(axe.source);
   const result = await page.evaluate(async () => {
     const { passes, incomplete, violations } = await window.axe.run({
-      runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] },
+      runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] }, // 2.2 AA since Block 10.2 (target size).
     });
     return { passed: passes.length, incomplete: incomplete.map(({ id }) => id),
       violations: violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) })) };

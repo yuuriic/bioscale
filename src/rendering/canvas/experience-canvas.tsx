@@ -219,7 +219,9 @@ export function ExperienceCanvas({
 
   return (
     <>
-      <div className={styles.viewport} data-layout={layout}>
+      {/* Região nomeada (Bloco 10.2): sem ela, a vista 3D e a orientação ficavam fora de qualquer região da
+          página, e quem navega por regiões com leitor de tela não chegava ao modelo. Só semântica, sem efeito visual. */}
+      <div className={styles.viewport} data-layout={layout} role="region" aria-label="Modelo 3D">
         <WebGLBoundary>
           {/* A dica das teclas fica fora do grupo: descreve a vista sem fazer parte do nome dela. */}
           {rotate || zoom ? (

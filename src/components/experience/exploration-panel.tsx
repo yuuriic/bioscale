@@ -172,9 +172,14 @@ function useKeptFocus() {
     if (last === null || (last.element.isConnected && !last.element.matches(":disabled"))) {
       return;
     }
-    const neighbour = last.element.isConnected ? last.element.parentElement?.querySelector<HTMLElement>("button:enabled") : undefined;
-    const title = last.panel?.isConnected ? last.panel.querySelector<HTMLElement>("h2[tabindex]") : undefined;
-    (neighbour ?? title ?? document.getElementById("exploration-structure"))?.focus();
+    // Bloco 10.2: só um elemento visível recebe o foco. Na tela estreita (ou com zoom de 400%), o título do
+    // painel e a ficha podem estar ocultos; focar um deles deixava o foco no corpo da página.
+    const shown = (element: HTMLElement | null | undefined) => (element && element.getClientRects().length > 0 ? element : undefined);
+    const neighbour = last.element.isConnected ? shown(last.element.parentElement?.querySelector<HTMLElement>("button:enabled")) : undefined;
+    const inPanel = last.panel?.isConnected ? last.panel : undefined;
+    const title = shown(inPanel?.querySelector<HTMLElement>("h2[tabindex]"));
+    const first = shown(inPanel?.querySelector<HTMLElement>("input:enabled, button:enabled"));
+    (neighbour ?? title ?? shown(document.getElementById("exploration-structure")) ?? first)?.focus();
   });
   return {
     onFocus: ({ target }: FocusEvent<HTMLElement>) => {
@@ -205,7 +210,10 @@ function StructureSection({
   readonly actions: ExplorationActions;
 }) {
   return (
-    <section className={styles.structure} aria-labelledby="exploration-structure" aria-live="polite">
+    <section className={styles.structure} aria-labelledby="exploration-structure">
+      {/* Bloco 10.2: anuncia só o nome e a classificação. A ficha inteira como região viva era lida de novo a cada
+          seleção (e a cada seta numa lista de estruturas); o texto completo continua logo abaixo, no painel. */}
+      <p role="status" className={styles.announce}>{structure.selected ? `${structure.name}. ${structure.level}.` : ""}</p>
       <div className={styles.title}>
         <h2 id="exploration-structure" className={styles.name} tabIndex={-1}>
           {structure.name}

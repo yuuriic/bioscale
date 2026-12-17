@@ -68,8 +68,11 @@ describe("ExplorationInterface markup", () => {
     expect(visible).not.toMatch(/Você está explorando|Representação da cena|Características|Cena atual|Aparência|FMA|UBERON|\bBloco\b|\d+ de \d+/);
   });
 
-  it("keeps the structure in a live region", () => {
-    expect(markup).toMatch(/aria-live="polite"/);
+  // Bloco 10.2: a ficha inteira deixou de ser região viva (era relida a cada seleção e a cada seta numa lista);
+  // um status curto, no início da ficha, anuncia nome e classificação.
+  it("announces the selected structure briefly, not the whole panel", () => {
+    expect(markup).toMatch(/<section[^>]*aria-labelledby="exploration-structure"[^>]*>\s*<p role="status"/);
+    expect(markup).not.toMatch(/aria-labelledby="exploration-structure"[^>]*aria-live/);
   });
 
   it("controls the skin apart: three modes, a degree, and what is inside", () => {
