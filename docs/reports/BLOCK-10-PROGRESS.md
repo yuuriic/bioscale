@@ -36,7 +36,7 @@ Pastas: `docs/evaluation/` (pacotes A–D), `scripts/science/` (auditoria reprod
    850 estruturas do atlas sem relação declarada no grafo, 2 relações `part_of` sem inversa, 5 frases com
    generalização (conferidas: todas com ressalva adequada ou descrevendo limite do recorte).
 
-2. **Prévias de carregamento** (`preview-geometry.audit.ts`): 47 prévias anatômicas preservadas (95% das
+2. **Prévias de carregamento** (`preview-geometry.audit.ts`): 47 prévias ativas preservadas (46 anatômicas e o cromossomo esquemático) (95% das
    amostras a menos de 2% da diagonal); 4 prévias de esquemas celulares retiradas por erro comprovado de
    representação (poros sem abertura, cromatina partida, ribossomos sumindo). 257 → 253 GLBs, 54 → 50 prévias.
    [`PREVIAS.md`](../evaluation/A-revisao-cientifica/PREVIAS.md).
@@ -76,14 +76,20 @@ Pastas: `docs/evaluation/` (pacotes A–D), `scripts/science/` (auditoria reprod
 
 ## Bloqueios e dependências humanas
 
-- Pull Request: o navegador de trabalho não tem sessão no GitHub e não há `gh` (D-12).
+- D-12 resolvida pela continuidade operacional. [PR #2 em rascunho](https://github.com/yuuriic/bioscale/pull/2).
 - Testes reais de acessibilidade: NVDA e Firefox não instalados; celulares sem acesso ao build local (D-06).
 - Especialistas, estudantes e professores: convite depende do proprietário (D-08); ética (D-10).
 
 ## Próximas atividades
 
 Marco A concluído quando o relatório final for registrado. Depois, só com pessoas:
-1. Decisões D-04, D-05, D-06, D-08, D-10.
+1. Decisões D-04, D-05, D-06, D-08, D-09, D-10.
 2. Revisão científica (Pacote A) e testes de acessibilidade (Pacote B), em paralelo.
 3. Avaliação educacional (Pacote C), depois das correções de A e B.
 4. Análise, correções, reavaliação e homologação (Marco C). O Bloco 11 não começa antes.
+
+## Continuidade operacional · acesso de avaliação
+
+A worktree Codex parte do Marco A em `88c7f7f`. Os oito commits foram verificados com SSH Ed25519 e GitHub Verified. O [run 50107807274](https://github.com/yuuriic/bioscale/actions/runs/50107807274) aprovou esse SHA. A [PR #2](https://github.com/yuuriic/bioscale/pull/2) conserva a branch do Claude como origem e a consolidação como base. A inspeção encontrou apenas o workflow de CI por push, sem deployments, hooks de repositório ou checks de hospedagem observados.
+
+A frente Codex prepara uma ponte temporária IPv4 entre um único iPhone e o build de produção local. A API de rede indicou perfil público e os listeners em 3260 e 3251 apenas em loopback. A guarda de perfil rejeitou a abertura. Foram verificados sintaxe, origem permitida, rejeição de outro endereço e destino fixo. O ensaio físico aguarda D-06a. O CI da branch isolada usa os mesmos jobs e permissões do Marco A.
