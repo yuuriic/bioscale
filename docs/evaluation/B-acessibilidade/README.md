@@ -69,7 +69,7 @@ Qualquer opção muda o endereço. Anote no registro o endereço **sem** expor d
 
 Todo resultado vale para **uma versão exata**. Sem o SHA, o resultado não pode ser usado.
 
-- Para a aplicação na porta 3260, o checkpoint de avaliação é `88c7f7f9e5f09167a184db361e25e74c42911a21`. O checkpoint `a1383db` corresponde à consolidação anterior na porta 3251. **Registre a versão do build que você testar.**
+- Para a aplicação na porta 3260, o código de avaliação é `63113e0726c7e4ab4cc1773a1b32a7d567b3dafe` (commits posteriores na branch, se houver, só mudam documentação). O checkpoint `a1383db` corresponde à consolidação anterior na porta 3251. **Registre a versão do build que você testar.**
 - Como obter (responsável técnico, na pasta do projeto):
   - `git rev-parse HEAD` → o SHA completo.
   - `git status --short` → vazio significa sem alterações locais. Se houver alterações em `src/` ou `public/`, anote.

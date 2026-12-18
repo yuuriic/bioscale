@@ -11,7 +11,7 @@ começaram.** O Bloco 10 não está concluído: falta tudo o que depende de pess
 Feito nesta frente:
 - auditorias documentais, de fontes, anatômica e das prévias, todas reproduzíveis por script;
 - correção dos problemas comprovados: 4 prévias celulares que distorciam a forma, 6 inconsistências de texto e
-  5 problemas de acessibilidade, todos com teste de regressão;
+  5 problemas de acessibilidade, todos com teste de regressão (mais 3 na retomada, seção 41);
 - quatro pacotes para pessoas (especialistas, tecnologia assistiva, estudantes e professores, proprietário),
   com os campos de resultado em branco.
 
@@ -167,6 +167,9 @@ alcança o build local sem a decisão D-06a.
 | ficha inteira como região viva | 4.1.3 | status curto com nome e classificação | `exploration-interface-markup.test.ts` |
 | vista 3D fora de região | boa prática | região "Modelo 3D" | `rendering-boundaries.test.ts` |
 | "Restaurar câmera" anunciava "Visualização restaurada." | 4.1.3 | "Câmera restaurada." | `camera-director.test.ts` |
+| foco no corpo da página durante a troca de cena (retomada) | 2.4.3 | vista focável e nomeada na troca | `rendering-boundaries.test.ts`, `ci-browser.mjs` |
+| painel "Explorar" cobria a mensagem e o link da 404 (retomada) | 2.4.11 | 404 sem interface de exploração | `experience-routes.test.ts`, `ci-browser.mjs` |
+| nome do modelo anunciado duas vezes (retomada) | 1.3.1 | só o grupo focável tem o nome | `rendering-boundaries.test.ts`, `ci-browser.mjs` |
 
 O CI passou a incluir `wcag22aa`.
 
@@ -231,6 +234,9 @@ Workflow `final-integration.yml`: testes, tipos, lint, build e verificação em 
 | `0b90f9b` (inclui `76618e4`) | 50103671551 | aprovado |
 | `24abe53` | 50105942691 | aprovado |
 | `88c7f7f` | [50107807274](https://github.com/yuuriic/bioscale/actions/runs/50107807274) | aprovado |
+| `730ae98` (Codex) | [50223618787](https://github.com/yuuriic/bioscale/actions/runs/50223618787) | aprovado |
+| `19acd06` (Codex) | [50223863811](https://github.com/yuuriic/bioscale/actions/runs/50223863811) | aprovado |
+| `efdb26f` (inclui `24fadd2`) | [50225939320](https://github.com/yuuriic/bioscale/actions/runs/50225939320) | aprovado |
 
 ## 24. Performance
 
@@ -265,7 +271,7 @@ Oito commits assinados do Marco A estão na [PR #2 em rascunho](https://github.c
 
 ## 28. URL do ambiente
 
-`http://127.0.0.1:3260`, porta 3260, processo 27548 no fechamento deste relatório (o número muda a cada
+`http://127.0.0.1:3260`, porta 3260, processo 33692 na retomada (o número muda a cada
 reinício). Build de produção (`next start`) do código final, acessível só neste computador.
 
 ## 29. Documentação atualizada
@@ -283,7 +289,7 @@ bloqueios e próximas atividades.
 
 ## 31. Processos ativos
 
-- Servidor de avaliação do Bloco 10: porta 3260, processo 27548.
+- Servidor de avaliação do Bloco 10: porta 3260, processo 33692 (reiniciado na retomada com o código novo).
 - Servidor do Codex: porta 3251, processo 20524, preservado.
 
 Os demais processos Node são do Codex e do editor; não foram tocados.
@@ -349,6 +355,31 @@ dados pessoais.
 3. Correções do que eles encontrarem; depois, a avaliação educacional (Pacote C).
 4. Análise, correções, reavaliação, pareceres e aprovação do proprietário (Marco C).
 5. Só então considerar o Bloco 11.
+
+## 41. Retomada a partir de `19acd06`
+
+A branch `claude/block-10-validation` avançou por fast-forward até `19acd06`, sem commit de merge e sem
+reescrita. Ela incorporou os dois commits do Codex: a ponte do iPhone e o alinhamento dos instrumentos.
+A [PR #3](https://github.com/yuuriic/bioscale/pull/3) aparece como mesclada porque seus commits chegaram à base.
+A [PR #2](https://github.com/yuuriic/bioscale/pull/2) segue em rascunho, com a branch como origem.
+
+Conferências:
+- 50 arquivos de prévia: 47 ativos (46 anatômicos e 1 cromossomo esquemático) e 3 históricos (1 neurônio de
+  rato e 2 do 1KX5), como o Codex registrou;
+- guia do proprietário: o passo da ponte apontava para a worktree do Codex. Agora entra na pasta do projeto antes
+  de rodar o script, porque o PowerShell de administrador abre em `System32`;
+- script da ponte: sintaxe válida no Windows PowerShell 5.1; a variável `$profile` foi renomeada. O ensaio
+  local de aceite e recusa não serve como prova, porque o Windows não roteia entre duas interfaces do mesmo
+  computador. O teste real continua com o iPhone (D-06a).
+
+Hipóteses do pacote B verificadas por automação no Chrome. Isso não substitui o teste com leitor de tela:
+- H6 comprovada: na troca de cena, o foco caía no corpo da página. Corrigida em `efdb26f`.
+- H11 comprovada: na 404, o painel cobria a mensagem e o link de retorno. Corrigida em `24fadd2`.
+- H5 comprovada: grupo e imagem tinham o mesmo nome. Corrigida em `63113e0`.
+- H4, H7 e H14 medidas e mantidas: são escolhas de layout e de ícone. Os dados estão no roteiro.
+
+Depois das correções, o axe-core 4.14.1 (WCAG 2.2 AA e boas práticas) não achou violação nas 8 rotas, a 1440 e
+a 390 px. Resultado da suíte: 1.274 testes aprovados; `tsc` e ESLint limpos no código versionado.
 
 ## Classificações
 

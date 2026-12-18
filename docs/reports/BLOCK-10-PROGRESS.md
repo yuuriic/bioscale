@@ -99,3 +99,20 @@ O Marco A foi concluído em `88c7f7f`. A sequência proposta para as avaliaçõe
 A worktree Codex parte do Marco A em `88c7f7f`. Os oito commits foram verificados com SSH Ed25519 e GitHub Verified. O [run 50107807274](https://github.com/yuuriic/bioscale/actions/runs/50107807274) aprovou esse SHA. A [PR #2](https://github.com/yuuriic/bioscale/pull/2) conserva a branch do Claude como origem e a consolidação como base. A inspeção encontrou apenas o workflow de CI por push, sem deployments, hooks de repositório ou checks de hospedagem observados.
 
 A frente Codex prepara uma ponte temporária IPv4 entre um único iPhone e o build de produção local. A API de rede indicou perfil público e os listeners em 3260 e 3251 apenas em loopback. A guarda de perfil rejeitou a abertura. Foram verificados sintaxe, origem permitida, rejeição de outro endereço e destino fixo. O ensaio físico aguarda D-06a. O CI da branch isolada usa os mesmos jobs e permissões do Marco A.
+
+## Retomada · 2026-12-18
+
+O Claude retomou o Bloco 10 em `19acd06`, por fast-forward, sem merge e sem reescrita. O Codex ficou em espera.
+Os dois commits dele estão verificados, com CI aprovado. A PR #3 aparece como mesclada; a PR #2 segue em rascunho.
+
+Feito:
+- `24fadd2`: na 404, a interface de exploração some, e o link de retorno fica livre (H11);
+- `efdb26f`: o foco continua na vista 3D durante a troca de cena (H6). CI: [50225939320](https://github.com/yuuriic/bioscale/actions/runs/50225939320);
+- `63113e0`: o nome do modelo é anunciado uma vez (H5). O script da ponte não sobrescreve mais `$profile`;
+- guia do proprietário: o passo da ponte entra na pasta do projeto; a versão de avaliação foi atualizada;
+- H4, H7 e H14 foram medidas e registradas, sem mudança de layout.
+
+Verificação: 1.274 testes; `tsc` e ESLint limpos no código versionado; o axe não achou violação em 16 medições.
+O servidor de avaliação foi reiniciado em 3260 com o código novo. O 3251, do Codex, não foi tocado.
+
+Continua igual: o Marco B depende de pessoas. Não há tarefa técnica autônoma comprovada pendente.

@@ -182,17 +182,17 @@ Na leitura do código surgiram hipóteses. **Não são resultados.** Confirme ou
 | H1 | A ficha da estrutura é uma região viva inteira. A cada seleção, o leitor pode ler nome, classificação, descrição e função de uma vez. **Corrigido no código (commit 0ca1aa4):** a ficha deixou de ser região viva; um status curto anuncia nome e classificação. Confirmar com o leitor. | T03, T14 |
 | H2 | Numa lista "Selecionar estrutura em ...", cada seta pode selecionar outra estrutura e disparar a leitura da ficha. **Mitigado (0ca1aa4):** cada seta ainda seleciona, mas só o status curto é anunciado. Confirmar se isso basta. | T03, T14 |
 | H3 | Depois de escolher um resultado da busca, o foco pode ir ao título "Explorar" (ou se perder, em tela estreita), e não à ficha, como diz a documentação. **Corrigido (commits 0ca1aa4 e seguinte):** o foco vai ao título da ficha, a 1440 e a 320 px. Medido no Chrome por automação, que não é teste real. Confirmar com o leitor. | T02 |
-| H4 | O modelo 3D vem antes do cabeçalho na ordem do Tab: a primeira parada pode ser o modelo, e não o logotipo. Os painéis ficam fora do marco principal. | T01, T15 |
-| H5 | O modelo pode ser anunciado duas vezes com o mesmo nome ("Visualização 3D: ..."). | T01, T09 |
-| H6 | Durante a troca de cena, o modelo deixa de ser focável por um instante. Se o foco estiver nele, pode se perder. | T09 |
-| H7 | O botão de olho de um sistema parcialmente visível pode mostrar o ícone "visível" e dizer "Mostrar ...". | T05 |
+| H4 | O modelo 3D vem antes do cabeçalho na ordem do Tab: a primeira parada pode ser o modelo, e não o logotipo. Os painéis ficam fora do marco principal. **Medido no Chrome:** a primeira parada é o modelo; depois vêm o logotipo e o link da jornada, dentro de `main`; o painel vem depois, fora de `main`. Não foi mudado: é a ordem do layout. Julgar o impacto com o leitor. | T01, T15 |
+| H5 | O modelo pode ser anunciado duas vezes com o mesmo nome ("Visualização 3D: ..."). **Comprovado na árvore de acessibilidade e corrigido (commit 63113e0):** havia um grupo e uma imagem com o mesmo nome; agora só o grupo. Confirmar o anúncio com o leitor. | T01, T09 |
+| H6 | Durante a troca de cena, o modelo deixa de ser focável por um instante. Se o foco estiver nele, pode se perder. **Comprovado e corrigido (commit efdb26f):** o foco caía no corpo da página; agora fica na vista, que muda de nome. Medido no Chrome por automação. Confirmar o que o leitor anuncia. | T09 |
+| H7 | O botão de olho de um sistema parcialmente visível pode mostrar o ícone "visível" e dizer "Mostrar ...". **Medido:** com um subgrupo oculto, o botão de Esquelético mostra o olho aberto e diz "Mostrar Esquelético". O ícone indica o estado e o nome indica a ação. Não foi mudado. Julgar se confunde. | T05 |
 | H8 | Escalas indisponíveis não recebem foco. Quem usa teclado sem leitor vê a escala apagada, mas a razão só aparece ao passar o mouse. | T07, T15 |
 | H9 | "Restaurar câmera" e "Restaurar visualização" dão a mesma mensagem, "Visualização restaurada.", embora façam coisas diferentes. **Corrigido (0ca1aa4):** "Restaurar câmera" anuncia "Câmera restaurada.". | T08 |
 | H10 | Na jornada, "Etapa N de 14" é anunciado a cada troca de etapa. Isso pode interromper a leitura. E ler com o leitor, sem rolar, pode não trocar a cena. | T10, T14 |
-| H11 | Na página 404, os painéis de exploração podem continuar na tela, junto da mensagem. | T13 |
+| H11 | Na página 404, os painéis de exploração podem continuar na tela, junto da mensagem. **Comprovado e corrigido (commit 24fadd2):** o painel cobria a mensagem e o link de retorno; agora a 404 mostra só a mensagem sobre o modelo. | T13 |
 | H12 | Nas comparações, a mensagem "Camada isolada · ..." aparece junto com a região viva que a anuncia. Pode não ser falada. | T16 |
 | H13 | Sem arrastar e sem pinça, só com toques simples, talvez não dê para aproximar nem girar livremente. Os 5 botões oferecem só vistas fixas e enquadrar. | T09 |
-| H14 | A dica "Vista anterior" (e as outras) só aparece ao passar o mouse sobre os botões de câmera. | T08 |
+| H14 | A dica "Vista anterior" (e as outras) só aparece ao passar o mouse sobre os botões de câmera. **Medido:** as dicas são atributos `title` ("Vista anterior", "Vista posterior", "Vista lateral esquerda"). Pelo teclado não aparecem. O nome visível do botão ("De frente" etc.) é o nome acessível. | T08 |
 
 ---
 

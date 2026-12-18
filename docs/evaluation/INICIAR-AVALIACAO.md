@@ -1,6 +1,6 @@
 # Avaliação do proprietário · Bloco 10
 
-**Versão da aplicação** `88c7f7f9e5f09167a184db361e25e74c42911a21`. Build de avaliação em [3260](http://127.0.0.1:3260/). A porta 3251 serve o checkpoint anterior dos blocos 01–09.2. A continuidade acrescenta instrumentos, CI e uma ponte local opcional para o iPhone. [Relatório](../reports/BLOCK-10-REPORT.md) · [Decisões D-01 a D-12](D-decisoes-proprietario.md).
+**Versão da aplicação** `63113e0726c7e4ab4cc1773a1b32a7d567b3dafe` (branch `claude/block-10-validation`). Build de avaliação em [3260](http://127.0.0.1:3260/). A porta 3251 serve o checkpoint anterior dos blocos 01–09.2. A continuidade acrescenta instrumentos, CI e uma ponte local opcional para o iPhone. [Relatório](../reports/BLOCK-10-REPORT.md) · [Decisões D-01 a D-12](D-decisoes-proprietario.md).
 
 ## Primeira passagem no computador
 
@@ -18,10 +18,10 @@ Narrador e Edge estão instalados. Abra a prévia em Edge e use Windows+Ctrl+Ent
 A porta 3260 atende dentro do computador. A ponte temporária usa a porta 3261. A preparação encontrou o perfil Ethernet **Public**. Para D-06a, prefira uma rede privada de confiança ou o Acesso Pessoal do seu iPhone. Confirme a rede antes de selecionar o perfil Privado no Windows. Mantenha o build 3260 em execução.
 
 1. Conecte os dois aparelhos à mesma rede. No Windows, consulte `Get-NetConnectionProfile` e `Get-NetIPConfiguration` para identificar o IPv4 da interface **Private**. No iPhone, consulte Ajustes → Wi-Fi → ⓘ → Endereço IP. Em Acesso Pessoal, use o endereço do iPhone nessa conexão, indicado como gateway no computador.
-2. Na worktree `codex/block-10-continuity`, abra PowerShell como administrador para criar a regra temporária do firewall. Execute o comando e informe os dois endereços quando solicitado.
+2. Abra o PowerShell como administrador; ele é necessário para criar a regra temporária do firewall. Ele abre em `C:\Windows\System32`, por isso o comando entra antes na pasta do projeto (branch `claude/block-10-validation`). Informe os dois endereços quando forem pedidos.
 
    ```powershell
-   .\scripts\testing\Start-BioScalePhonePreview.ps1
+   Set-Location 'C:\Dev\Projeto - BioScale'; .\scripts\testing\Start-BioScalePhonePreview.ps1
    ```
 
 3. Abra no Safari o endereço exibido, `http://<IPv4-do-computador>:3261/`. Confirme a abertura, a seleção de uma estrutura e a jornada. Em caso de falha, confira endereços, perfil e isolamento entre clientes do Wi-Fi. O teste físico depende dessa confirmação no telefone.

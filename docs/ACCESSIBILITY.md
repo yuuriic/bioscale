@@ -144,6 +144,9 @@ tecnologia assistiva nem com pessoas**: esses testes estão preparados no
 | A ficha inteira era região viva: a cada seleção, e a cada seta numa lista de estruturas, o leitor podia reler tudo | 4.1.3 | Um status curto anuncia nome e classificação; a ficha fica logo abaixo |
 | A vista 3D e a bússola ficavam fora de qualquer região da página | boa prática (`region`) | A vista é a região "Modelo 3D", sem efeito visual |
 | "Restaurar câmera" anunciava "Visualização restaurada." | 4.1.3 | Anuncia "Câmera restaurada." |
+| Na troca de cena com o foco no modelo (por exemplo, no voltar do navegador), a vista perdia `tabindex` e o foco caía no corpo da página | 2.4.3 | A vista segue focável e nomeada durante a troca; só as teclas esperam a cena assentar |
+| O modelo focável era anunciado duas vezes: grupo e imagem com o mesmo nome "Visualização 3D: ..." | 1.3.1 | Com o grupo, a imagem sai da árvore de acessibilidade; sem ele (jornada), a imagem nomeada fica |
+| Na página 404, o painel "Explorar" cobria a mensagem e o link "Voltar ao corpo humano", e a ficha falava do corpo humano | 2.4.11, 1.3.1 | A 404 esconde a interface de exploração e mantém o modelo ao fundo |
 
 Hipóteses levantadas pela leitura do código, a confirmar com tecnologia assistiva real: H4 a H8 e H10 a H14
 em [`ROTEIROS-TECNOLOGIA-ASSISTIVA.md`](evaluation/B-acessibilidade/ROTEIROS-TECNOLOGIA-ASSISTIVA.md). Uma
