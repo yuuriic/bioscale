@@ -201,6 +201,9 @@ describe("rendering layer boundaries", () => {
       // Bloco 09.2: a vista do modelo recebe foco e teclas (girar, mover, aproximar), com a explicação só para leitores de tela.
       /<WebGLBoundary>[\s\S]*?\{canRotate \|\| canZoom \? \(\s*<p id=\{keysId\} hidden>[\s\S]*?<\/p>\s*\) : null\}[\s\S]*?<div\s+ref=\{viewRef\}\s+className=\{styles\.view\}[\s\S]*?onKeyDown,\s*\} : \{\}\)\}\s*>\s*<Canvas\b[\s\S]*<\/Canvas>\s*<\/div>\s*\{compass \? <Compass ref=\{compassRef\} \{\.\.\.compass\} \/> : null\}\s*\{annotation && idle \? <SelectionLabel ref=\{labelRef\}>\{annotation\}<\/SelectionLabel> : null\}\s*<\/WebGLBoundary>\s*<\/div>\s*<AssetLoadStatus state=\{loadState\} onRetry=\{retry\} \/>/,
     );
+    // Bloco 10.2: o nome do modelo é anunciado uma vez, pelo grupo focável; sem ele, pela imagem.
+    expect(canvas).toMatch(/\{\.\.\.\(canRotate \|\| canZoom \? \{ "aria-hidden": true \} : \{ role: "img", "aria-label": label \}\)\}/);
+    expect(canvas).not.toMatch(/<Canvas\b[^>]*?\n\s*role="img"/);
     // Bloco 10.2: a vista segue focável durante a troca de cena (o foco não cai no corpo da página);
     // as teclas continuam bloqueadas até a cena assentar.
     expect(canvas).toMatch(/const canRotate = interaction\.rotate;\s*const canZoom = interaction\.zoom;/);

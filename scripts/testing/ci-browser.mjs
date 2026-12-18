@@ -126,6 +126,8 @@ async function explore() {
   await page.getByRole("button", { name: "Voltar para Corpo humano" }).click();
   await page.waitForURL("**/explore/human");
   // Block 10.2: a scene change keeps keyboard focus on the 3D view instead of dropping it on the page body.
+  // Block 10.2: the model's name is announced once, by the focusable group, not again by an image inside it.
+  assert.equal(await page.getByRole("img", { name: /^Visualização 3D/ }).count(), 0);
   await page.getByRole("group", { name: /^Visualização 3D/ }).focus();
   await page.goBack();
   await page.waitForURL("**/explore/head-neuroanatomy");

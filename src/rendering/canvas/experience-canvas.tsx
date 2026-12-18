@@ -250,8 +250,9 @@ export function ExperienceCanvas({
               gl={RENDERER[lighting.toneMapping]}
               events={pointerEvents}
               onCreated={redrawOnContextRestored}
-              role="img"
-              aria-label={label}
+              // Bloco 10.2: com a vista focável, o grupo já tem o nome; repeti-lo numa imagem dentro dele fazia o
+              // leitor de tela anunciar o modelo duas vezes. Sem o grupo, a imagem nomeada continua.
+              {...(canRotate || canZoom ? { "aria-hidden": true } : { role: "img", "aria-label": label })}
               onPointerMissed={() => {
                 // Clique sem estrutura interativa sob o ponteiro: nada selecionável.
                 if (select) {

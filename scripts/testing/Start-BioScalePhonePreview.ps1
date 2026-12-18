@@ -15,8 +15,8 @@ if (!(Test-PrivateIPv4 $ComputerAddress) -or !(Test-PrivateIPv4 $PhoneAddress) -
     throw 'Informe endereços IPv4 privados distintos do computador e do iPhone.'
 }
 $interface = Get-NetIPAddress -AddressFamily IPv4 -IPAddress $ComputerAddress.IPAddressToString
-$profile = Get-NetConnectionProfile -InterfaceIndex $interface.InterfaceIndex
-if ($profile.NetworkCategory -ne 'Private') { throw 'A interface escolhida precisa estar numa rede privada de confiança.' }
+$netProfile = Get-NetConnectionProfile -InterfaceIndex $interface.InterfaceIndex
+if ($netProfile.NetworkCategory -ne 'Private') { throw 'A interface escolhida precisa estar numa rede privada de confiança.' }
 if (!(Get-NetFirewallProfile -Name Private).Enabled) { throw 'O firewall do perfil privado precisa estar ativo.' }
 $source = Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:3260/' -TimeoutSec 10
 if ($source.StatusCode -ne 200) { throw 'Prévia de avaliação indisponível em 3260.' }
