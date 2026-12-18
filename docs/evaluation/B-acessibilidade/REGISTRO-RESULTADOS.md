@@ -180,7 +180,23 @@ Uma linha por tarefa feita. Resultado: `passou`, `passou com ressalvas`, `falhou
 | T14 | | | |
 | T15 | | | |
 | T16 | | | |
-| D01 a D17 (aparelhos) | | | |
+| D01 | | | |
+| D02 | | | |
+| D03 | | | |
+| D04 | | | |
+| D05 | | | |
+| D06 | | | |
+| D07 | | | |
+| D08 | | | |
+| D09 | | | |
+| D10 | | | |
+| D11 | | | |
+| D12 | | | |
+| D13 | | | |
+| D14 | | | |
+| D15 | | | |
+| D16 | | | |
+| D17 | | | |
 
 ## 7. Decisões do proprietário
 

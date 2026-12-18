@@ -52,12 +52,12 @@ Nada abaixo foi executado. Cada item precisa de decisão antes do teste correspo
 
 ### Como o celular alcança o computador (P1)
 
-O celular precisa de um endereço que ele consiga abrir. Hoje o servidor só escuta dentro do computador.
+Para a opção privada, use o [guia operacional](../INICIAR-AVALIACAO.md). O celular precisa de um endereço que ele consiga abrir. Hoje o servidor só escuta dentro do computador.
 Este pacote **não executa** nenhuma destas opções. Também não propõe publicar o site.
 
 | Opção | Como funciona | Cuidados |
 | --- | --- | --- |
-| A. Rede local da casa ou do escritório | O responsável técnico inicia o build ouvindo na rede local (por exemplo, `next start` com `-H` e o endereço do computador ou `0.0.0.0`, porta 3260). O Firewall do Windows precisa liberar a porta **só em rede privada**. O celular, no mesmo Wi-Fi, abre `http://<endereço-do-computador>:3260`. | Qualquer aparelho dessa rede consegue abrir o site enquanto o servidor estiver ligado. Use só rede privada de confiança. Desligue o acesso ao terminar. Prefira o build de produção: o modo de desenvolvimento do Next.js pode recusar pedidos vindos de outro endereço. |
+| A. Rede local da casa ou do escritório | A ponte temporária na porta 3261 encaminha as conexões do IPv4 do iPhone ao build local em 3260. | O script vincula a porta ao IPv4 privado escolhido e restringe a origem ao endereço do telefone. Use só rede privada de confiança. Desligue o acesso ao terminar. Prefira o build de produção: o modo de desenvolvimento do Next.js pode recusar pedidos vindos de outro endereço. |
 | B. Ponto de acesso do próprio iPhone | O computador se conecta ao "Acesso Pessoal" do iPhone. Os dois ficam numa rede só deles. O resto é igual à opção A. | Rede menor e mais isolada. O teste "modo avião" (D14) desliga também essa rede: o computador precisa se reconectar depois. Pode haver consumo de dados se o computador usar a internet por ela. |
 | C. Túnel para um endereço externo | Um serviço de túnel cria um endereço na internet que leva ao computador. O projeto já prevê, só em desenvolvimento, o túnel privado do VS Code (`BIOSCALE_DEV_TUNNEL_HOST` em `next.config.ts`). | O tráfego passa por servidores de terceiros. Pode exigir login no celular. Um túnel público expõe o site na internet e equivale a uma publicação: **não recomendado** sem decisão específica. |
 
@@ -69,8 +69,7 @@ Qualquer opção muda o endereço. Anote no registro o endereço **sem** expor d
 
 Todo resultado vale para **uma versão exata**. Sem o SHA, o resultado não pode ser usado.
 
-- Na preparação deste pacote (17/12/2026), a ponta da branch `claude/block-10-validation` era
-  `a1383db69b36de61023d5bb2a9c2c7a52b16a31e`. Isto é só referência. **Registre a versão do build que você testar.**
+- Para a aplicação na porta 3260, o checkpoint de avaliação é `88c7f7f9e5f09167a184db361e25e74c42911a21`. O checkpoint `a1383db` corresponde à consolidação anterior na porta 3251. **Registre a versão do build que você testar.**
 - Como obter (responsável técnico, na pasta do projeto):
   - `git rev-parse HEAD` → o SHA completo.
   - `git status --short` → vazio significa sem alterações locais. Se houver alterações em `src/` ou `public/`, anote.
@@ -100,7 +99,7 @@ Uma pessoa observadora pode acompanhar e anotar, para quem executa não perder o
 | Zoom de 200% e 400% | 30 min |
 | Movimento reduzido | 15 min |
 | Dispositivos, roteiro completo por aparelho (D01 a D17) | 60 min |
-| iPhone 15, sessão única | 60 a 75 min |
+| iPhone 15, sessão única | 78 a 83 min |
 | Preenchimento final do registro | 15 min por sessão |
 
 Faça pausas. Uma sessão de leitor de tela com mais de uma hora cansa e piora o resultado.
@@ -111,7 +110,7 @@ Faça pausas. Uma sessão de leitor de tela com mais de uma hora cansa e piora o
   `resultados/AAAA-MM-DD_M03_P01.md` (data, linha da matriz, código do executor).
 - Preencha a linha correspondente em [matriz.csv](matriz.csv) ou em uma cópia dela.
 - Evidências (imagens, transcrições de fala) com o mesmo prefixo: `AAAA-MM-DD_M03_P01_T05.png`.
-- Entregue ao responsável técnico. Ele decide o que entra no repositório.
+- Entregue as cópias em armazenamento privado ao responsável técnico. O repositório público contém os modelos em branco.
 
 ### Dados pessoais: regras
 

@@ -11,9 +11,11 @@ branco.
 | C · Avaliação educacional | Estudantes, professores e moderador | [`C-avaliacao-educacional/PROTOCOLO.md`](C-avaliacao-educacional/PROTOCOLO.md) |
 | D · Decisões do proprietário | Proprietário | [`D-decisoes-proprietario.md`](D-decisoes-proprietario.md) |
 
+O [guia do proprietário](INICIAR-AVALIACAO.md) reúne o endereço da versão, o acesso privado pelo iPhone e as decisões para a primeira sessão.
+
 ## Ordem sugerida
 
-1. **Proprietário:** decidir D-04 (critérios), D-05 (amostragem), D-06 (acesso), D-08 (convites) e D-10
+1. **Proprietário:** decidir D-04 (critérios), D-05 (amostragem), D-06 (acesso), D-08 (convites), D-09 (amostra científica) e D-10
    (ética). Sem isso, B e C não começam.
 2. **Em paralelo:** revisão científica (A) e testes de acessibilidade (B). São independentes.
 3. **Depois de A e das correções de B:** avaliação educacional (C), para que estudantes não testem conteúdo

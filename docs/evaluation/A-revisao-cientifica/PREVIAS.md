@@ -13,6 +13,8 @@ licença; o crédito declara a simplificação. A geometria final é sempre o ar
 
 `npx vitest run --config scripts/science/vitest.audit.config.mts preview-geometry` (reproduzível, semente fixa).
 
+O CSV, o JSON e as 40 capturas publicados registram a rodada anterior à retirada. O script lê o manifesto presente no checkout e reescreve as saídas. Para reproduzir a rodada de 54 em uma worktree de ensaio sobre `4071b9b`, restaure nela o manifesto e os quatro GLBs retirados a partir de `574b84e`. Para analisar as 50 atuais, preserve os resultados em uma cópia de trabalho separada.
+
 Para cada malha nomeada de cada uma das 54 prévias do manifesto, no referencial do mundo:
 
 | Medida | O que mostra |

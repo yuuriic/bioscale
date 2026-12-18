@@ -116,7 +116,7 @@ Limitações: a redação de F03 aguarda o especialista. Todos os itens seguem e
 
 [`PREVIAS.md`](../evaluation/A-revisao-cientifica/PREVIAS.md), script `preview-geometry.audit.ts` (semente fixa,
 1.500 amostras por direção, 832 malhas).
-- **47 prévias anatômicas.** Perda p95 com mediana de 0,60% da diagonal e máximo de 1,90%. Razão de área de
+- **47 prévias ativas, incluindo 46 anatômicas e o cromossomo esquemático.** Perda p95 com mediana de 0,60% da diagonal e máximo de 1,90%. Razão de área de
   no mínimo 0,81. Nenhuma estrutura some.
 - **4 esquemas celulares.** Perderam a topologia (poros, fibra contínua, ribossomos) e foram retirados.
 
@@ -146,7 +146,7 @@ automação não contam como teste real.
 
 ## 15. Dispositivos físicos avaliados
 
-**Nenhum.** Os roteiros D01 a D17 e a sessão única do iPhone 15 (60 a 75 min) estão prontos. O celular não
+**Nenhum.** Os roteiros D01 a D17 e a sessão única do iPhone 15 (78 a 83 min) estão prontos. O celular não
 alcança o build local sem a decisão D-06a.
 
 ## 16. Limitações dos testes
@@ -230,6 +230,7 @@ Workflow `final-integration.yml`: testes, tipos, lint, build e verificação em 
 | `0e17662` | 50102676890 | aprovado |
 | `0b90f9b` (inclui `76618e4`) | 50103671551 | aprovado |
 | `24abe53` | 50105942691 | aprovado |
+| `88c7f7f` | [50107807274](https://github.com/yuuriic/bioscale/actions/runs/50107807274) | aprovado |
 
 ## 24. Performance
 
@@ -248,8 +249,7 @@ As correções de acessibilidade não têm efeito visual.
 
 ## 26. Commits e assinaturas
 
-7 commits, todos assinados com a chave SSH existente (`G` local, `verified: true` no GitHub), sem trailers de
-coautoria. Não houve force push nem reescrita de histórico:
+A história do Marco A inclui oito commits com assinatura SSH Ed25519 verificada localmente e no GitHub.
 - `574b84e`
 - `4071b9b`
 - `0ca1aa4`
@@ -257,15 +257,11 @@ coautoria. Não houve force push nem reescrita de histórico:
 - `76618e4`
 - `0b90f9b`
 - `24abe53`
-
-Mais o commit deste relatório.
+- `88c7f7f`
 
 ## 27. Pull Request
 
-**Não aberta.** O navegador de trabalho não tem sessão no GitHub e a ferramenta `gh` não está instalada. A
-branch está publicada. Para abrir em rascunho, com base `codex/final-integration-01-09`:
-<https://github.com/yuuriic/bioscale/compare/codex/final-integration-01-09...claude/block-10-validation?expand=1>
-(D-12). Não há deploy automático ligado a essa branch.
+Oito commits assinados do Marco A estão na [PR #2 em rascunho](https://github.com/yuuriic/bioscale/pull/2), com base em `codex/final-integration-01-09`. O [guia de avaliação](../evaluation/INICIAR-AVALIACAO.md) orienta a continuidade na [PR #3](https://github.com/yuuriic/bioscale/pull/3).
 
 ## 28. URL do ambiente
 
@@ -304,7 +300,6 @@ Não ficou nenhum ambiente duplicado.
 
 ## 33. Bloqueios
 
-- **Pull Request:** falta sessão no GitHub (D-12).
 - **Testes reais de acessibilidade:** dependem de D-06 (acesso dos celulares, NVDA e Firefox).
 - **Revisão científica e avaliação educacional:** dependem de convites (D-08) e do enquadramento ético (D-10).
 
@@ -343,13 +338,13 @@ dados pessoais.
 
 | Marco | Estado | Evidência |
 | --- | --- | --- |
-| A · Preparação técnica | **Concluído** | Auditorias executadas; correções comprovadas feitas com teste; testes e CI aprovados; instrumentos prontos; documentação e registro atualizados; commits assinados e publicados; dependências humanas no pacote D. A PR não foi aberta por falta de sessão no GitHub (D-12). |
+| A · Preparação técnica | **Concluído** | Auditorias executadas; correções comprovadas feitas com teste; testes e CI aprovados; instrumentos prontos; documentação e registro atualizados; commits assinados e publicados; dependências humanas no pacote D. PR #2 aberta em rascunho. |
 | B · Avaliação humana | **Não iniciado** | Nenhum participante, especialista ou teste real. |
 | C · Homologação | **Não iniciado** | Depende do B. |
 
 ## 40. Próximas atividades necessárias
 
-1. Proprietário: D-04, D-05, D-06, D-08 e D-10; abrir a PR (D-12).
+1. Proprietário: D-04, D-05, D-06, D-08, D-09 e D-10.
 2. Revisão científica (Pacote A) e testes de acessibilidade (Pacote B), em paralelo.
 3. Correções do que eles encontrarem; depois, a avaliação educacional (Pacote C).
 4. Análise, correções, reavaliação, pareceres e aprovação do proprietário (Marco C).
@@ -359,7 +354,7 @@ dados pessoais.
 
 | Área | Classificação | Justificativa |
 | --- | --- | --- |
-| Engenharia | APPROVED | 1.273 testes, tipos e lint limpos; CI aprovado em todos os commits; commits assinados e verificados. |
+| Engenharia | APPROVED | 1.273 testes, tipos e lint limpos; CI aprovado na ponta do Marco A; commits assinados e verificados. |
 | Arquitetura | APPROVED | Sem mudança de arquitetura; auditorias fora de `src/`; os testes de fronteira passam. |
 | Funcionalidade | APPROVED_WITH_LIMITATIONS | Comportamento preservado e coberto por testes; verificado só por automação, sem uso real. |
 | Performance | APPROVED_WITH_LIMITATIONS | Sem regressão introduzida, salvo 4 cenas celulares sem prévia; estimativa não medida de novo. |

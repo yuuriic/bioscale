@@ -42,7 +42,7 @@ Fora do escopo: provar eficácia de aprendizagem, comparar o BioScale com outro 
 
 Avaliação **formativa**, de métodos mistos, sem grupo controle.
 
-### Estudantes: sessão moderada individual, cerca de 75 minutos
+### Estudantes: sessão moderada individual, 84 minutos previstos, até 95 minutos se as tarefas atingirem seus limites
 
 | Ordem | Atividade | Tempo |
 | --- | --- | --- |
@@ -50,9 +50,9 @@ Avaliação **formativa**, de métodos mistos, sem grupo controle.
 | 2 | Perfil (sem dados identificáveis) | 2 min |
 | 3 | Pré-teste, parte A (conteúdo) | 10 min |
 | 4 | Treino de pensar em voz alta com uma tarefa neutra, fora do BioScale | 3 min |
-| 5 | Tarefas T1–T10, com pensar em voz alta | 40 min |
-| 6 | SUS e pergunta de esforço mental | 4 min |
-| 7 | Pós-teste, partes A e B | 12 min |
+| 5 | Tarefas T1–T10, com pensar em voz alta e pergunta de esforço após T7 | 40 min |
+| 6 | SUS | 4 min |
+| 7 | Pós-teste, partes A e B e sondagens S1–S3 | 12 min |
 | 8 | Conversa final | 5 min |
 
 O pós tardio (parte A, forma alternada) é aplicado **7 a 14 dias** depois, em papel ou formulário, sem acesso à plataforma. O intervalo é uma proposta prática. Não há fonte que o fixe para este caso.

@@ -20,7 +20,7 @@ Para responder: preencha a coluna "Decisão" (ou responda pelo código, por exem
 | D-09 | Amostra da revisão científica | junto com D-08 | Marco B (ciência) |
 | D-10 | Enquadramento ético da avaliação educacional | antes de recrutar | Marco B (educação) |
 | D-11 | Sugestões que mudariam decisões aprovadas | depois dos testes | nada |
-| D-12 | Pull Request do Bloco 10 | agora | revisão do código |
+| D-12 | Pull Request do Bloco 10 | resolvido | PR #2 em rascunho |
 
 ## D-01 · Avaliação visual da versão consolidada
 
@@ -48,9 +48,9 @@ nomeada, um anúncio curto, a mensagem da câmera e o destino do foco), sem efei
 **Situação.** Eram 54 prévias. A avaliação geométrica ([`PREVIAS.md`](A-revisao-cientifica/PREVIAS.md))
 mostrou que 4 esquemas celulares perdiam a forma que ensinam: poros do envelope nuclear sem abertura, fibra da
 cromatina partida em tiras (núcleo e cromatina interfásica) e ribossomos do retículo rugoso sumindo. Essas 4
-foram retiradas por **erro comprovado de representação**. As outras 47 prévias anatômicas ficaram como
+foram retiradas por **erro comprovado de representação**. As 47 prévias ativas (46 anatômicas e um cromossomo esquemático) ficaram como
 estavam: em 95% das amostras, a superfície fica a menos de 2% da diagonal da estrutura. Hoje são 50 arquivos
-de prévia, 47 em uso.
+de prévia, 47 em uso. Na base havia 51 ativas e três históricas. Após as retiradas, as mesmas três continuam no acervo histórico (uma do rato e duas de 1KX5).
 
 Medição herdada (10 Mbit/s, cache frio): primeira representação 1,24 s com prévias e 1,35 s sem; cobertura
 das estruturas 6,75 s com e 23,36 s sem; carga completa 25,39 s com e 23,37 s sem. A retirada das 4 prévias
@@ -89,7 +89,7 @@ Proposta, para aceitar, mudar ou recusar item a item.
 |---|---|
 | Ciência | Nenhum achado **crítico** ou **alto** em aberto nos itens de prioridade 1 e 2. Todos os itens de prioridade 1 com parecer de especialista da área. Achados médios com correção ou com limitação declarada na interface. |
 | Ciência | Cobertura registrada: perguntas QA, QC e QM respondidas; 19 cenas percorridas; amostra de prioridade 3 conferida. |
-| Acessibilidade | Nenhuma barreira **crítica** ou **alta** em aberto nas tarefas T01 a T16 do [Pacote B](B-acessibilidade/README.md), com NVDA ou Narrator no Windows e VoiceOver no iPhone. Linhas da matriz não testadas declaradas como "não testado", sem contar como aprovação. |
+| Acessibilidade | Nenhuma barreira classificada como **bloqueador** ou **grave** em aberto nas tarefas T01 a T16 do [Pacote B](B-acessibilidade/README.md), com NVDA ou Narrator no Windows e VoiceOver no iPhone. Linhas da matriz não testadas declaradas como "não testado", sem contar como aprovação. |
 | Acessibilidade | Axe sem violações WCAG 2.2 A/AA nas páginas verificadas pelo CI (situação atual: zero). |
 | Educação | Nenhum obstáculo **crítico** na jornada na rodada 1, ou corrigido e verificado na rodada 2. Professores sem achado de conteúdo alto em aberto. |
 | Educação | Resultados pré/pós relatados só como descrição, sem conclusão sobre aprendizagem. |
@@ -123,7 +123,7 @@ Proposta, para aceitar, mudar ou recusar item a item.
 | D-06c | macOS e Android | emprestar · convidar quem tem · "não testado" | não testados |
 | D-06d | Gravação de tela ou áudio | sem gravação (padrão) · só tela, com consentimento escrito | sem gravação |
 
-Há uma sessão única, de 60 a 75 minutos com uma pausa, no iPhone 15 do proprietário. Ela reúne os testes do
+Há uma sessão única, de 78 a 83 minutos com uma pausa, no iPhone 15 do proprietário. Ela reúne os testes do
 aparelho ([`ROTEIROS-DISPOSITIVOS.md`](B-acessibilidade/ROTEIROS-DISPOSITIVOS.md)).
 
 | Decisão | Data |
@@ -198,14 +198,4 @@ Registradas, não implementadas. A recomendação é esperar os testes.
 
 ## D-12 · Pull Request do Bloco 10
 
-**Situação.** A branch `claude/block-10-validation` está publicada, com commits assinados e CI verde. A Pull
-Request em rascunho (base `codex/final-integration-01-09`) não foi aberta: o navegador de trabalho não tem
-sessão no GitHub e a ferramenta `gh` não está instalada. Endereço para abrir:
-<https://github.com/yuuriic/bioscale/compare/codex/final-integration-01-09...claude/block-10-validation?expand=1>
-
-**Opções.** Abrir você mesmo pelo endereço · entrar no GitHub no navegador do aplicativo para que a PR seja
-aberta em rascunho. Não há deploy automático configurado para essa branch.
-
-| Decisão | Data |
-|---|---|
-| | |
+D-12 resolvida. A [PR #2](https://github.com/yuuriic/bioscale/pull/2) está em rascunho sobre a consolidação. A autorização cobre a abertura da revisão.

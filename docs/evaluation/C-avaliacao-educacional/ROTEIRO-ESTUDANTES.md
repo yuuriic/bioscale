@@ -9,7 +9,7 @@ Proposta para revisão do proprietário. Use junto com o [protocolo](PROTOCOLO.m
 - [ ] Plataforma aberta na página inicial (corpo humano), com histórico e cache limpos
 - [ ] Termo assinado e escolhas de gravação marcadas: ( ) tela sem áudio ( ) áudio ( ) nenhuma
 - [ ] Forma do pré-teste: ( ) A ( ) B · código do participante: P____
-- [ ] Folha da tarefa T8 impressa
+- [ ] Folha da tarefa T8 impressa somente com o enunciado e a tabela em branco. O gabarito fica com o moderador.
 - [ ] Cronômetro
 
 ## Fala de abertura (ler em voz alta)
@@ -17,6 +17,8 @@ Proposta para revisão do proprietário. Use junto com o [protocolo](PROTOCOLO.m
 > Obrigado por participar. Hoje avaliamos a plataforma, não você. Não existe resposta errada nas tarefas. Se algo for difícil, isso nos ajuda a melhorar o produto.
 > Vou pedir que você pense em voz alta: diga o que está olhando, o que tenta fazer e o que espera que aconteça. Eu não vou explicar a plataforma durante as tarefas. Se você ficar em silêncio, vou lembrar: "continue falando".
 > Você pode parar a qualquer momento, sem nenhuma consequência.
+
+Depois da abertura e do consentimento, aplique C01–C09 da forma atribuída antes do treino. Entregue somente as questões e recolha as respostas.
 
 **Treino (3 min, fora do BioScale):** peça que a pessoa diga em voz alta como encontraria o horário de funcionamento de uma biblioteca no site da instituição.
 
@@ -137,7 +139,7 @@ Gabarito: 3 modelo de referência (`experience-config.ts:412`, `:321-325`); 4 es
 ## Depois das tarefas
 
 1. SUS em papel, versão brasileira (Lourenço, Carmona Valentim e Lopes, 2022). Use o texto da publicação e não o altere.
-2. Pós-teste: parte A na forma que **não** foi usada no pré, e depois a parte B.
+2. Pós-teste: parte A na forma que **não** foi usada no pré, e depois a parte B e as sondagens S1–S3.
 3. Conversa final (5 min):
    - "O que foi mais fácil? E o mais difícil?"
    - "Houve alguma etapa que você não entendeu de onde vinha o modelo?"

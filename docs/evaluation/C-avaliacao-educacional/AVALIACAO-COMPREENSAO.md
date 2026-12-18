@@ -9,6 +9,12 @@ Proposta para revisão do proprietário. Instrumento externo, em papel ou formul
 - **Sondagens (S1–S3):** só no pós-teste. **Não valem ponto.** Servem para detectar concepções que a jornada não trata de forma explícita.
 - Depois de cada item fechado, a pessoa marca a segurança da resposta: 1 chutei · 2 pouco seguro · 3 seguro · 4 muito seguro. Erro com segurança 3 ou 4 é sinal de possível concepção incorreta.
 
+Para cada item fechado, use uma linha na folha do participante. Imprima os enunciados da forma atribuída separados das seções de gabarito e interpretação.
+
+| Item | Resposta | Segurança (1–4) |
+|---|---|---|
+| | | |
+
 ### Por que os itens da parte A usam só certos textos
 
 O cartão da jornada mostra o texto da etapa, o **resumo** do nó, a dimensão e o texto de representação (`src/app/guided-journey.tsx:274-282`). Função e características só aparecem na ficha da exploração livre. Para que o pré/pós meça o que a pessoa de fato viu, a parte A usa só resumos, textos de etapa e dimensões. Os gabaritos citam o nó, o arquivo e a fonte científica do próprio nó.

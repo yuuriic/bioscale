@@ -381,7 +381,7 @@ O que foi mais fácil?
 
 ## Sessão única do iPhone 15
 
-Para fazer tudo de uma vez, no iPhone 15 do proprietário. Tempo: **60 a 75 minutos**, com uma pausa.
+Para fazer tudo de uma vez, no iPhone 15 do proprietário. Tempo: **78 a 83 minutos**, com uma pausa.
 Linhas da matriz: M14 (toque), M13 (ajustes) e M04 (VoiceOver).
 
 ### Antes da sessão (responsável técnico)
@@ -441,6 +441,8 @@ Faça estas tarefas de [ROTEIROS-TECNOLOGIA-ASSISTIVA.md](ROTEIROS-TECNOLOGIA-AS
 6. T08 · Controles de câmera (itens 1 e 2).
 7. T09 · Gestos no modelo com o VoiceOver (itens 7 e 9).
 8. T10 · Jornada (itens 3 a 6 e 8).
+
+Esta sessão cobre parte de M04. Em outra sessão, complete os passos aplicáveis omitidos acima e T04, T07 e T11 a T16. Registre separadamente M04, M13 e M14 e marque cada tarefa pendente.
 
 Desligue o VoiceOver no fim (clique triplo).
 

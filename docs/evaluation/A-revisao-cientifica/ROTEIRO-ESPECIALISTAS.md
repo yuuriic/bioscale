@@ -15,8 +15,7 @@ Este roteiro não exige ler código. Cada pergunta diz onde olhar e o que respon
 3. **Capturas.** Se não puder usar o BioScale, as 32 cenas estão em [`capturas/`](capturas/), na vista
    inicial.
 4. **Como ler uma cena.** Clique numa estrutura (ou escolha no painel "Explorar") para ver a ficha à direita:
-   nome, classificação, descrição, função, características e fontes ("Mais informações"). A nota no fim da
-   ficha da cena diz o que é ilustrativo.
+   nome, classificação, descrição, função, características. Consulte os créditos na aba Cenas. Para verificar as fontes e a representação, use [inventário de nós](inventario-nos.csv), [fontes por cena](fontes-por-cena.json) e [inventário de cenas](inventario-cenas.csv).
 5. **Consentimento.** Seu nome e sua instituição só entram no registro se você autorizar, no campo próprio do
    formulário. Sem autorização, usamos um código (E1, E2…).
 
@@ -25,7 +24,7 @@ dividido em sessões.
 
 ## Perfil 1 · Anatomia
 
-**Itens:** prioridade 2 (36 itens) e as 19 cenas de prioridade 3, mais a amostra de 66 itens
+**Itens:** corpo humano (`human`) e medula espinal (`spinal-cord`) com ficha completa de prioridade 1, prioridade 2 (36 itens) e as 19 cenas de prioridade 3, mais a amostra de 66 itens
 ([`amostra-prioridade-3.csv`](amostra-prioridade-3.csv)). Inventário completo em
 [`inventario-nos.csv`](inventario-nos.csv).
 

@@ -80,9 +80,15 @@ Pastas: `docs/evaluation/` (pacotes A–D), `scripts/science/` (auditoria reprod
 - Testes reais de acessibilidade: NVDA e Firefox não instalados; celulares sem acesso ao build local (D-06).
 - Especialistas, estudantes e professores: convite depende do proprietário (D-08); ética (D-10).
 
+## Revisão dos instrumentos · 18/12/2026
+
+A revisão independente de `instrumentos10` identificou inconsistências nos pacotes A, B e C. A coordenação conferiu as propostas nos formulários e corrigiu atribuição das fichas científicas, amostragem D-09, categorias de gravidade, registro por tarefa, cobertura do VoiceOver, duração, aplicação pré/pós e separação dos gabaritos. Os formulários continuam em branco. [Guia para o proprietário](../evaluation/INICIAR-AVALIACAO.md).
+
+O checkpoint da ponte é `730ae98`, com assinatura Verified e [CI próprio](https://github.com/yuuriic/bioscale/actions/runs/50223618787). A [PR #3](https://github.com/yuuriic/bioscale/pull/3) mantém o delta desta frente sobre a PR #2. A produção local em 3260 respondeu na abertura, jornada, rota do neurônio e GLB de 6KE9. Para retomar, consulte o SHA atual e os checks da PR #3. As tarefas pendentes requerem o iPhone na rede escolhida ou participação humana. O Bloco 11 aguarda homologação.
+
 ## Próximas atividades
 
-Marco A concluído quando o relatório final for registrado. Depois, só com pessoas:
+O Marco A foi concluído em `88c7f7f`. A sequência proposta para as avaliações humanas é:
 1. Decisões D-04, D-05, D-06, D-08, D-09, D-10.
 2. Revisão científica (Pacote A) e testes de acessibilidade (Pacote B), em paralelo.
 3. Avaliação educacional (Pacote C), depois das correções de A e B.

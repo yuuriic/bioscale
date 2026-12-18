@@ -78,6 +78,14 @@ Fonte que apoia a correção (com identificador, DOI ou URL):
 Parecer: conforme / conforme com ressalvas / não conforme
 ```
 
+### Ficha curta de prioridade 2
+
+Preencha uma linha por item. Havendo ressalva, detalhe a evidência na ficha completa.
+
+| ID | Cena | Nome, lado e posição | Fonte consultada | Parecer e ressalvas | Gravidade, se aplicável |
+|---|---|---|---|---|---|
+| | | | | | |
+
 ## 5. Por cena (prioridade 3)
 
 | Cena | Percorrida? | Estruturas com problema (id e o que está errado) | Gravidade mais alta |
