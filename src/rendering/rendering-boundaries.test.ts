@@ -199,8 +199,13 @@ describe("rendering layer boundaries", () => {
     // A troca de cena esmaece só o elemento do Canvas; o aviso de WebGL e o estado de carregamento ficam fora dele.
     expect(canvas).toMatch(
       // Bloco 09.2: a vista do modelo recebe foco e teclas (girar, mover, aproximar), com a explicação só para leitores de tela.
-      /<WebGLBoundary>[\s\S]*?\{rotate \|\| zoom \? \(\s*<p id=\{keysId\} hidden>[\s\S]*?<\/p>\s*\) : null\}[\s\S]*?<div\s+ref=\{viewRef\}\s+className=\{styles\.view\}[\s\S]*?onKeyDown,\s*\} : \{\}\)\}\s*>\s*<Canvas\b[\s\S]*<\/Canvas>\s*<\/div>\s*\{compass \? <Compass ref=\{compassRef\} \{\.\.\.compass\} \/> : null\}\s*\{annotation && idle \? <SelectionLabel ref=\{labelRef\}>\{annotation\}<\/SelectionLabel> : null\}\s*<\/WebGLBoundary>\s*<\/div>\s*<AssetLoadStatus state=\{loadState\} onRetry=\{retry\} \/>/,
+      /<WebGLBoundary>[\s\S]*?\{canRotate \|\| canZoom \? \(\s*<p id=\{keysId\} hidden>[\s\S]*?<\/p>\s*\) : null\}[\s\S]*?<div\s+ref=\{viewRef\}\s+className=\{styles\.view\}[\s\S]*?onKeyDown,\s*\} : \{\}\)\}\s*>\s*<Canvas\b[\s\S]*<\/Canvas>\s*<\/div>\s*\{compass \? <Compass ref=\{compassRef\} \{\.\.\.compass\} \/> : null\}\s*\{annotation && idle \? <SelectionLabel ref=\{labelRef\}>\{annotation\}<\/SelectionLabel> : null\}\s*<\/WebGLBoundary>\s*<\/div>\s*<AssetLoadStatus state=\{loadState\} onRetry=\{retry\} \/>/,
     );
+    // Bloco 10.2: a vista segue focável durante a troca de cena (o foco não cai no corpo da página);
+    // as teclas continuam bloqueadas até a cena assentar.
+    expect(canvas).toMatch(/const canRotate = interaction\.rotate;\s*const canZoom = interaction\.zoom;/);
+    expect(canvas).toMatch(/\{\.\.\.\(canRotate \|\| canZoom \? \{\s*tabIndex: 0,/);
+    expect(canvas).toMatch(/if \(move === undefined \|\| \(move\.zoom === undefined \? !rotate : !zoom\)\) return;/);
     // Bloco 10.2: a vista 3D pertence a uma região nomeada, alcançável pela navegação por regiões.
     expect(canvas).toMatch(/<div className=\{styles\.viewport\} data-layout=\{layout\} role="region" aria-label="Modelo 3D">/);
     expect(canvas).toMatch(/useReducer\(reduceAssetLoadState, INITIAL_ASSET_LOAD_STATE\)/);

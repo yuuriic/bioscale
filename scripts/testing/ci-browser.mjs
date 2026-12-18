@@ -125,6 +125,14 @@ async function explore() {
   await page.waitForURL("**/explore/head-neuroanatomy");
   await page.getByRole("button", { name: "Voltar para Corpo humano" }).click();
   await page.waitForURL("**/explore/human");
+  // Block 10.2: a scene change keeps keyboard focus on the 3D view instead of dropping it on the page body.
+  await page.getByRole("group", { name: /^Visualização 3D/ }).focus();
+  await page.goBack();
+  await page.waitForURL("**/explore/head-neuroanatomy");
+  await page.waitForTimeout(1500);
+  assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("role")), "group");
+  await page.goForward();
+  await page.waitForURL("**/explore/human");
   note("Five camera controls, search, contextual scales and regional navigation");
 
   await page.setViewportSize({ width: 320, height: 225 });
@@ -207,6 +215,18 @@ async function comparisonAndRecovery() {
     await checkCamera();
     await checkComparisonContrast(label);
     await a11y(label);
+  }
+
+  // Block 10.2: on a 404 the exploration interface is gone and nothing covers the way back.
+  for (const path of ["/inexistente", "/explore/invalid"]) {
+    await page.goto(base + path);
+    const back = page.getByRole("link", { name: "Voltar ao corpo humano" });
+    await back.waitFor();
+    assert.equal(await page.locator("[data-exploration-workspace]").isVisible(), false, path);
+    assert.equal(await back.evaluate((link) => {
+      const box = link.getBoundingClientRect();
+      return link.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+    }), true, path);
   }
 
   const model = "**/nucleosome-6ke9-dna.meshopt.v1.glb";
