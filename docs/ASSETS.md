@@ -1549,7 +1549,11 @@ carrega e é trocada por ela assim que chega; nunca substitui um arquivo que fal
 compara byte a byte. O [manifesto](assets/preview-variants.v1.json) liga cada prévia ao SHA-256 do
 original e registra os triângulos antes e depois. `src/app/preview-variants.test.ts` confere nomes,
 transformações e materiais, que cada malha fica dentro da caixa do original (com a folga do erro) e que o
-crédito declara a prévia como modificação. São 54 prévias, 5,2 MB, para 44,7 MB de entregas.
+crédito declara a prévia como modificação. Eram 54 prévias no 09.2; desde o Bloco 10.1 são 50, 5,0 MB, para
+43,4 MB de entregas. Quatro esquemas celulares (`nucleus-envelope`, `nucleus-chromatin`, `interphase-chromatin`,
+`neuronal-soma-rough-er`) ficaram sem prévia porque a simplificação desfazia a forma que eles ensinam: fibra de
+cromatina partida, poro nuclear sem abertura, ribossomos apagados. A exclusão e o motivo ficam no manifesto
+(`excluded`) e a medição em [PREVIAS.md](evaluation/A-revisao-cientifica/PREVIAS.md).
 
 | Asset | Entrega | Original | Bytes do original | Bytes da entrega | SHA-256 da entrega |
 | --- | --- | --- | ---: | ---: | --- |

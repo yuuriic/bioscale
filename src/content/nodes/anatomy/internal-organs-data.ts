@@ -227,7 +227,7 @@ export const dbclsOrganStructures = [
   ["left-subclavian-artery","Artéria subclávia esquerda","FMA_4694","bp3d-regional-arteries","left subclavian artery","structure"],
   ["right-subclavian-artery","Artéria subclávia direita","FMA_3953","bp3d-regional-arteries","right subclavian artery","structure"],
   ["celiac-trunk","Tronco celíaco","FMA_14812","bp3d-regional-arteries","celiac trunk","structure"],
-  ["superior-mesenteric-artery","Artéria mesentérica superior","FMA_66358","bp3d-regional-arteries","trunk of superior mesenteric artery","structure"],
+  ["superior-mesenteric-artery","Tronco da artéria mesentérica superior","FMA_66358","bp3d-regional-arteries","trunk of superior mesenteric artery","structure"],
   ["inferior-mesenteric-artery","Artéria mesentérica inferior","FMA_14750","bp3d-regional-arteries","inferior mesenteric artery","structure"],
   ["left-common-iliac-artery","Artéria ilíaca comum esquerda","FMA_14766","bp3d-regional-arteries","left common iliac artery","structure"],
   ["right-common-iliac-artery","Artéria ilíaca comum direita","FMA_14765","bp3d-regional-arteries","right common iliac artery","structure"],

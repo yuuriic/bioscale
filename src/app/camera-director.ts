@@ -239,19 +239,23 @@ export class CameraDirector {
     }
   }
 
-  /** Volta à abertura da cena, ajustada ao tamanho atual da janela. Desfaz o foco numa região. */
-  reset(): void {
+  /**
+   * Volta à abertura da cena, ajustada ao tamanho atual da janela. Desfaz o foco numa região. A mensagem
+   * anunciada diz o que voltou (Bloco 10.2): "Restaurar câmera" só mexe na câmera; "Restaurar visualização"
+   * também restaura camadas e seleção.
+   */
+  reset(message = "Câmera restaurada."): void {
     this.#region = undefined;
     const { runtime, scene, area } = this.#context();
     if (scene === undefined || area === undefined) {
       runtime.camera.reset();
-      this.#emit("Visualização restaurada.");
+      this.#emit(message);
       return;
     }
     const before = runtime.camera.getState();
     this.#explicit.add(this.#open(scene, area));
     this.#remember(before);
-    this.#emit("Visualização restaurada.");
+    this.#emit(message);
   }
 
   /** Volta à vista de antes da última ação. É história da câmera, não da navegação. */

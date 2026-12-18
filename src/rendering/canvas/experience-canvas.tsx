@@ -178,6 +178,10 @@ export function ExperienceCanvas({
   const select = interaction.select && idle;
   const rotate = interaction.rotate && idle;
   const zoom = interaction.zoom && idle;
+  // Bloco 10.2: a vista continua focável e nomeada durante a troca de cena; só as teclas esperam (onKeyDown).
+  // Antes, o grupo perdia tabindex, papel e nome na transição, e o foco caía no corpo da página.
+  const canRotate = interaction.rotate;
+  const canZoom = interaction.zoom;
   const selection = useMemo<AssetSelection>(
     () => ({ nodeIds: selectedNodeIds, onPick: select ? onSelect : undefined, profile: highlight }),
     [selectedNodeIds, select, onSelect, highlight],
@@ -219,19 +223,21 @@ export function ExperienceCanvas({
 
   return (
     <>
-      <div className={styles.viewport} data-layout={layout}>
+      {/* Região nomeada (Bloco 10.2): sem ela, a vista 3D e a orientação ficavam fora de qualquer região da
+          página, e quem navega por regiões com leitor de tela não chegava ao modelo. Só semântica, sem efeito visual. */}
+      <div className={styles.viewport} data-layout={layout} role="region" aria-label="Modelo 3D">
         <WebGLBoundary>
           {/* A dica das teclas fica fora do grupo: descreve a vista sem fazer parte do nome dela. */}
-          {rotate || zoom ? (
+          {canRotate || canZoom ? (
             <p id={keysId} hidden>
-              {[rotate ? "Setas giram o modelo; Shift e setas o movem." : "", zoom ? "Mais e menos aproximam e afastam." : ""].join(" ").trim()}
+              {[canRotate ? "Setas giram o modelo; Shift e setas o movem." : "", canZoom ? "Mais e menos aproximam e afastam." : ""].join(" ").trim()}
             </p>
           ) : null}
           {/* Troca de cena: o TransitionDriver esmaece o modelo aqui, sem render do React; o fundo da página fica. */}
           <div
             ref={viewRef}
             className={styles.view}
-            {...(rotate || zoom ? {
+            {...(canRotate || canZoom ? {
               tabIndex: 0,
               role: "group",
               "aria-label": label,
@@ -244,8 +250,9 @@ export function ExperienceCanvas({
               gl={RENDERER[lighting.toneMapping]}
               events={pointerEvents}
               onCreated={redrawOnContextRestored}
-              role="img"
-              aria-label={label}
+              // Bloco 10.2: com a vista focável, o grupo já tem o nome; repeti-lo numa imagem dentro dele fazia o
+              // leitor de tela anunciar o modelo duas vezes. Sem o grupo, a imagem nomeada continua.
+              {...(canRotate || canZoom ? { "aria-hidden": true } : { role: "img", "aria-label": label })}
               onPointerMissed={() => {
                 // Clique sem estrutura interativa sob o ponteiro: nada selecionável.
                 if (select) {

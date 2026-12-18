@@ -44,3 +44,11 @@
     --explore-bottom: 0px;
   }
 }
+
+/*
+ * Página 404 (Bloco 10.2): o Canvas fica, como no layout raiz, mas a interface de exploração some. O painel
+ * fixo cobria a mensagem e o link de retorno, e a ficha falava de uma estrutura que não é a do endereço.
+ */
+body:has(main[data-page="not-found"]) [data-exploration-workspace] {
+  display: none;
+}

@@ -1,0 +1,320 @@
+[
+  {
+    "scene": "human",
+    "kind": "reference-model",
+    "assets": 28,
+    "publishers": [
+      "Human Reference Atlas (HuBMAP), 3D Reference Object Library"
+    ],
+    "mixed": false,
+    "noteMentionsSources": false
+  },
+  {
+    "scene": "spinal-cord",
+    "kind": "reference-model",
+    "assets": 1,
+    "publishers": [
+      "Human Reference Atlas (HuBMAP), 3D Reference Object Library"
+    ],
+    "mixed": false,
+    "noteMentionsSources": false
+  },
+  {
+    "scene": "nervous-tissue",
+    "kind": "schematic",
+    "assets": 3,
+    "publishers": [
+      "BioScale"
+    ],
+    "mixed": false,
+    "noteMentionsSources": false
+  },
+  {
+    "scene": "neuron",
+    "kind": "schematic",
+    "assets": 0,
+    "publishers": [],
+    "mixed": false,
+    "noteMentionsSources": false
+  },
+  {
+    "scene": "neuronal-cell-body",
+    "kind": "schematic",
+    "assets": 6,
+    "publishers": [
+      "BioScale"
+    ],
+    "mixed": false,
+    "noteMentionsSources": false
+  },
+  {
+    "scene": "nucleus",
+    "kind": "schematic",
+    "assets": 3,
+    "publishers": [
+      "BioScale"
+    ],
+    "mixed": false,
+    "noteMentionsSources": false
+  },
+  {
+    "scene": "chromatin",
+    "kind": "schematic",
+    "assets": 1,
+    "publishers": [
+      "BioScale"
+    ],
+    "mixed": false,
+    "noteMentionsSources": false
+  },
+  {
+    "scene": "chromosome",
+    "kind": "schematic",
+    "assets": 1,
+    "publishers": [
+      "BioScale"
+    ],
+    "mixed": false,
+    "noteMentionsSources": false
+  },
+  {
+    "scene": "nucleosome",
+    "kind": "molecular-structure",
+    "assets": 2,
+    "publishers": [
+      "Worldwide Protein Data Bank (wwPDB), arquivo PDB"
+    ],
+    "mixed": false,
+    "noteMentionsSources": false
+  },
+  {
+    "scene": "dna",
+    "kind": "molecular-structure",
+    "assets": 1,
+    "publishers": [
+      "Worldwide Protein Data Bank (wwPDB), arquivo PDB"
+    ],
+    "mixed": false,
+    "noteMentionsSources": false
+  },
+  {
+    "scene": "skeletal-system",
+    "kind": "reference-model",
+    "assets": 9,
+    "publishers": [
+      "Database Center for Life Science (DBCLS)"
+    ],
+    "mixed": false,
+    "noteMentionsSources": false
+  },
+  {
+    "scene": "muscular-system",
+    "kind": "reference-model",
+    "assets": 15,
+    "publishers": [
+      "Database Center for Life Science (DBCLS)"
+    ],
+    "mixed": false,
+    "noteMentionsSources": false
+  },
+  {
+    "scene": "musculoskeletal-system",
+    "kind": "reference-model",
+    "assets": 24,
+    "publishers": [
+      "Database Center for Life Science (DBCLS)"
+    ],
+    "mixed": false,
+    "noteMentionsSources": false
+  },
+  {
+    "scene": "central-nervous-system",
+    "kind": "reference-model",
+    "assets": 4,
+    "publishers": [
+      "Human Reference Atlas (HuBMAP), 3D Reference Object Library"
+    ],
+    "mixed": false,
+    "noteMentionsSources": false
+  },
+  {
+    "scene": "brain",
+    "kind": "reference-model",
+    "assets": 6,
+    "publishers": [
+      "Database Center for Life Science (DBCLS)"
+    ],
+    "mixed": false,
+    "noteMentionsSources": false
+  },
+  {
+    "scene": "peripheral-nervous-system",
+    "kind": "reference-model",
+    "assets": 3,
+    "publishers": [
+      "Database Center for Life Science (DBCLS)"
+    ],
+    "mixed": false,
+    "noteMentionsSources": false
+  },
+  {
+    "scene": "head-neuroanatomy",
+    "kind": "reference-model",
+    "assets": 11,
+    "publishers": [
+      "Database Center for Life Science (DBCLS)"
+    ],
+    "mixed": false,
+    "noteMentionsSources": false
+  },
+  {
+    "scene": "cardiovascular-system",
+    "kind": "reference-model",
+    "assets": 3,
+    "publishers": [
+      "Human Reference Atlas (HuBMAP), 3D Reference Object Library"
+    ],
+    "mixed": false,
+    "noteMentionsSources": false
+  },
+  {
+    "scene": "great-vessels",
+    "kind": "reference-model",
+    "assets": 7,
+    "publishers": [
+      "Database Center for Life Science (DBCLS)"
+    ],
+    "mixed": false,
+    "noteMentionsSources": false
+  },
+  {
+    "scene": "respiratory-system",
+    "kind": "reference-model",
+    "assets": 6,
+    "publishers": [
+      "Human Reference Atlas (HuBMAP), 3D Reference Object Library"
+    ],
+    "mixed": false,
+    "noteMentionsSources": false
+  },
+  {
+    "scene": "digestive-system",
+    "kind": "reference-model",
+    "assets": 4,
+    "publishers": [
+      "Human Reference Atlas (HuBMAP), 3D Reference Object Library"
+    ],
+    "mixed": false,
+    "noteMentionsSources": false
+  },
+  {
+    "scene": "gastrointestinal-tract",
+    "kind": "reference-model",
+    "assets": 4,
+    "publishers": [
+      "Database Center for Life Science (DBCLS)"
+    ],
+    "mixed": false,
+    "noteMentionsSources": false
+  },
+  {
+    "scene": "salivary-glands",
+    "kind": "reference-model",
+    "assets": 1,
+    "publishers": [
+      "Human Reference Atlas (HuBMAP), 3D Reference Object Library"
+    ],
+    "mixed": false,
+    "noteMentionsSources": false
+  },
+  {
+    "scene": "urinary-system",
+    "kind": "reference-model",
+    "assets": 10,
+    "publishers": [
+      "Human Reference Atlas (HuBMAP), 3D Reference Object Library"
+    ],
+    "mixed": false,
+    "noteMentionsSources": false
+  },
+  {
+    "scene": "endocrine-system",
+    "kind": "reference-model",
+    "assets": 1,
+    "publishers": [
+      "Human Reference Atlas (HuBMAP), 3D Reference Object Library"
+    ],
+    "mixed": false,
+    "noteMentionsSources": false
+  },
+  {
+    "scene": "adrenal-glands",
+    "kind": "reference-model",
+    "assets": 1,
+    "publishers": [
+      "Database Center for Life Science (DBCLS)"
+    ],
+    "mixed": false,
+    "noteMentionsSources": false
+  },
+  {
+    "scene": "cranial-endocrine-glands",
+    "kind": "reference-model",
+    "assets": 2,
+    "publishers": [
+      "Database Center for Life Science (DBCLS)"
+    ],
+    "mixed": false,
+    "noteMentionsSources": false
+  },
+  {
+    "scene": "lymphatic-system",
+    "kind": "reference-model",
+    "assets": 4,
+    "publishers": [
+      "Human Reference Atlas (HuBMAP), 3D Reference Object Library"
+    ],
+    "mixed": false,
+    "noteMentionsSources": false
+  },
+  {
+    "scene": "male-reproductive-system",
+    "kind": "reference-model",
+    "assets": 2,
+    "publishers": [
+      "Human Reference Atlas (HuBMAP), 3D Reference Object Library"
+    ],
+    "mixed": false,
+    "noteMentionsSources": false
+  },
+  {
+    "scene": "male-genital-organs",
+    "kind": "reference-model",
+    "assets": 4,
+    "publishers": [
+      "Database Center for Life Science (DBCLS)"
+    ],
+    "mixed": false,
+    "noteMentionsSources": false
+  },
+  {
+    "scene": "female-reproductive-system",
+    "kind": "reference-model",
+    "assets": 6,
+    "publishers": [
+      "Human Reference Atlas (HuBMAP), 3D Reference Object Library"
+    ],
+    "mixed": false,
+    "noteMentionsSources": false
+  },
+  {
+    "scene": "anatomy",
+    "kind": "reference-model",
+    "assets": 50,
+    "publishers": [
+      "Database Center for Life Science (DBCLS)"
+    ],
+    "mixed": false,
+    "noteMentionsSources": false
+  }
+]

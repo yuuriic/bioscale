@@ -26,6 +26,17 @@ const VARIANTS = "docs/assets/meshopt-variants.v1.json";
 const MANIFEST = "docs/assets/preview-variants.v1.json";
 /** Só os arquivos cuja entrega comprimida passa disto ganham prévia. */
 const MIN_DELIVERY_BYTES = 150_000;
+/**
+ * Assets sem prévia (Bloco 10.1, docs/evaluation/A-revisao-cientifica/PREVIAS.md). Nestes esquemas celulares a
+ * forma é o conteúdo científico: a simplificação partia a fibra de cromatina em fitas soltas, fechava o anel dos
+ * poros nucleares e apagava a maior parte dos ribossomos. A entrega comprimida de cada um tem menos de 0,6 MB.
+ */
+const EXCLUDED = new Map([
+  ["nucleus-envelope", "Nuclear pore rings lose their central opening (connected parts 581 → 334, area down to 49%)."],
+  ["nucleus-chromatin", "The continuous chromatin fibre breaks into loose strips (connected parts 26 → 171, area 42%)."],
+  ["interphase-chromatin", "Chromatin territory fibres break and flatten (connected parts 5 → 11, area down to 64%)."],
+  ["neuronal-soma-rough-er", "Most ribosomes on the rough ER disappear (area down to 19%)."],
+]);
 /** Fração dos triângulos que a prévia tenta manter. */
 const TARGET_RATIO = 0.08;
 /** Maior desvio geométrico, relativo ao tamanho de cada malha. */
@@ -156,7 +167,7 @@ export function previewPath(source) {
 
 if (import.meta.main) {
   const { variants } = JSON.parse(readFileSync(VARIANTS, "utf8"));
-  const selected = variants.filter(({ output }) => readFileSync(output).length >= MIN_DELIVERY_BYTES);
+  const selected = variants.filter(({ assetId, output }) => !EXCLUDED.has(assetId) && readFileSync(output).length >= MIN_DELIVERY_BYTES);
   const temp = mkdtempSync(join(tmpdir(), "bioscale-preview-"));
   const entries = [];
   let delivered = 0;
@@ -190,7 +201,8 @@ if (import.meta.main) {
     version: 1,
     tool: "meshoptimizer 1.1.1",
     script: "scripts/assets/prepare-preview-variants.mjs",
-    selection: `Meshopt deliveries of at least ${MIN_DELIVERY_BYTES} bytes.`,
+    selection: `Meshopt deliveries of at least ${MIN_DELIVERY_BYTES} bytes, except the excluded assets.`,
+    excluded: [...EXCLUDED].map(([assetId, reason]) => ({ assetId, reason })),
     targetRatio: TARGET_RATIO,
     targetError: TARGET_ERROR,
     use: "Shown while the complete delivery downloads, then replaced by it. Never final, never a fallback.",

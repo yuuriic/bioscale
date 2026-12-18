@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Estrutura não encontrada — BioSca
 /** Endereço sem estrutura explorável ou experiência guiada (§25). */
 export default function NotFound() {
   return (
-    <main className={styles.main}>
+    <main className={styles.main} data-page="not-found">
       <h1 className={styles.title}>Estrutura não encontrada</h1>
       <p>
         Este endereço não corresponde a uma estrutura com representação visual nem a uma experiência guiada do

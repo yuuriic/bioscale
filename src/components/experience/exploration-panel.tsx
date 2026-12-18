@@ -100,7 +100,7 @@ export function ExplorationPanel({
   const [explorerOpen, setExplorerOpen] = useState(false);
   const sheetTab: SheetTab = sheet === "structure" ? "structure" : tab;
   return (
-    <div className={styles.workspace} data-sheet={sheet} {...keptFocus}>
+    <div className={styles.workspace} data-sheet={sheet} data-exploration-workspace="" {...keptFocus}>
       <section className={styles.tabs} aria-label="Escolha do painel">
         <SegmentedControl<SheetTab>
           fill
@@ -163,22 +163,30 @@ export function ExplorationPanel({
  * Um comando pode remover ou desabilitar o próprio controle ("Limpar seleção",
  * "Ocultar", "Voltar" na primeira cena), e o navegador larga o foco no início
  * da página. Ele passa ao comando vizinho, se o controle ainda existe, ou ao
- * título do painel em que estava, ou ao da estrutura exibida.
+ * título do painel em que estava, ou ao da estrutura exibida. Um resultado de
+ * busca escolhido leva o foco direto à ficha da estrutura (Bloco 10.2).
  */
 function useKeptFocus() {
-  const focused = useRef<{ readonly element: HTMLElement; readonly panel: HTMLElement | null } | null>(null);
+  const focused = useRef<{ readonly element: HTMLElement; readonly panel: HTMLElement | null; readonly found: boolean } | null>(null);
   useEffect(() => {
     const last = focused.current;
     if (last === null || (last.element.isConnected && !last.element.matches(":disabled"))) {
       return;
     }
-    const neighbour = last.element.isConnected ? last.element.parentElement?.querySelector<HTMLElement>("button:enabled") : undefined;
-    const title = last.panel?.isConnected ? last.panel.querySelector<HTMLElement>("h2[tabindex]") : undefined;
-    (neighbour ?? title ?? document.getElementById("exploration-structure"))?.focus();
+    // Bloco 10.2: só um elemento visível recebe o foco. Na tela estreita (ou com zoom de 400%), o título do
+    // painel e a ficha podem estar ocultos; focar um deles deixava o foco no corpo da página.
+    const shown = (element: HTMLElement | null | undefined) => (element && element.getClientRects().length > 0 ? element : undefined);
+    const neighbour = last.element.isConnected ? shown(last.element.parentElement?.querySelector<HTMLElement>("button:enabled")) : undefined;
+    const inPanel = last.panel?.isConnected ? last.panel : undefined;
+    const title = shown(inPanel?.querySelector<HTMLElement>("h2[tabindex]"));
+    const first = shown(inPanel?.querySelector<HTMLElement>("input:enabled, button:enabled"));
+    const structure = shown(document.getElementById("exploration-structure"));
+    ((last.found ? structure : undefined) ?? neighbour ?? title ?? structure ?? first)?.focus();
   });
   return {
     onFocus: ({ target }: FocusEvent<HTMLElement>) => {
-      focused.current = { element: target, panel: target.closest("aside") };
+      // Guardado no foco: depois de escolhido, o resultado sai da lista e já não está dentro da busca.
+      focused.current = { element: target, panel: target.closest("aside"), found: target.closest('[role="search"] li') !== null };
     },
     onBlur: ({ target }: FocusEvent<HTMLElement>) => {
       // O foco perdido por remoção ou desabilitação continua a ser deste painel.
@@ -205,7 +213,10 @@ function StructureSection({
   readonly actions: ExplorationActions;
 }) {
   return (
-    <section className={styles.structure} aria-labelledby="exploration-structure" aria-live="polite">
+    <section className={styles.structure} aria-labelledby="exploration-structure">
+      {/* Bloco 10.2: anuncia só o nome e a classificação. A ficha inteira como região viva era lida de novo a cada
+          seleção (e a cada seta numa lista de estruturas); o texto completo continua logo abaixo, no painel. */}
+      <p role="status" className={styles.announce}>{structure.selected ? `${structure.name}. ${structure.level}.` : ""}</p>
       <div className={styles.title}>
         <h2 id="exploration-structure" className={styles.name} tabIndex={-1}>
           {structure.name}

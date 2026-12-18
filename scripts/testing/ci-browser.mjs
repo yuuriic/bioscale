@@ -58,8 +58,9 @@ async function checkPublicFiles() {
 
   const glbs = execFileSync("git", ["ls-files", "-z", "--", "public/assets/models"], { cwd: root, encoding: "utf8" })
     .split("\0").filter((path) => path.endsWith(".glb"));
-  assert.equal(glbs.length, 257, "Tracked GLBs must be present. Update the inventory with any intentional change.");
-  assert.equal(glbs.filter((file) => file.includes(".preview.")).length, 54);
+  // Block 10.1 removed four cellular schematic previews (docs/evaluation/A-revisao-cientifica/PREVIAS.md): 257 → 253, 54 → 50.
+  assert.equal(glbs.length, 253, "Tracked GLBs must be present. Update the inventory with any intentional change.");
+  assert.equal(glbs.filter((file) => file.includes(".preview.")).length, 50);
   let bytes = 0;
   for (const path of glbs) {
     const source = await readFile(new URL("../../" + path, import.meta.url));
@@ -92,7 +93,7 @@ async function a11y(label) {
   await page.evaluate(axe.source);
   const result = await page.evaluate(async () => {
     const { passes, incomplete, violations } = await window.axe.run({
-      runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] },
+      runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] }, // 2.2 AA since Block 10.2 (target size).
     });
     return { passed: passes.length, incomplete: incomplete.map(({ id }) => id),
       violations: violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) })) };
@@ -110,6 +111,8 @@ async function explore() {
   await explorer.getByRole("searchbox").fill("Medula espinal");
   await explorer.getByRole("button", { name: /^Medula espinal/ }).first().click();
   await page.getByRole("complementary", { name: "Estrutura" }).getByRole("heading", { name: "Medula espinal" }).waitFor();
+  // Block 10.2: choosing a result takes focus to the structure heading, as docs/ACCESSIBILITY.md says.
+  await page.waitForFunction(() => document.activeElement?.id === "exploration-structure", undefined, { timeout: 5000 });
   assert.equal(await page.locator('nav[aria-label=Escalas] [aria-current=step]').count(), 1);
   await page.locator("nav[aria-label=Escalas] button[title^=Organismo]").click();
   await page.getByRole("complementary", { name: "Estrutura" }).getByRole("heading", { name: "Corpo humano" }).waitFor();
@@ -121,6 +124,16 @@ async function explore() {
   await region.getByRole("button").first().click();
   await page.waitForURL("**/explore/head-neuroanatomy");
   await page.getByRole("button", { name: "Voltar para Corpo humano" }).click();
+  await page.waitForURL("**/explore/human");
+  // Block 10.2: a scene change keeps keyboard focus on the 3D view instead of dropping it on the page body.
+  // Block 10.2: the model's name is announced once, by the focusable group, not again by an image inside it.
+  assert.equal(await page.getByRole("img", { name: /^Visualização 3D/ }).count(), 0);
+  await page.getByRole("group", { name: /^Visualização 3D/ }).focus();
+  await page.goBack();
+  await page.waitForURL("**/explore/head-neuroanatomy");
+  await page.waitForTimeout(1500);
+  assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("role")), "group");
+  await page.goForward();
   await page.waitForURL("**/explore/human");
   note("Five camera controls, search, contextual scales and regional navigation");
 
@@ -204,6 +217,18 @@ async function comparisonAndRecovery() {
     await checkCamera();
     await checkComparisonContrast(label);
     await a11y(label);
+  }
+
+  // Block 10.2: on a 404 the exploration interface is gone and nothing covers the way back.
+  for (const path of ["/inexistente", "/explore/invalid"]) {
+    await page.goto(base + path);
+    const back = page.getByRole("link", { name: "Voltar ao corpo humano" });
+    await back.waitFor();
+    assert.equal(await page.locator("[data-exploration-workspace]").isVisible(), false, path);
+    assert.equal(await back.evaluate((link) => {
+      const box = link.getBoundingClientRect();
+      return link.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+    }), true, path);
   }
 
   const model = "**/nucleosome-6ke9-dna.meshopt.v1.glb";

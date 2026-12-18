@@ -131,6 +131,13 @@ describe("route pages and synchronization", () => {
     expect(guided).toMatch(/notFound\(\);/);
   });
 
+  // Bloco 10.2: na 404, o Canvas fica, mas a interface de exploração some e não cobre a mensagem nem o link.
+  it("hides the exploration interface on the 404 page and keeps the way back", () => {
+    expect(code("./not-found.tsx")).toMatch(/<main className=\{styles\.main\} data-page="not-found">[\s\S]*<Link href="\/">Voltar ao corpo humano<\/Link>/);
+    expect(code("../components/experience/exploration-panel.tsx")).toMatch(/<div className=\{styles\.workspace\}[^>]*data-exploration-workspace=""/);
+    expect(code("../components/experience/explore-layout.css")).toMatch(/body:has\(main\[data-page="not-found"\]\) \[data-exploration-workspace\] \{\s*display: none;/);
+  });
+
   it("follows the URL through navigateTo and pushes the URL when the Engine moves, without state of its own", () => {
     const route = code("./explore-route.tsx");
     expect(route).toMatch(/runtime\.navigation\.setMode\("explore"\);/);

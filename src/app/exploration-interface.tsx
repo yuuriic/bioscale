@@ -128,7 +128,7 @@ const ExplorationContent = memo(function ExplorationContent({
       onRestore: () => {
         runtime.layers.reset();
         runtime.selection.clearSelection();
-        director.reset();
+        director.reset("Visualização restaurada.");
       },
       onResetCamera: () => director.reset(),
       onFrame: () => director.frame(),

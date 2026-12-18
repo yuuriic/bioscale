@@ -427,7 +427,7 @@ const APPLICATION_SCENES: readonly SceneDefinition[] = withBodyCandidateScenes([
     capabilities: ["rotate", "zoom", "select", "isolate", "transparent"],
     representation: {
       kind: "schematic",
-      note: "Ilustra células e fibras do sistema nervoso central. O neurônio em destaque é ilustrativo",
+      note: "Ilustra células e fibras do sistema nervoso central. O neurônio em destaque é ilustrativo.",
     },
   },
   {
@@ -563,7 +563,7 @@ const APPLICATION_SCENES: readonly SceneDefinition[] = withBodyCandidateScenes([
       kind: "molecular-structure",
       sceneUnit: { value: 1, unit: "nm" },
       origin: "partícula central do nucleossomo, PDB 6KE9 (difração de raios X, 2,22 Å), com histonas humanas recombinantes e 145 pares de bases de DNA telomérico de laboratório",
-      note: "A partícula foi reconstituída em laboratório, sem DNA de ligação nem histona H1. As histonas mostram apenas regiões com coordenadas depositadas. As cores e espessuras são ilustrativas.",
+      note: "A partícula foi reconstituída em laboratório, sem DNA de ligação nem histona H1. As sequências depositadas das histonas não incluem a maior parte das caudas amino-terminais, que por isso não aparecem. As histonas mostram apenas regiões com coordenadas depositadas. As cores e espessuras são ilustrativas.",
     },
   },
   {

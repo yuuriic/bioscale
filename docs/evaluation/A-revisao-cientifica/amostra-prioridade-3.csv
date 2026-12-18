@@ -1,0 +1,67 @@
+﻿cena;id;nome;tipo;ids-externos;fontes
+adrenal-glands;adrenal-glands;Glândulas suprarrenais;anatomical_structure;;openstax-ap2-17-6 bodyparts3d-4
+anatomy;anatomy;Sistemas anatômicos humanos;anatomical_structure;;openstax-anatomy-physiology-2e-1-2 bodyparts3d-4
+brain;corpus-callosum;Corpo caloso;anatomical_structure;FMA:86464;openstax-anatomy-physiology-2e-13-2 bodyparts3d-4
+brain;right-insula;Ínsula direita;anatomical_structure;FMA:72977;openstax-anatomy-physiology-2e-13-2 bodyparts3d-4
+cardiovascular-system;papillary-muscles;Músculos papilares cardíacos;anatomical_structure;UBERON:0002494;openstax-ap2-19-1 hra-heart-male
+central-nervous-system;spinal-segment-l3;Segmento medular L3;anatomical_structure;UBERON:0006449;openstax-anatomy-physiology-2e-13-2 hra-spinal-cord-segments
+central-nervous-system;spinal-segment-c1;Segmento medular C1;anatomical_structure;UBERON:0006469;openstax-anatomy-physiology-2e-13-2 hra-spinal-cord-segments
+cranial-endocrine-glands;cranial-endocrine-glands;Hipófise e glândula pineal;anatomical_structure;;openstax-ap2-17-3 openstax-ap2-17-7 bodyparts3d-4
+digestive-system;left-liver-lobe;Lobo esquerdo do fígado;anatomical_structure;UBERON:0001115;openstax-ap2-23-6 hra-liver-male
+female-reproductive-system;right-uterine-tube-ampulla;Ampola da tuba direita;anatomical_structure;FMA:18491;openstax-ap2-27-2 hra-fallopian-tube-female-right
+gastrointestinal-tract;descending-colon;Cólon descendente;anatomical_structure;FMA:14547;openstax-ap2-23-5 bodyparts3d-4
+great-vessels;left-brachiocephalic-vein;Veia braquiocefálica esquerda;anatomical_structure;FMA:4761;openstax-ap2-20-5 bodyparts3d-4
+great-vessels;left-renal-vein;Veia renal esquerda;anatomical_structure;FMA:14336;openstax-ap2-20-5 bodyparts3d-4
+head-neuroanatomy;head-neuroanatomy;Neuroanatomia da cabeça;anatomical_structure;UBERON:0000033;uberon-head bodyparts3d-4 openstax-ap2-skull
+human;right-corniculate-cartilage;Cartilagem corniculada direita;anatomical_structure;FMA:55115;openstax-ap2-22-1 hra-larynx-male
+human;right-middle-lung-lobe;Lobo médio do pulmão direito;anatomical_structure;UBERON:0002174;openstax-ap2-22-2 hra-lung-male
+human;disc-t8;Disco intervertebral (T8);anatomical_structure;FMA:13505;openstax-ap2-axial hra-skeletal-07b
+human;left-atrium;Átrio esquerdo;anatomical_structure;UBERON:0002079;openstax-ap2-19-1 hra-heart-male
+human;right-atrium;Átrio direito;anatomical_structure;UBERON:0002078;openstax-ap2-19-1 hra-heart-male
+human;right-ureter;Ureter direito;anatomical_structure;UBERON:0001222;openstax-ap2-25-2 hra-ureter-male-right
+male-genital-organs;urethra;Uretra masculina;anatomical_structure;FMA:19667;openstax-ap2-27-1 bodyparts3d-4
+muscular-system;third-plantar-interosseous-of-right-foot;3º interósseo plantar do pé direito;anatomical_structure;FMA:37741;openstax-ap2-11-6 bodyparts3d-4
+muscular-system;left-mylohyoid;Milo-hióideo esquerdo;anatomical_structure;FMA:46322;openstax-ap2-11-3 bodyparts3d-4
+muscular-system;right-omohyoid;Omo-hióideo direito;anatomical_structure;FMA:13348;openstax-ap2-11-3 bodyparts3d-4
+muscular-system;right-inferior-oblique;Oblíquo inferior do olho direito;anatomical_structure;FMA:49050;openstax-ap2-11-3 bodyparts3d-4
+muscular-system;left-semimembranosus;Semimembranáceo esquerdo;anatomical_structure;FMA:22449;openstax-ap2-11-6 bodyparts3d-4
+muscular-system;right-thyrohyoid;Tíreo-hióideo direito;anatomical_structure;FMA:13352;openstax-ap2-11-3 bodyparts3d-4
+muscular-system;superficial-perineal-muscle;Músculos superficiais do períneo;anatomical_structure;FMA:19728;openstax-ap2-11-6 openstax-ap2-11-4 bodyparts3d-4
+muscular-system;medial-lumbar-intertransversarius;Intertransversários mediais do lombo;anatomical_structure;FMA:22851;openstax-ap2-11-3 openstax-ap2-11-5 bodyparts3d-4
+muscular-system;third-lumbrical-of-right-foot;3º lumbrical do pé direito;anatomical_structure;FMA:37485;openstax-ap2-11-6 bodyparts3d-4
+muscular-system;right-thyro-arytenoid;Tireoaritenóideo direito;anatomical_structure;FMA:46589;openstax-ap2-11-3 bodyparts3d-4
+muscular-system;clavicular-part-of-left-deltoid;Parte clavicular do deltoide esquerdo;anatomical_structure;FMA:34681;openstax-ap2-11-5 bodyparts3d-4
+muscular-system;right-calcaneal-tendon;Tendão do calcâneo direito;anatomical_structure;FMA:258847;openstax-ap2-11-6 bodyparts3d-4
+muscular-system;right-fibularis-longus;Fibular longo direito;anatomical_structure;FMA:22552;openstax-ap2-11-6 bodyparts3d-4
+muscular-system;first-lumbrical-of-right-foot;1º lumbrical do pé direito;anatomical_structure;FMA:37717;openstax-ap2-11-6 bodyparts3d-4
+muscular-system;set-of-anterior-cervical-intertransversarii;Intertransversários anteriores do pescoço;anatomical_structure;FMA:71442;openstax-ap2-11-3 openstax-ap2-11-5 bodyparts3d-4
+muscular-system;right-teres-major;Redondo maior direito;anatomical_structure;FMA:32551;openstax-ap2-11-5 bodyparts3d-4
+muscular-system;left-obliquus-capitis-inferior;Oblíquo inferior da cabeça esquerdo;anatomical_structure;FMA:32537;openstax-ap2-11-3 openstax-ap2-11-5 bodyparts3d-4
+muscular-system;ulnar-head-of-left-flexor-carpi-ulnaris;Cabeça ulnar do flexor ulnar do carpo esquerdo;anatomical_structure;FMA:38620;openstax-ap2-11-5 bodyparts3d-4
+muscular-system;left-gluteus-minimus;Glúteo mínimo esquerdo;anatomical_structure;FMA:22333;openstax-ap2-11-6 openstax-ap2-11-4 bodyparts3d-4
+muscular-system;left-brachioradialis;Braquiorradial esquerdo;anatomical_structure;FMA:38487;openstax-ap2-11-5 bodyparts3d-4
+muscular-system;superficial-head-of-right-flexor-pollicis-brevis;Cabeça superficial do flexor curto do polegar direito;anatomical_structure;FMA:65198;openstax-ap2-11-5 bodyparts3d-4
+muscular-system;right-extensor-indicis;Extensor do indicador direito;anatomical_structure;FMA:38525;openstax-ap2-11-5 bodyparts3d-4
+muscular-system;right-tibialis-posterior;Tibial posterior direito;anatomical_structure;FMA:65018;openstax-ap2-11-6 bodyparts3d-4
+muscular-system;lateral-head-of-right-triceps-brachii;Cabeça lateral do tríceps braquial direito;anatomical_structure;FMA:37697;openstax-ap2-11-5 bodyparts3d-4
+muscular-system;right-longissimus-thoracis;Longuíssimo do tórax direito;anatomical_structure;FMA:22751;openstax-ap2-11-3 openstax-ap2-11-5 bodyparts3d-4
+muscular-system;left-longissimus-thoracis;Longuíssimo do tórax esquerdo;anatomical_structure;FMA:22753;openstax-ap2-11-3 openstax-ap2-11-5 bodyparts3d-4
+muscular-system;right-adductor-magnus;Adutor magno direito;anatomical_structure;FMA:22459;openstax-ap2-11-6 bodyparts3d-4
+peripheral-nervous-system;right-infratrochlear-nerve;Nervo infratroclear direito;anatomical_structure;FMA:52698;openstax-ap2-peripheral-nervous-system ncbi-ocular-nerves bodyparts3d-4 ncbi-trochlear-nerve
+peripheral-nervous-system;left-trochlear-nerve;Nervo troclear esquerdo (IV);anatomical_structure;FMA:50882;openstax-ap2-peripheral-nervous-system ncbi-ocular-nerves bodyparts3d-4 ncbi-trochlear-nerve
+respiratory-system;right-intermediate-bronchus;Brônquio intermediário direito;anatomical_structure;FMA:7415;openstax-ap2-22-2 hra-lung-male
+salivary-glands;salivary-glands;Glândulas salivares maiores;anatomical_structure;UBERON:0001829;openstax-ap2-23-3
+skeletal-system;right-metatarsal5;5º metatarsiano direito;anatomical_structure;FMA:24515;openstax-ap2-appendicular bodyparts3d-4
+skeletal-system;vertebra-t6;Vértebra T6;anatomical_structure;FMA:9945;openstax-ap2-axial bodyparts3d-4
+skeletal-system;left-little-finger-middle-phalanx;Falange média do dedo mínimo (mão esquerda);anatomical_structure;FMA:23944;openstax-ap2-appendicular bodyparts3d-4
+skeletal-system;left-clavicle;Clavícula esquerda;anatomical_structure;FMA:13323;openstax-ap2-appendicular bodyparts3d-4
+skeletal-system;left-palatine-bone;Osso palatino esquerdo;anatomical_structure;FMA:53656;openstax-ap2-axial bodyparts3d-4
+skeletal-system;left-rib4;4ª costela esquerda;anatomical_structure;FMA:8148;openstax-ap2-axial bodyparts3d-4
+skeletal-system;left-ulna;Ulna esquerda;anatomical_structure;FMA:23468;openstax-ap2-appendicular bodyparts3d-4
+skeletal-system;right-third-toe-distal-phalanx;Falange distal do 3º dedo (pé direito);anatomical_structure;FMA:32654;openstax-ap2-appendicular bodyparts3d-4
+skeletal-system;left-rib9;9ª costela esquerda;anatomical_structure;FMA:8391;openstax-ap2-axial bodyparts3d-4
+skeletal-system;vertebra-t9;Vértebra T9;anatomical_structure;FMA:10014;openstax-ap2-axial bodyparts3d-4
+skeletal-system;right-medial-cuneiform-bone;Cuneiforme medial direito;anatomical_structure;FMA:24521;openstax-ap2-appendicular bodyparts3d-4
+skeletal-system;left-calcaneus;Calcâneo esquerdo;anatomical_structure;FMA:24498;openstax-ap2-appendicular bodyparts3d-4
+skeletal-system;left-scaphoid;Escafoide esquerdo;anatomical_structure;FMA:24436;openstax-ap2-appendicular bodyparts3d-4
+urinary-system;left-renal-papillae;Papilas do rim esquerdo;anatomical_structure;;openstax-ap2-25-3 hra-kidney-male-left

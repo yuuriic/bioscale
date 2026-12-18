@@ -267,6 +267,10 @@ describe("framing actions", () => {
     director.focusRegion(head.id);
     director.reset();
     expect(director.getState().region).toBeUndefined();
+    // Bloco 10.2: o anúncio diz o que voltou. "Restaurar câmera" só mexe na câmera.
+    expect(director.getState().message).toBe("Câmera restaurada.");
+    director.reset("Visualização restaurada.");
+    expect(director.getState().message).toBe("Visualização restaurada.");
     director.focusRegion(head.id);
     runtime.experience.enter("brain");
     director.frame();

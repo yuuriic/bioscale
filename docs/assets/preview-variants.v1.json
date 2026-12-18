@@ -2,7 +2,25 @@
   "version": 1,
   "tool": "meshoptimizer 1.1.1",
   "script": "scripts/assets/prepare-preview-variants.mjs",
-  "selection": "Meshopt deliveries of at least 150000 bytes.",
+  "selection": "Meshopt deliveries of at least 150000 bytes, except the excluded assets.",
+  "excluded": [
+    {
+      "assetId": "nucleus-envelope",
+      "reason": "Nuclear pore rings lose their central opening (connected parts 581 → 334, area down to 49%)."
+    },
+    {
+      "assetId": "nucleus-chromatin",
+      "reason": "The continuous chromatin fibre breaks into loose strips (connected parts 26 → 171, area 42%)."
+    },
+    {
+      "assetId": "interphase-chromatin",
+      "reason": "Chromatin territory fibres break and flatten (connected parts 5 → 11, area down to 64%)."
+    },
+    {
+      "assetId": "neuronal-soma-rough-er",
+      "reason": "Most ribosomes on the rough ER disappear (area down to 19%)."
+    }
+  ],
   "targetRatio": 0.08,
   "targetError": 0.02,
   "use": "Shown while the complete delivery downloads, then replaced by it. Never final, never a fallback.",
@@ -606,19 +624,6 @@
       }
     },
     {
-      "assetId": "interphase-chromatin",
-      "source": "public/assets/models/cellular/chromatin/interphase-chromatin.schematic.v1.glb",
-      "sourceSha256": "75e7b9816bcd18deec105b17c2b65c746f5d19e989ebe4001e61efdb09e3dc5d",
-      "output": "public/assets/models/cellular/chromatin/interphase-chromatin.schematic.preview.v1.glb",
-      "sha256": "0388c454fa1b979f31932a0ad730e05cdba2385d4ca832ccac72814babc0dc39",
-      "bytes": 30500,
-      "deliveryBytes": 246708,
-      "triangles": {
-        "original": 33660,
-        "preview": 2528
-      }
-    },
-    {
       "assetId": "rat-spinal-motoneuron",
       "source": "public/assets/models/cellular/neuron/rat-spinal-motoneuron-nmo32021.v1.glb",
       "sourceSha256": "7818400f6ad7ebaf1840cb2f3bccb99b5db9fff7857c4ab77d641a440060fce9",
@@ -629,45 +634,6 @@
       "triangles": {
         "original": 106596,
         "preview": 9388
-      }
-    },
-    {
-      "assetId": "neuronal-soma-rough-er",
-      "source": "public/assets/models/cellular/neuronal-cell-body/neuronal-soma-rough-er.schematic.v1.glb",
-      "sourceSha256": "7cd10b0447e0e25260eb4bf5b20d618b764f12ce551d85772fd0c410debdfb24",
-      "output": "public/assets/models/cellular/neuronal-cell-body/neuronal-soma-rough-er.schematic.preview.v1.glb",
-      "sha256": "cf986ee7caa58f18173e2d6fba2e11d13e4646a40aa72edbe48097b50acc758b",
-      "bytes": 43456,
-      "deliveryBytes": 221640,
-      "triangles": {
-        "original": 27200,
-        "preview": 2176
-      }
-    },
-    {
-      "assetId": "nucleus-chromatin",
-      "source": "public/assets/models/cellular/nucleus/nucleus-chromatin.schematic.v1.glb",
-      "sourceSha256": "5cb283baf46f2b0356c77072704ff2c7c702ac79ccb2d72f28b3f99f2f1df3ad",
-      "output": "public/assets/models/cellular/nucleus/nucleus-chromatin.schematic.preview.v1.glb",
-      "sha256": "8ff2fc899f11360dc12e359919a3c9c345e0bc5489575e94ade26f65d497f257",
-      "bytes": 31260,
-      "deliveryBytes": 284092,
-      "triangles": {
-        "original": 39260,
-        "preview": 2498
-      }
-    },
-    {
-      "assetId": "nucleus-envelope",
-      "source": "public/assets/models/cellular/nucleus/nucleus-envelope.schematic.v1.glb",
-      "sourceSha256": "7339d0bfe31c90e9af06c13b64b4f7b85654fb9ff85c3207d67ce8ab9c0e4720",
-      "output": "public/assets/models/cellular/nucleus/nucleus-envelope.schematic.preview.v1.glb",
-      "sha256": "56af203b729a32c9e0ca05bb1e520aa7f7cb6d5cd6bbc30d6e6e81ab7a00043a",
-      "bytes": 55760,
-      "deliveryBytes": 520800,
-      "triangles": {
-        "original": 69672,
-        "preview": 4937
       }
     },
     {
