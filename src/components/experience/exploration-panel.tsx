@@ -100,7 +100,7 @@ export function ExplorationPanel({
   const [explorerOpen, setExplorerOpen] = useState(false);
   const sheetTab: SheetTab = sheet === "structure" ? "structure" : tab;
   return (
-    <div className={styles.workspace} data-sheet={sheet} {...keptFocus}>
+    <div className={styles.workspace} data-sheet={sheet} data-exploration-workspace="" {...keptFocus}>
       <section className={styles.tabs} aria-label="Escolha do painel">
         <SegmentedControl<SheetTab>
           fill
